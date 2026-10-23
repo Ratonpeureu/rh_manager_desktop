@@ -2,14 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
-// ⚠️ Recopiez ici les plugins/alias de votre vite.config.ts s'ils existent (svgr, etc.)
 export default defineConfig({
-
   root: path.resolve(__dirname, 'desktop'),
   publicDir: path.resolve(__dirname, 'public'),
   plugins: [react()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
-  css: { postcss: __dirname }, // réutilise postcss.config + tailwind.config de la racine
+  css: { postcss: __dirname },
   clearScreen: false,
   server: { port: 1420, strictPort: true, fs: { allow: [__dirname] } },
   build: {
@@ -17,5 +15,23 @@ export default defineConfig({
     emptyOutDir: true,
     target: process.env.TAURI_ENV_PLATFORM === 'windows' ? 'chrome105' : 'safari13',
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'desktop/index.html'),
+        splash: path.resolve(__dirname, 'desktop/splash.html'),
+      },
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (/recharts|d3-/.test(id)) return 'vendor-charts'
+          if (/leaflet/.test(id)) return 'vendor-maps'
+          if (/pdfjs-dist/.test(id)) return 'vendor-pdf'
+          if (/exceljs|[\\/]xlsx[\\/]/.test(id)) return 'vendor-office'
+          if (/livekit/.test(id)) return 'vendor-video'
+          if (/mammoth/.test(id)) return 'vendor-docx'
+          if (/framer-motion/.test(id)) return 'vendor-motion'
+        },
+      },
+    },
   },
 })

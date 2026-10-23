@@ -307,9 +307,12 @@ export function buildContextItems(e: MouseEvent, env: CtxEnv): MenuItem[] {
   const push = (g?: MenuItem[] | null) => { if (g && g.length) groups.push(g) }
 
   const custom = target.closest<HTMLElement>('[data-ctx]')
+
   if (custom) {
     const kind = custom.dataset.ctx!
     push(customProviders[kind]?.(custom, env) ?? (kind === 'employe' && custom.dataset.id ? employeeMenu(custom.dataset.id, env) : null))
+    // data-ctx-only="true" : on n'affiche QUE le menu de cet élément (barre de titre, zone vide des onglets)
+    if (custom.dataset.ctxOnly === 'true') return groups.flat()
   }
   const editable = target.closest<HTMLElement>('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea')
   if (editable) push(editableMenu(editable as HTMLInputElement))

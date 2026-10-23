@@ -392,7 +392,7 @@ export function EmployesSection() {
                       {emps.map((e) => {
                         const isSel = selected?.id === e.id
                         return (
-                          <li key={e.id}>
+                          <li key={e.id} data-ctx="employe" data-id={e.id}>
                             <button
                               ref={(el) => { rowRefs.current[String(e.id)] = el }}
                               onClick={() => setSelected(e)}

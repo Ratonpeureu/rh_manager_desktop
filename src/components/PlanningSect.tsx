@@ -514,7 +514,7 @@ export function PlanningSection() {
               </thead>
               <tbody>
                 {filtered.map((emp) => (
-                  <tr key={emp.employe_id}>
+                  <tr key={emp.employe_id} data-ctx="employe" data-id={emp.employe_id}>
                     <td>
                       <div className="flex items-center gap-2.5 min-w-[180px]">
                         <Avatar emp={emp} />

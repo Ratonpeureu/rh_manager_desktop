@@ -113,6 +113,7 @@ export function DacMapPanel() {
                   position={pos!}
                   icon={MARKER_ICON}
                   eventHandlers={{ click: () => setSelected(dac) }}
+                  data-ctx="dac" data-id={dac.id} data-label={dac.intitule}
                 >
                   <Popup>
                     <div className="font-sans">

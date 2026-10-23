@@ -16,11 +16,14 @@ import { FindBar } from './FindBar'
 import { CommandPalette } from './CommandPalette'
 import { ShortcutsDialog, SettingsDialog, AboutDialog } from './Dialogs'
 import { CallOverlay } from './CallOverlay'
+import { ResizeHandles } from './ResizeHandles'
 import { ContextMenuHost, installGlobalContextMenu, type CtxEnv } from './ui'
 import { usePrefs, getPrefs, setPrefs, badgeStore } from './prefs'
 import { eventToCombo } from './shortcuts'
 import { applyZoom, callRust, checkForUpdates, isTauri, notifyNative, win } from './platform'
 import { resolveNav } from './nav'
+import { appReady, splashStatus } from './splashBridge'
+import './contextProviders' // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
 
 /* ── Raccourcis clavier globaux ── */
 function useGlobalKeys() {
@@ -91,6 +94,7 @@ function useDesktopBoot() {
   const ref = useRef(tabs)
   ref.current = tabs
   useEffect(() => {
+    void splashStatus('Préparation des onglets…', 80)
     const p = getPrefs()
     applyZoom(p.zoom)
     callRust('set_close_to_tray', { enabled: p.closeToTray })
@@ -98,6 +102,8 @@ function useDesktopBoot() {
     let un: (() => void) | undefined
     if (isTauri) listen<string>('desktop:navigate', (e) => ref.current.openOrFocus(e.payload)).then((u) => (un = u))
     const t = setTimeout(() => checkForUpdates(true), 8000)
+    // Interface montée : on ferme le launcher après le premier rendu
+    requestAnimationFrame(() => requestAnimationFrame(() => appReady()))
     return () => { un?.(); clearTimeout(t) }
   }, [])
 
@@ -170,6 +176,7 @@ function ShellInner() {
       <SettingsDialog />
       <AboutDialog />
       <ContextMenuHost />
+      <ResizeHandles />
       {entreprise && <ChatWidget />}
     </div>
   )

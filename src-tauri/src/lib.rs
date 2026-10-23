@@ -1,4 +1,5 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::time::{Duration, Instant};
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -7,17 +8,50 @@ use tauri::{
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 use tauri_plugin_window_state::StateFlags;
 
+/// Durée minimale d'affichage du launcher (pour que l'animation soit visible)
+const SPLASH_MIN_MS: u64 = 2600;
+/// Sécurité : si l'interface ne signale jamais « prêt », on ouvre quand même la fenêtre
+const SPLASH_TIMEOUT_S: u64 = 20;
+
 struct AppState {
     close_to_tray: AtomicBool,
     window_counter: AtomicU32,
+    boot: Instant,
+    splash_done: AtomicBool,
 }
 
 fn show_main(app: &AppHandle) {
+    // Tant que le launcher est affiché, on ne montre pas la fenêtre principale
+    if !app.state::<AppState>().splash_done.load(Ordering::SeqCst) {
+        return;
+    }
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
     }
+}
+
+fn finish_splash(app: &AppHandle) {
+    let _ = app.emit("splash:done", ());
+    std::thread::sleep(Duration::from_millis(380)); // laisse jouer l'animation de sortie
+    if let Some(s) = app.get_webview_window("splash") {
+        let _ = s.close();
+    }
+    show_main(app);
+}
+
+/// Appelée par l'interface quand elle est prête (fermeture du launcher + affichage de la fenêtre)
+#[tauri::command]
+fn app_ready(app: AppHandle, state: State<AppState>) {
+    if state.splash_done.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let wait = Duration::from_millis(SPLASH_MIN_MS).saturating_sub(state.boot.elapsed());
+    std::thread::spawn(move || {
+        std::thread::sleep(wait);
+        finish_splash(&app);
+    });
 }
 
 #[tauri::command]
@@ -79,6 +113,7 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::all() - StateFlags::DECORATIONS - StateFlags::VISIBLE)
+                .with_denylist(&["splash"])
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
@@ -101,17 +136,30 @@ pub fn run() {
         .manage(AppState {
             close_to_tray: AtomicBool::new(false),
             window_counter: AtomicU32::new(0),
+            boot: Instant::now(),
+            splash_done: AtomicBool::new(false),
         })
         .invoke_handler(tauri::generate_handler![
             app_version,
             set_close_to_tray,
             toggle_devtools,
             set_tray_badge,
-            open_window
+            open_window,
+            app_ready
         ])
         .setup(move |app| {
             // Raccourci global : Ctrl+Alt+R → ramène l'application au premier plan
             let _ = app.global_shortcut().register(shortcut);
+
+            // Sécurité : jamais bloqué sur le launcher
+            let h = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(SPLASH_TIMEOUT_S));
+                let done = h.state::<AppState>().splash_done.swap(true, Ordering::SeqCst);
+                if !done {
+                    finish_splash(&h);
+                }
+            });
 
             // Icône de zone de notification
             let open = MenuItem::with_id(app, "open", "Ouvrir RH Manager", true, None::<&str>)?;

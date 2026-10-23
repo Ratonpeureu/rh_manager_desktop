@@ -6,7 +6,7 @@ import { resolveNav } from './nav'
 import { tabRoutes } from './routes'
 import { PaneBoundary, showContextMenu } from './ui'
 import { useCommands } from './commands'
-
+import { TabActiveProvider } from './tabActive'
 /* ═════════ Barre d'onglets ═════════ */
 export function TabBar() {
   const tabs = useTabs()
@@ -82,7 +82,7 @@ export function TabBar() {
       <button onClick={() => run('tab.new')} className="h-7 w-7 mb-0.5 ml-1 inline-flex items-center justify-center rounded-md text-ink-600 hover:bg-white" title="Nouvel onglet (Ctrl+T)">
         <Plus className="h-4 w-4" />
       </button>
-      <div className="flex-1 h-full" onDoubleClick={() => run('tab.new')} />
+      <div className="flex-1 h-full" onDoubleClick={() => run('tab.new')} data-ctx="tabbar" data-ctx-only="true" />
     </div>
   )
 }
@@ -119,7 +119,9 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
       <div className={flush ? '' : 'p-5 lg:p-6 pb-10'}>
         <PaneBoundary onReload={() => reload(tab.id)}>
           <Suspense fallback={<PaneSpinner />}>
-            <RouterProvider router={router} />
+            <TabActiveProvider value={active}>
+              <RouterProvider router={router} />
+            </TabActiveProvider>
           </Suspense>
         </PaneBoundary>
       </div>

@@ -184,7 +184,7 @@ export function DemandesSection() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id}>
+                  <tr key={r.id} data-ctx="demande" data-id={r.id} data-label={r.objet ?? ''}>
                     <td>
                       <span className="tag">{demandeTypeLabel(r.type_demande)}</span>
                     </td>

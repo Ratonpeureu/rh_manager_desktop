@@ -64,7 +64,7 @@ export function DocumentCard({ doc, onOpen }: DocumentCardProps) {
   const dateGeneration = doc.date_generation ? new Date(doc.date_generation).toLocaleDateString('fr-FR') : '—'
 
   return (
-    <div ref={rootRef} className="panel panel-hover group flex flex-col overflow-hidden animate-slide-up">
+    <div ref={rootRef} className="panel panel-hover group flex flex-col overflow-hidden animate-slide-up" data-ctx="document" data-id={doc.id} data-label={doc.nom_document ?? ''}>
       <button
         type="button"
         onClick={onOpen}

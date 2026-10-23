@@ -11,6 +11,7 @@ import {
   type RhEmail,
 } from '@/lib/api_routes/email_api'
 import { Spinner } from '@/components/ui/Spinner'
+import { usePolling } from '@/desktop/tabActive'
 
 const HUIT_HEURES_MS = 8 * 60 * 60 * 1000
 
@@ -83,7 +84,7 @@ export function AlertesLiveView() {
       setLoading(false)
     }
   }, [])
-
+  /*
   useEffect(() => {
     load()
     const t = setInterval(() => {
@@ -98,6 +99,9 @@ export function AlertesLiveView() {
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [load])
+  */
+
+  usePolling(load, 60_000)
 
   const prochainsEvents = useMemo(() => {
     const now = Date.now()

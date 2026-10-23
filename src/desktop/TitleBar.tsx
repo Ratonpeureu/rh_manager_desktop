@@ -8,6 +8,8 @@ import { badgeStore, openPalette } from './prefs'
 import { useSyncExternalStore } from 'react'
 import { formatCombo } from './shortcuts'
 import { showContextMenu } from './ui'
+import { windowMenu } from './contextProviders'
+import { usePrefs } from './prefs'
 
 export function WindowControls() {
   const [max, setMax] = useState(false)
@@ -111,6 +113,12 @@ export function TitleBar() {
   const { run, shortcutOf } = useCommands()
   const notifs = useSyncExternalStore(badgeStore.subscribe, () => badgeStore.get().notifs)
 
+  const prefs = usePrefs()
+  const openWindowMenu = (e: React.MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+    showContextMenu(r.left, r.bottom + 2, windowMenu({ run, shortcut: shortcutOf, alwaysOnTop: prefs.alwaysOnTop }))
+  }
+
   const userMenu = (e: React.MouseEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
     showContextMenu(r.right - 230, r.bottom + 4, [
@@ -126,9 +134,11 @@ export function TitleBar() {
 
   return (
     <div className="dk-chrome h-[var(--titlebar)] flex items-center bg-white border-b border-ink-200 z-[80] relative" data-tauri-drag-region onDoubleClick={(e) => { if ((e.target as HTMLElement).hasAttribute('data-tauri-drag-region')) win.toggleMaximize() }}>
-      <div className="flex items-center gap-2 pl-3 pr-2 h-full pointer-events-none"><Logo /></div>
+      <button onClick={openWindowMenu} className="h-full pl-3 pr-2 flex items-center hover:bg-ink-100 transition-colors" title="Menu de la fenêtre">
+        <Logo />
+      </button>
       <MenuBar />
-      <div className="flex-1 h-full flex items-center justify-center px-4" data-tauri-drag-region>
+      <div className="flex-1 h-full flex items-center justify-center px-4" data-tauri-drag-region data-ctx="window" data-ctx-only="true">
         <button
           onClick={() => openPalette('')}
           className="h-7 w-full max-w-[460px] inline-flex items-center gap-2 px-3 rounded-md border border-ink-200 bg-ink-50 text-[12px] text-ink-500 hover:bg-white hover:border-ink-300 transition-colors"

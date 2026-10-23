@@ -110,6 +110,7 @@ export function TemplateCard({
       className={`panel panel-hover group flex flex-col overflow-hidden animate-slide-up ${
         bulletin ? 'ring-1 ring-accent-300' : ''
       }`}
+      data-ctx="template" data-id={tpl.id} data-label={tpl.nom}
     >
       <button
         type="button"

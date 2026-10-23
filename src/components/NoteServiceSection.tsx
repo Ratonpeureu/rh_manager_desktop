@@ -496,7 +496,7 @@ function NoteRow({
   const status = getStatusStyle(note.statut);
 
   return (
-    <article className="panel overflow-hidden p-0">
+    <article className="panel overflow-hidden p-0" data-ctx="note" data-id={note.id} data-label={note.titre}>
       <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center">
         <div
           className="hidden h-12 w-1 shrink-0 rounded-full lg:block"

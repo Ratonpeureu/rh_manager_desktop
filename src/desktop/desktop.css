@@ -20,3 +20,29 @@ img { -webkit-user-drag: none; }
   [data-tab-pane] { position: static !important; overflow: visible !important; }
   [data-tab-pane][data-active="false"] { display: none !important; }
 }
+
+
+
+
+
+[data-tab-pane] { contain: layout style; }
+
+/* Les flous d'arrière-plan sont très coûteux sur GPU/WebView : plus de flou, l'overlay reste sombre */
+.dk-root .backdrop-blur,
+.dk-root .backdrop-blur-sm,
+.dk-root .backdrop-blur-md { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Animations d'entrée plus courtes = sensation de réactivité */
+.dk-root .animate-slide-up { animation-duration: 160ms; }
+.dk-root .animate-fade-in { animation-duration: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-root * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+
+
+
+
+
+

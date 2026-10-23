@@ -13,6 +13,21 @@
     "withGlobalTauri": false,
     "windows": [
       {
+        "label": "splash",
+        "title": "RH Manager",
+        "url": "splash.html",
+        "width": 540,
+        "height": 340,
+        "center": true,
+        "decorations": false,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "focus": true,
+        "dragDropEnabled": false
+      },
+      {
         "label": "main",
         "title": "RH Manager",
         "width": 1440,
@@ -20,6 +35,7 @@
         "minWidth": 1024,
         "minHeight": 640,
         "center": true,
+        "visible": false,
         "decorations": false,
         "resizable": true,
         "shadow": true,

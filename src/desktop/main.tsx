@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
@@ -10,10 +10,12 @@ import { AuthProvider, useAuth } from '@/lib/auth'
 import { AbonnementProvider } from '@/lib/AbonnementContext'
 import { installTauriFetch, installNativeLinks } from './platform'
 import { GuestTitleBar } from './TitleBar'
+import { appReady, splashStatus } from './splashBridge'
 
 /* Boot : l'URL de départ « index.html?open=… » est normalisée pour le routeur navigateur */
 installTauriFetch()
 installNativeLinks()
+void splashStatus('Chargement de l’interface…', 30)
 {
   const url = new URL(location.href)
   const open = url.searchParams.get('open')
@@ -34,6 +36,8 @@ function Splash() {
 
 function GuestFrame() {
   const { isAuthenticated } = useAuth()
+  // Écran de connexion affiché : on ferme le launcher
+  useEffect(() => { if (!isAuthenticated) appReady() }, [isAuthenticated])
   if (isAuthenticated) return <Navigate to="/app" replace />
   return (
     <div className="dk-root h-screen flex flex-col bg-ink-50 overflow-hidden">
@@ -65,7 +69,10 @@ const router = createBrowserRouter([
   { path: '*', element: <Navigate to="/app" replace /> },
 ])
 
-const queryClient = new QueryClient()
+// Moins de requêtes inutiles : données considérées fraîches 30 s, pas de refetch au simple retour de focus
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } },
+})
 
 renderApp({
   routesElement: (

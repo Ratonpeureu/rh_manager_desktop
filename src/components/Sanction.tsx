@@ -466,6 +466,7 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
                       key={r.id}
                       onClick={() => setDetail(r)}
                       className="cursor-pointer transition-colors hover:bg-ink-50"
+                      data-ctx="sanction" data-id={r.id} data-label={r.libelle ?? ''}
                     >
                       <td className="whitespace-nowrap font-semibold text-ink-900">
                         {empNom.get(r.employe_id) || '—'}
