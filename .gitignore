@@ -1,0 +1,34 @@
+# Secrets & env
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+*.egg-info/
+.eggs/
+build/
+*.egg
+
+# DB
+*.db
+*.sql
+*.sh
+*.txt
+*.db-shm
+*.db-wal
+*.db-journal
+*.ini
+src/module_ecole/
+src/new_module_ecole/
+src/pointage_prodac/
+src/rh_manager_desktop/
+src/cmdtools/
+node_modules/
+public/

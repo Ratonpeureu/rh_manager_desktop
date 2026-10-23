@@ -1,0 +1,129 @@
+name: gomor_app
+description: Gomor — application mobile RH Manager School (Parent & Enseignant)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:        # <-- AJOUT
+    sdk: flutter                
+  cupertino_icons: ^1.0.6
+  dio: ^5.4.0
+  flutter_secure_storage: ^9.0.0
+  flutter_riverpod: ^2.4.9
+  go_router: ^13.0.1
+  intl: ^0.20.3
+  cached_network_image: ^3.3.1
+  google_fonts: ^6.2.1
+  image_picker: ^1.0.7
+  file_picker: ^10.0.0
+  pull_to_refresh: ^2.0.0
+  fl_chart: ^0.66.0
+  flutter_local_notifications: ^17.2.1
+  shared_preferences: ^2.2.2
+  url_launcher: ^6.2.4
+  shimmer: ^3.0.0
+  flutter_rating_bar: ^4.0.1
+  signature: ^5.4.1
+  path_provider: ^2.1.4
+  open_filex: ^4.5.0
+  permission_handler: ^11.3.1
+  firebase_core: ^3.6.0
+  firebase_messaging: ^15.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+flutter:
+  assets:
+    - lib/assets/images/african-american-woman-with-pursed-lips-givin/
+    - lib/assets/images/book_stack_largeur/
+    - lib/assets/images/books_face_alon_w_key/
+    - lib/assets/images/books_face_alone/
+    - lib/assets/images/books_stack_longeur/
+    - lib/assets/images/boy_under_pc/
+    - lib/assets/images/bulletin_notes/
+    - lib/assets/images/bus_school/
+    - lib/assets/images/crayons/
+    - lib/assets/images/diplome_illustrator/
+    - lib/assets/images/event_school/
+    - lib/assets/images/familly_black/
+    - lib/assets/images/iss_satelite/
+    - lib/assets/images/kid_with_costume/
+    - lib/assets/images/kids_with_bac_going_to_school/
+    - lib/assets/images/lead_board/
+    - lib/assets/images/login_illustrator/
+    - lib/assets/images/manage_finance/
+    - lib/assets/images/messagerie/
+    - lib/assets/images/notification/
+    - lib/assets/images/parent_family/
+    - lib/assets/images/parent_illustr/
+    - lib/assets/images/photo-dissatisfied-young-black-man-holds-pile/
+    - lib/assets/images/rocket/
+    - lib/assets/images/setting/
+    - lib/assets/images/start_alone/
+    - lib/assets/images/tablette_peinture/
+    - lib/assets/images/teacher-students-wearing-face-mask-class/
+    - lib/assets/images/teacher/
+    - lib/assets/images/teacher_illustrator/
+    - lib/assets/images/teacher_profil/
+    - lib/assets/images/tiny_people_carrying_key_to_open_padlock/
+    - lib/assets/images/tree_w_board/
+    - lib/assets/images/trophy/
+    - lib/assets/images/young_girl_go_to_school/
+    - lib/assets/images/young_girl_learning_in_class/
+    - lib/assets/images/young_girl_w_book/
+    - lib/assets/images/young_w_big_book/
+
+    # ══════════════════════════════════════════════════════════════
+    #  ILLUSTRATIONS PNG (dessins vectoriels / cartoon)
+    # ══════════════════════════════════════════════════════════════
+    - assets/images/book_stack_largeur/
+    - assets/images/books_face_alon_w_key/
+    - assets/images/books_face_alone/
+    - assets/images/books_stack_longeur/
+    - assets/images/boy_under_pc/
+    - assets/images/bulletin_notes/
+    - assets/images/bus_school/
+    - assets/images/crayons/
+    - assets/images/event_school/
+    - assets/images/iss_satelite/
+    - assets/images/kid_with_costume/
+    - assets/images/kids_with_bac_going_to_school/
+    - assets/images/manage_finance/
+    - assets/images/messagerie/
+    - assets/images/notification/
+    - assets/images/parent_illustr/
+    - assets/images/rocket/
+    - assets/images/setting/
+    - assets/images/start_alone/
+    - assets/images/tablette_peinture/
+    - assets/images/teacher/
+    - assets/images/trophy/
+    - assets/images/young_girl_go_to_school/
+    - assets/images/young_girl_learning_in_class/
+    - assets/images/young_girl_w_book/
+    - assets/images/young_w_big_book/
+
+    # ══════════════════════════════════════════════════════════════
+    #  PHOTOS JPG (personnes, scènes réelles)
+    # ══════════════════════════════════════════════════════════════
+    - assets/images/african-american-woman-with-pursed-lips-givin/
+    - assets/images/diplome_illustrator/
+    - assets/images/familly_black/
+    - assets/images/lead_board/
+    - assets/images/login_illustrator/
+    - assets/images/parent_family/
+    - assets/images/photo-dissatisfied-young-black-man-holds-pile/
+    - assets/images/teacher-students-wearing-face-mask-class/
+    - assets/images/teacher_illustrator/
+    - assets/images/teacher_profil/
+    - assets/images/tiny_people_carrying_key_to_open_padlock/
+    - assets/images/tree_w_board/
+
+  uses-material-design: true

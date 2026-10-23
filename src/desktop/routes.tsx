@@ -1,0 +1,78 @@
+import { lazy } from 'react'
+import { useNavigate, type RouteObject } from 'react-router-dom'
+import { Plus } from 'lucide-react'
+import { abonnementAlwaysOpenRoutes, AbonnementGuardLazy, guardedRoutes, ecoleRoutes } from '@/router'
+import { NAV, NAV_GROUPS, resolveNav } from './nav'
+import { usePrefs } from './prefs'
+import { formatCombo } from './shortcuts'
+
+function NewTabPage() {
+  const nav = useNavigate()
+  const prefs = usePrefs()
+  const go = (p: string) => nav(p, { replace: true })
+  return (
+    <div className="max-w-5xl mx-auto py-8 space-y-8">
+      <div>
+        <div className="label-micro mb-2">Nouvel onglet</div>
+        <h1 className="font-display text-4xl text-ink-900">Où souhaitez-vous aller&nbsp;?</h1>
+        <p className="text-sm text-ink-500 mt-2">
+          Astuce : <kbd className="px-1.5 py-0.5 text-[11px] bg-white border border-ink-200 rounded">Ctrl+K</kbd> ouvre la palette de commandes.
+        </p>
+      </div>
+      {prefs.recent.length > 0 && (
+        <section>
+          <div className="label-micro mb-3">Récents</div>
+          <div className="flex flex-wrap gap-2">
+            {prefs.recent.slice(0, 8).map((p) => {
+              const n = resolveNav(p)
+              return (
+                <button key={p} onClick={() => go(p)} className="tag hover:bg-accent-50">
+                  <n.icon className="h-3 w-3" /> {n.label}
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      )}
+      {NAV_GROUPS.map((g) => (
+        <section key={g}>
+          <div className="label-micro mb-3">{g}</div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {NAV.filter((n) => n.group === g && !n.hidden).map((n) => (
+              <button key={n.id} onClick={() => go(n.path)} className="panel panel-hover p-4 text-left flex items-center gap-3">
+                <span className="h-9 w-9 rounded-md flex items-center justify-center text-ink-900 shrink-0" style={{ background: 'linear-gradient(135deg,#FFE26B,#F5C518)' }}>
+                  <n.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-ink-900 truncate">{n.label}</span>
+                  {n.shortcut && <span className="text-[10px] font-mono text-ink-400">{formatCombo(n.shortcut)}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function TabNotFound() {
+  const nav = useNavigate()
+  return (
+    <div className="py-24 text-center">
+      <div className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-white border border-ink-200 shadow-raise mb-3">
+        <Plus className="h-6 w-6 text-ink-400 rotate-45" />
+      </div>
+      <h2 className="font-display text-2xl text-ink-900">Page introuvable</h2>
+      <button className="btn-accent mt-4" onClick={() => nav('/app', { replace: true })}>Retour au tableau de bord</button>
+    </div>
+  )
+}
+
+export const tabRoutes: RouteObject[] = [
+  { path: '/app/__nouvel-onglet', Component: NewTabPage },
+  ...(abonnementAlwaysOpenRoutes as RouteObject[]),
+  { Component: AbonnementGuardLazy as any, children: guardedRoutes as RouteObject[] },
+  { Component: AbonnementGuardLazy as any, children: [ecoleRoutes as RouteObject] },
+  { path: '*', Component: TabNotFound },
+]

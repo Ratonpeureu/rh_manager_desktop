@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr" class="bg-ink-50">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>RH Manager – Portail Entreprise</title>
+        <meta
+            name="description"
+            content="Gestion RH : pointages, documents, visio, messagerie interne chiffrée."
+        />
+
+        <!-- Polices Google (Inter + JetBrains Mono) -->
+        <link rel="canonical" href="https://rhmanager.site/" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+
+        
+
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/src/assets/favico.png"
+        />
+        <link rel="icon" type="image/png" href="/src/assets/favico.png" />
+        <link rel="apple-touch-icon" href="/src/assets/favico.png" />
+
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-QN8JQ954SP"></script>
+        <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        const GA_MEASUREMENT_ID = 'G-QN8JQ954SP';
+
+        // Liste des préfixes de chemins considérés comme privés
+        const privatePrefixes = ['/app', '/admin','login','forgot_password'];
+
+        // Vérifie si la route est publique (ne commence pas par un préfixe privé)
+        function isPublicRoute(pathname) {
+            return !privatePrefixes.some(prefix => pathname.startsWith(prefix));
+        }
+
+        // Envoie une page vue uniquement si la route est publique
+        function sendPageView() {
+            if (isPublicRoute(window.location.pathname)) {
+            gtag('config', GA_MEASUREMENT_ID, {
+                page_path: window.location.pathname + window.location.search,
+                page_title: document.title
+            });
+            }
+        }
+
+        // Configuration initiale (charge la bibliothèque)
+        gtag('config', GA_MEASUREMENT_ID);
+
+        // Première page vue
+        sendPageView();
+
+        // Interception des navigations React Router (pushState/replaceState)
+        const originalPushState = history.pushState;
+        const originalReplaceState = history.replaceState;
+
+        history.pushState = function() {
+            originalPushState.apply(this, arguments);
+            sendPageView();
+        };
+
+        history.replaceState = function() {
+            originalReplaceState.apply(this, arguments);
+            sendPageView();
+        };
+
+        // Boutons précédent/suivant du navigateur
+        window.addEventListener('popstate', sendPageView);
+</script>
+    </head>
+    <body class="font-sans antialiased">
+        <div id="root"></div>
+        <script type="module" src="/src/index.tsx"></script>
+    </body>
+</html>
