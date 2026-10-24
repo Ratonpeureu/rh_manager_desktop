@@ -10,8 +10,10 @@ type SlidePanelLayoutProps = {
   /** Largeur du panneau (CSS). Doit correspondre au `width` du Content. */
   width?: string
   side?: 'right' | 'left'
-  /** Offset haut : commence sous le header. Défaut = variable CSS --header-h. */
+  /** Offset haut : sous la barre de titre + onglets (desktop) ou 0 (web). */
   top?: number | string
+  /** Offset bas : au-dessus de la barre d'état (desktop) ou 0 (web). */
+  bottom?: number | string
   zIndex?: number
   className?: string
   children: React.ReactNode
@@ -23,7 +25,8 @@ function SlidePanelLayoutRoot({
   width = DEFAULT_WIDTH,
   side = 'right',
   zIndex = 50,
-  top = 'var(--header-h, 0px)', // ← défaut = variable CSS, fallback 0px
+  top = 'var(--header-h, 0px)',
+  bottom = 'var(--panel-bottom, 0px)',
   className = '',
   children,
 }: SlidePanelLayoutProps) {
@@ -43,10 +46,10 @@ function SlidePanelLayoutRoot({
     <aside
       role="complementary"
       aria-hidden={!open}
-      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'right-0' : 'left-0'} ${className}`}
+      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'right-0 border-l' : 'left-0 border-r'} border-ink-200 ${className}`}
       style={{
-        top, // ← commence sous le header (var CSS)
-        bottom: 0, // ← jusqu'en bas du viewport
+        top,
+        bottom,
         width,
         maxWidth: '100vw',
         zIndex,
@@ -59,7 +62,6 @@ function SlidePanelLayoutRoot({
     </aside>
   )
 
-  // Portal vers document.body → ancrage viewport, indépendant de la page hôte.
   if (typeof document === 'undefined') return null
   return createPortal(panel, document.body)
 }
@@ -82,11 +84,7 @@ function SlidePanelContent({
   return (
     <div
       className={`transition-[margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${className}`}
-      style={
-        {
-          [marginKey]: shift ? width : 0,
-        } as React.CSSProperties
-      }
+      style={{ [marginKey]: shift ? width : 0 } as React.CSSProperties}
     >
       {children}
     </div>

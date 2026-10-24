@@ -1,4 +1,4 @@
-import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { Component, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ErrorInfo, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import toast from 'react-hot-toast'
 import {
@@ -343,18 +343,42 @@ export function installGlobalContextMenu(getEnv: () => CtxEnv) {
   return () => document.removeEventListener('contextmenu', handler)
 }
 
+
 /* ═════════ Garde-fou d'erreur par onglet ═════════ */
 export class PaneBoundary extends Component<{ children: ReactNode; onReload: () => void }, { err: Error | null }> {
   state = { err: null as Error | null }
-  static getDerivedStateFromError(err: Error) { return { err } }
+
+  static getDerivedStateFromError(err: unknown) {
+    if (err instanceof Error) return { err }
+    let msg = 'Erreur inconnue'
+    try { msg = typeof err === 'string' ? err : JSON.stringify(err) } catch {}
+    return { err: new Error(msg) }
+  }
+
+  componentDidCatch(err: unknown, info: ErrorInfo) {
+    console.error('[PaneBoundary]', err, info.componentStack)
+  }
+
   render() {
-    if (!this.state.err) return this.props.children
+    const { err } = this.state
+    if (!err) return this.props.children
     return (
-      <div className="py-24 text-center">
+      <div className="py-20 text-center">
         <h2 className="font-display text-2xl text-ink-900">Cette page a rencontré une erreur</h2>
-        <p className="text-sm text-ink-500 mt-2 max-w-md mx-auto">{this.state.err.message}</p>
-        <button className="btn-accent mt-4" onClick={this.props.onReload}>Recharger l'onglet</button>
+        <p className="text-sm text-danger mt-3 max-w-xl mx-auto break-words select-text">{err.message || 'Erreur sans message'}</p>
+        {err.stack && (
+          <details className="mt-3 max-w-2xl mx-auto text-left">
+            <summary className="text-[11px] text-ink-500 cursor-default">Détails techniques</summary>
+            <pre className="mt-2 max-h-56 overflow-auto rounded-md border border-ink-200 bg-white p-3 text-[10.5px] text-ink-600 select-text whitespace-pre-wrap">{err.stack}</pre>
+          </details>
+        )}
+        <button className="btn-accent mt-5" onClick={this.props.onReload}>Recharger l'onglet</button>
       </div>
     )
   }
 }
+
+
+
+
+

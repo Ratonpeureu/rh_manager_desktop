@@ -10,6 +10,7 @@ import { formatCombo } from './shortcuts'
 import { showContextMenu } from './ui'
 import { windowMenu } from './contextProviders'
 import { usePrefs } from './prefs'
+import logoUrl from '@/assets/logo.webp'
 
 export function WindowControls() {
   const [max, setMax] = useState(false)
@@ -33,7 +34,7 @@ export function WindowControls() {
 }
 
 const Logo = () => (
-  <div className="h-5 w-5 rounded-[5px] flex items-center justify-center shrink-0 text-[9px] font-black text-ink-900" style={{ background: 'linear-gradient(135deg,#FFE26B,#F5C518)' }}>RH</div>
+  <img src={logoUrl} alt="RH Manager" draggable={false} className="h-[18px] w-[18px] shrink-0 object-contain" />
 )
 
 export function GuestTitleBar() {

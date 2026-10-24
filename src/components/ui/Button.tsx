@@ -1,6 +1,6 @@
-import * as React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
+import * as React from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Loader2 } from 'lucide-react'
 
 const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 font-semibold tracking-tight transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:shadow-focus whitespace-nowrap select-none rounded-md active:translate-y-px',
@@ -29,34 +29,47 @@ const buttonVariants = cva(
         'icon-sm': 'h-8 w-8 p-0',
       },
     },
-    defaultVariants: {
-      variant: 'primary',
-      size: 'md',
-    },
-  }
-);
+    defaultVariants: { variant: 'primary', size: 'md' },
+  },
+)
+
+/** Classes « crochets » ciblées par desktop.css (densité desktop, sans effet sur le web). */
+const SIZE_HOOK: Record<string, string> = {
+  sm: 'ui-btn-sm',
+  md: 'ui-btn-md',
+  lg: 'ui-btn-lg',
+  icon: 'ui-btn-icon',
+  'icon-sm': 'ui-btn-icon-sm',
+}
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  loading?: boolean;
-  asChild?: boolean;
+  loading?: boolean
+  asChild?: boolean
+  /** Indication de raccourci clavier affichée dans le bouton, ex. "Ctrl+S" */
+  shortcut?: string
 }
 
 function cn(...parts: Array<string | undefined | false | null>) {
-  return parts.filter(Boolean).join(' ');
+  return parts.filter(Boolean).join(' ')
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, asChild, children, disabled, ...props }, ref) => {
-    const classes = cn(buttonVariants({ variant, size }), className);
+  ({ className, variant, size, loading, asChild, shortcut, children, disabled, ...props }, ref) => {
+    const classes = cn(
+      buttonVariants({ variant, size }),
+      'ui-btn',
+      SIZE_HOOK[size ?? 'md'],
+      className,
+    )
 
     if (asChild && React.isValidElement(children)) {
-      const child = children as React.ReactElement<any>;
+      const child = children as React.ReactElement<any>
       return React.cloneElement(child, {
         className: cn(classes, child.props.className),
         ...props,
-      });
+      })
     }
 
     return (
@@ -64,14 +77,20 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={classes}
         disabled={disabled || loading}
+        aria-busy={loading || undefined}
         {...props}
       >
-        {loading && <Loader2 size={14} className="animate-spin" />}
+        {loading && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {children}
+        {shortcut && !loading && (
+          <kbd className="ml-1 rounded border border-black/10 bg-black/5 px-1 py-px font-mono text-[10px] font-medium opacity-70">
+            {shortcut}
+          </kbd>
+        )}
       </button>
-    );
-  }
-);
-Button.displayName = 'Button';
+    )
+  },
+)
+Button.displayName = 'Button'
 
-export { buttonVariants };
+export { buttonVariants }

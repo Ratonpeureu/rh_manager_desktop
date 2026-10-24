@@ -1,5 +1,14 @@
-:root { --titlebar: 38px; --tabbar: 36px; --statusbar: 24px; }
+:root {
+  --titlebar: 38px;
+  --tabbar: 36px;
+  --statusbar: 24px;
+  /* Utilisés par les panneaux/dialogues rendus dans <body> (portails) pour ne pas recouvrir les barres */
+  --header-h: calc(var(--titlebar) + var(--tabbar));
+  --panel-bottom: var(--statusbar);
+}
 
+/* Échelle globale : toutes les tailles rem (Tailwind) passent à ~94 % → densité « logiciel ». Ctrl+molette pour zoomer. */
+html { font-size: 15px; }
 html, body, #root { height: 100%; overflow: hidden; }
 body.desktop { overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
 
@@ -13,6 +22,68 @@ img { -webkit-user-drag: none; }
 .no-scrollbar { scrollbar-width: none; }
 .dk-scroll::-webkit-scrollbar { width: 8px; }
 
+/* ───────── Comportement « application » (et non « site web ») ───────── */
+.dk-root button,
+.dk-root [role="button"],
+.dk-root label.cursor-pointer,
+.dk-root summary { cursor: default; }
+.dk-root button,
+.dk-root [role="button"],
+.dk-root th,
+.dk-root .label-micro,
+.dk-root .btn, .dk-root .tag { user-select: none; -webkit-user-select: none; }
+.dk-root input, .dk-root textarea, .dk-root select,
+.dk-root td, .dk-root p, .dk-root pre, .dk-root code { user-select: text; -webkit-user-select: text; }
+.dk-root a:focus-visible,
+.dk-root [tabindex]:focus-visible { outline: 2px solid #F5C518; outline-offset: 1px; border-radius: 4px; }
+
+/* Barres de défilement fines, façon OS */
+.dk-root *::-webkit-scrollbar { width: 10px; height: 10px; }
+.dk-root *::-webkit-scrollbar-thumb { background: #D9D6C6; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+.dk-root *::-webkit-scrollbar-thumb:hover { background: #BFBBA8; background-clip: padding-box; border: 2px solid transparent; }
+.dk-root *::-webkit-scrollbar-corner { background: transparent; }
+
+/* ───────── Densité des composants ───────── */
+/* Boutons (sauf ceux qui imposent déjà leur hauteur : h-8 w-8 p-0 …) */
+.dk-root .btn:not([class*=" h-"]),
+.dk-root .btn-primary:not([class*=" h-"]),
+.dk-root .btn-accent:not([class*=" h-"]),
+.dk-root .btn-ghost:not([class*=" h-"]),
+.dk-root .btn-outline:not([class*=" h-"]),
+.dk-root .btn-danger:not([class*=" h-"]) { height: 2rem; font-size: .8125rem; }
+
+.dk-root .ui-btn.ui-btn-sm { height: 1.75rem; font-size: .75rem; }
+.dk-root .ui-btn.ui-btn-md { height: 2rem; font-size: .8125rem; padding-inline: .8rem; }
+.dk-root .ui-btn.ui-btn-lg { height: 2.25rem; font-size: .875rem; }
+.dk-root .ui-btn.ui-btn-icon { height: 2rem; width: 2rem; }
+.dk-root .ui-btn.ui-btn-icon-sm { height: 1.75rem; width: 1.75rem; }
+
+/* Champs */
+.dk-root input.input-base,
+.dk-root select.input-base { height: 2rem; font-size: .8125rem; padding-inline: .65rem; }
+.dk-root select.input-base { padding-right: 2rem; }
+.dk-root textarea.input-base { font-size: .8125rem; min-height: 4.5rem; height: auto; }
+.dk-root .label-base { font-size: 11.5px; margin-bottom: .3rem; }
+
+/* Tableaux */
+.dk-root .table-base { font-size: .8125rem; }
+.dk-root .table-base thead th { padding: .45rem .75rem; }
+.dk-root .table-base tbody td { padding: .45rem .75rem; }
+
+/* Cartes : pas de « flottement » au survol (réflexe web) */
+.dk-root .panel-hover:hover { transform: none; }
+.dk-root .ui-card, .dk-root .panel { border-radius: .5rem; }
+
+/* Titres de page plus compacts */
+.dk-main h1 { font-size: 1.75rem; line-height: 1.15; }
+.dk-main .kpi-value, .dk-main .kpi-value-accent { font-size: 2.4rem; }
+.dk-main .section-title { font-size: 1.6rem; }
+.dk-main .section-rule { padding-bottom: .75rem; margin-bottom: 1.25rem; }
+.dk-root .ui-page-title { font-size: 1.6rem; line-height: 1.15; }
+
+/* Dialogues desktop : pas de flou (coûteux sur WebView), ombre nette */
+.dk-root .ui-modal { box-shadow: 0 24px 60px -12px rgba(15,14,10,.35), 0 0 0 1px rgba(15,14,10,.08); }
+
 /* Impression : seul l'onglet actif est imprimé */
 @media print {
   .dk-chrome, .dk-root > :not(.flex-1) { display: none !important; }
@@ -21,16 +92,15 @@ img { -webkit-user-drag: none; }
   [data-tab-pane][data-active="false"] { display: none !important; }
 }
 
-
-
-
-
 [data-tab-pane] { contain: layout style; }
 
 /* Les flous d'arrière-plan sont très coûteux sur GPU/WebView : plus de flou, l'overlay reste sombre */
 .dk-root .backdrop-blur,
 .dk-root .backdrop-blur-sm,
-.dk-root .backdrop-blur-md { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dk-root .backdrop-blur-md,
+body.desktop .backdrop-blur,
+body.desktop .backdrop-blur-sm,
+body.desktop .backdrop-blur-md { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* Animations d'entrée plus courtes = sensation de réactivité */
 .dk-root .animate-slide-up { animation-duration: 160ms; }
@@ -39,10 +109,3 @@ img { -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
   .dk-root * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
-
-
-
-
-
-
-

@@ -5,6 +5,7 @@ import { useUI, uiStore, usePrefs, setPrefs } from './prefs'
 import { useCommands } from './commands'
 import { eventToCombo, formatCombo } from './shortcuts'
 import { applyZoom, callRust, checkForUpdates, win, isTauri } from './platform'
+import logoUrl from '@/assets/logo.webp'
 
 function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
@@ -133,7 +134,7 @@ export function AboutDialog() {
   return (
     <Modal title="À propos" onClose={() => uiStore.set({ about: false })}>
       <div className="text-center py-4">
-        <div className="mx-auto h-16 w-16 rounded-2xl flex items-center justify-center font-black text-2xl text-ink-900 shadow-raise" style={{ background: 'linear-gradient(135deg,#FFE26B,#F5C518)' }}>RH</div>
+        <img src={logoUrl} alt="RH Manager" draggable={false} className="mx-auto h-16 w-16 object-contain" />
         <h3 className="font-display text-2xl mt-3">RH Manager Desktop</h3>
         <p className="text-sm text-ink-500">Version {v || '…'}</p>
         <p className="text-xs text-ink-400 mt-4">Logiciel de gestion RH · pointage · paie · congés · messagerie chiffrée</p>

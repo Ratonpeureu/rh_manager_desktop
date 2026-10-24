@@ -135,7 +135,8 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
     add('help.about', 'À propos de RH Manager', 'Application', () => uiStore.set({ about: true }), { icon: Info })
     add('help.docs', 'Documentation', 'Application', () => tabs.openOrFocus('/app/docs'))
     add('update.check', 'Rechercher une mise à jour…', 'Application', () => checkForUpdates(false), { icon: Download, when: () => isTauri })
-    add('auth.logout', 'Se déconnecter', 'Application', () => { logout(); window.location.replace('/login') }, { icon: LogOut, shortcut: 'Mod+Shift+Q' })
+    add('auth.logout', 'Se déconnecter', 'Application', () => { logout() }, { icon: LogOut, shortcut: 'Mod+Shift+Q' })
+    //add('auth.logout', 'Se déconnecter', 'Application', () => { logout(); window.location.replace('/login') }, { icon: LogOut, shortcut: 'Mod+Shift+Q' })
     return L
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabs, logout, openWindow, toggleFavorite])

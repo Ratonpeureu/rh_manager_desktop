@@ -25,10 +25,7 @@ build/
 *.db-wal
 *.db-journal
 *.ini
-src/module_ecole/
 src/new_module_ecole/
-src/pointage_prodac/
-src/rh_manager_desktop/
 src/cmdtools/
 src/app_gomor
 node_modules/
