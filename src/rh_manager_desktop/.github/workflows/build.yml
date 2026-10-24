@@ -1,0 +1,50 @@
+name: Build Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      # Build React (adapte selon ton setup)
+      - name: Build frontend
+        run: |
+          npm ci
+          npm run build
+        working-directory: ./frontend
+
+      # Build sidecar
+      - name: Build sidecar
+        run: |
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --onefile --name sidecar `
+            --add-data "..\src\dist;dist" `
+            main.py
+          mkdir ..\src-tauri\bin
+          copy dist\sidecar.exe ..\src-tauri\bin\sidecar-x86_64-pc-windows-msvc.exe
+        working-directory: ./sidecar
+
+      # Build Tauri
+      - name: Build Tauri
+        run: |
+          cargo install tauri-cli --version "^2"
+          cargo tauri build
+        working-directory: ./src-tauri
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rh-manager-installer
+          path: src-tauri/target/release/bundle/msi/*.msi
