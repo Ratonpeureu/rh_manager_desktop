@@ -72,5 +72,5 @@ jobs:
           releaseBody: 'Windows : .exe ou .msi. Linux : .AppImage ou .deb.'
           releaseDraft: false
           prerelease: false
-          uploadUpdaterJson: false
-          args: --config {\"bundle\":{\"createUpdaterArtifacts\":false}}
+          includeUpdaterJson: false
+          args: --config src-tauri/tauri.ci.conf.json
