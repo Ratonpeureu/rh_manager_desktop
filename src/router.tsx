@@ -532,7 +532,7 @@ const ExtensionGuidePage = safeLazy(() =>
     default: m.ExtensionGuidePage ?? m.default,
   })),
 );
-export const router = createBrowserRouter([
+export const createAppRouter = () => createBrowserRouter([
   // Landing page publique, accessible à tous (connecté ou non)
   {
     path: "/",
