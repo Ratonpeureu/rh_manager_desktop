@@ -48,7 +48,7 @@
     "active": true,
     "targets": ["nsis", "msi", "deb", "appimage", "dmg"],
     "createUpdaterArtifacts": false,
-    "publisher": "NOM_EDITEUR",
+    "publisher": "Nagora SARL",
     "shortDescription": "RH Manager Desktop",
     "longDescription": "Logiciel de gestion RH : pointage, paie, congés, messagerie chiffrée.",
     "icon": [
