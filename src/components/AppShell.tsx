@@ -39,7 +39,7 @@ import { CallProvider } from "@/lib/video/CallProvider";
 import CallShell from "@/components/video/CallShell";
 import { TrialBanner } from "@/abonnement/src/components/TrialBanner";
 import { rhEmailsUnreadCount } from "@/lib/api_routes/email_api";
-import ExtensionsNavGroup from "@/components/ExtensionsNavGroup";
+//import ExtensionsNavGroup from "@/components/ExtensionsNavGroup";
 
 import { congesTableauDeBord } from "@/lib/api_routes/conge_api";
 import { discDemandesList } from "@/lib/api_routes/displinaire_api";
@@ -51,7 +51,7 @@ import {
 
 
 type NavItem = { to: string; label: string; icon: any; badge?: string };
-type NavSection = { title: string; items: NavItem[]; condition?: string;render?: "extensions"; };
+type NavSection = { title: string; items: NavItem[]; condition?: string; };
 
 const NAV_SECTIONS: NavSection[] = [
     {
@@ -105,11 +105,13 @@ const NAV_SECTIONS: NavSection[] = [
         { to: "/app/digitalisation", label: 'Digitaliser', icon:LayoutDashboard},
         ]
     },
+    /*
     {
         title: "Marketplace",
         render: "extensions",
         items: [],
     },
+    */
     {
         title: "Compte",
         items: [
@@ -262,12 +264,13 @@ function useNavBadges() {
 
 
 const FLAT_NAV = NAV_SECTIONS.flatMap((s) => s.items);
+/*
 const EXTENSIONS_NAV: NavItem = {
     to: "/app/extensions",
     label: "Extensions",
     icon: Puzzle,
 };
-
+*/
 /* ════════════════════════════════════════════════════════════════════════
    SIDEBAR LINK
    ════════════════════════════════════════════════════════════════════════ */
@@ -456,8 +459,8 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         logout();
         navigate("/login");
     };
-    const onExtensions = location.pathname.startsWith("/app/extensions");
-
+    //const onExtensions = location.pathname.startsWith("/app/extensions");
+    /*
     const currentItem = onExtensions
         ? EXTENSIONS_NAV
         : FLAT_NAV.find((n) => location.pathname === n.to) ||
@@ -471,7 +474,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         : NAV_SECTIONS.find((s) =>
               s.items.some((i) => i.to === currentItem?.to),
           )?.title || "Pilotage";
-
+    */
     const dateLabel = now.toLocaleDateString("fr-FR", {
         weekday: "long",
         day: "numeric",
@@ -594,6 +597,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                                     </span>
                                     <span className="flex-1 h-px bg-ink-200" />
                                 </div>
+                                {/*
                                 <div className="space-y-0.5">
                                     {section.render === "extensions" ? (
                                         <ExtensionsNavGroup />
@@ -607,6 +611,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                                         ))
                                     )}
                                 </div>
+                                */}
                             </div>
                         ))}
                     </nav>

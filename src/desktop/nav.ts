@@ -4,7 +4,7 @@ import {
   Puzzle, BookOpen, Wrench, User, Settings, CreditCard, GraduationCap, Percent, Layers,
   SlidersHorizontal, FileText, PiggyBank, Plus, Pencil, type LucideIcon,
 } from 'lucide-react'
-import { getExtension } from '../front_extension_last_v/src/data/extensions'
+//import { getExtension } from '../front_extension_last_v/src/data/extensions'
 export interface NavItem {
   id: string
   label: string
@@ -79,8 +79,8 @@ export function resolveNav(path: string): NavItem {
   if (/^\/app\/employes\/[^/]+\/modifier$/.test(p)) return { ...FALLBACK, id: 'editemp', label: "Modifier l'employé", icon: Pencil }
   if (/^\/app\/employes\/[^/]+$/.test(p)) return { ...FALLBACK, id: 'fiche', label: 'Fiche employé', icon: User }
   if (/^\/app\/paie\/bulletins\/[^/]+$/.test(p)) return { ...FALLBACK, id: 'bulletin', label: 'Bulletin de paie', icon: FileText }
-  const extFrame = /^\/app\/extensions\/([^/]+)\/ouvrir$/.exec(p)
-  if (extFrame) return { ...FALLBACK, id: 'extframe', label: getExtension(extFrame[1])?.name ?? extFrame[1], icon: Puzzle }
+  //const extFrame = /^\/app\/extensions\/([^/]+)\/ouvrir$/.exec(p)
+  //if (extFrame) return { ...FALLBACK, id: 'extframe', label: getExtension(extFrame[1])?.name ?? extFrame[1], icon: Puzzle }
   let best: NavItem | null = null
   for (const n of NAV) {
     if (n.path === '/app' || n.hidden) continue

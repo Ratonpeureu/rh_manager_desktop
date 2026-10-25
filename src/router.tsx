@@ -271,7 +271,7 @@ const toolsRoutes = [
     Component: safeLazy(() => import("./tools_rh/app/documents-rh/page")),
   },
 ];
-
+/*
 // ── EXTENSIONS : layout + pages ──
 const ExtensionsAppLazy = safeLazy(() =>
   import("./front_extension_last_v/src/ExtensionsApp").then((m) => ({
@@ -308,10 +308,10 @@ const ExtensionsNotFoundLazy = safeLazy(() =>
     default: m.NotFound ?? m.default,
   })),
 );
+*/
 
 
-
-
+/*
 // ExtensionDetail attend une prop `tab` : on passe par `element` + Suspense.
 function ExtensionDetailRoute({
   tab,
@@ -324,13 +324,16 @@ function ExtensionDetailRoute({
     </Suspense>
   );
 }
-
+*/
+/*
 const ExtensionFrameLazy = safeLazy(() =>
   import("./front_extension_last_v/src/pages/ExtensionFrame").then((m) => ({
     default: m.ExtensionFrame ?? m.default,
   })),
 );
 
+*/
+/*
 const extensionsRoutes = {
   path: "/app/extensions",
   Component: ExtensionsAppLazy,
@@ -351,7 +354,7 @@ const extensionsRoutes = {
     { path: "*", Component: ExtensionsNotFoundLazy },
   ],
 };
-
+*/
 export const abonnementAlwaysOpenRoutes = [
   {
     path: "/app/abonnement",
@@ -500,7 +503,7 @@ export const guardedRoutes = [
   },
 
   // ── EXTENSIONS ──
-  extensionsRoutes,
+  // extensionsRoutes,
 
   {
     path: "/app/docs",

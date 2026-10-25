@@ -6,15 +6,15 @@ import { usePrefs, setPrefs, badgeStore } from './prefs'
 import { showContextMenu } from './ui'
 import { useCommands } from './commands'
 import { formatCombo } from './shortcuts'
-import { useInstalledExtensions } from '@/front_extension_last_v/src/hooks/useInstalledExtensions'
-import { BrandMark } from '@/front_extension_last_v/src/components/BrandMark'
+// import { useInstalledExtensions } from '@/front_extension_last_v/src/hooks/useInstalledExtensions'
+// import { BrandMark } from '@/front_extension_last_v/src/components/BrandMark'
 
 export function Sidebar() {
   const prefs = usePrefs()
   const tabs = useTabs()
   const { toggleFavorite, openWindow, run } = useCommands()
   const badges = useSyncExternalStore(badgeStore.subscribe, badgeStore.get)
-  const { items: installedExts } = useInstalledExtensions()
+  //const { items: installedExts } = useInstalledExtensions()
   const [filter, setFilter] = useState('')
   const dragging = useRef(false)
 
@@ -66,7 +66,7 @@ export function Sidebar() {
   }
 
   const q = filter.trim().toLowerCase()
-  const extItems = installedExts.filter((x) => !q || x.name.toLowerCase().includes(q))
+  //const extItems = installedExts.filter((x) => !q || x.name.toLowerCase().includes(q))
   const visible = (n: NavItem) => !n.hidden && (!q || `${n.label} ${n.keywords ?? ''}`.toLowerCase().includes(q))
   const favItems = prefs.favorites.map((p) => NAV.find((n) => n.path === p)).filter(Boolean) as NavItem[]
 
@@ -128,7 +128,7 @@ export function Sidebar() {
           )
         })}
 
-
+        {/*
         {extItems.length > 0 && (
           <div>
             {open
@@ -158,6 +158,9 @@ export function Sidebar() {
             </div>
           </div>
         )}
+        */}
+
+
       </nav>
 
       <div className="p-2 border-t border-ink-200">
