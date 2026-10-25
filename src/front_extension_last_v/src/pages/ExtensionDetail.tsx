@@ -48,6 +48,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
       }
     }
     window.scrollTo({ top: 0 });
+    document.querySelector<HTMLElement>('[data-tab-pane][data-active="true"]')?.scrollTo({ top: 0 });
   }, [slug, tab, hash]);
 
   // Après une installation réussie : on referme le panneau, on met le focus

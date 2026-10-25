@@ -17,7 +17,8 @@ import {
   type ExtensionSyncLogEntry,
   type SyncScopePayload,
   type ConnectExtensionPayload,
-  type TriggerSyncResult
+  type TriggerSyncResult,
+  notifyExtensionsChanged
 } from '../lib/extensions';
 
 
@@ -211,23 +212,21 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
     setInstallError(null);
     try {
       const result = await installExtension(installKey);
-      // Le statut vient du backend, on ne le devine pas. Le catalogue d'abord :
-      // scopes et historique dépendent d'une installation existante côté serveur.
       await reloadMarketplace();
       await reloadScopes();
       await reloadHistory();
+      notifyExtensionsChanged();
       return result;
     } catch (error) {
       console.error(`[extensions] POST /extensions/${installKey}/install a échoué`, error);
-      // 409 : l'installation existe déjà (double clic, onglet concurrent).
-      // L'état local est simplement en retard — on le resynchronise.
       if (errorStatus(error) === 409) {
         await reloadMarketplace();
         await reloadScopes();
         await reloadHistory();
+        notifyExtensionsChanged();
       }
       if (mounted.current) setInstallError(extensionErrorMessage(error));
-      throw error; // l'appelant décide de l'affichage
+      throw error;
     } finally {
       if (mounted.current) setInstalling(false);
     }
@@ -240,6 +239,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
       await reloadMarketplace();
       await reloadScopes();
       await reloadHistory();
+      notifyExtensionsChanged();
     },
     [installKey, reloadMarketplace, reloadScopes, reloadHistory]
   );
@@ -250,7 +250,11 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
     await reloadMarketplace();
     await reloadScopes();
     await reloadHistory();
+    notifyExtensionsChanged();
   }, [installKey, reloadMarketplace, reloadScopes, reloadHistory]);
+
+
+
   const saveScope = useCallback(
     async (payload: SyncScopePayload) => {
       if (!installKey) throw new Error('Extension inconnue du catalogue .');

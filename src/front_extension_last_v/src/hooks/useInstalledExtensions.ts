@@ -5,24 +5,18 @@ import { useAuth } from '@/lib/auth';
 import {
   listMarketplaceExtensions,
   extensionErrorMessage,
+  EXTENSIONS_CHANGED_EVENT,
   type MarketplaceExtension,
 } from '../lib/extensions';
 
-/**
- * Une extension est « installée » dès que le backend ne la dit plus
- * `not_installed` — seule valeur littérale produite par
- * GET /api/extensions/marketplace en l'absence d'ExtensionInstallation.
- */
 function isInstalled(entry: MarketplaceExtension): boolean {
   return entry.installation_status !== 'not_installed';
 }
 
 /**
  * Extensions installées de l'entreprise courante.
- *
- * Exporté SOUS LES DEUX FORMES : les consommateurs existants utilisent
- * l'import nommé (`import { useInstalledExtensions }`), et l'export par défaut
- * est conservé pour ne casser aucun appelant. Ne pas retirer l'un des deux.
+ * Se recharge tout seul quand EXTENSIONS_CHANGED_EVENT est émis (install / connexion / déconnexion).
+ * Exporté SOUS LES DEUX FORMES (nommé + défaut) : ne retirer ni l'un ni l'autre.
  */
 export function useInstalledExtensions() {
   const { isAuthenticated } = useAuth();
@@ -67,6 +61,14 @@ export function useInstalledExtensions() {
 
   useEffect(() => {
     void reload();
+  }, [reload]);
+
+  useEffect(() => {
+    const onChanged = () => {
+      void reload();
+    };
+    window.addEventListener(EXTENSIONS_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(EXTENSIONS_CHANGED_EVENT, onChanged);
   }, [reload]);
 
   return { items, loading, error, reload };

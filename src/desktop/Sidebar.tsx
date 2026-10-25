@@ -1,17 +1,20 @@
 import { useRef, useState, useSyncExternalStore } from 'react'
-import { ChevronDown, ChevronRight, Star, Search, Settings, PanelLeft } from 'lucide-react'
+import { ChevronDown, ChevronRight, Star, Search, Puzzle, Settings, PanelLeft } from 'lucide-react'
 import { NAV, NAV_GROUPS, resolveNav, basePath, type NavItem } from './nav'
 import { useTabs } from './TabsContext'
 import { usePrefs, setPrefs, badgeStore } from './prefs'
 import { showContextMenu } from './ui'
 import { useCommands } from './commands'
 import { formatCombo } from './shortcuts'
+import { useInstalledExtensions } from '@/front_extension_last_v/src/hooks/useInstalledExtensions'
+import { BrandMark } from '@/front_extension_last_v/src/components/BrandMark'
 
 export function Sidebar() {
   const prefs = usePrefs()
   const tabs = useTabs()
   const { toggleFavorite, openWindow, run } = useCommands()
   const badges = useSyncExternalStore(badgeStore.subscribe, badgeStore.get)
+  const { items: installedExts } = useInstalledExtensions()
   const [filter, setFilter] = useState('')
   const dragging = useRef(false)
 
@@ -63,6 +66,7 @@ export function Sidebar() {
   }
 
   const q = filter.trim().toLowerCase()
+  const extItems = installedExts.filter((x) => !q || x.name.toLowerCase().includes(q))
   const visible = (n: NavItem) => !n.hidden && (!q || `${n.label} ${n.keywords ?? ''}`.toLowerCase().includes(q))
   const favItems = prefs.favorites.map((p) => NAV.find((n) => n.path === p)).filter(Boolean) as NavItem[]
 
@@ -123,6 +127,37 @@ export function Sidebar() {
             </div>
           )
         })}
+
+
+        {extItems.length > 0 && (
+          <div>
+            {open
+              ? <div className="px-2 pb-1 label-micro flex items-center gap-1"><Puzzle className="h-3 w-3" /> Extensions installées</div>
+              : <div className="my-1 mx-2 h-px bg-ink-200" />}
+            <div className="space-y-0.5">
+              {extItems.map((x) => {
+                const path = `/app/extensions/${x.key}/ouvrir`
+                const isActive = tabs.active.path.startsWith(`/app/extensions/${x.key}`)
+                return (
+                  <button
+                    key={x.key}
+                    onClick={(e) => (e.ctrlKey || e.metaKey ? tabs.openTab(path, { forceNew: true, background: !e.shiftKey }) : tabs.openOrFocus(path))}
+                    title={open ? undefined : x.name}
+                    className={[
+                      'relative w-full flex items-center gap-2.5 rounded-md text-[12.5px] transition-colors',
+                      open ? 'h-8 px-2.5' : 'h-9 justify-center',
+                      isActive ? 'font-semibold text-ink-900' : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
+                    ].join(' ')}
+                    style={isActive ? { background: 'linear-gradient(180deg,#FFFDF2,#FFF8D6)', boxShadow: 'inset 0 0 0 1px #F5C518' } : undefined}
+                  >
+                    <BrandMark slug={x.key} className="h-4 w-4 shrink-0" />
+                    {open && <span className="flex-1 truncate text-left">{x.name}</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </nav>
 
       <div className="p-2 border-t border-ink-200">

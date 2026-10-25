@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { extensions, loadExtensions, subscribeExtensions } from '../data/extensions';
 import { loadMarketplaceBranding, subscribeMarketplaceBranding } from '../data/marketplace';
 
@@ -11,11 +11,14 @@ type Status = 'loading' | 'ready' | 'error';
 export function useExtensionsData() {
   const [status, setStatus] = useState<Status>(() => extensions.length > 0 ? 'ready' : 'loading');
   const [, forceRender] = useState(0);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const bump = () => forceRender((n) => n + 1);
     const offExtensions = subscribeExtensions(bump);
     const offBranding = subscribeMarketplaceBranding(bump);
+
+    if (extensions.length === 0) setStatus('loading');
 
     let alive = true;
     Promise.allSettled([loadExtensions(), loadMarketplaceBranding()]).
@@ -30,17 +33,11 @@ export function useExtensionsData() {
       offExtensions();
       offBranding();
     };
-  }, []);
+  }, [attempt]);
 
-  return { status, extensions };
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  return { status, extensions, retry };
 }
 
 export default useExtensionsData
-
-
-
-
-
-
-
-

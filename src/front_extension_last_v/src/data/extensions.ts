@@ -201,8 +201,12 @@ async function fetchOne(extensionKey: ExtensionKey): Promise<Extension> {
   api(`/api/extensions/${extensionKey}/content`, { rawJson: true }),
   api(`/api/extensions/${extensionKey}/guide`, { rawJson: true })]
   );
+  if (contentResult.status === 'rejected') {
+    console.error(`[extensions] GET /api/extensions/${extensionKey}/content a échoué`, contentResult.reason);
+    throw contentResult.reason;
+  };
+  const content = contentResult.value;
 
-  const content = contentResult.status === 'fulfilled' ? contentResult.value : null;
   const descriptor: Record<string, any> =
   content && !Array.isArray(content) && typeof content === 'object' ? content : {};
   const guide = normalizeGuide(guideResult.status === 'fulfilled' ? guideResult.value : null);

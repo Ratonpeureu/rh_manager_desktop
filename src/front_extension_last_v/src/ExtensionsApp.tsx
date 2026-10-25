@@ -11,10 +11,11 @@ import { Header } from './components/Header';
  * <Outlet /> — il n'y a plus aucun routeur interne à ce module.
  */
 export function ExtensionsApp() {
-  const { status } = useExtensionsData();
+  const { status, retry } = useExtensionsData();
+  const desktop = typeof document !== 'undefined' && document.body.classList.contains('desktop');
 
   return (
-    <div className="ext-scope -m-4 lg:-m-8">
+    <div className={desktop ? 'ext-scope -m-5 lg:-m-6' : 'ext-scope -m-4 lg:-m-8'}>
       <div className="flex min-h-full w-full flex-col bg-canvas font-sans">
         <Header />
 
@@ -37,7 +38,7 @@ export function ExtensionsApp() {
               </p>
               <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={retry}
               className="mt-6 rounded-xl bg-ash-900 px-4 py-2.5 text-sm font-semibold text-paper transition-opacity duration-150 ease-out hover:opacity-90">
               
                 Réessayer

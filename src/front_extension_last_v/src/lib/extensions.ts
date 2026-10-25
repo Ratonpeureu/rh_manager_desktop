@@ -24,6 +24,10 @@
 
 import { api, ApiError } from '@/lib/api';
 
+/** Émis après install / connexion / déconnexion pour que la nav et le switcher se mettent à jour sans reload. */
+export const EXTENSIONS_CHANGED_EVENT = 'rh:extensions-changed';
+export const notifyExtensionsChanged = () =>
+  window.dispatchEvent(new Event(EXTENSIONS_CHANGED_EVENT));
 // ── Préfixe de montage ───────────────────────────────────────────────
 
 /** Préfixe d'inclusion du routeur extensions dans main.py. */
