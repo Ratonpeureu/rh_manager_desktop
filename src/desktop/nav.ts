@@ -50,7 +50,7 @@ export const NAV: NavItem[] = [
 
   { id: 'dac', label: 'Directions & Services', path: '/app/dac', icon: Building2, group: 'Organisation', keywords: 'dac carte structures' },
   { id: 'gouvernance', label: 'Gouvernance IT', path: '/app/gouvernance', icon: ShieldCheck, group: 'Organisation', keywords: 'licences accès coffre-fort' },
-  { id: 'ecole', label: 'Module École', path: '/app/ecole', icon: GraduationCap, group: 'Organisation', keywords: 'élèves classes' },
+  //{ id: 'ecole', label: 'Module École', path: '/app/ecole', icon: GraduationCap, group: 'Organisation', keywords: 'élèves classes' },
 
   { id: 'emails', label: 'Messagerie', path: '/app/emails', icon: Mail, group: 'Communication', shortcut: 'Alt+7', badge: 'mails', keywords: 'emails sécurisé' },
   { id: 'visio', label: 'Visioconférence', path: '/app/visio', icon: Video, group: 'Communication', shortcut: 'Alt+9', keywords: 'réunion meet appel' },
@@ -58,7 +58,7 @@ export const NAV: NavItem[] = [
   { id: 'digitalisation', label: 'Digitalisation documents', path: '/app/digitalisation', icon: FileStack, group: 'Outils & Données', keywords: 'templates modèles' },
   { id: 'import', label: 'Import de données', path: '/app/import', icon: Upload, group: 'Outils & Données', keywords: 'mysql postgres mongodb excel' },
   { id: 'outils', label: 'Outils RH', path: '/app/outils', icon: Wrench, group: 'Outils & Données', keywords: 'formulaires rapports tableaux' },
-  { id: 'extensions', label: 'Extensions', path: '/app/extensions', icon: Puzzle, group: 'Outils & Données', keywords: 'marketplace' },
+  //{ id: 'extensions', label: 'Extensions', path: '/app/extensions', icon: Puzzle, group: 'Outils & Données', keywords: 'marketplace' },
   { id: 'docs', label: 'Documentation', path: '/app/docs', icon: BookOpen, group: 'Outils & Données', keywords: 'aide' },
 
   { id: 'profil', label: 'Profil entreprise', path: '/app/profil', icon: User, group: 'Administration' },

@@ -2,7 +2,7 @@
 name = "rh-manager-desktop"
 version = "1.0.0"
 description = "RH Manager Desktop"
-edition = "2021"
+edition = "2026"
 
 [lib]
 name = "rh_manager_desktop_lib"

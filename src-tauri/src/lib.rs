@@ -170,7 +170,8 @@ pub fn run() {
             let menu = Menu::with_items(app, &[&open, &pointage, &notifs, &sep, &quit])?;
 
             TrayIconBuilder::with_id("main")
-                .icon(app.default_window_icon().unwrap().clone())
+                .icon(tauri::image::Image::from_path("icons/32x32.png")?) 
+                //.icon(app.default_window_icon().unwrap().clone())
                 .tooltip("RH Manager")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
