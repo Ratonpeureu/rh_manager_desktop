@@ -18,13 +18,17 @@ export type AraBrainOptions = {
   force?: AraForce;
   night?: boolean;
   lines?: string[];
+  /** false = cerveau gelé (fenêtre masquée / inactive) : aucun timer, aucune animation JS */
+  active?: boolean;
+  /** true = mode discret : jamais de vol libre ni de looping (reste sur son perchoir / au sol) */
+  calm?: boolean;
 };
 
 const last = (v: number | number[]) => Array.isArray(v) ? v[v.length - 1] : v;
 
-/** Le "cerveau" de l'ara : sautille, vole, fait des loopings, se perche, danse, parle… */
+/** Le "cerveau" de l'ara : sautille, vole, se perche, danse, parle… */
 export function useAraBrain(opts: AraBrainOptions) {
-  const { minX, maxX, force = null, night = false } = opts;
+  const { minX, maxX, force = null, night = false, active = true, calm = false } = opts;
   const init = useRef(Math.round(minX + (maxX - minX) * 0.4)).current;
 
   const [move, setMove] = useState<AraMove>({ x: init, y: 0, duration: 0 });
@@ -44,6 +48,8 @@ export function useAraBrain(opts: AraBrainOptions) {
   useEffect(() => () => window.clearTimeout(sayTimer.current), []);
 
   useEffect(() => {
+    if (!active) return; // gelé : aucun timer n'est créé
+
     const timers: number[] = [];
     const wait = (ms: number) => new Promise<void>((res) => {timers.push(window.setTimeout(res, ms));});
     const c = () => cfg.current;
@@ -139,6 +145,11 @@ export function useAraBrain(opts: AraBrainOptions) {
       await flyTo(clampX(rnd(c().minX, c().maxX)), 0);
     };
 
+    /** Reprise après gel : si l'oiseau était en l'air (hors perchoir), il se pose d'abord. */
+    const settle = async () => {
+      if (!perched() && pos.current.y > 0) await flyTo(pos.current.x, 0);
+    };
+
     /* ── Petites actions ── */
     const talk = async () => {
       setPose('talk');
@@ -182,7 +193,7 @@ export function useAraBrain(opts: AraBrainOptions) {
 
     const tickle = async () => {
       speak(pick(['Rrraa !', 'Hé !', 'Ça chatouille !', 'Youhou !']), 1500);
-      if (perched()) {
+      if (perched() || c().calm) {
         setPose('happy');
         await wait(1400);
         setPose('idle');
@@ -223,7 +234,7 @@ export function useAraBrain(opts: AraBrainOptions) {
         setPose('happy');
         speak(pick(['Voilà !', 'Tadam !', 'Et hop !']), 2000);
         await wait(2000);
-        if (!perched()) await loopTheLoop();else
+        if (!perched() && !c().calm) await loopTheLoop();else
         setPose('idle');
       }
       if (force === 'error') {
@@ -234,7 +245,7 @@ export function useAraBrain(opts: AraBrainOptions) {
       }
     };
 
-    /* ── La vie de tous les jours ── */
+    /* ── Vie quotidienne : mode libre ── */
     const wpick = (arr: [() => Promise<void>, number][]) => {
       const tot = arr.reduce((s, a) => s + a[1], 0);
       let r = Math.random() * tot;
@@ -268,19 +279,37 @@ export function useAraBrain(opts: AraBrainOptions) {
       }
     };
 
+    /* ── Vie quotidienne : mode discret (aucun vol libre) ── */
+    const calmLife = async () => {
+      if (c().perch) {
+        await perchUp();
+        for (;;) {
+          const r = Math.random();
+          if (r < 0.55) await hangOut(rnd(5000, 9000));else
+          if (r < (c().night ? 0.95 : 0.8)) await sleep(rnd(8000, 14000));else
+          await look();
+        }
+      }
+      for (;;) {
+        await pick([stroll, look, ruffle, talk, stroll])();
+        await wait(rnd(2500, 6000));
+      }
+    };
+
     const run = async () => {
+      await settle();
       if (poke !== handled.current) {
         handled.current = poke;
         await tickle();
       }
       if (force) await forced();
-      await life();
+      await (c().calm ? calmLife() : life());
     };
     run();
 
     return () => {timers.forEach((t) => window.clearTimeout(t));};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [force, night, poke]);
+  }, [force, night, poke, active, calm]);
 
   return { move, pose, face, say, poke: () => setPoke((p) => p + 1) };
 }

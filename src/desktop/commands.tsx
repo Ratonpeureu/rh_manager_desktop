@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 import {
   Plus, X, RotateCcw, ChevronRight, ChevronLeft, Pin, Copy, AppWindow, Minus, Maximize, LogOut, Power, Printer,
   FileSpreadsheet, Star, Scissors, ClipboardPaste, Undo2, Redo2, Search, PanelLeft, EyeOff, ZoomIn, ZoomOut,
-  Bug, Command, Keyboard, Settings, Info, Download, UserPlus, Mail, Video, CalendarPlus, Clock, RefreshCw,
+  Bug, Command, Keyboard, Settings, Info, Download, UserPlus, Mail, Video, CalendarPlus, Clock, RefreshCw,Sparkles,
   ArrowLeft, ArrowRight, Pointer, Layers, type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
@@ -14,6 +14,9 @@ import { splitSpec } from './shortcuts'
 import { win, applyZoom, callRust, copyText, pasteText, checkForUpdates, isTauri } from './platform'
 import { clickWhenAvailable, exportTableCsv, refreshActiveData, findBestTable } from './domActions'
 import { resolveNav } from './nav'
+import {
+  toggleAssistant, toggleAssistantDock, requestClearAssistant, askAssistant, cycleMascot,
+} from './assistantStore'
 
 export interface Command {
   id: string
@@ -128,6 +131,11 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
     add('action.quickPunch', 'Ouvrir le pointage rapide', 'Actions', () => tabs.openOrFocus('/app/pointage'), { icon: Clock, shortcut: 'Mod+Alt+T', keywords: 'badgeage' })
     add('action.newRequest', 'Nouvelle demande RH', 'Actions', () => { tabs.openOrFocus('/app/manage_demande'); clickWhenAvailable(['créer une demande']) }, { icon: Pointer })
     add('action.newSanction', 'Nouvelle sanction', 'Actions', () => { tabs.openOrFocus('/app/displinaire'); clickWhenAvailable(['nouvelle sanction']) })
+    add('assistant.toggle', 'Assistant IA (Rubi)', 'Assistant', () => toggleAssistant(), { icon: Sparkles, shortcut: 'Mod+Shift+A', keywords: 'chat ia rubi aide mascotte' })
+    add('assistant.page', 'Demander à Rubi : résumer la page', 'Assistant', () => askAssistant('Résume le contenu de cette page en points clés.', { send: true, withPage: true }), { icon: Sparkles, keywords: 'résumé page ia' })
+    add('assistant.dock', 'Assistant : ancrer à droite / flottant', 'Assistant', () => toggleAssistantDock(), { icon: PanelLeft })
+    add('assistant.clear', "Assistant : effacer la conversation", 'Assistant', () => requestClearAssistant(), { icon: RotateCcw })
+    add('assistant.mascot', 'Mascotte Rubi : changer de mode', 'Assistant', () => { toast.success(`Mascotte : ${cycleMascot()}`) }, { icon: Sparkles, keywords: 'libre perché masqué' })
 
     // Application
     add('settings.open', 'Préférences du logiciel', 'Application', () => uiStore.set({ settings: true }), { icon: Settings, shortcut: 'Mod+,' })

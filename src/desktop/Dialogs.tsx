@@ -6,7 +6,7 @@ import { useCommands } from './commands'
 import { eventToCombo, formatCombo } from './shortcuts'
 import { applyZoom, callRust, checkForUpdates, win, isTauri } from './platform'
 import logoUrl from '@/assets/logo.webp'
-
+import { assistantPrefs, MASCOT_MODES, type MascotMode } from './assistantStore'
 function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(window as any).__rebinding) onClose() }
@@ -94,6 +94,7 @@ export function ShortcutsDialog() {
 export function SettingsDialog() {
   const ui = useUI()
   const prefs = usePrefs()
+  const ai = assistantPrefs.use()
   if (!ui.settings) return null
   const Row = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
     <div className="flex items-center gap-4 py-3 border-b border-ink-100 last:border-0">
@@ -113,6 +114,14 @@ export function SettingsDialog() {
         <Switch on={prefs.alwaysOnTop} onChange={(v) => { setPrefs({ alwaysOnTop: v }); win.setAlwaysOnTop(v) }} />
       </Row>
       <Row label="Barre de statut"><Switch on={prefs.statusbar} onChange={(v) => setPrefs({ statusbar: v })} /></Row>
+      <Row label="Assistant ancré à droite" hint="Décale la page au lieu de la recouvrir.">
+        <Switch on={ai.dock === 'side'} onChange={(v) => assistantPrefs.set({ dock: v ? 'side' : 'floating' })} />
+      </Row>
+      <Row label="Mascotte Rubi" hint={MASCOT_MODES.find((m) => m.v === ai.mascot)?.hint}>
+        <select className="input-base !w-36 !h-8" value={ai.mascot} onChange={(e) => assistantPrefs.set({ mascot: e.target.value as MascotMode })}>
+          {MASCOT_MODES.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
+        </select>
+      </Row>
       <Row label="Barre latérale développée"><Switch on={prefs.sidebarOpen} onChange={(v) => setPrefs({ sidebarOpen: v })} /></Row>
       <Row label={`Zoom de l'interface : ${Math.round(prefs.zoom * 100)} %`}>
         <input type="range" min={0.67} max={2} step={0.05} value={prefs.zoom} onChange={(e) => { const z = Number(e.target.value); setPrefs({ zoom: z }); applyZoom(z) }} className="w-40 accent-[#F5C518]" />

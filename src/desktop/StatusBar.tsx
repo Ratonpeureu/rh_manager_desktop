@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Wifi, WifiOff, Bell, Mail, Video, CreditCard } from 'lucide-react'
+import { Wifi, WifiOff, Bell, Mail, Video, CreditCard,Sparkles } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { useAbonnement } from '@/lib/AbonnementContext'
 import { useCall } from '@/lib/video/CallProvider'
@@ -7,7 +7,7 @@ import { useTabs } from './TabsContext'
 import { badgeStore, usePrefs, uiStore } from './prefs'
 import { resolveNav } from './nav'
 import { useCommands } from './commands'
-
+import { assistantUI } from './assistantStore'
 export function StatusBar() {
   const { entreprise } = useAuth()
   const abo = useAbonnement()
@@ -16,6 +16,7 @@ export function StatusBar() {
   const prefs = usePrefs()
   const { run } = useCommands()
   const badges = useSyncExternalStore(badgeStore.subscribe, badgeStore.get)
+  const aiUnread = useSyncExternalStore(assistantUI.subscribe, () => assistantUI.get().unread)
   const [online, setOnline] = useState(navigator.onLine)
   const [now, setNow] = useState(new Date())
 
@@ -47,6 +48,7 @@ export function StatusBar() {
       {call.meet && <Item onClick={() => call.setView('expanded')} tone="text-red-300"><Video className="h-3 w-3" /> En appel · {call.participants.length}</Item>}
       {abo.quotaAtteint && <Item onClick={() => tabs.openOrFocus('/app/abonnement')} tone="text-amber-300">Quota employés atteint</Item>}
       {aboLabel && <Item onClick={() => tabs.openOrFocus('/app/abonnement')} tone={abo.isBloque ? 'text-red-300' : ''}><CreditCard className="h-3 w-3" /> {aboLabel}</Item>}
+      <Item onClick={() => run('assistant.toggle')} title="Assistant IA (Rubi)"><Sparkles className="h-3 w-3" /> Rubi{aiUnread > 0 ? ` · ${aiUnread}` : ''}</Item>
       <Item onClick={() => tabs.openOrFocus('/app/emails')} title="Messages non lus"><Mail className="h-3 w-3" /> {badges.mails}</Item>
       <Item onClick={() => tabs.openOrFocus('/app/notifications')} title="Notifications non lues"><Bell className="h-3 w-3" /> {badges.notifs}</Item>
       <Item onClick={() => run('view.zoomReset')} title="Zoom (cliquer pour réinitialiser)">{Math.round(prefs.zoom * 100)} %</Item>

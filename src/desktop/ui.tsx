@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import toast from 'react-hot-toast'
 import {
   Check, ChevronRight, Copy, ExternalLink, Plus, RefreshCw, ArrowLeft, ArrowRight, Printer, Star, Download,
-  Scissors, ClipboardPaste, Undo2, Redo2, Search, Table, FileSpreadsheet, User, IdCard, Pencil, Link2,
+  Scissors, ClipboardPaste, Undo2, Redo2, Search, Table, FileSpreadsheet, User, IdCard, Pencil, Link2,Sparkles,
   AppWindow, Command, Clock, ZoomIn, ZoomOut, MousePointerClick, type LucideIcon,
 } from 'lucide-react'
 import { createStore } from './store'
@@ -13,7 +13,7 @@ import { copyText, pasteText, openExternal, saveBlobNative, isTauri, callRust } 
 import { tableRows, findBestTable, exportTableCsv } from './domActions'
 import { openPalette, type Prefs } from './prefs'
 import { resolveNav } from './nav'
-
+import { askAssistant } from './assistantStore'
 /* ═════════ Types & store ═════════ */
 export type MenuItem =
   | { type?: 'item'; label: string; icon?: LucideIcon; shortcut?: string; onClick?: () => void; disabled?: boolean; danger?: boolean; checked?: boolean; submenu?: MenuItem[] }
@@ -248,6 +248,7 @@ function imageMenu(img: HTMLImageElement): MenuItem[] {
 function selectionMenu(sel: string): MenuItem[] {
   const short = sel.length > 28 ? sel.slice(0, 28) + '…' : sel
   return [
+    { label: 'Demander à Rubi', icon: Sparkles, onClick: () => askAssistant(`À propos de ce texte :\n« ${sel.length > 1500 ? sel.slice(0, 1500) + '…' : sel} »\n\n`) },
     { label: 'Copier', icon: Copy, shortcut: 'Mod+C', onClick: () => copyText(sel) },
     { label: `Rechercher « ${short} » dans l'application`, icon: Search, onClick: () => openPalette(sel) },
     { label: `Rechercher « ${short} » dans le web`, icon: ExternalLink, onClick: () => openExternal('https://www.google.com/search?q=' + encodeURIComponent(sel)) },

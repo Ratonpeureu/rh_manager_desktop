@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Minus, Square, Copy as Restore, X, Search, ChevronDown, User, Settings, CreditCard, LogOut } from 'lucide-react'
+import { Bell, Minus, Square, Copy as Restore, X, Search, ChevronDown, User, Settings, CreditCard, LogOut,Sparkles } from 'lucide-react'
 import { useAuth } from '@/lib/auth'
 import { useCommands } from './commands'
 import { useTabs } from './TabsContext'
@@ -11,6 +11,7 @@ import { showContextMenu } from './ui'
 import { windowMenu } from './contextProviders'
 import { usePrefs } from './prefs'
 import logoUrl from '@/assets/logo.webp'
+import { assistantUI } from './assistantStore'
 
 export function WindowControls() {
   const [max, setMax] = useState(false)
@@ -53,7 +54,7 @@ const MENUS: { label: string; items: (string | '-')[] }[] = [
   { label: 'Aller à', items: ['palette.goto', 'palette.tabs', 'palette.employee', '-', 'nav.dashboard', 'nav.pointage', 'nav.employes', 'nav.conges', 'nav.paie', 'nav.calendrier', 'nav.emails', 'nav.notifications', 'nav.visio', '-', 'nav.back', 'nav.forward'] },
   { label: 'Actions', items: ['action.newEmployee', 'action.compose', 'action.newMeeting', 'action.newEvent', 'action.quickPunch', '-', 'action.newRequest', 'action.newSanction', '-', 'page.favorite', 'page.copyPath'] },
   { label: 'Fenêtre', items: ['tab.next', 'tab.prev', 'tab.pin', 'tab.duplicate', 'tab.closeOthers', 'tab.closeAll', '-', 'window.minimize', 'window.maximize'] },
-  { label: 'Aide', items: ['help.shortcuts', 'palette.open', 'help.docs', '-', 'update.check', 'help.about'] },
+  { label: 'Aide', items: ['assistant.toggle', 'assistant.page', 'assistant.mascot', '-', 'help.shortcuts', 'palette.open', 'help.docs', '-', 'update.check', 'help.about'] },
 ]
 
 function MenuBar() {
@@ -113,6 +114,7 @@ export function TitleBar() {
   const tabs = useTabs()
   const { run, shortcutOf } = useCommands()
   const notifs = useSyncExternalStore(badgeStore.subscribe, () => badgeStore.get().notifs)
+  const aiUnread = useSyncExternalStore(assistantUI.subscribe, () => assistantUI.get().unread)
 
   const prefs = usePrefs()
   const openWindowMenu = (e: React.MouseEvent) => {
@@ -149,6 +151,10 @@ export function TitleBar() {
           <span className="font-mono text-[10.5px] text-ink-400">{formatCombo('Mod+K')}</span>
         </button>
       </div>
+      <button onClick={() => run('assistant.toggle')} className="relative h-7 w-8 mr-0.5 inline-flex items-center justify-center rounded hover:bg-ink-100 text-ink-700" title={`Assistant IA (${formatCombo(shortcutOf('assistant.toggle'))})`}>
+        <Sparkles className="h-4 w-4" />
+        {aiUnread > 0 && <span className="absolute top-0 right-0 min-w-[15px] h-[15px] px-1 rounded-full bg-accent-500 text-ink-900 text-[9px] font-bold flex items-center justify-center">{aiUnread > 9 ? '9+' : aiUnread}</span>}
+      </button>
       <button onClick={() => tabs.openOrFocus('/app/notifications')} className="relative h-7 w-8 mr-1 inline-flex items-center justify-center rounded hover:bg-ink-100 text-ink-700" title="Notifications">
         <Bell className="h-4 w-4" />
         {notifs > 0 && <span className="absolute top-0 right-0 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">{notifs > 99 ? '99+' : notifs}</span>}

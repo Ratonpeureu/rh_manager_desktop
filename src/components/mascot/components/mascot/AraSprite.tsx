@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { Facing, Mood } from '../../types/mascot';
-
+import { subscribePointer } from '../../hooks/pointerHub';
+import { getAppActive } from '../../hooks/useAppActive';
 /* ─────────────────────────────────────────────────────────────────────
    Rubi — ara à front rouge (Ara rubrogenys)
    Style vectoriel plat : aplats nets, ombrage en paliers, sans contour.
@@ -76,26 +77,19 @@ export function AraSprite({ pose, size, face = 'l', shadow = true, track = true,
     if (!track) return;
     const el = rootRef.current;
     if (!el) return;
-    let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        const ex = faceRef.current === 'r' ? r.width * (1 - 44 / 120) : r.width * (44 / 120);
-        const dx = e.clientX - (r.left + ex);
-        const dy = e.clientY - (r.top + r.height * (37 / 130));
-        const d = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, d / 160);
-        const s = faceRef.current === 'r' ? -1 : 1;
-        el.style.setProperty('--px', String(s * (dx / d) * k * 1.8));
-        el.style.setProperty('--py', String(dy / d * k * 1.8));
-      });
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
-    };
+    return subscribePointer((x, y) => {
+      if (!getAppActive()) return;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.bottom < 0 || r.top > window.innerHeight) return;
+      const ex = faceRef.current === 'r' ? r.width * (1 - 44 / 120) : r.width * (44 / 120);
+      const dx = x - (r.left + ex);
+      const dy = y - (r.top + r.height * (37 / 130));
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / 160);
+      const s = faceRef.current === 'r' ? -1 : 1;
+      el.style.setProperty('--px', String(s * (dx / d) * k * 1.8));
+      el.style.setProperty('--py', String((dy / d) * k * 1.8));
+    });
   }, [track]);
 
   const h = Math.round(size * ARA_RATIO);

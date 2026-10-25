@@ -20,7 +20,7 @@ import { ResizeHandles } from './ResizeHandles'
 import { ContextMenuHost, installGlobalContextMenu, type CtxEnv } from './ui'
 import { usePrefs, getPrefs, setPrefs, badgeStore } from './prefs'
 import { eventToCombo } from './shortcuts'
-import { applyZoom, callRust, checkForUpdates, isTauri, notifyNative, win } from './platform'
+import { applyZoom, callRust, checkForUpdates, isTauri, notifyNative, windowLabel, win } from './platform'
 import { resolveNav } from './nav'
 import { appReady, splashStatus } from './splashBridge'
 import './contextProviders' // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
@@ -153,7 +153,13 @@ function ShellInner() {
   return (
     <div className="dk-root h-screen w-screen flex flex-col bg-ink-50 overflow-hidden">
       {!prefs.zen && <TitleBar />}
-      <div className="flex flex-1 min-h-0">
+      <div
+        className="flex flex-1 min-h-0"
+        style={{
+          paddingRight: 'var(--chat-side-offset, 0px)',
+          transition: 'var(--chat-side-transition, padding-right 200ms cubic-bezier(0.23, 1, 0.32, 1))',
+        }}
+      >
         {!prefs.zen && <Sidebar />}
         <div className="flex-1 min-w-0 flex flex-col">
           {!prefs.zen && <TabBar />}
@@ -177,7 +183,7 @@ function ShellInner() {
       <AboutDialog />
       <ContextMenuHost />
       <ResizeHandles />
-      {entreprise && <ChatWidget />}
+      {entreprise && windowLabel === 'main' && <ChatWidget key={entreprise.id} />}
     </div>
   )
 }

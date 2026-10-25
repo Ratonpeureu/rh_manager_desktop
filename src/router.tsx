@@ -136,7 +136,7 @@ const PolitiqueConfidentialiteLazy = safeLazy(() =>
 );
 
 
-
+/*
 // ── Layout ──
 import { EcoleLayout } from "./module_ecole/src/components/layout/EcoleLayout";
 
@@ -209,7 +209,7 @@ export const ecoleRoutes = {
   ],
 };
 
-
+*/
 
 
 
@@ -625,11 +625,13 @@ export const createAppRouter = () => createBrowserRouter([
           { Component: AbonnementGuardLazy, children: guardedRoutes },
         ],
       },
+      /*
       // ── Branche B : École, même garde d'abonnement, shell indépendant ──
       {
         Component: AbonnementGuardLazy,
         children: [ecoleRoutes],
       },
+      */
     ],
   },
 
