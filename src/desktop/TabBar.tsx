@@ -106,7 +106,6 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
 
   useLayoutEffect(() => { if (active && ref.current) ref.current.scrollTop = saved.current }, [active])
 
-  const flush = tab.path.startsWith('/app/ecole')
   return (
     <div
       ref={ref}
@@ -116,7 +115,7 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
       className="absolute inset-0 overflow-y-auto overflow-x-hidden"
       style={{ display: active ? 'block' : 'none' }}
     >
-      <div className={flush ? '' : 'p-5 lg:p-6 pb-10'}>
+      <div className="p-5 lg:p-6 pb-10">
         <PaneBoundary onReload={() => reload(tab.id)}>
           <Suspense fallback={<PaneSpinner />}>
             <TabActiveProvider value={active}>

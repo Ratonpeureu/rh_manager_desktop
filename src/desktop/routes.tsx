@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { useNavigate, type RouteObject } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { abonnementAlwaysOpenRoutes, AbonnementGuardLazy, guardedRoutes, ecoleRoutes } from '@/router'
+import { abonnementAlwaysOpenRoutes, AbonnementGuardLazy, guardedRoutes } from '@/router'
 import { NAV, NAV_GROUPS, resolveNav } from './nav'
 import { usePrefs } from './prefs'
 import { formatCombo } from './shortcuts'
@@ -73,6 +73,5 @@ export const tabRoutes: RouteObject[] = [
   { path: '/app/__nouvel-onglet', Component: NewTabPage },
   ...(abonnementAlwaysOpenRoutes as RouteObject[]),
   { Component: AbonnementGuardLazy as any, children: guardedRoutes as RouteObject[] },
-  { Component: AbonnementGuardLazy as any, children: [ecoleRoutes as RouteObject] },
   { path: '*', Component: TabNotFound },
 ]
