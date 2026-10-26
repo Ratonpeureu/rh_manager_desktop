@@ -169,9 +169,9 @@ pub fn run() {
             let quit = MenuItem::with_id(app, "quit", "Quitter", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &pointage, &notifs, &sep, &quit])?;
 
+            
             TrayIconBuilder::with_id("main")
-                .icon(tauri::image::Image::from_path("icons/32x32.png")?) 
-                //.icon(app.default_window_icon().unwrap().clone())
+                .icon(tauri::include_image!("./icons/32x32.png"))
                 .tooltip("RH Manager")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
