@@ -1,10 +1,31 @@
-import { lazy } from 'react'
 import { useNavigate, type RouteObject } from 'react-router-dom'
 import { Plus } from 'lucide-react'
-import { abonnementAlwaysOpenRoutes, AbonnementGuardLazy, guardedRoutes } from '@/router'
+import {
+  abonnementAlwaysOpenRoutes,
+  AbonnementGuardLazy,
+  buildGuardedRoutes,
+} from '@/routes/app-routes'
 import { NAV, NAV_GROUPS, resolveNav } from './nav'
 import { usePrefs } from './prefs'
 import { formatCombo } from './shortcuts'
+import { preloadIntent } from './preload'
+
+// ── Pages du quotidien : import STATIQUE → aucun Suspense au premier rendu ──
+import DashboardPage from '@/pages/DashboardPage'
+import PointagePage from '@/pages/PointagePage'
+import EmployesPage from '@/pages/EmployesPage'
+import CongesPage from '@/pages/CongesPage'
+import NotificationsPage from '@/pages/NotificationsPage'
+import PaiePage from '@/paie/PaiePage'
+
+const guarded = buildGuardedRoutes({
+  '/app': DashboardPage,
+  '/app/pointage': PointagePage,
+  '/app/employes': EmployesPage,
+  '/app/conges': CongesPage,
+  '/app/notifications': NotificationsPage,
+  '/app/paie': PaiePage,
+})
 
 function NewTabPage() {
   const nav = useNavigate()
@@ -26,7 +47,7 @@ function NewTabPage() {
             {prefs.recent.slice(0, 8).map((p) => {
               const n = resolveNav(p)
               return (
-                <button key={p} onClick={() => go(p)} className="tag hover:bg-accent-50">
+                <button key={p} onClick={() => go(p)} onMouseEnter={() => preloadIntent(p)} className="tag hover:bg-accent-50">
                   <n.icon className="h-3 w-3" /> {n.label}
                 </button>
               )
@@ -39,7 +60,13 @@ function NewTabPage() {
           <div className="label-micro mb-3">{g}</div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {NAV.filter((n) => n.group === g && !n.hidden).map((n) => (
-              <button key={n.id} onClick={() => go(n.path)} className="panel panel-hover p-4 text-left flex items-center gap-3">
+              <button
+                key={n.id}
+                onClick={() => go(n.path)}
+                onMouseEnter={() => preloadIntent(n.path)}
+                onFocus={() => preloadIntent(n.path)}
+                className="panel panel-hover p-4 text-left flex items-center gap-3"
+              >
                 <span className="h-9 w-9 rounded-md flex items-center justify-center text-ink-900 shrink-0" style={{ background: 'linear-gradient(135deg,#FFE26B,#F5C518)' }}>
                   <n.icon className="h-4 w-4" />
                 </span>
@@ -71,7 +98,7 @@ function TabNotFound() {
 
 export const tabRoutes: RouteObject[] = [
   { path: '/app/__nouvel-onglet', Component: NewTabPage },
-  ...(abonnementAlwaysOpenRoutes as RouteObject[]),
-  { Component: AbonnementGuardLazy as any, children: guardedRoutes as RouteObject[] },
+  ...abonnementAlwaysOpenRoutes,
+  { Component: AbonnementGuardLazy as any, children: guarded },
   { path: '*', Component: TabNotFound },
 ]

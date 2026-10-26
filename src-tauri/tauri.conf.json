@@ -42,7 +42,11 @@
         "dragDropEnabled": false
       }
     ],
-    "security": { "csp": null }
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data: https://*.rhmanager.site; connect-src 'self' ipc: http://ipc.localhost https://rhmanager.site https://*.rhmanager.site wss://*.rhmanager.site blob: data:; frame-src 'self' blob: data:; object-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'self'; form-action 'self'",
+      "devCsp": "default-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data: https:; connect-src 'self' ipc: http://ipc.localhost http://localhost:1420 ws://localhost:1420 https://rhmanager.site https://*.rhmanager.site wss://*.rhmanager.site blob: data:; frame-src 'self' blob: data:; object-src 'self' blob: data:; worker-src 'self' blob:",
+      "dangerousDisableAssetCspModification": ["style-src"]
+    }
   },
   "bundle": {
     "active": true,

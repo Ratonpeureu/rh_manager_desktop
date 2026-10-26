@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { Plus, X, Pin, Loader2 } from 'lucide-react'
 import { useTabs, type Tab } from './TabsContext'
@@ -6,7 +6,15 @@ import { resolveNav } from './nav'
 import { tabRoutes } from './routes'
 import { PaneBoundary, showContextMenu } from './ui'
 import { useCommands } from './commands'
-import { TabActiveProvider } from './tabActive'
+import { TabActiveProvider, TabSignalProvider } from './tabActive'
+import { preloadIntent } from './preload'
+
+/** Un onglet inactif depuis plus de 10 min est démonté (chemin + scroll conservés). */
+const HIBERNATE_AFTER_MS = 10 * 60_000
+const SWEEP_EVERY_MS = 60_000
+/** Scroll mémorisé hors React : survit à l'hibernation. Clé = `${tab.id}:${tab.reloadKey}`. */
+const scrollStore = new Map<string, number>()
+
 /* ═════════ Barre d'onglets ═════════ */
 export function TabBar() {
   const tabs = useTabs()
@@ -54,6 +62,7 @@ export function TabBar() {
               onDragStart={() => setDragIdx(i)}
               onDragOver={(e) => { e.preventDefault(); setOverIdx(i) }}
               onDragEnd={() => { if (dragIdx !== null && overIdx !== null) tabs.move(dragIdx, overIdx); setDragIdx(null); setOverIdx(null) }}
+              onMouseEnter={() => preloadIntent(t.path)}
               onMouseDown={(e) => { if (e.button === 1) { e.preventDefault(); tabs.closeTab(t.id) } else if (e.button === 0) tabs.activate(t.id) }}
               onContextMenu={menu(t, i)}
               className={[
@@ -87,7 +96,7 @@ export function TabBar() {
   )
 }
 
-/* ═════════ Zone des onglets : un routeur mémoire par onglet, état conservé ═════════ */
+/* ═════════ Zone des onglets : un routeur mémoire par onglet ═════════ */
 function PaneSpinner() {
   return <div className="h-full min-h-[300px] flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-ink-400" /></div>
 }
@@ -96,7 +105,15 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
   const { updatePath, registerRouter, reload } = useTabs()
   const router = useMemo(() => createMemoryRouter(tabRoutes, { initialEntries: [tab.path] }), []) // eslint-disable-line
   const ref = useRef<HTMLDivElement>(null)
-  const saved = useRef(0)
+  const scrollKey = `${tab.id}:${tab.reloadKey}`
+
+  // Signal d'annulation lié à la durée de vie du pane (compatible StrictMode : recréé à la demande)
+  const ctl = useRef<AbortController | null>(null)
+  const getSignal = useCallback(() => {
+    if (!ctl.current || ctl.current.signal.aborted) ctl.current = new AbortController()
+    return ctl.current.signal
+  }, [])
+  useEffect(() => () => { ctl.current?.abort(); ctl.current = null }, [])
 
   useEffect(() => {
     registerRouter(tab.id, router)
@@ -104,14 +121,16 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
     return () => { unsub(); registerRouter(tab.id, null) }
   }, [router]) // eslint-disable-line
 
-  useLayoutEffect(() => { if (active && ref.current) ref.current.scrollTop = saved.current }, [active])
+  useLayoutEffect(() => {
+    if (active && ref.current) ref.current.scrollTop = scrollStore.get(scrollKey) ?? 0
+  }, [active, scrollKey])
 
   return (
     <div
       ref={ref}
       data-tab-pane={tab.id}
       data-active={active}
-      onScroll={(e) => { if (active && e.target === ref.current) saved.current = ref.current!.scrollTop }}
+      onScroll={(e) => { if (active && e.target === ref.current) scrollStore.set(scrollKey, ref.current!.scrollTop) }}
       className="absolute inset-0 overflow-y-auto overflow-x-hidden"
       style={{ display: active ? 'block' : 'none' }}
     >
@@ -119,7 +138,10 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
         <PaneBoundary onReload={() => reload(tab.id)}>
           <Suspense fallback={<PaneSpinner />}>
             <TabActiveProvider value={active}>
-              <RouterProvider router={router} />
+              <TabSignalProvider value={getSignal}>
+                {/* v7_startTransition : l'ancienne page reste visible jusqu'à ce que la nouvelle soit prête */}
+                <RouterProvider router={router} future={{ v7_startTransition: true }} />
+              </TabSignalProvider>
             </TabActiveProvider>
           </Suspense>
         </PaneBoundary>
@@ -130,11 +152,45 @@ function TabPane({ tab, active }: { tab: Tab; active: boolean }) {
 
 export function TabHost() {
   const { tabs, activeId } = useTabs()
-  const visited = useRef(new Set<string>())
-  visited.current.add(activeId)
+  const mounted = useRef(new Set<string>())              // onglets actuellement montés
+  const inactiveSince = useRef(new Map<string, number>()) // depuis quand un onglet n'est plus actif
+  const activeRef = useRef(activeId)
+  const [, bump] = useState(0)
+
+  activeRef.current = activeId
+  mounted.current.add(activeId) // un onglet hibernant se remonte dès qu'on l'active
+
+  useEffect(() => {
+    const ids = new Set(tabs.map((t) => t.id))
+    for (const id of [...mounted.current]) if (!ids.has(id)) mounted.current.delete(id)
+    for (const id of [...inactiveSince.current.keys()]) if (!ids.has(id)) inactiveSince.current.delete(id)
+    inactiveSince.current.delete(activeId)
+    const now = Date.now()
+    for (const t of tabs) if (t.id !== activeId && !inactiveSince.current.has(t.id)) inactiveSince.current.set(t.id, now)
+  }, [tabs, activeId])
+
+  // Hibernation : on démonte l'arbre React des onglets inactifs depuis > 10 min.
+  // Pour protéger un formulaire en cours de saisie, ajoute data-keep-alive sur son conteneur.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const now = Date.now()
+      let changed = false
+      for (const id of [...mounted.current]) {
+        if (id === activeRef.current) continue
+        const since = inactiveSince.current.get(id)
+        if (since === undefined || now - since < HIBERNATE_AFTER_MS) continue
+        if (document.querySelector(`[data-tab-pane="${id}"] [data-keep-alive]`)) continue
+        mounted.current.delete(id)
+        changed = true
+      }
+      if (changed) bump((n) => n + 1)
+    }, SWEEP_EVERY_MS)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
     <>
-      {tabs.filter((t) => visited.current.has(t.id)).map((t) => (
+      {tabs.filter((t) => mounted.current.has(t.id)).map((t) => (
         <TabPane key={`${t.id}:${t.reloadKey}`} tab={t} active={t.id === activeId} />
       ))}
     </>

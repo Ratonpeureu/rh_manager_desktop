@@ -1,13 +1,37 @@
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { createMemoryRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { Toaster } from 'react-hot-toast'
+
+// Polices auto-hébergées (plus aucune requête Google Fonts)
+import '@fontsource/inter/latin-300.css'
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-500.css'
+import '@fontsource/inter/latin-600.css'
+import '@fontsource/inter/latin-700.css'
+import '@fontsource/inter/latin-800.css'
+import '@fontsource/jetbrains-mono/latin-400.css'
+import '@fontsource/jetbrains-mono/latin-500.css'
+import '@fontsource/jetbrains-mono/latin-600.css'
+import '@fontsource/instrument-serif/latin-400.css'
+import '@fontsource/instrument-serif/latin-400-italic.css'
+
 import '@/index.css'
 import './desktop.css'
 
 import { renderApp } from '@/lib/renderApp'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { AbonnementProvider } from '@/lib/AbonnementContext'
+import { getToken, TOKEN_EXPIRED_EVENT } from '@/lib/api'
+import {
+  APP_VERSION,
+  PERSIST_KEY_PREFIX,
+  QUERY_MAX_AGE,
+  clearAllPersistedQueries,
+  createIdbPersister,
+  queryClient,
+  shouldDehydrateQuery,
+} from '@/lib/queryClient'
 import { installTauriFetch, installNativeLinks } from './platform'
 import { GuestTitleBar } from './TitleBar'
 import { appReady, splashStatus } from './splashBridge'
@@ -24,11 +48,14 @@ let initialGuestPath = '/login'
   const open = url.searchParams.get('open')
   if (open) sessionStorage.setItem('rh_desktop_open', open)
   if (GUEST_PATHS.includes(url.pathname)) initialGuestPath = url.pathname + url.search
-  // L'URL du navigateur n'est plus utilisée pour router : on la normalise
   if (url.pathname !== '/' || url.search) history.replaceState(null, '', '/')
 }
 
-const DesktopShell = lazy(() => import('./DesktopShell'))
+/* ── Import du shell lancé IMMÉDIATEMENT si une session existe (avant tout rendu) ── */
+const loadShell = () => import('./DesktopShell')
+if (getToken()) void loadShell()
+
+const DesktopShell = lazy(loadShell)
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const SignupPage = lazy(() => import('@/pages/SignupPage'))
 const ForgotPage = lazy(() => import('@/pages/ForgetPassword'))
@@ -39,7 +66,12 @@ function Splash() {
 
 /* ── Écrans invités (routeur mémoire isolé) ───────────────────────────── */
 function GuestFrame() {
-  useEffect(() => { appReady() }, []) // écran de connexion affiché : on ferme le launcher
+  useEffect(() => {
+    appReady()
+    // Pendant que l'utilisateur tape son mot de passe, on charge déjà le shell.
+    const t = window.setTimeout(() => void loadShell(), 300)
+    return () => window.clearTimeout(t)
+  }, [])
   return (
     <div className="dk-root h-screen flex flex-col bg-ink-50 overflow-hidden">
       <GuestTitleBar />
@@ -61,7 +93,6 @@ function GuestApp() {
               { path: '/login', element: <LoginPage /> },
               { path: '/signup', element: <SignupPage /> },
               { path: '/forgot_password', element: <ForgotPage /> },
-              // après connexion la page de login navigue vers /app : l'état d'auth bascule déjà sur le shell
               { path: '*', element: <Navigate to="/login" replace /> },
             ],
           },
@@ -70,7 +101,7 @@ function GuestApp() {
       ),
     [],
   )
-  return <RouterProvider router={router} />
+  return <RouterProvider router={router} future={{ v7_startTransition: true }} />
 }
 
 /* ── Racine : AUCUN routeur au-dessus du shell ────────────────────────── */
@@ -84,14 +115,46 @@ function Root() {
   )
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false, retry: 1 } },
-})
+/* ── Cache de données : stale-while-revalidate persistant (IndexedDB), isolé par entreprise ── */
+function QueryShell({ children }: { children: ReactNode }) {
+  const { isAuthenticated, entreprise } = useAuth()
+  const entId = entreprise?.id ?? 'anon'
+  const expiredRef = useRef(false)
+
+  useEffect(() => {
+    const onExpired = () => { expiredRef.current = true }
+    window.addEventListener(TOKEN_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(TOKEN_EXPIRED_EVENT, onExpired)
+  }, [])
+
+  const persistOptions = useMemo(
+    () => ({
+      persister: createIdbPersister(PERSIST_KEY_PREFIX + entId),
+      maxAge: QUERY_MAX_AGE,
+      buster: `${APP_VERSION}:${entId}`, // nouvelle version d'app ou autre entreprise → cache ignoré
+      dehydrateOptions: { shouldDehydrateQuery },
+    }),
+    [entId],
+  )
+
+  useEffect(() => {
+    if (isAuthenticated) { expiredRef.current = false; return }
+    queryClient.clear() // mémoire : toujours vidée
+    // Déconnexion volontaire → on efface aussi le disque. Session expirée → on le garde (ré-ouverture instantanée).
+    if (!expiredRef.current) void clearAllPersistedQueries()
+  }, [isAuthenticated])
+
+  return (
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      {children}
+    </PersistQueryClientProvider>
+  )
+}
 
 renderApp({
   routesElement: (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+    <AuthProvider>
+      <QueryShell>
         <AbonnementProvider>
           <Toaster
             position="bottom-right"
@@ -99,8 +162,8 @@ renderApp({
           />
           <Root />
         </AbonnementProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+      </QueryShell>
+    </AuthProvider>
   ),
   errorHandler: (e) => console.error('[desktop]', e),
   loadingElement: <Splash />,

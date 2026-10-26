@@ -1,6 +1,9 @@
 import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
-
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/inter/latin-600.css'
+import '@fontsource/instrument-serif/latin-400.css'
+import '@fontsource/jetbrains-mono/latin-400.css'
 const bar = document.getElementById('bar') as HTMLElement
 const label = document.getElementById('status') as HTMLElement
 const pct = document.getElementById('pct') as HTMLElement

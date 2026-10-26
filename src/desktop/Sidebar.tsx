@@ -8,6 +8,7 @@ import { useCommands } from './commands'
 import { formatCombo } from './shortcuts'
 // import { useInstalledExtensions } from '@/front_extension_last_v/src/hooks/useInstalledExtensions'
 // import { BrandMark } from '@/front_extension_last_v/src/components/BrandMark'
+import { preloadIntent } from './preload'
 
 export function Sidebar() {
   const prefs = usePrefs()
@@ -45,6 +46,8 @@ export function Sidebar() {
         onClick={(e) => go(n, e)}
         onAuxClick={(e) => e.button === 1 && go(n, e)}
         onContextMenu={menuFor(n)}
+        onMouseEnter={() => preloadIntent(n.path)}
+        onFocus={() => preloadIntent(n.path)}
         title={open ? undefined : `${n.label}${n.shortcut ? ' (' + formatCombo(n.shortcut) + ')' : ''}`}
         className={[
           'relative w-full flex items-center gap-2.5 rounded-md text-[12.5px] transition-colors',

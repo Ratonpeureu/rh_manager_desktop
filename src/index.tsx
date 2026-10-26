@@ -46,7 +46,7 @@ function App() {
       />
 
       <Suspense fallback={<LoadingSpinner fullScreen />}>
-        <RouterProvider router={router} />
+        <RouterProvider router={router} future={{ v7_startTransition: true }} />
       </Suspense>
 
       {/* 🔑 Hors Suspense → jamais remplacé par le fallback des pages lazy */}

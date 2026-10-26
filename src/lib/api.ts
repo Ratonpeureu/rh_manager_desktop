@@ -22,6 +22,14 @@ const AUTH_WHITELIST = [
 ];
 
 let _redirecting = false;
+const ETAG_MAX_ENTRIES = 100;
+const NO_ETAG_RE =
+    /^\/auth\/|\/coffre-fort|\/secure-send|\/bulletins|\/task-result|\/taches\/|\/task\/|\/preuve\//;
+const etagCache = new Map<string, { etag: string; text: string }>();
+
+export function clearHttpCache() {
+    etagCache.clear();
+}
 
 function isAuthWhitelisted(url: string) {
     return AUTH_WHITELIST.some((p) => url.includes(p));
@@ -135,6 +143,7 @@ export function setEntreprise(
 export function logout() {
     setToken(null);
     setEntreprise(null);
+    clearHttpCache();
 }
 
 // ── Types ─────────────────────────────────────────────────────────────
@@ -168,6 +177,9 @@ interface RequestOptions {
   rawResponse?: boolean;
   taskResultPath?: string;
   secretPhrase?: string;
+  signal?: AbortSignal;
+  /** false = ne pas utiliser le cache ETag pour cette requête GET */
+  etag?: boolean;
   headers?: Record<string, string>;
 }
 
@@ -210,12 +222,31 @@ async function rawFetch(
         body = JSON.stringify(opts.body);
     }
 
-    const res = await fetch(buildUrl(path, opts.query), {
-        method: opts.method ?? (body ? "POST" : "GET"),
+    const method = opts.method ?? (body ? "POST" : "GET");
+    const url = buildUrl(path, opts.query);
+
+    const useEtag =
+        method === "GET" &&
+        !opts.rawResponse &&
+        opts.etag !== false &&
+        !NO_ETAG_RE.test(path);
+    const cached = useEtag ? etagCache.get(url) : undefined;
+    if (cached) headers["If-None-Match"] = cached.etag;
+
+    const res = await fetch(url, {
+        method,
         headers,
         body,
         credentials: "include",
+        signal: opts.signal,
     });
+
+    // ── 304 : le serveur confirme que notre copie est à jour ───────
+    if (res.status === 304 && cached) {
+        etagCache.delete(url);
+        etagCache.set(url, cached); // LRU : remet en fin
+        return JSON.parse(cached.text);
+    }
 
     // ── Abonnement expiré / requis ─────────────────────────────────
     if (
@@ -246,17 +277,14 @@ async function rawFetch(
     // ── Gestion intelligente du 403 ────────────────────────────────
     if (res.status === 403 && !_isRetry) {
         let errorMessage = "";
-        let code = "";
         try {
             const data = await res.clone().json();
             errorMessage =
                 typeof data?.detail === "string"
                     ? data.detail
                     : (data?.detail?.message ?? "");
-            code = data?.detail?.code ?? "";
         } catch {}
 
-        // a) Phrase secrète → Guard puis rejeu de la requête
         if (
             errorMessage.includes("secrète") ||
             errorMessage.includes("session expirée")
@@ -266,36 +294,39 @@ async function rawFetch(
             return rawFetch(path, opts, true);
         }
 
-        // b) Tout autre 403 → erreur remontée à l'appelant, sans déconnexion
         throw new ApiError(errorMessage || "Accès refusé", 403, null);
     }
+
     // ── Gestion du 401 (token expiré / invalide) ───────────────────
     if (res.status === 401 && !_isRetry && !isAuthWhitelisted(path)) {
         triggerTokenExpired();
-        // On lève l'erreur quand même pour stopper les composants en attente
         throw new ApiError("Session expirée", 401, null);
     }
+
     if (opts.rawResponse) {
         if (!res.ok) {
             const data = await res.json().catch(() => null);
-
             throw new ApiError(
-            data?.detail || data?.message || `Erreur ${res.status}`,
-            res.status,
-            data,
+                data?.detail || data?.message || `Erreur ${res.status}`,
+                res.status,
+                data,
             );
         }
-
         return res;
-        }
+    }
 
     // Suite normale (traitement JSON / erreur)
     let data: any;
+    let rawText: string | null = null;
     const ct = res.headers.get("content-type") || "";
     if (ct.includes("application/json")) {
-        data = await res.json().catch(() => null);
+        rawText = await res.text().catch(() => null);
+        try {
+            data = rawText ? JSON.parse(rawText) : null;
+        } catch {
+            data = null;
+        }
     } else if (ct.includes("text/html")) {
-        // Le backend a renvoyé du HTML → c'est presque sûrement un fallback SPA
         throw new ApiError(
             `Route introuvable côté serveur (HTML reçu) : ${path}`,
             res.status,
@@ -318,40 +349,76 @@ async function rawFetch(
         );
     }
 
+    // ── Mémorise la réponse si le serveur fournit un ETag ──────────
+    const etag = res.headers.get("etag");
+    if (useEtag && etag && rawText) {
+        etagCache.delete(url);
+        etagCache.set(url, { etag, text: rawText });
+        if (etagCache.size > ETAG_MAX_ENTRIES) {
+            const oldest = etagCache.keys().next().value as string;
+            etagCache.delete(oldest);
+        }
+    }
+
     return data;
 }
 
+
 // ── Polling d'une tâche Celery ───────────────────────────────────────
+
 async function pollTask(
     taskId: string,
     opts: {
         timeoutMs?: number;
         intervalMs?: number;
+        maxIntervalMs?: number;
         taskResultPath?: string;
+        signal?: AbortSignal;
     } = {},
 ): Promise<any> {
     const timeout = opts.timeoutMs ?? 60000;
-    const interval = opts.intervalMs ?? 800;
+    let interval = opts.intervalMs ?? 400;
+    const maxInterval = opts.maxIntervalMs ?? 1500;
     const basePath = opts.taskResultPath ?? "/auth/task-result";
     const start = Date.now();
 
     while (Date.now() - start < timeout) {
-        const data: TaskResponse = await rawFetch(`${basePath}/${taskId}`);
-        const rawState = (data.status || data.state || "")
-            .toString()
-            .toUpperCase();
-        if (rawState === "SUCCESS") return data.result;
-        if (rawState === "FAILURE") {
-            const errMsg =
-                data.error ||
-                (typeof data.result === "string" ? data.result : null) ||
-                "La tâche a échoué";
-            throw new ApiError(errMsg, 500, data);
+        if (opts.signal?.aborted) throw new ApiError("Requête annulée", 499);
+
+        let data: TaskResponse;
+        try {
+            data = await rawFetch(`${basePath}/${taskId}`, {
+                signal: opts.signal,
+                etag: false,
+            });
+        } catch (e) {
+            if (e instanceof ApiError && (e.status === 404 || e.status === 410)) {
+                throw new ApiError("Tâche introuvable ou expirée", e.status);
+            }
+            throw e;
         }
+
+        // Le backend peut renvoyer null tant que la tâche n'est pas enregistrée : on continue d'attendre.
+        if (data && typeof data === "object") {
+            const rawState = (data.status || data.state || "")
+                .toString()
+                .toUpperCase();
+            if (rawState === "SUCCESS") return data.result;
+            if (rawState === "FAILURE") {
+                const errMsg =
+                    data.error ||
+                    (typeof data.result === "string" ? data.result : null) ||
+                    "La tâche a échoué";
+                throw new ApiError(errMsg, 500, data);
+            }
+        }
+
         await new Promise((r) => setTimeout(r, interval));
+        interval = Math.min(interval * 2, maxInterval);
     }
     throw new ApiError("Délai dépassé pour la tâche", 504);
 }
+
 
 export function downloadBase64(
     b64: string,
@@ -382,7 +449,10 @@ export async function api(
     const data = await rawFetch(path, opts);
     if (opts.rawJson) return data;
     if (data && typeof data === "object" && typeof data.task_id === "string") {
-        return pollTask(data.task_id, { taskResultPath: opts.taskResultPath });
+        return pollTask(data.task_id, {
+            taskResultPath: opts.taskResultPath,
+            signal: opts.signal,
+        });
     }
     return data;
 }
@@ -1278,7 +1348,7 @@ export async function documentScan(file: File): Promise<ScanDocumentResult> {
   });
 
   if (data && typeof data.task_id === "string") {
-    return (await pollTaskDoc(data.task_id, {
+    return (await pollTask(data.task_id, {
       taskResultPath: SCAN_TASK_RESULT_PATH,
     })) as ScanDocumentResult;
   }

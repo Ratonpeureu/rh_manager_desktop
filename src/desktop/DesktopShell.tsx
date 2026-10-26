@@ -4,8 +4,14 @@ import { listen } from '@tauri-apps/api/event'
 import { useAuth } from '@/lib/auth'
 import { CallProvider } from '@/lib/video/CallProvider'
 import { ChatWidget } from '@/components/ChatWidget'
-import { notifNonLuesCount, notifGenList } from '@/lib/api_routes/notif_api'
-import { rhEmailsUnreadCount } from '@/lib/api_routes/email_api'
+//import { notifNonLuesCount, notifGenList } from '@/lib/api_routes/notif_api'
+//import { rhEmailsUnreadCount } from '@/lib/api_routes/email_api'
+
+import { useQuery } from '@tanstack/react-query'
+import { notifGenList } from '@/lib/api_routes/notif_api'
+import { fetchBadges } from '@/lib/api_routes/badges_api'
+import { warmChunks } from './preload'
+
 import { TabsProvider, useTabs } from './TabsContext'
 import { CommandsProvider, useCommands } from './commands'
 import { TitleBar } from './TitleBar'
@@ -21,7 +27,9 @@ import { ContextMenuHost, installGlobalContextMenu, type CtxEnv } from './ui'
 import { usePrefs, getPrefs, setPrefs, badgeStore } from './prefs'
 import { eventToCombo } from './shortcuts'
 import { applyZoom, callRust, checkForUpdates, isTauri, notifyNative, windowLabel, win } from './platform'
-import { resolveNav } from './nav'
+//import { resolveNav } from './nav'
+import { NAV, resolveNav } from './nav'
+
 import { appReady, splashStatus } from './splashBridge'
 import './contextProviders' // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
 
@@ -102,8 +110,22 @@ function useDesktopBoot() {
     let un: (() => void) | undefined
     if (isTauri) listen<string>('desktop:navigate', (e) => ref.current.openOrFocus(e.payload)).then((u) => (un = u))
     const t = setTimeout(() => checkForUpdates(true), 8000)
-    // Interface montée : on ferme le launcher après le premier rendu
-    requestAnimationFrame(() => requestAnimationFrame(() => appReady()))
+
+    // Interface montée : on ferme le launcher après le premier rendu…
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      appReady()
+      // …puis on précharge les chunks, UN par créneau d'inactivité :
+      // onglets restaurés → récents → favoris → reste de la navigation.
+      setTimeout(() => {
+        const prefs = getPrefs()
+        warmChunks([
+          ...ref.current.tabs.map((x) => x.path),
+          ...prefs.recent,
+          ...prefs.favorites,
+          ...NAV.filter((n) => !n.hidden).map((n) => n.path),
+        ])
+      }, 1200)
+    }))
     return () => { un?.(); clearTimeout(t) }
   }, [])
 

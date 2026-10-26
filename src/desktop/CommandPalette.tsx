@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, User, CornerDownLeft, type LucideIcon } from 'lucide-react'
-import { getEmployes } from '@/lib/api_routes/emp_api'
+//import { getEmployes } from '@/lib/api_routes/emp_api'
+import { queryClient } from '@/lib/queryClient'
+import { employesQuery } from '@/lib/queries'
+import { preloadIntent } from './preload'
+
 import { useUI, uiStore, usePrefs } from './prefs'
 import { useCommands } from './commands'
 import { useTabs } from './TabsContext'
@@ -9,7 +13,7 @@ import { NAV, resolveNav } from './nav'
 import { formatCombo } from './shortcuts'
 
 interface Entry {
-  key: string; title: string; hint?: string; group: string; icon: LucideIcon; shortcut?: string
+  key: string; title: string; hint?: string; group: string; icon: LucideIcon; shortcut?: string;path?: string
   haystack: string; run: (m: { shift: boolean; alt: boolean }) => void
 }
 
@@ -27,13 +31,9 @@ function score(q: string, text: string) {
   return i === s.length ? sc : 0
 }
 
-let empCache: { at: number; list: any[] } | null = null
 async function loadEmployees() {
-  if (empCache && Date.now() - empCache.at < 5 * 60_000) return empCache.list
-  const r = await getEmployes(true).catch(() => [])
-  const list = Array.isArray(r) ? r : []
-  empCache = { at: Date.now(), list }
-  return list
+  const r = await queryClient.fetchQuery(employesQuery(true)).catch(() => [])
+  return Array.isArray(r) ? r : []
 }
 
 export function CommandPalette() {
@@ -59,7 +59,7 @@ export function CommandPalette() {
 
   const entries = useMemo<Entry[]>(() => {
     const pages: Entry[] = NAV.filter((n) => !n.hidden).map((n) => ({
-      key: 'p:' + n.id, title: n.label, group: 'Pages', icon: n.icon, shortcut: n.shortcut, hint: n.group,
+      key: 'p:' + n.id, h: n.path, title: n.label, group: 'Pages', icon: n.icon, shortcut: n.shortcut, hint: n.group,
       haystack: `${n.label} ${n.keywords ?? ''} ${n.group}`,
       run: (m) => (m.shift ? tabs.openTab(n.path, { forceNew: true }) : tabs.openOrFocus(n.path)),
     }))
@@ -69,7 +69,7 @@ export function CommandPalette() {
     }))
     const tabEntries: Entry[] = tabs.tabs.map((t, i) => {
       const n = resolveNav(t.path)
-      return { key: 't:' + t.id, title: n.label, hint: t.path, group: 'Onglets ouverts', icon: n.icon, shortcut: i < 9 ? `Mod+${i + 1}` : undefined,
+      return { key: 't:' + t.id, title: n.label, path: t.path, hint: t.path, group: 'Onglets ouverts', icon: n.icon, shortcut: i < 9 ? `Mod+${i + 1}` : undefined,
         haystack: `${n.label} ${t.path}`, run: () => tabs.activate(t.id) }
     })
     if (mode === '>') return cmds
@@ -89,7 +89,7 @@ export function CommandPalette() {
     if (!term) {
       const recent: Entry[] = prefs.recent.slice(0, 6).map((p) => {
         const n = resolveNav(p)
-        return { key: 'r:' + p, title: n.label, hint: p, group: 'Récents', icon: n.icon, haystack: n.label, run: () => tabs.openOrFocus(p) }
+        return { key: 'r:' + p, title: n.label,path: p, hint: p, group: 'Récents', icon: n.icon, haystack: n.label, run: () => tabs.openOrFocus(p) }
       })
       const freq = prefs.recentCommands.map((id) => cmds.find((c) => c.key === 'c:' + id)).filter(Boolean).slice(0, 5) as Entry[]
       return [...recent, ...freq.map((e) => ({ ...e, group: 'Commandes récentes' })), ...tabEntries.map((e) => ({ ...e })), ...pages]
@@ -151,7 +151,7 @@ export function CommandPalette() {
                 {header && <div className="px-4 pt-2 pb-1 label-micro">{header}</div>}
                 <button
                   data-idx={i}
-                  onMouseMove={() => setIdx(i)}
+                  onMouseMove={() => { setIdx(i); if (e.path) preloadIntent(e.path) }}
                   onClick={(ev) => choose(e, ev)}
                   className={['w-full flex items-center gap-3 px-4 h-9 text-left', i === idx ? 'bg-accent-50' : ''].join(' ')}
                 >
