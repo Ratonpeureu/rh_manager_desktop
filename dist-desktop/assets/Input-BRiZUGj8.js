@@ -1,1 +1,0 @@
-import{r as p,j as o}from"./vendor-motion-DxY25RNW.js";import{c as e}from"./utils-Dxu8cF9a.js";const m=p.forwardRef(({className:s,type:t,...a},r)=>o.jsx("input",{type:t,ref:r,className:e("input-base",s),...a}));m.displayName="Input";export{m as I};

@@ -11,7 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { notifGenList } from '@/lib/api_routes/notif_api'
 import { fetchBadges } from '@/lib/api_routes/badges_api'
 import { warmChunks } from './preload'
-
+import { useUsageTracker } from './usageTracker'
 import { TabsProvider, useTabs } from './TabsContext'
 import { CommandsProvider, useCommands } from './commands'
 import { TitleBar } from './TitleBar'
@@ -32,6 +32,7 @@ import { NAV, resolveNav } from './nav'
 
 import { appReady, splashStatus } from './splashBridge'
 import './contextProviders' // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
+
 
 /* ── Raccourcis clavier globaux ── */
 function useGlobalKeys() {
@@ -136,36 +137,59 @@ function useDesktopBoot() {
 /* ── Badges + notifications natives ── */
 function useBadges() {
   useEffect(() => {
+    let alive = true
+    let timer: number | undefined
+    let inflight = false
     let prevN: number | null = null
     let prevM: number | null = null
-    let alive = true
-    const idle = () => document.hidden || !document.hasFocus()
+
     const tick = async () => {
-      const [n, m] = await Promise.all([notifNonLuesCount().catch(() => null), rhEmailsUnreadCount().catch(() => null)])
-      if (!alive) return
-      const notifs = n?.non_lues ?? badgeStore.get().notifs
-      const mails = m?.unread ?? badgeStore.get().mails
-      badgeStore.set({ notifs, mails })
-      callRust('set_tray_badge', { unread: notifs + mails })
-      if (getPrefs().nativeNotifs && idle()) {
-        if (prevN !== null && notifs > prevN) {
-          const last = await notifGenList({ non_lu_only: true, limit: 1 }).catch(() => null)
-          const it = last?.notifications?.[0]
-          notifyNative(it?.titre || 'RH Manager', it?.corps || `${notifs - prevN} nouvelle(s) notification(s)`)
+      if (inflight) return
+      inflight = true
+      try {
+        const b = await fetchBadges()
+        if (!alive) return
+        const cur = badgeStore.get()
+        const notifs = b.notifs ?? cur.notifs
+        const mails = b.mails ?? cur.mails
+
+        if (notifs !== cur.notifs || mails !== cur.mails) {
+          badgeStore.set({ notifs, mails })
+          callRust('set_tray_badge', { unread: notifs + mails })
         }
-        if (prevM !== null && mails > prevM) notifyNative('RH Manager', `${mails - prevM} nouveau(x) message(s)`)
-      }
-      prevN = notifs; prevM = mails
+
+        const idle = document.hidden || !document.hasFocus()
+        if (getPrefs().nativeNotifs && idle) {
+          if (prevN !== null && notifs > prevN) {
+            const last = await notifGenList({ non_lu_only: true, limit: 1 }).catch(() => null)
+            const it = last?.notifications?.[0]
+            notifyNative(it?.titre || 'RH Manager', it?.corps || `${notifs - prevN} nouvelle(s) notification(s)`)
+          }
+          if (prevM !== null && mails > prevM) notifyNative('RH Manager', `${mails - prevM} nouveau(x) message(s)`)
+        }
+        prevN = notifs; prevM = mails
+      } catch { /* réseau : on réessaie au prochain cycle */ }
+      finally { inflight = false }
     }
-    tick()
-    const t = setInterval(tick, 60_000)
-    return () => { alive = false; clearInterval(t) }
+
+    const schedule = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(async () => { await tick(); if (alive) schedule() }, document.hidden ? 120_000 : 45_000)
+    }
+    const onVis = () => { if (!document.hidden) { void tick(); schedule() } }
+
+    void tick(); schedule()
+    document.addEventListener('visibilitychange', onVis)
+    return () => { alive = false; window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVis) }
   }, [])
 }
+
 
 function ShellInner() {
   const prefs = usePrefs()
   const { entreprise } = useAuth()
+  const tabs = useTabs()
+  useUsageTracker(entreprise?.id, () => resolveNav(tabs.active.path).id)
   useGlobalKeys()
   useGlobalContextMenu()
   useLinkInterceptors()

@@ -59,6 +59,7 @@ const GUARDED_LOADERS: Record<string, Loader> = {
   '/app/automation': () => import('@/paie/PaiAutomationPage'),
   '/app/profil': () => import('@/pages/ProfilPage'),
   '/app/displinaire': () => import('@/pages/DisplinairePage'),
+  '/app/usage': () => import('@/pages/UsagePage'),
 }
 
 const PAGE_LOADERS: Record<string, Loader> = { ...ALWAYS_OPEN_LOADERS, ...GUARDED_LOADERS }

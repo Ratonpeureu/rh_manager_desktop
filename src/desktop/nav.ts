@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Clock, Users, CalendarCheck, Wallet, Calendar, Mail, Bell, Video, BookUser,
   ShieldCheck, IdCard, Upload, BriefcaseBusiness, Building2, FileStack, Inbox, Gavel, Receipt, Zap,
-  Puzzle, BookOpen, Wrench, User, Settings, CreditCard, GraduationCap, Percent, Layers,
+  Puzzle, BookOpen, Wrench, User, Settings, CreditCard, GraduationCap, Percent, Layers,BarChart3,
   SlidersHorizontal, FileText, PiggyBank, Plus, Pencil, type LucideIcon,
 } from 'lucide-react'
 //import { getExtension } from '../front_extension_last_v/src/data/extensions'
@@ -58,6 +58,7 @@ export const NAV: NavItem[] = [
   { id: 'digitalisation', label: 'Digitalisation documents', path: '/app/digitalisation', icon: FileStack, group: 'Outils & Données', keywords: 'templates modèles' },
   { id: 'import', label: 'Import de données', path: '/app/import', icon: Upload, group: 'Outils & Données', keywords: 'mysql postgres mongodb excel' },
   { id: 'outils', label: 'Outils RH', path: '/app/outils', icon: Wrench, group: 'Outils & Données', keywords: 'formulaires rapports tableaux' },
+  { id: 'usage', label: "Rapport d'utilisation", path: '/app/usage', icon: BarChart3, group: 'Outils & Données', keywords: 'reporting usage temps gagné activité rapport ia' },
   //{ id: 'extensions', label: 'Extensions', path: '/app/extensions', icon: Puzzle, group: 'Outils & Données', keywords: 'marketplace' },
   { id: 'docs', label: 'Documentation', path: '/app/docs', icon: BookOpen, group: 'Outils & Données', keywords: 'aide' },
 

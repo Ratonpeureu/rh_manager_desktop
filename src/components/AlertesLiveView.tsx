@@ -76,7 +76,7 @@ export function AlertesLiveView() {
     try {
       const [evts, mails] = await Promise.all([
         calendarEventsForMonth(now.getFullYear(), now.getMonth() + 1).catch(() => null),
-        rhEmailsList({ folder: 'unread', limit: 10, offset: 0 }).catch(() => null),
+        rhEmailsList('unread', 10, 0).catch(() => null),
       ])
       setEvents(extractEvents(evts))
       setEmails(extractEmails(mails))
