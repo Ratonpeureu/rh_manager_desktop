@@ -172,3 +172,8 @@ export const usageCreerRapport = (debut: string, fin: string): Promise<{ id: str
 
 export const usageSupprimerRapport = (id: string): Promise<{ deleted: boolean }> =>
   api(`${P}/rapports/${encodeURIComponent(id)}`, { method: 'DELETE', rawJson: true })
+
+export const usageSeederBaremes = (): Promise<{ crees: number; total: number }> =>
+  api(`${P}/baremes/seed`, { method: 'POST', rawJson: true })
+
+

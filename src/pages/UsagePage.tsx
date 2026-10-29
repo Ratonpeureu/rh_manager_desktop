@@ -9,7 +9,7 @@ import { BarChart3, Loader2, Printer, Sparkles, Trash2 } from 'lucide-react'
 import { useIsTabActive } from '@/desktop/tabActive'
 import {
   usageBaremes, usageCatalogue, usageCreerRapport, usageJour, usageParametres, usagePeriode,
-  usageRapport, usageRapports, usageSauverBareme, usageSupprimerBareme, usageSupprimerRapport,
+  usageRapport, usageRapports, usageSauverBareme, usageSupprimerBareme, usageSupprimerRapport,usageSeederBaremes,
   type UsageDelta, type UsageGraphique, type UsageRapport, type UsageStats,
 } from '@/lib/api_routes/usage_api'
 
@@ -244,6 +244,17 @@ export default function UsagePage() {
       await qc.invalidateQueries({ queryKey: ['usage'] })
     } catch (e) { toast.error(errMsg(e)) }
   }
+  const [seedEnCours, setSeedEnCours] = useState(false)
+  const seeder = async () => {
+    setSeedEnCours(true)
+    try {
+      const r = await usageSeederBaremes()
+      toast.success(r.crees ? `${r.crees} barème(s) chargé(s)` : 'Tous les barèmes sont déjà présents')
+      await qc.invalidateQueries({ queryKey: ['usage'] })
+    } catch (e) { toast.error(errMsg(e)) }
+    finally { setSeedEnCours(false) }
+  }
+
   const supprimerBareme = async (id: string) => {
     try { await usageSupprimerBareme(id); await qc.invalidateQueries({ queryKey: ['usage'] }) }
     catch (e) { toast.error(errMsg(e)) }
@@ -398,25 +409,34 @@ export default function UsagePage() {
       <Bloc titre="Barèmes de référence (temps sans le logiciel)">
         <div className="panel p-4 space-y-3 print:hidden">
           <p className="text-[12px] text-ink-500">
-            Saisissez des durées que vous avez mesurées (ex. chronométrage de plusieurs occurrences). Aucune valeur n’est fournie par défaut ; la source est obligatoire et reprise dans le rapport.
+            Un clic charge des valeurs standard pour toutes les actions. Vous pouvez ensuite ajuster celles que vous avez mesurées.
           </p>
-          <div className="grid gap-2 md:grid-cols-[2fr_1.2fr_1fr]">
-            <select className="input-base" value={bCode} onChange={(e) => setBCode(e.target.value)}>
-              <option value="">— Action —</option>
-              {actionsParCategorie.map(([cat, list]) => (
-                <optgroup key={cat} label={catalogue.data?.categories[cat] ?? cat}>
-                  {list.map((a) => <option key={a.code_action} value={a.code_action}>{a.libelle}</option>)}
-                </optgroup>
-              ))}
-            </select>
-            <select className="input-base" value={bMode} onChange={(e) => setBMode(e.target.value)}>
-              {Object.entries(catalogue.data?.modes_reference ?? { sans_logiciel: 'Sans logiciel (papier / manuel)', tableur: 'Tableur (Excel)' }).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-            <input className="input-base" placeholder="Minutes par unité" inputMode="decimal" value={bMin} onChange={(e) => setBMin(e.target.value)} />
-          </div>
-          <textarea className="input-base select-text" placeholder="Source (obligatoire) — ex. chronométrage de N occurrences, date, méthode" value={bSource} onChange={(e) => setBSource(e.target.value)} />
-          <input className="input-base" placeholder="Note (facultatif)" value={bNote} onChange={(e) => setBNote(e.target.value)} />
-          <button className="btn-accent" onClick={sauverBareme}>Enregistrer le barème</button>
+          <button className="btn-accent" disabled={seedEnCours} onClick={seeder}>
+            {seedEnCours ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            Charger les barèmes standards
+          </button>
+          <details>
+            <summary className="text-[12px] text-ink-600 cursor-default">Personnaliser un barème</summary>
+            <div className="space-y-3 mt-3">
+              <div className="grid gap-2 md:grid-cols-[2fr_1.2fr_1fr]">
+                <select className="input-base" value={bCode} onChange={(e) => setBCode(e.target.value)}>
+                  <option value="">— Action —</option>
+                  {actionsParCategorie.map(([cat, list]) => (
+                    <optgroup key={cat} label={catalogue.data?.categories[cat] ?? cat}>
+                      {list.map((a) => <option key={a.code_action} value={a.code_action}>{a.libelle}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+                <select className="input-base" value={bMode} onChange={(e) => setBMode(e.target.value)}>
+                  {Object.entries(catalogue.data?.modes_reference ?? { sans_logiciel: 'Sans logiciel (papier / manuel)', tableur: 'Tableur (Excel)' }).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                </select>
+                <input className="input-base" placeholder="Minutes par unité" inputMode="decimal" value={bMin} onChange={(e) => setBMin(e.target.value)} />
+              </div>
+              <textarea className="input-base select-text" placeholder="Source (obligatoire)" value={bSource} onChange={(e) => setBSource(e.target.value)} />
+              <input className="input-base" placeholder="Note (facultatif)" value={bNote} onChange={(e) => setBNote(e.target.value)} />
+              <button className="btn-outline" onClick={sauverBareme}>Enregistrer ce barème</button>
+            </div>
+          </details>
         </div>
         <div className="panel p-0 overflow-hidden">
           <table className="table-base w-full">

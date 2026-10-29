@@ -29,3 +29,4 @@ src/new_module_ecole/
 src/cmdtools/
 src/app_gomor
 node_modules/
+dist-desktop/
