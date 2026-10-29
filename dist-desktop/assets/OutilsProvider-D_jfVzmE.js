@@ -1,1 +1,0 @@
-import{j as r}from"./vendor-motion-DcNCEw6A.js";import{S as t}from"./store-DQKVqm-I.js";import{U as o}from"./main-BevWtMQc.js";import"./email_api-BrYDIMSq.js";import"./vendor-maps-B5RMy84X.js";import"./event-Cre0mDGe.js";function a(){return r.jsx(t,{children:r.jsx(o,{})})}export{a as default};
