@@ -1,59 +1,31 @@
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
-  ArrowLeft, ReceiptText, FileText, FilePlus2, Plus, Trash2, Eye, EyeOff,
-  Pencil, CheckCircle2, Wallet, Ban, RotateCcw, Download, FileSpreadsheet,
-  X, Loader2, RefreshCw, ListChecks, UserPlus,
-  ScanLine, Upload, Image as ImageIcon, Camera, AlertTriangle, Sparkles, CheckCircle,
-  Clock, AlertCircle, CalendarClock,Settings2,
+  ReceiptText, FileText, FilePlus2, Plus, Trash2, Eye, Pencil, CheckCircle2, Wallet, Ban, RotateCcw, Download,
+  X, Loader2, RefreshCw, UserPlus, ScanLine, Upload, Image as ImageIcon, Camera, AlertTriangle, Sparkles, CheckCircle,
+  Clock, AlertCircle, CalendarClock, Settings2, LayoutDashboard, TrendingUp, ShoppingCart, Calculator, Boxes, FileDown,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  useReactTable, getCoreRowModel, flexRender, createColumnHelper,
-} from '@tanstack/react-table';
+import { motion } from 'framer-motion';
+import { useReactTable, getCoreRowModel, flexRender, createColumnHelper } from '@tanstack/react-table';
 import toast from 'react-hot-toast';
 import {
-  facturationTiersList,
-  facturationTiersCreate,
-  facturationFacturesList,
-  facturationFactureGet,
-  facturationFactureCreate,
-  facturationFactureUpdate,
-  facturationFactureDelete,
-  facturationFactureValider,
-  facturationFacturePayer,
-  facturationFactureAnnuler,
-  facturationFactureAvoir,
-  facturationFacturePdf,
-  facturationExportJournalVentes,
-  facturationJournalVentesPreview,
-  facturationScan,
-  facturationScanConfirmer,
-  facturationSecteurs,
-  facturationUploadPhotoTiers,
-  facturationDeletePhotoTiers,
-  Tiers,
-  TiersCreateBody,
-  Facture,
-  FactureBody,
-  LigneBody,
-  PaiementBody,
-  AvoirBody,
-  ConfirmerScanBody,
-  LigneScanBody,
-  StatutFacture,
-  TypeDocumentFacture,
-  ModePaiement,
-  JournalVentesPreview,
-  JournalVentesLigne,
+  facturationTiersList, facturationTiersCreate, facturationFacturesList, facturationFactureGet, facturationFactureCreate,
+  facturationFactureUpdate, facturationFactureDelete, facturationFactureValider, facturationFacturePayer, facturationFactureAnnuler,
+  facturationFactureAvoir, facturationFacturePdf, facturationScan, facturationScanConfirmer, facturationSecteurs,
+  facturationUploadPhotoTiers, facturationDeletePhotoTiers,
+  Tiers, TiersCreateBody, Facture, FactureBody, LigneBody, PaiementBody, AvoirBody, ConfirmerScanBody, LigneScanBody,
+  StatutFacture, TypeDocumentFacture, ModePaiement,
 } from '@/lib/api_routes/facturation_api';
+import { ArticleStock, comptaPlan, PlanCompte, Sens, stockListArticles } from '@/lib/api_routes/compta_api';
 import { Button } from '@/components/ui/Button';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
-import { LayoutDashboard, ReceiptText as ReceiptTextTab } from 'lucide-react';
 import { DashboardSection } from '@/components/Facturation/DashboardSection';
 import { FacturationParametresSection } from '@/components/Facturation/FacturationParametresSection';
-
+import { ComptabiliteSection } from '@/components/Facturation/ComptabiliteSection';
+import { StockSection } from '@/components/Facturation/StockSection';
+import { ExportSection } from '@/components/Facturation/ExportSection';
+import { Segmented } from '@/components/Facturation/ui';
 /* ════════════════════════════════════════════════════════════════════════
    CLASSES CHAMPS
    ════════════════════════════════════════════════════════════════════════ */
@@ -131,12 +103,9 @@ const MODES_PAIEMENT: { value: ModePaiement; label: string }[] = [
   { value: 'mobile_money', label: 'Mobile Money' },
 ];
 
-const emptyLigne = (): LigneBody => ({
-  description: '', quantite: 1, prix_unitaire_ht: 0, taux_tva: 18, compte_comptable: '706000',
-});
-const emptyLigneScan = (): LigneScanBody => ({
-  description: '', quantite: 1, prix_unitaire_ht: 0, taux_tva: 18, compte_comptable: '706000',
-});
+type LigneForm = LigneBody & { article_id?: string | null; lot?: string | null; date_peremption?: string | null };
+const emptyLigne = (): LigneForm => ({ description: '', quantite: 1, prix_unitaire_ht: 0, taux_tva: 18, compte_comptable: '' });
+const emptyLigneScan = (): LigneScanBody => ({ description: '', quantite: 1, prix_unitaire_ht: 0, taux_tva: 18, compte_comptable: '' });
 
 function secteurOption(item: any): { value: string; label: string } {
   if (typeof item === 'string') return { value: item, label: item };
@@ -148,474 +117,219 @@ function secteurOption(item: any): { value: string; label: string } {
 /* ════════════════════════════════════════════════════════════════════════
    PAGE
    ════════════════════════════════════════════════════════════════════════ */
+type Tab = 'dashboard' | 'factures' | 'comptabilite' | 'stock' | 'export' | 'parametres';
+
 export default function FacturationPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [sens, setSens] = useState<Sens>('vente');
   const [tiers, setTiers] = useState<Tiers[]>([]);
   const [factures, setFactures] = useState<Facture[]>([]);
   const [fStatut, setFStatut] = useState<StatutFacture | ''>('');
-  const [fTiers, setFTiers] = useState<string>('');
+  const [fTiers, setFTiers] = useState('');
   const [fType, setFType] = useState<TypeDocumentFacture | ''>('');
-  const [fPeriode, setFPeriode] = useState<string>('');
+  const [fPeriode, setFPeriode] = useState('');
   const [factureModal, setFactureModal] = useState<{ mode: 'create' | 'edit'; facture?: Facture } | null>(null);
   const [viewModal, setViewModal] = useState<Facture | null>(null);
   const [paiementModal, setPaiementModal] = useState<Facture | null>(null);
   const [avoirModal, setAvoirModal] = useState<Facture | null>(null);
-  const [scanModal, setScanModal] = useState<boolean>(false);
-  const periode = currentPeriode();
+  const [scanModal, setScanModal] = useState(false);
+  const [tab, setTab] = useState<Tab>('factures');
   const now = new Date();
-  const [tab, setTab] = useState<'dashboard' | 'factures' | 'parametres'>('factures');
+  const periode = currentPeriode();
+  const achat = sens === 'achat';
 
-  const tiersMap = useMemo(() => {
-    const m = new Map<string, Tiers>();
-    tiers.forEach((t) => m.set(t.id, t));
-    return m;
-  }, [tiers]);
+  const tiersMap = useMemo(() => new Map(tiers.map((t) => [t.id, t])), [tiers]);
+  const tiersSens = useMemo(() => tiers.filter((t) => t.type_tiers === 'mixte' || t.type_tiers === (achat ? 'fournisseur' : 'client')), [tiers, achat]);
 
   const loadFactures = useCallback(async () => {
-    const list = await facturationFacturesList({
-      statut: fStatut || undefined,
-      tiers_id: fTiers || undefined,
-      type_document: fType || undefined,
-      periode: fPeriode || undefined,
-    });
+    const list = await facturationFacturesList({ sens, statut: fStatut || undefined, tiers_id: fTiers || undefined, type_document: fType || undefined, periode: fPeriode || undefined });
     setFactures(Array.isArray(list) ? list : []);
-  }, [fStatut, fTiers, fType, fPeriode]);
+  }, [sens, fStatut, fTiers, fType, fPeriode]);
 
   const refreshAll = useCallback(async () => {
-    const [ts, fs] = await Promise.allSettled([
-      facturationTiersList(),
-      facturationFacturesList({
-        statut: fStatut || undefined,
-        tiers_id: fTiers || undefined,
-        type_document: fType || undefined,
-        periode: fPeriode || undefined,
-      }),
-    ]);
+    const [ts] = await Promise.allSettled([facturationTiersList(), loadFactures()]);
     setTiers(ts.status === 'fulfilled' && Array.isArray(ts.value) ? ts.value : []);
-    setFactures(fs.status === 'fulfilled' && Array.isArray(fs.value) ? fs.value : []);
-  }, [fStatut, fTiers, fType, fPeriode]);
+  }, [loadFactures]);
 
-  useEffect(() => {
-    (async () => {
-      try { await refreshAll(); } finally { setLoading(false); }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => { (async () => { try { await refreshAll(); } finally { setLoading(false); } })(); /* eslint-disable-next-line */ }, []);
+  useEffect(() => { if (!loading) loadFactures().catch(() => setFactures([])); /* eslint-disable-next-line */ }, [sens, fStatut, fTiers, fType, fPeriode]);
+  useEffect(() => { setFTiers(''); setFType(''); }, [sens]);
 
-  useEffect(() => {
-    if (loading) return;
-    loadFactures().catch(() => setFactures([]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fStatut, fTiers, fType, fPeriode]);
+  const handleTiersCreated = (t: Tiers) => setTiers((prev) => (prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [...prev, t]));
+  const handleRefresh = async () => { setRefreshing(true); try { await refreshAll(); } finally { setRefreshing(false); } };
 
-  const handleTiersCreated = (t: Tiers) => {
-    setTiers((prev) => {
-      const exists = prev.some((x) => x.id === t.id);
-      return exists ? prev.map((x) => (x.id === t.id ? t : x)) : [...prev, t];
-    });
-  };
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    try { await refreshAll(); } finally { setRefreshing(false); }
-  };
-
-  /* ── Actions workflow ──────────────────────────────────────────── */
   const handleValider = async (f: Facture) => {
-    if (!confirm('Valider définitivement cette facture ? Elle ne sera plus modifiable.')) return;
-    try {
-      await facturationFactureValider(f.id);
-      toast.success('Facture validée');
-      await loadFactures();
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur validation'); }
+    if (!confirm('Valider définitivement ? La pièce sera numérotée, comptabilisée (et le stock mis à jour) puis ne sera plus modifiable.')) return;
+    try { await facturationFactureValider(f.id); toast.success('Pièce validée et comptabilisée'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur validation'); }
   };
-
-  const handleAnnuler = async (f: Facture) => {
-    if (!confirm('Annuler ce brouillon ?')) return;
-    try {
-      await facturationFactureAnnuler(f.id);
-      toast.success('Brouillon annulé');
-      await loadFactures();
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur annulation'); }
-  };
-
-  const handleDelete = async (f: Facture) => {
-    if (!confirm('Supprimer ce brouillon ?')) return;
-    try {
-      await facturationFactureDelete(f.id);
-      toast.success('Brouillon supprimé');
-      await loadFactures();
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur suppression'); }
-  };
-
-  const handlePdf = async (f: Facture) => {
-    try {
-      const { blob, filename } = await facturationFacturePdf(f.id);
-      blobDownload(blob, filename);
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur génération PDF'); }
-  };
+  const handleAnnuler = async (f: Facture) => { if (!confirm('Annuler ce brouillon ?')) return; try { await facturationFactureAnnuler(f.id); toast.success('Brouillon annulé'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur'); } };
+  const handleDelete = async (f: Facture) => { if (!confirm('Supprimer ce brouillon ?')) return; try { await facturationFactureDelete(f.id); toast.success('Brouillon supprimé'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur'); } };
+  const handlePdf = async (f: Facture) => { try { const { blob, filename } = await facturationFacturePdf(f.id); blobDownload(blob, filename); } catch (e: any) { toast.error(e?.message ?? 'Erreur PDF'); } };
 
   if (loading) return <LoadingBlock label="Chargement de la facturation…" />;
 
   const nbBrouillon = factures.filter((f) => f.statut === 'brouillon').length;
-  const nbValidee = factures.filter((f) => f.statut === 'validee').length;
-  const nbPayee = factures.filter((f) => f.statut === 'payee').length;
+  const nbOuvertes = factures.filter((f) => f.statut === 'validee' || f.statut === 'partiellement_payee').length;
+  const nbSoldees = factures.filter((f) => f.statut === 'payee').length;
+  const nbRetard = factures.filter((f) => f.statut_echeance === 'en_retard').length;
 
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
         <TabBtn active={tab === 'dashboard'} onClick={() => setTab('dashboard')} icon={LayoutDashboard} label="Tableau de bord" />
-        <TabBtn active={tab === 'factures'} onClick={() => setTab('factures')} icon={ReceiptTextTab} label="Factures & journal" />
+        <TabBtn active={tab === 'factures'} onClick={() => setTab('factures')} icon={ReceiptText} label="Pièces" />
+        <TabBtn active={tab === 'comptabilite'} onClick={() => setTab('comptabilite')} icon={Calculator} label="Comptabilité" />
+        <TabBtn active={tab === 'stock'} onClick={() => setTab('stock')} icon={Boxes} label="Stock" />
+        <TabBtn active={tab === 'export'} onClick={() => setTab('export')} icon={FileDown} label="Exports" />
         <TabBtn active={tab === 'parametres'} onClick={() => setTab('parametres')} icon={Settings2} label="Paramètres" />
-
       </div>
 
       {tab === 'dashboard' && <DashboardSection />}
+      {tab === 'comptabilite' && <ComptabiliteSection tiers={tiers} />}
+      {tab === 'stock' && <StockSection />}
+      {tab === 'export' && <ExportSection tiers={tiers} />}
       {tab === 'parametres' && <FacturationParametresSection />}
-
-      
 
       {tab === 'factures' && (
         <>
-          {/* ═══════ HEADER ═══════ */}
-          <header
-            className="relative panel overflow-hidden animate-slide-up"
-            style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
-          >
-            <div
-              className="absolute inset-0 pointer-events-none opacity-50"
-              style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }}
-            />
-            <div
-              className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
-              style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.45) 0%, transparent 70%)' }}
-            />
+          <header className="relative panel overflow-hidden animate-slide-up" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}>
+            <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
+            <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.45) 0%, transparent 70%)' }} />
             <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
             <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
               <div>
-                <div className="label-micro mb-3 flex items-center gap-2">
-                  <ReceiptText className="h-3 w-3 text-accent-600" />
-                  Module Facturation
-                </div>
+                <div className="label-micro mb-3 flex items-center gap-2"><ReceiptText className="h-3 w-3 text-accent-600" />Module Facturation & Comptabilité</div>
                 <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-                  Gestion des{' '}
-                  <em className="not-italic relative inline-block">
-                    <span className="relative z-10 text-gradient-y">factures</span>
-                    <span
-                      className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
-                      style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
-                    />
-                  </em>
+                  Gestion des{' '}<em className="not-italic relative inline-block"><span className="relative z-10 text-gradient-y">{achat ? 'achats' : 'ventes'}</span>
+                    <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} /></em>
                 </h1>
-                <p className="mt-2 max-w-xl text-sm text-ink-600">
-                  Brouillons, validation, paiement, avoirs et journal des ventes.
-                </p>
+                <p className="mt-2 max-w-xl text-sm text-ink-600">{achat ? 'Factures fournisseurs, règlements, avoirs — comptabilisés en partie double et reliés au stock.' : 'Brouillons, validation, encaissements partiels, avoirs — comptabilisés automatiquement.'}</p>
+                <div className="mt-4"><Segmented value={sens} onChange={setSens} options={[{ value: 'vente', label: 'Ventes', icon: TrendingUp }, { value: 'achat', label: 'Achats', icon: ShoppingCart }]} /></div>
               </div>
-              <div className="flex flex-col items-end gap-1 rounded-md border border-ink-200 bg-white px-5 py-3 shadow-raise">
-                <div className="label-micro">{formatDateLong(now)}</div>
-                <div className="font-display text-3xl leading-none text-ink-900">{periode}</div>
-              </div>
+              <div className="flex flex-col items-end gap-1 rounded-md border border-ink-200 bg-white px-5 py-3 shadow-raise"><div className="label-micro">{formatDateLong(now)}</div><div className="font-display text-3xl leading-none text-ink-900">{periode}</div></div>
             </div>
           </header>
 
-          {/* ═══════ COMPTEURS ═══════ */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <CounterCard label="Factures listées" value={factures.length} icon={ReceiptText} tone="neutral" />
+            <CounterCard label="Pièces listées" value={factures.length} icon={ReceiptText} tone="neutral" />
             <CounterCard label="Brouillons" value={nbBrouillon} icon={FileText} tone="draft" />
-            <CounterCard label="Validées" value={nbValidee} icon={CheckCircle2} tone="valid" />
-            <CounterCard label="Payées" value={nbPayee} icon={Wallet} tone="paid" />
+            <CounterCard label={achat ? 'À payer' : 'À encaisser'} value={nbOuvertes} icon={CheckCircle2} tone="valid" />
+            <CounterCard label={nbRetard ? `Soldées · ${nbRetard} en retard` : 'Soldées'} value={nbSoldees} icon={Wallet} tone="paid" />
           </section>
 
-          {/* ═══════ JOURNAL DES VENTES ═══════ */}
-          <JournalVentesPanel defaultPeriode={periode} />
-
-          {/* ═══════ FILTRES + ACTION ═══════ */}
           <section className="panel p-4 animate-slide-up">
             <div className="flex items-end gap-3 flex-wrap">
-              <FieldBox label="Statut">
-                <select value={fStatut} onChange={(e) => setFStatut(e.target.value as StatutFacture | '')} className={selectCls}>
-                  <option value="">Tous</option>
-                  <option value="brouillon">Brouillon</option>
-                  <option value="validee">Validée</option>
-                  <option value="payee">Payée</option>
-                  <option value="annulee">Annulée</option>
-                </select>
-              </FieldBox>
-              <FieldBox label="Tiers">
-                <select value={fTiers} onChange={(e) => setFTiers(e.target.value)} className={selectCls}>
-                  <option value="">Tous</option>
-                  {tiers.map((t) => (
-                    <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>
-                  ))}
-                </select>
-              </FieldBox>
-              <FieldBox label="Type">
-                <select value={fType} onChange={(e) => setFType(e.target.value as TypeDocumentFacture | '')} className={selectCls}>
-                  <option value="">Tous</option>
-                  <option value="FAC">Facture</option>
-                  <option value="AVO">Avoir</option>
-                </select>
-              </FieldBox>
-              <FieldBox label="Période (YYYY-MM)">
-                <input type="month" value={fPeriode} onChange={(e) => setFPeriode(e.target.value)} className={inputCls} />
-              </FieldBox>
+              <FieldBox label="Statut"><select value={fStatut} onChange={(e) => setFStatut(e.target.value as StatutFacture | '')} className={selectCls}>
+                <option value="">Tous</option><option value="brouillon">Brouillon</option><option value="validee">Validée</option><option value="partiellement_payee">Partiellement payée</option><option value="payee">Payée</option><option value="annulee">Annulée</option></select></FieldBox>
+              <FieldBox label={achat ? 'Fournisseur' : 'Client'}><select value={fTiers} onChange={(e) => setFTiers(e.target.value)} className={selectCls}><option value="">Tous</option>{tiersSens.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select></FieldBox>
+              <FieldBox label="Type"><select value={fType} onChange={(e) => setFType(e.target.value as TypeDocumentFacture | '')} className={selectCls}><option value="">Tous</option><option value={achat ? 'FAF' : 'FAC'}>Facture</option><option value={achat ? 'AVF' : 'AVO'}>Avoir</option></select></FieldBox>
+              <FieldBox label="Période"><input type="month" value={fPeriode} onChange={(e) => setFPeriode(e.target.value)} className={inputCls} /></FieldBox>
               <div className="ml-auto flex items-center gap-2">
-                <Button onClick={handleRefresh} disabled={refreshing} className="btn-outline">
-                  <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-                  Rafraîchir
-                </Button>
-                <Button onClick={() => setScanModal(true)} className="btn-outline">
-                  <ScanLine className="h-4 w-4" />
-                  Scanner une facture
-                </Button>
-                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent">
-                  <Plus className="h-4 w-4" strokeWidth={2.6} />
-                  Nouvelle facture
-                </Button>
+                <Button onClick={handleRefresh} disabled={refreshing} className="btn-outline"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />Rafraîchir</Button>
+                <Button onClick={() => setScanModal(true)} className="btn-outline"><ScanLine className="h-4 w-4" />Scanner</Button>
+                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" strokeWidth={2.6} />{achat ? 'Nouvelle facture d\'achat' : 'Nouvelle facture'}</Button>
               </div>
             </div>
           </section>
 
-          {/* ═══════ TABLE FACTURES ═══════ */}
           <section className="animate-slide-up">
             {factures.length === 0 ? (
-              <div className="panel flex flex-col items-center justify-center gap-3 py-16 text-ink-500">
-                <FilePlus2 className="h-10 w-10 text-ink-300" />
-                <p className="text-sm">Aucune facture pour ces critères.</p>
-                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent">
-                  <Plus className="h-4 w-4" /> Créer une facture
-                </Button>
-              </div>
+              <div className="panel flex flex-col items-center justify-center gap-3 py-16 text-ink-500"><FilePlus2 className="h-10 w-10 text-ink-300" /><p className="text-sm">Aucune pièce pour ces critères.</p>
+                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" /> Créer</Button></div>
             ) : (
-              <FacturesTable
-                factures={factures}
-                tiersMap={tiersMap}
-                onView={(f) => setViewModal(f)}
-                onPdf={handlePdf}
-                onEdit={(f) => setFactureModal({ mode: 'edit', facture: f })}
-                onValider={handleValider}
-                onAnnuler={handleAnnuler}
-                onDelete={handleDelete}
-                onPaiement={(f) => setPaiementModal(f)}
-                onAvoir={(f) => setAvoirModal(f)}
-              />
+              <FacturesTable factures={factures} tiersMap={tiersMap} sens={sens} onView={setViewModal} onPdf={handlePdf} onEdit={(f) => setFactureModal({ mode: 'edit', facture: f })}
+                onValider={handleValider} onAnnuler={handleAnnuler} onDelete={handleDelete} onPaiement={setPaiementModal} onAvoir={setAvoirModal} />
             )}
           </section>
 
-          {/* ═══════ MODALES ═══════ */}
-          {factureModal && (
-            <FactureModal
-              mode={factureModal.mode}
-              facture={factureModal.facture}
-              tiers={tiers}
-              onTiersCreated={handleTiersCreated}
-              onClose={() => setFactureModal(null)}
-              onSaved={async () => { setFactureModal(null); await loadFactures(); }}
-            />
-          )}
-          {viewModal && (
-            <FactureViewModal factureId={viewModal.id} onClose={() => setViewModal(null)} onPdf={handlePdf} />
-          )}
-          {paiementModal && (
-            <PaiementModal
-              facture={paiementModal}
-              onClose={() => setPaiementModal(null)}
-              onSaved={async () => { setPaiementModal(null); await loadFactures(); }}
-            />
-          )}
-          {avoirModal && (
-            <AvoirModal
-              facture={avoirModal}
-              onClose={() => setAvoirModal(null)}
-              onSaved={async () => { setAvoirModal(null); await loadFactures(); }}
-            />
-          )}
-          {scanModal && (
-            <ScanModal
-              tiers={tiers}
-              onTiersCreated={handleTiersCreated}
-              onClose={() => setScanModal(false)}
-              onSaved={async () => { setScanModal(false); await refreshAll(); }}
-            />
-          )}
+          {factureModal && <FactureModal mode={factureModal.mode} facture={factureModal.facture} sens={factureModal.facture?.sens ?? sens} tiers={tiersSens} onTiersCreated={handleTiersCreated}
+            onClose={() => setFactureModal(null)} onSaved={async () => { setFactureModal(null); await loadFactures(); }} />}
+          {viewModal && <FactureViewModal factureId={viewModal.id} onClose={() => setViewModal(null)} onPdf={handlePdf} />}
+          {paiementModal && <PaiementModal facture={paiementModal} onClose={() => setPaiementModal(null)} onSaved={async () => { setPaiementModal(null); await loadFactures(); }} />}
+          {avoirModal && <AvoirModal facture={avoirModal} onClose={() => setAvoirModal(null)} onSaved={async () => { setAvoirModal(null); await loadFactures(); }} />}
+          {scanModal && <ScanModal sens={sens} tiers={tiersSens} onTiersCreated={handleTiersCreated} onClose={() => setScanModal(false)} onSaved={async () => { setScanModal(false); await refreshAll(); }} />}
         </>
       )}
     </div>
   );
 }
 
+
+
+
+
 /* ════════════════════════════════════════════════════════════════════════
    TABLE FACTURES — @tanstack/react-table, vivante, dans le DA
    ════════════════════════════════════════════════════════════════════════ */
-const STATUT_ACCENT: Record<string, string> = {
-  brouillon: '#F5C518', // jaune accent
-  validee: '#2563EB',   // bleu
-  payee: '#059669',     // vert
-  annulee: '#DC2626',   // rouge
+const STATUT_ACCENT: Record<string, string> = { brouillon: '#F5C518', validee: '#2563EB', partiellement_payee: '#7C3AED', payee: '#059669', annulee: '#DC2626' };
+const STATUT_STYLE: Record<string, { cls: string; icon: any; label: string }> = {
+  brouillon: { cls: 'bg-amber-50 text-amber-700 border border-amber-200', icon: FileText, label: 'Brouillon' },
+  validee: { cls: 'bg-blue-50 text-blue-700 border border-blue-200', icon: CheckCircle2, label: 'Validée' },
+  partiellement_payee: { cls: 'bg-violet-50 text-violet-700 border border-violet-200', icon: Wallet, label: 'Part. payée' },
+  payee: { cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: Wallet, label: 'Payée' },
+  annulee: { cls: 'bg-red-50 text-danger border border-red-200', icon: Ban, label: 'Annulée' },
 };
 
-function FacturesTable({
-  factures, tiersMap, onView, onPdf, onEdit, onValider, onAnnuler, onDelete, onPaiement, onAvoir,
-}: {
-  factures: Facture[];
-  tiersMap: Map<string, Tiers>;
-  onView: (f: Facture) => void;
-  onPdf: (f: Facture) => void;
-  onEdit: (f: Facture) => void;
-  onValider: (f: Facture) => void;
-  onAnnuler: (f: Facture) => void;
-  onDelete: (f: Facture) => void;
-  onPaiement: (f: Facture) => void;
-  onAvoir: (f: Facture) => void;
+
+function FacturesTable({ factures, tiersMap, sens, onView, onPdf, onEdit, onValider, onAnnuler, onDelete, onPaiement, onAvoir }: {
+  factures: Facture[]; tiersMap: Map<string, Tiers>; sens: Sens;
+  onView: (f: Facture) => void; onPdf: (f: Facture) => void; onEdit: (f: Facture) => void; onValider: (f: Facture) => void;
+  onAnnuler: (f: Facture) => void; onDelete: (f: Facture) => void; onPaiement: (f: Facture) => void; onAvoir: (f: Facture) => void;
 }) {
   const columnHelper = createColumnHelper<Facture>();
-
+  const isAvoir = (f: Facture) => f.type_document === 'AVO' || f.type_document === 'AVF';
   const columns = useMemo(() => [
-    columnHelper.accessor('numero', {
-      header: 'N°',
-      cell: (info) => (
-        <span className="font-mono font-semibold text-ink-900">{info.getValue() || 'Brouillon'}</span>
-      ),
-    }),
-    columnHelper.accessor('type_document', {
-      header: 'Type',
-      cell: (info) => (
-        <span className={info.getValue() === 'AVO' ? 'tag-danger' : 'tag'}>
-          {info.getValue() === 'AVO' ? 'Avoir' : 'Facture'}
-        </span>
-      ),
-    }),
-    columnHelper.accessor('tiers_id', {
-      header: 'Tiers',
-      cell: (info) => {
-        const t = tiersMap.get(info.getValue());
-        return (
-          <div className="flex items-center gap-2.5">
-            <img
-              src={tiersPhotoSrc(t)}
-              alt=""
-              className="h-8 w-8 rounded-md object-cover border border-ink-200 shrink-0"
-              loading="lazy"
-            />
-            <span className="font-medium text-ink-900">{t?.nom || t?.raison_sociale || info.getValue()}</span>
-          </div>
-        );
-      },
-    }),
-    columnHelper.accessor('date_emission', {
-      header: 'Émission',
-      cell: (info) => <span className="num text-ink-700">{info.getValue() || '—'}</span>,
-    }),
-    columnHelper.display({
-      id: 'echeance',
-      header: 'Échéance',
-      cell: ({ row }) => <EcheanceCell facture={row.original} />,
-    }),
-    columnHelper.accessor('total_ttc', {
-      header: 'Total TTC',
-      cell: ({ row }) => <PrixCell facture={row.original} />,
-    }),
-    columnHelper.accessor('statut', {
-      header: 'Statut',
-      cell: ({ row }) => (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <StatutTag statut={row.original.statut} />
-          {row.original.statut === 'payee' && payeEnRetard(row.original) && <PayeRetardTag />}
-        </div>
-      ),
-    }),
-    columnHelper.display({
-      id: 'actions',
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => {
-        const f = row.original;
-        return (
-          <div className="flex items-center justify-end gap-1">
-            <IconBtn title="Voir" onClick={() => onView(f)}><Eye className="h-4 w-4" /></IconBtn>
-            {(f.statut === 'validee' || f.statut === 'payee') && (
-              <IconBtn title="PDF" onClick={() => onPdf(f)}><Download className="h-4 w-4" /></IconBtn>
-            )}
-            {f.statut === 'brouillon' && (
-              <>
-                <IconBtn title="Modifier" onClick={() => onEdit(f)}><Pencil className="h-4 w-4" /></IconBtn>
-                <IconBtn title="Valider" tone="success" onClick={() => onValider(f)}><CheckCircle2 className="h-4 w-4" /></IconBtn>
-                <IconBtn title="Annuler" onClick={() => onAnnuler(f)}><Ban className="h-4 w-4" /></IconBtn>
-                <IconBtn title="Supprimer" tone="danger" onClick={() => onDelete(f)}><Trash2 className="h-4 w-4" /></IconBtn>
-              </>
-            )}
-            {(f.statut === 'validee' || f.statut === 'payee') && f.type_document !== 'AVO' && (
-              <>
-                {f.statut === 'validee' && (
-                  <IconBtn title="Marquer payée" tone="success" onClick={() => onPaiement(f)}><Wallet className="h-4 w-4" /></IconBtn>
-                )}
-                <IconBtn title="Générer un avoir" onClick={() => onAvoir(f)}><RotateCcw className="h-4 w-4" /></IconBtn>
-              </>
-            )}
-          </div>
-        );
-      },
-    }),
+    columnHelper.accessor('numero', { header: 'N°', cell: (i) => (
+      <div><span className="font-mono font-semibold text-ink-900">{i.getValue() || 'Brouillon'}</span>
+        {i.row.original.numero_fournisseur && <div className="text-[11px] text-ink-500">Réf. {i.row.original.numero_fournisseur}</div>}</div>) }),
+    columnHelper.accessor('type_document', { header: 'Type', cell: (i) => <span className={isAvoir(i.row.original) ? 'tag-danger' : 'tag'}>{isAvoir(i.row.original) ? 'Avoir' : sens === 'achat' ? 'Fact. achat' : 'Facture'}</span> }),
+    columnHelper.accessor('tiers_id', { header: sens === 'achat' ? 'Fournisseur' : 'Client', cell: (i) => {
+      const t = tiersMap.get(i.getValue());
+      return <div className="flex items-center gap-2.5"><img src={tiersPhotoSrc(t)} alt="" className="h-8 w-8 rounded-md object-cover border border-ink-200 shrink-0" loading="lazy" /><span className="font-medium text-ink-900">{t?.nom || t?.raison_sociale || i.getValue()}</span></div>; } }),
+    columnHelper.accessor('date_emission', { header: 'Émission', cell: (i) => <span className="num text-ink-700">{i.getValue() || '—'}</span> }),
+    columnHelper.display({ id: 'echeance', header: 'Échéance', cell: ({ row }) => <EcheanceCell facture={row.original} /> }),
+    columnHelper.accessor('total_ttc', { header: 'Total TTC', cell: ({ row }) => <PrixCell facture={row.original} /> }),
+    columnHelper.display({ id: 'reste', header: 'Reste', cell: ({ row }) => {
+      const f = row.original; if (isAvoir(f) || f.statut === 'brouillon' || f.statut === 'annulee') return <span className="text-ink-300">—</span>;
+      const r = f.reste_a_payer ?? 0; return r > 0.01 ? <span className="font-mono text-sm font-semibold text-amber-700">{formatFcfa(r)}</span> : <span className="text-emerald-600 text-xs font-semibold">Soldée</span>; } }),
+    columnHelper.accessor('statut', { header: 'Statut', cell: ({ row }) => <div className="flex items-center gap-1.5 flex-wrap"><StatutTag statut={row.original.statut} />{row.original.statut === 'payee' && payeEnRetard(row.original) && <PayeRetardTag />}</div> }),
+    columnHelper.display({ id: 'actions', header: () => <span className="sr-only">Actions</span>, cell: ({ row }) => {
+      const f = row.original; const valide = ['validee', 'partiellement_payee', 'payee'].includes(f.statut);
+      return (
+        <div className="flex items-center justify-end gap-1">
+          <IconBtn title="Voir" onClick={() => onView(f)}><Eye className="h-4 w-4" /></IconBtn>
+          {valide && <IconBtn title="PDF" onClick={() => onPdf(f)}><Download className="h-4 w-4" /></IconBtn>}
+          {f.statut === 'brouillon' && (<>
+            <IconBtn title="Modifier" onClick={() => onEdit(f)}><Pencil className="h-4 w-4" /></IconBtn>
+            <IconBtn title="Valider & comptabiliser" tone="success" onClick={() => onValider(f)}><CheckCircle2 className="h-4 w-4" /></IconBtn>
+            <IconBtn title="Annuler" onClick={() => onAnnuler(f)}><Ban className="h-4 w-4" /></IconBtn>
+            <IconBtn title="Supprimer" tone="danger" onClick={() => onDelete(f)}><Trash2 className="h-4 w-4" /></IconBtn></>)}
+          {valide && !isAvoir(f) && (<>
+            {f.statut !== 'payee' && <IconBtn title={f.sens === 'achat' ? 'Régler (total ou partiel)' : 'Encaisser (total ou partiel)'} tone="success" onClick={() => onPaiement(f)}><Wallet className="h-4 w-4" /></IconBtn>}
+            <IconBtn title="Générer un avoir" onClick={() => onAvoir(f)}><RotateCcw className="h-4 w-4" /></IconBtn></>)}
+        </div>); } }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [tiersMap]);
+  ], [tiersMap, sens]);
 
-  const table = useReactTable({
-    data: factures,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
-
+  const table = useReactTable({ data: factures, columns, getCoreRowModel: getCoreRowModel() });
   return (
-    <div className="panel overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-separate border-spacing-0">
-          <thead>
-            {table.getHeaderGroups().map((hg) => (
-              <tr key={hg.id} className="bg-ink-50">
-                {hg.headers.map((h) => (
-                  <th
-                    key={h.id}
-                    className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-500 border-b border-ink-200 first:pl-5 last:text-right last:pr-5"
-                  >
-                    {flexRender(h.column.columnDef.header, h.getContext())}
-                  </th>
-                ))}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {table.getRowModel().rows.map((row, i) => {
-              const accent = STATUT_ACCENT[row.original.statut] ?? '#A8A29E';
-              return (
-                <motion.tr
-                  key={row.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, delay: Math.min(i * 0.025, 0.3) }}
-                  className="group hover:bg-accent-50/40 transition-colors"
-                  style={{ boxShadow: `inset 4px 0 0 ${accent}` }}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      className="px-3 py-3 border-b border-ink-100 align-middle first:pl-5 last:pr-5"
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
-                  ))}
-                </motion.tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <div className="panel overflow-hidden"><div className="overflow-x-auto">
+      <table className="w-full text-sm border-separate border-spacing-0">
+        <thead>{table.getHeaderGroups().map((hg) => <tr key={hg.id} className="bg-ink-50">{hg.headers.map((h) => <th key={h.id} className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-500 border-b border-ink-200 first:pl-5 last:text-right last:pr-5">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}</tr>)}</thead>
+        <tbody>{table.getRowModel().rows.map((row, i) => (
+          <motion.tr key={row.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, delay: Math.min(i * 0.025, 0.3) }} className="group hover:bg-accent-50/40 transition-colors" style={{ boxShadow: `inset 4px 0 0 ${STATUT_ACCENT[row.original.statut] ?? '#A8A29E'}` }}>
+            {row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-3 border-b border-ink-100 align-middle first:pl-5 last:pr-5">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
+          </motion.tr>))}</tbody>
+      </table></div></div>
   );
 }
 
+
+
 /* Prix mis en évidence */
 function PrixCell({ facture }: { facture: Facture }) {
-  const isAvoir = facture.type_document === 'AVO';
+  const isAvoir = facture.type_document === 'AVO' || facture.type_document === 'AVF';
   return (
     <span
       className={`inline-flex items-center rounded-md px-2.5 py-1 font-mono font-bold tabular-nums text-sm ${
@@ -677,182 +391,14 @@ function PayeRetardTag() {
 /* ════════════════════════════════════════════════════════════════════════
    JOURNAL DES VENTES — le bouton « Aperçu » ouvre/masque + réglage Jour intégré
    ════════════════════════════════════════════════════════════════════════ */
-function JournalVentesPanel({ defaultPeriode }: { defaultPeriode: string }) {
-  const [periode, setPeriode] = useState(defaultPeriode);
-  const [preview, setPreview] = useState<JournalVentesPreview | null>(null);
-  const [open, setOpen] = useState(false);          // affichage de l'aperçu (toggle)
-  const [loading, setLoading] = useState(false);
-  const [exporting, setExporting] = useState(false);
-  const [jour, setJour] = useState<string>(new Date().toISOString().slice(0, 10)); // aujourd'hui par défaut
-
-  // Le bouton « Aperçu » fait tout : charge + affiche, et masque au clic suivant.
-  const toggleApercu = async () => {
-    if (open) { setOpen(false); return; }
-    if (!periode) { toast.error('Choisis une période'); return; }
-    if (preview && preview.periode === periode) { setOpen(true); return; }
-    setLoading(true);
-    try {
-      const data = await facturationJournalVentesPreview(periode);
-      setPreview(data);
-      setOpen(true);
-    } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur aperçu journal');
-      setPreview(null);
-    } finally { setLoading(false); }
-  };
-
-  const handleExport = async () => {
-    if (!periode) { toast.error('Choisis une période'); return; }
-    setExporting(true);
-    try {
-      const { blob, filename } = await facturationExportJournalVentes(periode, 'xlsx');
-      blobDownload(blob, filename);
-    } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur export');
-    } finally { setExporting(false); }
-  };
-
-  // Filtre d'affichage par jour (sur les lignes renvoyées )
-  const lignesAffichees = useMemo<JournalVentesLigne[]>(() => {
-    if (!preview) return [];
-    if (!jour) return preview.lignes;
-    return preview.lignes.filter((l) => String(l.date).slice(0, 10) === jour);
-  }, [preview, jour]);
-
-  return (
-    <section className="panel p-5 animate-slide-up">
-      <div className="flex items-center gap-3 mb-4">
-        <div
-          className="h-9 w-9 rounded-md flex items-center justify-center text-white shadow-raise"
-          style={{ background: 'linear-gradient(135deg, #34D399 0%, #059669 100%)' }}
-        >
-          <ListChecks className="h-4 w-4" strokeWidth={2.6} />
-        </div>
-        <div>
-          <div className="label-micro">Comptabilité</div>
-          <div className="font-display text-xl text-ink-900 leading-tight">Journal des ventes</div>
-        </div>
-      </div>
-
-      <div className="flex items-end gap-3 flex-wrap">
-        <FieldBox label="Période (YYYY-MM)">
-          <input
-            type="month"
-            value={periode}
-            onChange={(e) => { setPeriode(e.target.value); setOpen(false); }}
-            className={inputCls}
-          />
-        </FieldBox>
-        <Button onClick={toggleApercu} disabled={loading} className={open ? 'btn-accent' : 'btn-outline'}>
-          {loading ? <Spinner className="h-4 w-4" /> : open ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          {open ? "Masquer l'aperçu" : 'Aperçu'}
-        </Button>
-        <Button onClick={handleExport} disabled={exporting} className="btn-outline">
-          {exporting ? <Spinner className="h-4 w-4" /> : <FileSpreadsheet className="h-4 w-4" />}
-          Export Excel
-        </Button>
-      </div>
-
-      <AnimatePresence initial={false}>
-        {open && preview && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-4">
-              {/* Réglage de l'aperçu intégré (pas de bouton superflu) */}
-              <div className="flex items-end gap-3 flex-wrap mb-3">
-                <FieldBox label="Jour affiché">
-                  <input type="date" value={jour} onChange={(e) => setJour(e.target.value)} className={inputCls} />
-                </FieldBox>
-                <span className="tag mb-1">{preview.nb_lignes} ligne(s) au total</span>
-                <span className="tag-accent mb-1">Débit : {formatFcfa(preview.total_debit)}</span>
-                <span className="tag-accent mb-1">Crédit : {formatFcfa(preview.total_credit)}</span>
-                <span className="tag mb-1">Affichées : {lignesAffichees.length}</span>
-              </div>
-
-              {lignesAffichees.length > 0 ? (
-                <JournalTable lignes={lignesAffichees} />
-              ) : (
-                <p className="text-sm text-ink-500 py-4">Aucune écriture pour le jour sélectionné.</p>
-              )}
-
-              <p className="text-[11px] text-ink-500 mt-2">
-                L'aperçu se limite au jour choisi (aujourd'hui par défaut). Les totaux et l'export Excel restent sur le mois complet.
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
-  );
-}
-
-function JournalTable({ lignes }: { lignes: JournalVentesLigne[] }) {
-  const columnHelper = createColumnHelper<JournalVentesLigne>();
-  const columns = useMemo(() => [
-    columnHelper.accessor('date', { header: 'Date', cell: (i) => <span className="num text-ink-700">{i.getValue()}</span> }),
-    columnHelper.accessor('piece', { header: 'N° Pièce', cell: (i) => <span className="font-mono">{i.getValue()}</span> }),
-    columnHelper.accessor('compte', { header: 'Compte', cell: (i) => <span className="font-mono text-ink-900">{i.getValue()}</span> }),
-    columnHelper.accessor('libelle', { header: 'Libellé', cell: (i) => <span className="text-ink-900">{i.getValue()}</span> }),
-    columnHelper.accessor('debit', {
-      header: 'Débit',
-      cell: (i) => i.getValue() ? <span className="inline-flex rounded-md bg-accent-100 px-2 py-0.5 font-mono font-semibold text-ink-900">{formatFcfa(i.getValue())}</span> : <span className="text-ink-300">—</span>,
-    }),
-    columnHelper.accessor('credit', {
-      header: 'Crédit',
-      cell: (i) => i.getValue() ? <span className="inline-flex rounded-md bg-emerald-50 px-2 py-0.5 font-mono font-semibold text-emerald-700">{formatFcfa(i.getValue())}</span> : <span className="text-ink-300">—</span>,
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], []);
-
-  const table = useReactTable({ data: lignes, columns, getCoreRowModel: getCoreRowModel() });
-
-  return (
-    <div className="overflow-auto rounded-md border border-ink-200 max-h-[420px]">
-      <table className="w-full text-sm border-separate border-spacing-0">
-        <thead className="sticky top-0 z-10">
-          {table.getHeaderGroups().map((hg) => (
-            <tr key={hg.id} className="bg-ink-50">
-              {hg.headers.map((h) => (
-                <th key={h.id} className="text-left px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-500 border-b border-ink-200">
-                  {flexRender(h.column.columnDef.header, h.getContext())}
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row, i) => (
-            <motion.tr
-              key={row.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.18, delay: Math.min(i * 0.015, 0.25) }}
-              className="hover:bg-accent-50/40 transition-colors"
-            >
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="px-3 py-2 border-b border-ink-100">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </motion.tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /* ════════════════════════════════════════════════════════════════════════
    MODALE SCAN
    ════════════════════════════════════════════════════════════════════════ */
 function ScanModal({
-  tiers, onTiersCreated, onClose, onSaved,
+  sens,tiers, onTiersCreated, onClose, onSaved,
 }: {
+  sens: Sens;
   tiers: Tiers[];
   onTiersCreated: (t: Tiers) => void;
   onClose: () => void;
@@ -892,7 +438,7 @@ function ScanModal({
     if (!file) { toast.error('Choisis l’image de la facture'); return; }
     setScanning(true);
     try {
-      const res: any = await facturationScan(file);
+      const res: any = await facturationScan(file, sens);
       const conf = typeof res?.confiance_globale === 'number' ? Math.round(res.confiance_globale * 100) : null;
       setConfiance(conf);
       setAvertissements(Array.isArray(res?.avertissements) ? res.avertissements : []);
@@ -918,7 +464,7 @@ function ScanModal({
         setLignes([emptyLigneScan()]);
       }
       const ninea = detecte?.ninea ?? champs?.ninea ?? null;
-      if (corr?.trouve && corr?.tiers_id) {
+      if (corr?.trouve && corr?.tiers_id && tiers.some((t) => t.id === String(corr.tiers_id))) {
         setTiersId(String(corr.tiers_id));
         setTiersStatusLabel('Client identifié automatiquement.');
       } else {
@@ -928,7 +474,7 @@ function ScanModal({
           setTiersStatusLabel(`Client existant retrouvé : ${existing.nom || existing.raison_sociale || existing.id}.`);
         } else {
           const body: TiersCreateBody = {
-            type_tiers: 'client',
+            type_tiers: sens === 'achat' ? 'fournisseur' : 'client',
             nom: String(detecte?.nom ?? champs?.nom_fournisseur ?? 'Client scanné'),
             ninea: ninea ? String(ninea) : undefined,
             adresse: detecte?.adresse ? String(detecte.adresse) : (champs?.adresse ? String(champs.adresse) : ''),
@@ -964,6 +510,7 @@ function ScanModal({
     setConfirming(true);
     const body: ConfirmerScanBody = {
       tiers_id: tiersId,
+      sens,
       date_emission: dateEmission,
       date_echeance: dateEcheance || undefined,
       conditions_paiement: conditions || undefined,
@@ -1071,6 +618,7 @@ function ScanModal({
 
             {showNewTiers && (
               <NewTiersInline
+                defaultType={sens === 'achat' ? 'fournisseur' : 'client'}
                 onCancel={() => setShowNewTiers(false)}
                 onCreated={(t) => { onTiersCreated(t); setTiersId(t.id); setShowNewTiers(false); }}
               />
@@ -1144,173 +692,113 @@ function ScanModal({
 /* ════════════════════════════════════════════════════════════════════════
    MODALE FACTURE — création / édition
    ════════════════════════════════════════════════════════════════════════ */
-function FactureModal({
-  mode, facture, tiers, onTiersCreated, onClose, onSaved,
-}: {
-  mode: 'create' | 'edit';
-  facture?: Facture;
-  tiers: Tiers[];
-  onTiersCreated: (t: Tiers) => void;
-  onClose: () => void;
-  onSaved: () => Promise<void>;
+
+
+function FactureModal({ mode, facture, sens, tiers, onTiersCreated, onClose, onSaved }: {
+  mode: 'create' | 'edit'; facture?: Facture; sens: Sens; tiers: Tiers[]; onTiersCreated: (t: Tiers) => void; onClose: () => void; onSaved: () => Promise<void>;
 }) {
+  const achat = sens === 'achat';
   const [tiersId, setTiersId] = useState(facture?.tiers_id || '');
   const [showNewTiers, setShowNewTiers] = useState(false);
+  const [numFourn, setNumFourn] = useState(facture?.numero_fournisseur || '');
   const [dateEmission, setDateEmission] = useState(facture?.date_emission || new Date().toISOString().slice(0, 10));
   const [dateEcheance, setDateEcheance] = useState(facture?.date_echeance || '');
   const [conditions, setConditions] = useState(facture?.conditions_paiement || '');
   const [notes, setNotes] = useState(facture?.notes || '');
-  const [lignes, setLignes] = useState<LigneBody[]>(
-    facture?.lignes && facture.lignes.length > 0
-      ? facture.lignes.map((l) => ({
-          description: l.description, quantite: l.quantite, prix_unitaire_ht: l.prix_unitaire_ht,
-          taux_tva: l.taux_tva, compte_comptable: l.compte_comptable,
-        }))
-      : [emptyLigne()],
-  );
+  const [lignes, setLignes] = useState<LigneForm[]>(
+    facture?.lignes?.length ? facture.lignes.map((l: any) => ({ description: l.description, quantite: l.quantite, prix_unitaire_ht: l.prix_unitaire_ht, taux_tva: l.taux_tva, compte_comptable: l.compte_comptable, article_id: l.article_id, lot: l.lot, date_peremption: l.date_peremption })) : [emptyLigne()]);
   const [saving, setSaving] = useState(false);
+  const [articles, setArticles] = useState<ArticleStock[]>([]);
+  const [plan, setPlan] = useState<PlanCompte[]>([]);
+  useEffect(() => { stockListArticles().then(setArticles).catch(() => {}); comptaPlan().then(setPlan).catch(() => {}); }, []);
+  const comptes = useMemo(() => plan.filter((c) => c.numero.startsWith(achat ? '6' : '7')), [plan, achat]);
+  const totaux = useMemo(() => { let ht = 0, tva = 0; lignes.forEach((l) => { const h = (l.quantite || 0) * (l.prix_unitaire_ht || 0); ht += h; tva += (h * (l.taux_tva || 0)) / 100; }); return { ht, tva, ttc: ht + tva }; }, [lignes]);
 
-  const updateLigne = (i: number, patch: Partial<LigneBody>) =>
-    setLignes((prev) => prev.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
-  const addLigne = () => setLignes((prev) => [...prev, emptyLigne()]);
-  const removeLigne = (i: number) => setLignes((prev) => prev.filter((_, idx) => idx !== i));
+  const updateLigne = (i: number, patch: Partial<LigneForm>) => setLignes((p) => p.map((l, k) => (k === i ? { ...l, ...patch } : l)));
+  const pickArticle = (i: number, id: string) => {
+    const a = articles.find((x) => x.id === id);
+    updateLigne(i, a ? { article_id: id, description: lignes[i].description || a.libelle, prix_unitaire_ht: achat && a.cmup ? a.cmup : lignes[i].prix_unitaire_ht, compte_comptable: lignes[i].compte_comptable || (achat ? a.compte_achat : '') } : { article_id: null, lot: null, date_peremption: null });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tiersId) { toast.error('Sélectionne ou crée un client'); return; }
+    if (!tiersId) return toast.error(achat ? 'Sélectionne ou crée un fournisseur' : 'Sélectionne ou crée un client');
     setSaving(true);
     const body: FactureBody = {
-      tiers_id: tiersId,
-      date_emission: dateEmission,
-      date_echeance: dateEcheance || undefined,
-      conditions_paiement: conditions || undefined,
-      notes: notes || undefined,
-      lignes,
+      sens, tiers_id: tiersId, date_emission: dateEmission, date_echeance: dateEcheance || undefined, numero_fournisseur: achat ? numFourn || undefined : undefined,
+      conditions_paiement: conditions || undefined, notes: notes || undefined,
+      lignes: lignes.map((l) => ({ ...l, compte_comptable: l.compte_comptable || undefined, article_id: l.article_id || undefined, lot: l.lot || undefined, date_peremption: l.date_peremption || undefined })),
     };
     try {
-      if (mode === 'create') {
-        await facturationFactureCreate(body);
-        toast.success('Brouillon créé');
-      } else if (facture) {
-        await facturationFactureUpdate(facture.id, body);
-        toast.success('Facture modifiée');
-      }
+      if (mode === 'create') { await facturationFactureCreate(body); toast.success('Brouillon créé'); }
+      else if (facture) { await facturationFactureUpdate(facture.id, body); toast.success('Pièce modifiée'); }
       await onSaved();
-    } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur enregistrement');
-    } finally { setSaving(false); }
+    } catch (er: any) { toast.error(er?.message ?? 'Erreur enregistrement'); } finally { setSaving(false); }
   };
 
   return createPortal(
-    <ModalShell title={mode === 'create' ? 'Nouvelle facture' : 'Modifier la facture'} onClose={onClose} wide>
+    <ModalShell title={`${mode === 'create' ? 'Nouvelle' : 'Modifier la'} facture ${achat ? 'd\'achat' : 'de vente'}`} onClose={onClose} wide>
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <datalist id="comptes-ligne">{comptes.map((c) => <option key={c.numero} value={c.numero}>{c.libelle}</option>)}</datalist>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <FieldBox label="Client" full>
+          <FieldBox label={achat ? 'Fournisseur' : 'Client'} full>
             <div className="flex items-center gap-2">
-              <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}>
-                <option value="">{tiers.length === 0 ? '— Aucun client, créez-en un —' : '— Sélectionner —'}</option>
-                {tiers.map((t) => (
-                  <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setShowNewTiers((v) => !v)}
-                title="Nouveau client"
-                className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50 transition-colors"
-              >
-                <UserPlus className="h-4 w-4" /> Nouveau
-              </button>
+              <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}><option value="">{tiers.length === 0 ? `— Aucun ${achat ? 'fournisseur' : 'client'}, créez-en un —` : '— Sélectionner —'}</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select>
+              <button type="button" onClick={() => setShowNewTiers((v) => !v)} className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50"><UserPlus className="h-4 w-4" /> Nouveau</button>
             </div>
           </FieldBox>
-          <FieldBox label="Date d'émission">
-            <input type="date" value={dateEmission} onChange={(e) => setDateEmission(e.target.value)} className={inputCls} required />
-          </FieldBox>
-          <FieldBox label="Date d'échéance">
-            <input type="date" value={dateEcheance} onChange={(e) => setDateEcheance(e.target.value)} className={inputCls} />
-          </FieldBox>
+          <FieldBox label="Date d'émission"><input type="date" value={dateEmission} onChange={(e) => setDateEmission(e.target.value)} className={inputCls} required /></FieldBox>
+          <FieldBox label="Date d'échéance"><input type="date" value={dateEcheance} onChange={(e) => setDateEcheance(e.target.value)} className={inputCls} /></FieldBox>
         </div>
-
-        {showNewTiers && (
-          <NewTiersInline
-            onCancel={() => setShowNewTiers(false)}
-            onCreated={(t) => { onTiersCreated(t); setTiersId(t.id); setShowNewTiers(false); }}
-          />
-        )}
-
-        <FieldBox label="Conditions de paiement" full>
-          <input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="ex: Net 30 jours" className={inputCls} />
-        </FieldBox>
+        {achat && <FieldBox label="N° de la facture du fournisseur (anti-doublon)" full><input value={numFourn} onChange={(e) => setNumFourn(e.target.value)} className={`${inputCls} font-mono`} placeholder="ex: FA-2026-0412" /></FieldBox>}
+        {showNewTiers && <NewTiersInline defaultType={achat ? 'fournisseur' : 'client'} onCancel={() => setShowNewTiers(false)} onCreated={(t) => { onTiersCreated(t); setTiersId(t.id); setShowNewTiers(false); }} />}
+        <FieldBox label="Conditions de paiement" full><input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="ex: Net 30 jours" className={inputCls} /></FieldBox>
 
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="label-micro">Lignes</span>
-            <button type="button" onClick={addLigne} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900">
-              <Plus className="h-3 w-3" /> Ajouter une ligne
-            </button>
+          <div className="flex items-center justify-between mb-2"><span className="label-micro">Lignes</span>
+            <button type="button" onClick={() => setLignes((p) => [...p, emptyLigne()])} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900"><Plus className="h-3 w-3" /> Ajouter une ligne</button></div>
+          <div className="space-y-2">
+            {lignes.map((l, i) => (
+              <div key={i} className="rounded-md border border-ink-200 p-3 bg-white space-y-2">
+                <div className="grid grid-cols-12 gap-2">
+                  <input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={`${inputCls} col-span-12 sm:col-span-5`} placeholder="Désignation" required />
+                  <input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} col-span-3 sm:col-span-1 text-right`} title="Quantité" />
+                  <input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} col-span-5 sm:col-span-2 text-right`} title="PU HT" />
+                  <select value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${selectCls} col-span-4 sm:col-span-1`}><option value={0}>0%</option><option value={10}>10%</option><option value={18}>18%</option></select>
+                  <input list="comptes-ligne" value={l.compte_comptable} onChange={(e) => updateLigne(i, { compte_comptable: e.target.value })} className={`${inputCls} col-span-10 sm:col-span-2 font-mono`} placeholder={achat ? '605000' : '706000'} />
+                  <div className="col-span-2 sm:col-span-1 flex items-center justify-end">{lignes.length > 1 && <button type="button" onClick={() => setLignes((p) => p.filter((_, k) => k !== i))} className="text-ink-400 hover:text-danger"><X className="h-4 w-4" /></button>}</div>
+                </div>
+                {articles.length > 0 && (
+                  <div className="grid grid-cols-12 gap-2">
+                    <select value={l.article_id || ''} onChange={(e) => pickArticle(i, e.target.value)} className={`${selectCls} col-span-12 sm:col-span-6`}><option value="">Article de stock (optionnel)</option>{articles.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.libelle}</option>)}</select>
+                    {l.article_id && achat && <><input value={l.lot || ''} onChange={(e) => updateLigne(i, { lot: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} placeholder="N° de lot" /><input type="date" value={l.date_peremption || ''} onChange={(e) => updateLigne(i, { date_peremption: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} title="Péremption" /></>}
+                    {l.article_id && !achat && <span className="col-span-12 sm:col-span-6 text-[11px] text-ink-500 self-center">Une sortie de stock au CMUP sera générée à la validation.</span>}
+                  </div>)}
+              </div>))}
           </div>
-          <div className="overflow-x-auto rounded-md border border-ink-200">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-ink-50 text-left">
-                  <th className="px-2 py-2 font-semibold text-ink-600 text-xs">Description</th>
-                  <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">Qté</th>
-                  <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">PU HT</th>
-                  <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">TVA %</th>
-                  <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">Compte</th>
-                  <th className="px-2 py-2 w-10" />
-                </tr>
-              </thead>
-              <tbody>
-                {lignes.map((l, i) => (
-                  <tr key={i} className="border-t border-ink-100">
-                    <td className="px-2 py-2"><input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={inputCls} placeholder="Désignation" required /></td>
-                    <td className="px-2 py-2"><input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                    <td className="px-2 py-2"><input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                    <td className="px-2 py-2"><input type="number" step="any" value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                    <td className="px-2 py-2"><input value={l.compte_comptable} onChange={(e) => updateLigne(i, { compte_comptable: e.target.value })} className={`${inputCls} font-mono`} /></td>
-                    <td className="px-2 py-2 text-center">
-                      {lignes.length > 1 && (
-                        <button type="button" onClick={() => removeLigne(i)} className="text-ink-400 hover:text-danger" aria-label="Retirer la ligne">
-                          <X className="h-4 w-4" />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="ml-auto mt-3 w-full sm:w-72 space-y-1 text-sm">
+            <div className="flex justify-between px-1"><span className="text-ink-600">Total HT</span><span className="font-mono">{formatFcfa(totaux.ht)}</span></div>
+            <div className="flex justify-between px-1"><span className="text-ink-600">{achat ? 'TVA récupérable' : 'TVA'}</span><span className="font-mono">{formatFcfa(totaux.tva)}</span></div>
+            <div className="flex justify-between rounded-md px-3 py-2 text-white font-display" style={{ background: 'linear-gradient(135deg,#2F2D24,#0F0E0A)' }}><span>TOTAL TTC</span><span className="font-mono">{formatFcfa(totaux.ttc)}</span></div>
           </div>
-          <p className="text-[11px] text-ink-500 mt-1.5">Les totaux (HT, TVA, TTC) sont calculés à l'enregistrement.</p>
+          <p className="text-[11px] text-ink-500 mt-1.5">Compte vide = {achat ? '605000 (autres achats)' : '706000 (services vendus)'}. Les totaux sont recalculés à l'enregistrement.</p>
         </div>
-
-        <FieldBox label="Notes" full>
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[80px] py-2`} placeholder="Notes internes…" />
-        </FieldBox>
-
+        <FieldBox label="Notes" full><textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[70px] py-2`} /></FieldBox>
         <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
           <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">Annuler</Button>
-          <Button type="submit" disabled={saving} className="btn-accent">
-            {saving ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-            {mode === 'create' ? 'Créer le brouillon' : 'Enregistrer'}
-          </Button>
+          <Button type="submit" disabled={saving} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{mode === 'create' ? 'Créer le brouillon' : 'Enregistrer'}</Button>
         </div>
       </form>
-    </ModalShell>,
-    window.document.body,
-  );
+    </ModalShell>, window.document.body);
 }
+
+
 
 /* ════════════════════════════════════════════════════════════════════════
    NOUVEAU CLIENT INLINE
    ════════════════════════════════════════════════════════════════════════ */
-function NewTiersInline({
-  onCreated, onCancel,
-}: {
-  onCreated: (t: Tiers) => void;
-  onCancel: () => void;
-}) {
-  const [typeTiers, setTypeTiers] = useState<string>('client');
+function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCreated: (t: Tiers) => void; onCancel: () => void; defaultType?: string }) {
+  const [typeTiers, setTypeTiers] = useState<string>(defaultType);
   const [nom, setNom] = useState('');
   const [raisonSociale, setRaisonSociale] = useState('');
   const [ninea, setNinea] = useState('');
@@ -1503,7 +991,7 @@ function FactureViewModal({
       onClose={onClose}
       wide
       headerAction={
-        facture && (facture.statut === 'validee' || facture.statut === 'payee') ? (
+        facture && (['validee','partiellement_payee','payee'].includes(facture.statut)) ? (
           <Button type="button" onClick={() => onPdf(facture)} className="btn-outline">
             <Download className="h-4 w-4" /> PDF
           </Button>
@@ -1526,7 +1014,7 @@ function FactureViewModal({
                   {facture.statut === 'payee' && payeEnRetard(facture) && <PayeRetardTag />}
                 </span>
               </Info>
-              <Info label="Type">{facture.type_document === 'AVO' ? 'Avoir' : 'Facture'}</Info>
+              <Info label="Type">{(facture.type_document === 'AVO' || facture.type_document === 'AVF') ? 'Avoir' : facture.sens === 'achat' ? 'Facture d\'achat' : 'Facture'}</Info>
               <Info label="Émission">{facture.date_emission || '—'}</Info>
               <Info label="Échéance"><EcheanceCell facture={facture} /></Info>
             </div>
@@ -1577,6 +1065,10 @@ function FactureViewModal({
                 <span>TOTAL TTC</span>
                 <span className="font-mono">{formatFcfa(facture.total_ttc)}</span>
               </div>
+              {(facture.montant_paye ?? 0) > 0 && (<>
+                <TotalRow label={facture.sens === 'achat' ? 'Déjà réglé' : 'Déjà encaissé'} value={formatFcfa(facture.montant_paye)} />
+                <div className="flex items-center justify-between rounded-md px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 font-semibold"><span>Reste à payer</span><span className="font-mono">{formatFcfa(facture.reste_a_payer)}</span></div></>)}
+              {facture.numero_fournisseur && <Info label="Réf. fournisseur">{facture.numero_fournisseur}</Info>}
             </div>
 
             {(facture.mode_paiement || facture.date_paiement) && (
@@ -1604,60 +1096,51 @@ function FactureViewModal({
 /* ════════════════════════════════════════════════════════════════════════
    MODALE PAIEMENT
    ════════════════════════════════════════════════════════════════════════ */
-function PaiementModal({
-  facture, onClose, onSaved,
-}: {
-  facture: Facture;
-  onClose: () => void;
-  onSaved: () => Promise<void>;
-}) {
+
+
+const COMPTES_TRESO: [string, string][] = [['', 'Automatique selon le mode'], ['521000', '521000 — Banque'], ['571000', '571000 — Caisse'], ['521100', '521100 — Mobile money']];
+
+function PaiementModal({ facture, onClose, onSaved }: { facture: Facture; onClose: () => void; onSaved: () => Promise<void> }) {
+  const achat = facture.sens === 'achat';
+  const reste = Math.max(0, Number(facture.reste_a_payer ?? facture.total_ttc - (facture.montant_paye ?? 0)));
   const [mode, setMode] = useState<ModePaiement>('virement');
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [montant, setMontant] = useState<number>(reste);
   const [reference, setReference] = useState('');
+  const [compte, setCompte] = useState('');
   const [saving, setSaving] = useState(false);
+  const invalide = montant <= 0 || montant > reste + 0.01;
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    const body: PaiementBody = {
-      mode_paiement: mode,
-      date_paiement: date,
-      reference: reference || undefined,
-    };
-    try {
-      await facturationFacturePayer(facture.id, body);
-      toast.success('Facture marquée payée');
-      await onSaved();
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur paiement'); }
-    finally { setSaving(false); }
+    e.preventDefault(); if (invalide) return toast.error('Montant invalide'); setSaving(true);
+    const body: PaiementBody = { mode_paiement: mode, date_paiement: date, montant, reference: reference || undefined, compte_tresorerie: compte || undefined };
+    try { await facturationFacturePayer(facture.id, body); toast.success(montant >= reste - 0.01 ? 'Pièce soldée' : 'Règlement partiel enregistré'); await onSaved(); }
+    catch (er: any) { toast.error(er?.message ?? 'Erreur paiement'); } finally { setSaving(false); }
   };
-
   return createPortal(
-    <ModalShell title={`Paiement — ${facture.numero || facture.id}`} onClose={onClose}>
+    <ModalShell title={`${achat ? 'Règlement' : 'Encaissement'} — ${facture.numero || facture.id}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
-        <FieldBox label="Mode de paiement" full>
-          <select value={mode} onChange={(e) => setMode(e.target.value as ModePaiement)} className={selectCls}>
-            {MODES_PAIEMENT.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {[['Total TTC', facture.total_ttc], ['Déjà réglé', facture.montant_paye ?? 0], ['Reste', reste]].map(([l, v], i) => <div key={l as string} className={`rounded-md border px-2 py-2 ${i === 2 ? 'border-amber-300 bg-amber-50' : 'border-ink-200'}`}><div className="label-micro">{l}</div><div className="font-mono text-sm font-bold">{formatFcfa(v as number)}</div></div>)}
+        </div>
+        <FieldBox label="Montant" full>
+          <div className="flex gap-2"><input type="number" step="any" min={0} max={reste} value={montant || ''} onChange={(e) => setMontant(Number(e.target.value))} className={`${inputCls} text-right font-mono`} required />
+            <button type="button" onClick={() => setMontant(reste)} className="h-9 rounded-md border border-ink-200 px-3 text-xs font-semibold hover:bg-ink-50">Solder</button></div>
         </FieldBox>
-        <FieldBox label="Date de paiement" full>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} required />
-        </FieldBox>
-        <FieldBox label="Référence (optionnel)" full>
-          <input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} placeholder="N° transaction, chèque…" />
-        </FieldBox>
+        <div className="grid grid-cols-2 gap-3">
+          <FieldBox label="Mode"><select value={mode} onChange={(e) => setMode(e.target.value as ModePaiement)} className={selectCls}>{MODES_PAIEMENT.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></FieldBox>
+          <FieldBox label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} required /></FieldBox>
+        </div>
+        <FieldBox label="Compte de trésorerie" full><select value={compte} onChange={(e) => setCompte(e.target.value)} className={selectCls}>{COMPTES_TRESO.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></FieldBox>
+        <FieldBox label="Référence (optionnel)" full><input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} placeholder="N° transaction, chèque…" /></FieldBox>
         <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
           <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">Annuler</Button>
-          <Button type="submit" disabled={saving} className="btn-accent">
-            {saving ? <Spinner className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}
-            Confirmer le paiement
-          </Button>
+          <Button type="submit" disabled={saving || invalide} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}Confirmer</Button>
         </div>
       </form>
-    </ModalShell>,
-    window.document.body,
-  );
+    </ModalShell>, window.document.body);
 }
+
 
 /* ════════════════════════════════════════════════════════════════════════
    MODALE AVOIR
@@ -1810,13 +1293,7 @@ function CounterCard({
   );
 }
 
-/* Statuts colorés + icône (plus de fade) */
-const STATUT_STYLE: Record<string, { cls: string; icon: any; label: string }> = {
-  brouillon: { cls: 'bg-amber-50 text-amber-700 border border-amber-200', icon: FileText, label: 'Brouillon' },
-  validee:   { cls: 'bg-blue-50 text-blue-700 border border-blue-200', icon: CheckCircle2, label: 'Validée' },
-  payee:     { cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: Wallet, label: 'Payée' },
-  annulee:   { cls: 'bg-red-50 text-danger border border-red-200', icon: Ban, label: 'Annulée' },
-};
+
 
 function StatutTag({ statut }: { statut: string }) {
   const key = (statut || '').toLowerCase();

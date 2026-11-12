@@ -57,6 +57,9 @@ const APERCU_FACTURE = {
   total_tva: 180000,
   total_ttc: 1180000,
   conditions_paiement: '' as string | null,
+  sens: 'vente' as 'vente' | 'achat',
+  numero_fournisseur: '' as string,
+  montant_paye: 0,
   lignes: [{
     description: "Prestation de conseil — phase 1",
     quantite: 1,
@@ -128,7 +131,14 @@ function genererHtmlFacture(
   }
 
   const tiers = facture.tiers || ({} as typeof APERCU_FACTURE.tiers);
-  const type_label = facture.type_document === 'AVO' ? 'AVOIR' : 'FACTURE';
+  const achat = (facture as any).sens === 'achat';
+  const avoir = facture.type_document === 'AVO' || facture.type_document === 'AVF';
+  const type_label = achat ? (avoir ? 'AVOIR SUR ACHAT' : "FACTURE D'ACHAT") : avoir ? 'AVOIR' : 'FACTURE';
+  const paye = Number((facture as any).montant_paye || 0);
+  const lignes_reglement = paye > 0
+    ? `<tr><td>${achat ? 'Déjà réglé' : 'Déjà encaissé'}</td><td class="num">${fmtThousands(paye)} FCFA</td></tr>
+       <tr><td><b>Reste à payer</b></td><td class="num"><b>${fmtThousands(facture.total_ttc - paye)} FCFA</b></td></tr>` : '';
+
   const qrLogo = logoSrc(facture.qr_data_b64);
   const qr_img = facture.qr_data_b64
     ? `<img src="${facture.qr_data_b64.startsWith('data:') ? facture.qr_data_b64 : `data:image/png;base64,${facture.qr_data_b64}`}" class="qr"/>`
@@ -221,7 +231,7 @@ function genererHtmlFacture(
       </div>
       <div class="infos">
         <div class="bloc">
-          <h4>Facturé à</h4>
+          <h4>${achat ? 'Fournisseur' : 'Facturé à'}</h4>
           <strong>${esc(tiers.nom)}</strong><br>
           ${esc(tiers.raison_sociale)}<br>
           ${esc(tiers.adresse)}<br>
@@ -230,6 +240,7 @@ function genererHtmlFacture(
         </div>
         <div class="bloc" style="text-align:right">
           <h4>Détails</h4>
+          ${achat ? Réf. fournisseur : ${esc((facture as any).numero_fournisseur) || ‘-’}<br> : ''}
           Date d’émission : ${esc(facture.date_emission)}<br>
           Date d’échéance : ${esc(facture.date_echeance) || '-'}<br>
           Statut : ${esc(facture.statut).toUpperCase()}<br>
@@ -403,15 +414,16 @@ export function FacturationParametresSection() {
     }
   };
   /* ── Aperçu : HTML reproduit (identique au template backend) ─────── */
+  
+
+  const [sensApercu, setSensApercu] = useState<'vente' | 'achat'>('vente');
   const apercuFacture = useMemo(() => {
-    if (!config) return APERCU_FACTURE;
-    // La condition de paiement par défaut de la config alimente l'aperçu,
-    // comme elle s'appliquerait à une nouvelle facture.
-    return {
-      ...APERCU_FACTURE,
-      conditions_paiement: config.conditions_paiement_defaut || ''
-    };
-  }, [config]);
+    const base = { ...APERCU_FACTURE, conditions_paiement: config?.conditions_paiement_defaut || '' };
+    return sensApercu === 'achat'
+      ? { ...base, sens: 'achat' as const, type_document: 'FAF', numero: 'FAF-2026-06-001', numero_fournisseur: 'FA-2026-0412', montant_paye: 300000, qr_data_b64: null, statut: 'partiellement_payee' }
+      : base;
+  }, [config, sensApercu]);
+
   const apercuHtml = useMemo(() => config ? genererHtmlFacture(apercuFacture, APERCU_ENTREPRISE, config) : '', [apercuFacture, config]);
   /* ── Export HD : ouvre le MÊME HTML et déclenche l'impression PDF ── */
   const exporterApercuHD = useCallback(() => {
@@ -787,6 +799,11 @@ function ApercuFacture({
             <Printer className="h-3.5 w-3.5" /> PDF
           </button>
         </div>
+      </div>
+
+      <div className="inline-flex rounded-md border border-ink-200 overflow-hidden mr-2">
+        {(['vente', 'achat'] as const).map((s) => (
+          <button key={s} onClick={() => onSens(s)} className={`px-2.5 h-8 text-[11px] font-semibold ${sensApercu === s ? 'bg-accent-100 text-ink-900' : 'text-ink-500 hover:bg-ink-50'}`}>{s === 'vente' ? 'Vente' : 'Achat'}</button>))}
       </div>
 
       {/* Canvas papier crème + grille */}

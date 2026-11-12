@@ -6,8 +6,16 @@ import { api ,buildUrl,ApiError,getToken } from '@/lib/api'
 // ═══════════════════════════════════════════════════════════════════════
 
 export type TypeTiers = "client" | "fournisseur" | string;
-export type StatutFacture = "brouillon" | "validee" | "payee" | "annulee" | string;
-export type TypeDocumentFacture = "FAC" | "AVO" | string;
+export type StatutFacture = "brouillon" | "validee" | "partiellement_payee" | "payee" | "annulee" | string;
+export type TypeDocumentFacture = "FAC" | "AVO" | "FAF" | "AVF" | string;
+
+export interface Tiers {
+  id: string; entreprise_id: string; type_tiers: TypeTiers; nom: string;
+  raison_sociale?: string | null; ninea?: string | null; adresse: string; telephone: string; email: string;
+  compte_tiers: string; actif: boolean; secteur?: string | null; categorie?: string | null;
+  delai_paiement_jours?: number | null; avatar_b64?: string | null; photo_b64?: string | null;
+  created_at?: string; updated_at?: string;
+}
 export type ModePaiement =
   | "virement"
   | "especes"
@@ -99,6 +107,11 @@ export interface Facture {
   type_document_ohada?: string | null;
   type_document_ohada_libelle?: string;
   type_document_ohada_confiance?: number | null;
+  sens?: 'vente' | 'achat';
+  numero_fournisseur?: string | null;
+  montant_paye?: number;
+  reste_a_payer?: number;
+  paye_en_retard?: boolean;
 }
 
 
@@ -109,37 +122,21 @@ export interface ScanClassificationOhada {
 }
 // ── Bodies (reflètent les schémas Pydantic) ──────────────────────────
 
+
 export interface TiersBody {
-  type_tiers?: TypeTiers;
-  nom: string;
-  raison_sociale?: string | null;
-  ninea?: string | null;
-  adresse?: string;
-  telephone?: string;
-  email?: string;
+  type_tiers?: TypeTiers; nom: string; raison_sociale?: string | null; ninea?: string | null;
+  adresse?: string; telephone?: string; email?: string; secteur?: string | null; categorie?: string; delai_paiement_jours?: number | null;
 }
-
 export interface LigneBody {
-  description: string;
-  quantite?: number;
-  prix_unitaire_ht?: number;
-  taux_tva?: number;
-  compte_comptable?: string;
+  description: string; quantite?: number; prix_unitaire_ht?: number; taux_tva?: number; compte_comptable?: string;
+  article_id?: string | null; lot?: string | null; date_peremption?: string | null;
 }
-
 export interface FactureBody {
-  tiers_id: string;
-  date_emission: string;
-  date_echeance?: string | null;
-  notes?: string | null;
-  conditions_paiement?: string | null;
-  lignes?: LigneBody[];
+  sens?: 'vente' | 'achat'; tiers_id: string; date_emission: string; date_echeance?: string | null;
+  numero_fournisseur?: string | null; notes?: string | null; conditions_paiement?: string | null; lignes?: LigneBody[];
 }
-
 export interface PaiementBody {
-  mode_paiement: ModePaiement;
-  date_paiement: string;
-  reference?: string | null;
+  mode_paiement: ModePaiement; date_paiement: string; montant?: number | null; reference?: string | null; compte_tresorerie?: string | null;
 }
 
 export interface AvoirBody {
@@ -195,22 +192,13 @@ export async function facturationTiersUpdate(
 
 /** GET /api/facturation/factures */
 export async function facturationFacturesList(
-  opts: {
-    statut?: StatutFacture;
-    tiers_id?: string;
-    type_document?: TypeDocumentFacture;
-    periode?: string; // YYYY-MM
-  } = {},
+  opts: { statut?: StatutFacture; tiers_id?: string; type_document?: TypeDocumentFacture; periode?: string; sens?: 'vente' | 'achat' } = {},
 ): Promise<Facture[]> {
-  return api("/api/facturation/factures", {
-    query: {
-      statut: opts.statut,
-      tiers_id: opts.tiers_id,
-      type_document: opts.type_document,
-      periode: opts.periode,
-    },
-    rawJson: true,
-  });
+  return api("/api/facturation/factures", { query: { ...opts }, rawJson: true });
+}
+
+export async function facturationFacturesEnRetard(sens: 'vente' | 'achat' = 'vente'): Promise<Facture[]> {
+  return api("/api/facturation/factures/en-retard", { query: { sens }, rawJson: true });
 }
 
 /** GET /api/facturation/factures/{facture_id} */
@@ -390,13 +378,13 @@ export interface LigneScanBody {
 }
 
 export interface ConfirmerScanBody {
-  tiers_id?: string | null;
-  nouveau_tiers?: TiersBody | null;
-  date_emission: string;
-  date_echeance?: string | null;
-  notes?: string | null;
-  conditions_paiement?: string | null;
-  lignes: LigneScanBody[];
+  tiers_id?: string | null; nouveau_tiers?: TiersBody | null; sens?: 'vente' | 'achat';
+  date_emission: string; date_echeance?: string | null; notes?: string | null; conditions_paiement?: string | null; lignes: LigneScanBody[];
+}
+export async function facturationScan(file: File, sens: 'vente' | 'achat' = 'achat'): Promise<any> {
+  const fd = new FormData();
+  fd.append("file", file);
+  return api("/api/facturation/scan", { method: "POST", formData: fd, query: { sens }, taskResultPath: "/api/facturation/scan/task-result" });
 }
 
 export interface TiersCreateBody extends TiersBody {
@@ -415,18 +403,6 @@ export interface TiersQuickSelectItem {
 
 // ── Scan OCR (asynchrone via Celery) ─────────────────────────────
 
-/** POST /api/facturation/scan */
-export async function facturationScan(
-  file: File,
-): Promise<any> {
-  const fd = new FormData();
-  fd.append("file", file);
-  return api("/api/facturation/scan", {
-    method: "POST",
-    formData: fd,
-    taskResultPath: "/api/facturation/scan/task-result",
-  });
-}
 
 /** POST /api/facturation/scan/confirmer */
 export async function facturationScanConfirmer(
@@ -520,43 +496,28 @@ export async function facturationTiersCreate(
 
 
 /** GET /api/facturation/reporting/global */
-export async function facturationReportingGlobal(): Promise<{
-  statuts: { brouillon: number; validee: number; payee: number; annulee: number; total: number };
+
+export interface ReportingGlobal {
+  sens: 'vente' | 'achat';
+  statuts: { brouillon: number; validee: number; partiellement_payee: number; payee: number; annulee: number; total: number };
   totaux: { total_ttc: number; total_tva_collectee: number; total_encaisse: number; reste_a_encaisser: number };
+  en_retard: { nb: number; montant: number };
   top_tiers: { tiers_id: string; nom: string; total_facture: number; nb_factures: number }[];
   derniere_mise_a_jour: string;
-}> {
-  return api("/api/facturation/reporting/global", { rawJson: true });
 }
-
-/** GET /api/facturation/reporting/journalier */
-export async function facturationReportingJournalier(
-  nbJours: number = 30,
-): Promise<{ date: string; total_ttc: number; nb_factures: number; nb_payees: number }[]> {
-  return api("/api/facturation/reporting/journalier", {
-    query: { nb_jours: nbJours },
-    rawJson: true,
-  });
+export async function facturationReportingGlobal(sens: 'vente' | 'achat' = 'vente'): Promise<ReportingGlobal> {
+  return api("/api/facturation/reporting/global", { query: { sens }, rawJson: true });
 }
-
-/** GET /api/facturation/reporting/tiers/{tiers_id} */
-export async function facturationReportingTiers(
-  tiersId: string,
-): Promise<{
-  tiers_id: string;
-  nom: string;
-  total_facture_ttc: number;
-  total_paye_ttc: number;
-  total_avoir_ttc: number;
-  solde_du: number;
-  nb_factures: number;
-  nb_avoirs: number;
-  par_mois: { mois: string; total_ttc: number; paye: number; nb: number }[];
+export async function facturationReportingJournalier(nbJours = 30, sens: 'vente' | 'achat' = 'vente'):
+  Promise<{ date: string; total_ttc: number; nb_factures: number; nb_payees: number }[]> {
+  return api("/api/facturation/reporting/journalier", { query: { nb_jours: nbJours, sens }, rawJson: true });
+}
+export async function facturationReportingTiers(tiersId: string): Promise<{
+  tiers_id: string; nom: string; total_facture_ttc: number; total_paye_ttc: number; total_avoir_ttc: number; solde_du: number;
+  nb_factures: number; nb_avoirs: number; par_mois: { mois: string; total_ttc: number; paye: number; nb: number }[];
 }> {
   return api(`/api/facturation/reporting/tiers/${tiersId}`, { rawJson: true });
 }
-
-
 
 export interface ChampEnteteCustom {
   label: string;
