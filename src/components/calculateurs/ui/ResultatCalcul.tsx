@@ -7,6 +7,7 @@ import {
   formatValeurParCle,
   humaniserCle } from
 "../formatCalcul";
+import { tt } from '@/i18n/translate';
 
 /**
  * Rendu générique du JSON renvoyé . Aucune clé n'est supposée :
@@ -108,9 +109,7 @@ function Explications({ items }: {items: any[];}) {
         id="explications-titre"
         className="inline-flex items-center gap-2 font-display text-lg text-ink-900">
         
-        <Info className="h-4 w-4 text-accent-600" aria-hidden="true" />
-        Détail du calcul
-      </h3>
+        <Info className="h-4 w-4 text-accent-600" aria-hidden="true" />{tt("Détail du calcul")}</h3>
       <ol className="mt-4 space-y-3">
         {items.map((item, i) =>
         <motion.li
@@ -151,9 +150,7 @@ function References({ items }: {items: any[];}) {
         id="references-titre"
         className="inline-flex items-center gap-2 font-display text-lg text-ink-900">
         
-        <BookOpen className="h-4 w-4 text-accent-600" aria-hidden="true" />
-        Références
-      </h3>
+        <BookOpen className="h-4 w-4 text-accent-600" aria-hidden="true" />{tt("Références")}</h3>
       <ul className="mt-3 space-y-2">
         {items.map((r, i) =>
         <li key={i} className="text-sm text-ink-600">

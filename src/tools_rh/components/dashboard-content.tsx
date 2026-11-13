@@ -40,6 +40,8 @@ import RapportsPage from '../app/rapports/page'
 import TableauxPage from '../app/tableaux/page'
 import SuiviDistribution from './SuiviDistribution'
 import DocumentsAgentsPage from './DocumentsAgentsPage'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type Tab =
   | 'overview'
@@ -66,42 +68,42 @@ interface DocumentStatusMeta {
 
 const TYPE_META: Record<string, DocumentTypeMeta> = {
   facture: {
-    label: 'Facture',
+    label: tt("Facture"),
     icon: Receipt,
     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
     solid: '#10B981',
     color: 'text-emerald-700',
   },
   cv: {
-    label: 'CV',
+    label: tt("CV"),
     icon: UserSquare2,
     gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)',
     solid: '#3B82F6',
     color: 'text-blue-700',
   },
   paye: {
-    label: 'Fiche de paie',
+    label: tt("Fiche de paie"),
     icon: Wallet,
     gradient: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
     solid: '#8B5CF6',
     color: 'text-violet-700',
   },
   document: {
-    label: 'Document',
+    label: tt("Document"),
     icon: FileText,
     gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
     solid: '#F59E0B',
     color: 'text-amber-700',
   },
   formulaire: {
-    label: 'Formulaire',
+    label: tt("Formulaire"),
     icon: FileText,
     gradient: 'linear-gradient(135deg, #F472B6 0%, #DB2777 100%)',
     solid: '#EC4899',
     color: 'text-pink-700',
   },
   rapport: {
-    label: 'Rapport',
+    label: tt("Rapport"),
     icon: BarChart3,
     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
     solid: '#64748B',
@@ -111,15 +113,15 @@ const TYPE_META: Record<string, DocumentTypeMeta> = {
 
 const STATUS_META: Record<string, DocumentStatusMeta> = {
   draft: {
-    label: 'Brouillon',
+    label: tt("Brouillon"),
     class: 'tag',
   },
   validated: {
-    label: 'Validé',
+    label: tt("Validé"),
     class: 'tag-success',
   },
   archived: {
-    label: 'Archivé',
+    label: tt("Archivé"),
     class: 'tag',
   },
 }
@@ -152,7 +154,7 @@ function formatDate(dateValue: string | null | undefined): string {
     return '—'
   }
 
-  return date.toLocaleDateString('fr-FR', {
+  return date.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -217,7 +219,7 @@ function QuickStatCard({
       }}
     >
       <div
-        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute -end-12 -top-12 h-44 w-44 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
         style={{
           background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`,
         }}
@@ -252,7 +254,7 @@ function QuickStatCard({
       </div>
 
       <div
-        className="absolute bottom-0 left-0 right-0 h-1 opacity-70 transition-opacity group-hover:opacity-100"
+        className="absolute bottom-0 start-0 end-0 h-1 opacity-70 transition-opacity group-hover:opacity-100"
         style={{
           background: gradient,
         }}
@@ -289,7 +291,7 @@ function RecentDocRow({
 
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink-900">
-          {doc.name || 'Document sans nom'}
+          {doc.name || tt("Document sans nom")}
         </p>
 
         <p className="text-[11px] text-ink-500">
@@ -304,8 +306,8 @@ function RecentDocRow({
         type="button"
         onClick={onView}
         className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 opacity-0 transition-all hover:bg-ink-100 hover:text-ink-900 group-hover:opacity-100"
-        aria-label={`Voir ${doc.name}`}
-        title="Voir le document"
+        aria-label={tt("Voir {{name}}", { name: doc.name })}
+        title={tt("Voir le document")}
       >
         <Eye className="h-4 w-4" />
       </button>
@@ -336,7 +338,7 @@ export default function DashboardContent() {
       setDocumentsError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Impossible de charger les documents.',
+          : tt("Impossible de charger les documents."),
       )
     } finally {
       setDocumentsLoading(false)
@@ -439,42 +441,42 @@ export default function DashboardContent() {
   }> = [
     {
       tab: 'overview',
-      label: 'Tableau de bord',
+      label: tt("Tableau de bord"),
       icon: Activity,
     },
     {
       tab: 'documents',
-      label: 'Tous les documents',
+      label: tt("Tous les documents"),
       icon: FolderOpen,
     },
     {
       tab: 'documents-rh',
-      label: 'Documents RH',
+      label: tt("Documents RH"),
       icon: FileText,
     },
     {
       tab: 'documents-agents',
-      label: 'Dossiers agents',
+      label: tt("Dossiers agents"),
       icon: Users,
     },
     {
       tab: 'formulaires',
-      label: 'Formulaires',
+      label: tt("Formulaires"),
       icon: FileText,
     },
     {
       tab: 'rapports',
-      label: 'Rapports',
+      label: tt("Rapports"),
       icon: BarChart3,
     },
     {
       tab: 'tableaux',
-      label: 'Tableaux Excel',
+      label: tt("Tableaux Excel"),
       icon: Download,
     },
     {
       tab: 'suivit_dist',
-      label: 'Suivit Distribution',
+      label: tt("Suivit Distribution"),
       icon: Activity,
     },
   ]
@@ -513,7 +515,7 @@ export default function DashboardContent() {
               />
 
               <div
-                className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full"
+                className="pointer-events-none absolute -end-24 -top-24 h-72 w-72 rounded-full"
                 style={{
                   background:
                     'radial-gradient(circle, rgba(245,197,24,0.3) 0%, transparent 70%)',
@@ -525,19 +527,15 @@ export default function DashboardContent() {
               <div className="relative flex flex-wrap items-end justify-between gap-6 px-6 py-6 lg:px-8">
                 <div>
                   <div className="label-micro mb-3 flex items-center gap-2">
-                    <Activity className="h-3 w-3 text-accent-600" />
-                    Gestion documentaire RH · Vue d&apos;ensemble
-                  </div>
+                    <Activity className="h-3 w-3 text-accent-600" />{tt("Gestion documentaire RH · Vue d'ensemble")}</div>
 
-                  <h1 className="font-serif text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-5xl">
-                    Tableau de bord{' '}
-                    <em className="relative inline-block not-italic">
+                  <h1 className="font-serif text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-5xl">{tt("Tableau de bord")}{" "}<em className="relative inline-block not-italic">
                       <span className="relative z-10 text-gradient-y">
                         documentaire
                       </span>
 
                       <span
-                        className="absolute bottom-1 left-0 right-0 -z-0 h-3 rounded-sm"
+                        className="absolute bottom-1 start-0 end-0 -z-0 h-3 rounded-sm"
                         style={{
                           background:
                             'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)',
@@ -546,25 +544,18 @@ export default function DashboardContent() {
                     </em>
                   </h1>
 
-                  <p className="mt-2 max-w-xl text-sm text-ink-600">
-                    Gérez vos factures, CV, fiches de paie et documents
-                    administratifs depuis un seul endroit.
-                  </p>
+                  <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Gérez vos factures, CV, fiches de paie et documents administratifs depuis un seul endroit.")}</p>
                 </div>
 
                 <div className="flex gap-2">
                   <Link to="documents">
                     <Button variant="outline">
-                      <FolderOpen className="h-4 w-4" />
-                      Voir tout
-                    </Button>
+                      <FolderOpen className="h-4 w-4" />{tt("Voir tout")}</Button>
                   </Link>
 
                   <Link to="documents?new=true">
                     <Button variant="accent">
-                      <Plus className="h-4 w-4" />
-                      Nouveau document
-                    </Button>
+                      <Plus className="h-4 w-4" />{tt("Nouveau document")}</Button>
                   </Link>
                 </div>
               </div>
@@ -572,7 +563,7 @@ export default function DashboardContent() {
 
             <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
               <QuickStatCard
-                label="Total documents"
+                label={tt("Total documents")}
                 value={stats.total}
                 sub={`${stats.validated} validés`}
                 Icon={FolderOpen}
@@ -583,7 +574,7 @@ export default function DashboardContent() {
               />
 
               <QuickStatCard
-                label="Factures"
+                label={tt("Factures")}
                 value={stats.factures}
                 Icon={Receipt}
                 gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)"
@@ -593,7 +584,7 @@ export default function DashboardContent() {
               />
 
               <QuickStatCard
-                label="CV & Candidats"
+                label={tt("CV & Candidats")}
                 value={stats.cv}
                 Icon={UserSquare2}
                 gradient="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)"
@@ -603,7 +594,7 @@ export default function DashboardContent() {
               />
 
               <QuickStatCard
-                label="Fiches de paie"
+                label={tt("Fiches de paie")}
                 value={stats.payes}
                 Icon={Wallet}
                 gradient="linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)"
@@ -616,27 +607,25 @@ export default function DashboardContent() {
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
               <div className="xl:col-span-2">
                 <Panel
-                  title="Documents récents"
-                  subtitle="Dernières modifications"
+                  title={tt("Documents récents")}
+                  subtitle={tt("Dernières modifications")}
                   action={
                     <div className="flex items-center gap-2">
                       <div className="relative">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
 
                         <Input
                           value={search}
                           onChange={(event) =>
                             setSearch(event.target.value)
                           }
-                          placeholder="Rechercher..."
-                          className="h-9 w-48 pl-9"
+                          placeholder={tt("Rechercher...")}
+                          className="h-9 w-48 ps-9"
                         />
                       </div>
 
                       <Link to="documents">
-                        <Button variant="ghost" size="sm">
-                          Voir tout
-                          <ArrowRight className="h-3 w-3" />
+                        <Button variant="ghost" size="sm">{tt("Voir tout")}<ArrowRight className="h-3 w-3" />
                         </Button>
                       </Link>
                     </div>
@@ -644,9 +633,7 @@ export default function DashboardContent() {
                 >
                   {documentsLoading ? (
                     <div className="flex items-center justify-center py-12 text-sm text-ink-500">
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Chargement des documents…
-                    </div>
+                      <Loader2 className="me-2 h-5 w-5 animate-spin" />{tt("Chargement des documents…")}</div>
                   ) : documentsError ? (
                     <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                       {documentsError}
@@ -654,14 +641,12 @@ export default function DashboardContent() {
                   ) : filteredDocs.length === 0 ? (
                     <EmptyState
                       icon={FileText}
-                      title="Aucun document"
-                      description="Commencez par ajouter vos premiers documents."
+                      title={tt("Aucun document")}
+                      description={tt("Commencez par ajouter vos premiers documents.")}
                       action={
                         <Link to="documents?new=true">
                           <Button variant="accent">
-                            <Plus className="h-4 w-4" />
-                            Ajouter un document
-                          </Button>
+                            <Plus className="h-4 w-4" />{tt("Ajouter un document")}</Button>
                         </Link>
                       }
                     />
@@ -680,7 +665,7 @@ export default function DashboardContent() {
               </div>
 
               <div>
-                <Panel title="Répartition par type">
+                <Panel title={tt("Répartition par type")}>
                   <div className="space-y-3">
                     {chartData.map((item) => {
                       const percentage =
@@ -724,9 +709,7 @@ export default function DashboardContent() {
                         {stats.validated}
                       </div>
 
-                      <div className="text-xs text-ink-500">
-                        Validés
-                      </div>
+                      <div className="text-xs text-ink-500">{tt("Validés")}</div>
                     </div>
 
                     <div className="text-center">
@@ -734,9 +717,7 @@ export default function DashboardContent() {
                         {stats.draft}
                       </div>
 
-                      <div className="text-xs text-ink-500">
-                        Brouillons
-                      </div>
+                      <div className="text-xs text-ink-500">{tt("Brouillons")}</div>
                     </div>
                   </div>
                 </Panel>

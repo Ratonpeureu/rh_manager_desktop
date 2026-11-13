@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { useAbonnement } from '@/lib/AbonnementContext';
 import { formatDateFR, formatFCFA } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
 
 type State = 'loading' | 'success' | 'error';
 
@@ -33,7 +34,7 @@ export default function PaypalSuccessPage() {
     let cancelled = false;
     (async () => {
       if (!ordreId) {
-        setError('Référence de paiement manquante');
+        setError(tt("Référence de paiement manquante"));
         setState('error');
         return;
       }
@@ -45,7 +46,7 @@ export default function PaypalSuccessPage() {
         setState('success');
       } catch (e: any) {
         if (cancelled) return;
-        setError(e?.message || 'La capture du paiement a échoué');
+        setError(e?.message || tt("La capture du paiement a échoué"));
         setState('error');
       }
     })();
@@ -63,7 +64,7 @@ export default function PaypalSuccessPage() {
       <div className="max-w-lg w-full">
         <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-paper shadow-raise-lg">
           <div
-            className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+            className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
             style={{
               background: state === 'error'
                 ? 'radial-gradient(circle, #EF444466 0%, transparent 60%)'
@@ -83,16 +84,11 @@ export default function PaypalSuccessPage() {
                   }}>
                   <Loader2 className="w-10 h-10 text-white animate-spin-slow" />
                 </div>
-                <Badge tone="info" className="mb-3">Traitement en cours</Badge>
-                <h2 className="font-display text-3xl font-black text-ink-900">
-                  Confirmation du paiement…
-                </h2>
-                <p className="mt-2 text-ink-500 max-w-md mx-auto">
-                  Nous validons votre transaction avec PayPal. Ne fermez pas cette fenêtre.
-                </p>
+                <Badge tone="info" className="mb-3">{tt("Traitement en cours")}</Badge>
+                <h2 className="font-display text-3xl font-black text-ink-900">{tt("Confirmation du paiement…")}</h2>
+                <p className="mt-2 text-ink-500 max-w-md mx-auto">{tt("Nous validons votre transaction avec PayPal. Ne fermez pas cette fenêtre.")}</p>
                 <div className="mt-6 flex items-center gap-2 justify-center text-[12px] text-ink-500">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Connexion sécurisée
-                </div>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{" "}{tt("Connexion sécurisée")}</div>
               </>
             )}
 
@@ -106,24 +102,18 @@ export default function PaypalSuccessPage() {
                   }}>
                   <Check className="w-10 h-10 text-white" strokeWidth={3} />
                 </div>
-                <Badge tone="success" className="mb-3">Paiement confirmé</Badge>
-                <h2 className="font-display text-3xl font-black text-ink-900">
-                  Bienvenue parmi nous
-                </h2>
-                <p className="mt-2 text-ink-500 max-w-md mx-auto">
-                  Votre abonnement{' '}
-                  <span className="font-bold text-ink-900">{result.mois_couverts} mois</span>{' '}
-                  ({formuleLabel}) est désormais actif.
-                </p>
+                <Badge tone="success" className="mb-3">{tt("Paiement confirmé")}</Badge>
+                <h2 className="font-display text-3xl font-black text-ink-900">{tt("Bienvenue parmi nous")}</h2>
+                <p className="mt-2 text-ink-500 max-w-md mx-auto">{tt("Votre abonnement")}{" "}<span className="font-bold text-ink-900">{result.mois_couverts} mois</span>{" "}{tt("({{formuleLabel}}) est désormais actif.", { formuleLabel })}</p>
 
                 <div className="mt-6 grid grid-cols-2 gap-3">
                   <SuccessFact
-                    label="Montant payé"
+                    label={tt("Montant payé")}
                     value={formatFCFA(result.montant_fcfa)}
                     Icon={CreditCard}
                   />
                   <SuccessFact
-                    label="Prochaine échéance"
+                    label={tt("Prochaine échéance")}
                     value={formatDateFR(result.nouvelle_echeance)}
                     Icon={CalendarDays}
                   />
@@ -131,12 +121,10 @@ export default function PaypalSuccessPage() {
 
                 <div className="mt-6 flex gap-2 justify-center">
                   <Link to="/app">
-                    <Button variant="accent" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                      Accéder à mon espace
-                    </Button>
+                    <Button variant="accent" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Accéder à mon espace")}</Button>
                   </Link>
                   <Link to="/app/abonnement">
-                    <Button variant="outline" size="lg">Voir le reçu</Button>
+                    <Button variant="outline" size="lg">{tt("Voir le reçu")}</Button>
                   </Link>
                 </div>
               </>
@@ -152,23 +140,19 @@ export default function PaypalSuccessPage() {
                   }}>
                   <AlertOctagon className="w-10 h-10 text-white" strokeWidth={2.4} />
                 </div>
-                <Badge tone="danger" className="mb-3">Échec de la capture</Badge>
-                <h2 className="font-display text-3xl font-black text-ink-900">
-                  Paiement non finalisé
-                </h2>
+                <Badge tone="danger" className="mb-3">{tt("Échec de la capture")}</Badge>
+                <h2 className="font-display text-3xl font-black text-ink-900">{tt("Paiement non finalisé")}</h2>
                 <p className="mt-2 text-ink-500 max-w-md mx-auto">
                   {error ||
-                    "Une erreur est survenue pendant la validation du paiement. Aucun montant n'a été débité."}
+                    tt("Une erreur est survenue pendant la validation du paiement. Aucun montant n'a été débité.")}
                 </p>
 
                 <div className="mt-6 flex gap-2 justify-center">
                   <Link to="/app/abonnement/upgrade">
-                    <Button variant="accent" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                      Réessayer
-                    </Button>
+                    <Button variant="accent" rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Réessayer")}</Button>
                   </Link>
                   <Link to="/app/abonnement">
-                    <Button variant="ghost">Annuler</Button>
+                    <Button variant="ghost">{tt("Annuler")}</Button>
                   </Link>
                 </div>
               </>
@@ -182,7 +166,7 @@ export default function PaypalSuccessPage() {
 
 function SuccessFact({ label, value, Icon }: { label: string; value: string; Icon: any }) {
   return (
-    <div className="rounded-xl bg-paper border border-ink-200/60 p-3 text-left">
+    <div className="rounded-xl bg-paper border border-ink-200/60 p-3 text-start">
       <div className="flex items-center gap-1.5 text-ink-500 mb-0.5">
         <Icon className="w-3 h-3" />
         <p className="text-[10px] uppercase tracking-[.14em] font-bold">{label}</p>

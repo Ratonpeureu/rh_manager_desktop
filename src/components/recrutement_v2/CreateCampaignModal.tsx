@@ -9,6 +9,7 @@ import {
 } from "@/lib/scoring_rank_api";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
+import { tt } from '@/i18n/translate';
 
 export function CreateCampaignModal({
   onClose,
@@ -57,11 +58,11 @@ export function CreateCampaignModal({
           : {}),
       });
 
-      toast.success("Campagne créée.");
+      toast.success(tt("Campagne créée."));
       await onCreated();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Erreur de création.",
+        error instanceof Error ? error.message : tt("Erreur de création."),
       );
     } finally {
       setBusy(false);
@@ -83,13 +84,9 @@ export function CreateCampaignModal({
       >
         <header className="flex items-start justify-between border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent px-6 py-5">
           <div>
-            <div className="label-micro">Recrutement</div>
-            <h2 id="create-campaign-title" className="mt-1 text-2xl">
-              Nouvelle campagne
-            </h2>
-            <p className="mt-1 text-sm text-ink-600">
-              Définissez le poste et les critères .
-            </p>
+            <div className="label-micro">{tt("Recrutement")}</div>
+            <h2 id="create-campaign-title" className="mt-1 text-2xl">{tt("Nouvelle campagne")}</h2>
+            <p className="mt-1 text-sm text-ink-600">{tt("Définissez le poste et les critères .")}</p>
           </div>
 
           <Button
@@ -97,7 +94,7 @@ export function CreateCampaignModal({
             size="icon-sm"
             type="button"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -105,7 +102,7 @@ export function CreateCampaignModal({
 
         <div className="space-y-5 overflow-y-auto px-6 py-6">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Titre du poste" required className="sm:col-span-2">
+            <Field label={tt("Titre du poste")} required className="sm:col-span-2">
               <Input
                 required
                 value={form.titre_poste}
@@ -115,7 +112,7 @@ export function CreateCampaignModal({
               />
             </Field>
 
-            <Field label="Département">
+            <Field label={tt("Département")}>
               <Input
                 value={form.departement ?? ""}
                 onChange={(event) =>
@@ -127,7 +124,7 @@ export function CreateCampaignModal({
               />
             </Field>
 
-            <Field label="Date de clôture">
+            <Field label={tt("Date de clôture")}>
               <Input
                 type="date"
                 value={form.date_fin?.slice(0, 10) ?? ""}
@@ -143,7 +140,7 @@ export function CreateCampaignModal({
             </Field>
           </div>
 
-          <Field label="Description">
+          <Field label={tt("Description")}>
             <Textarea
               value={form.description ?? ""}
               onChange={(event) =>
@@ -158,22 +155,19 @@ export function CreateCampaignModal({
 
           <section className="border-t border-ink-200 pt-5">
             <div className="section-rule mb-5 pb-3">
-              <h3 className="section-title text-2xl">Critères d’analyse</h3>
-              <p className="mt-2 text-sm text-ink-600">
-                Les valeurs saisies sont transmises au moment de la
-                création.
-              </p>
+              <h3 className="section-title text-2xl">{tt("Critères d’analyse")}</h3>
+              <p className="mt-2 text-sm text-ink-600">{tt("Les valeurs saisies sont transmises au moment de la création.")}</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Compétences requises"
-                hint="Séparez chaque compétence par une virgule."
+                label={tt("Compétences requises")}
+                hint={tt("Séparez chaque compétence par une virgule.")}
               >
                 <Input value={skills} onChange={(event) => setSkills(event.target.value)} />
               </Field>
 
-              <Field label="Expérience minimale">
+              <Field label={tt("Expérience minimale")}>
                 <Input
                   type="number"
                   value={experience}
@@ -181,7 +175,7 @@ export function CreateCampaignModal({
                 />
               </Field>
 
-              <Field label="Formation">
+              <Field label={tt("Formation")}>
                 <Input
                   value={formation}
                   onChange={(event) => setFormation(event.target.value)}
@@ -189,8 +183,8 @@ export function CreateCampaignModal({
               </Field>
 
               <Field
-                label="Langues"
-                hint="Séparez chaque langue par une virgule."
+                label={tt("Langues")}
+                hint={tt("Séparez chaque langue par une virgule.")}
               >
                 <Input
                   value={languages}
@@ -202,17 +196,13 @@ export function CreateCampaignModal({
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-ink-200 bg-ink-50/60 px-6 py-4">
-          <Button variant="outline" type="button" onClick={onClose}>
-            Annuler
-          </Button>
+          <Button variant="outline" type="button" onClick={onClose}>{tt("Annuler")}</Button>
           <Button
             variant="accent"
             type="submit"
             loading={busy}
             disabled={!form.titre_poste.trim()}
-          >
-            Créer la campagne
-          </Button>
+          >{tt("Créer la campagne")}</Button>
         </footer>
       </form>
     </div>,

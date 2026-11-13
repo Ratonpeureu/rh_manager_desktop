@@ -23,7 +23,9 @@ import {
 import { GrapheSection } from './GrapheSection'
 import { RegistreAccesSection } from './RegistreAccesSection'
 import { LicencesSection } from './LicencesSection'
-import type { GouvernanceTab } from '@/pages/GouvernancePage' 
+import type { GouvernanceTab } from '@/pages/GouvernancePage'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format'; 
 /* Backend seul : GET /api/gouvernance/dashboard
    Les compteurs, l'économie totale et le détail des licences sont calculés et
    renvoyés par le serveur. Aucun total, aucun pourcentage, aucun tri métier
@@ -33,10 +35,10 @@ import type { GouvernanceTab } from '@/pages/GouvernancePage'
    page (plus d'onglets) et appellent chacune leurs propres routes. */
 
 const ANCRES = [
-  { id: 'gouv-orphelins', label: 'Accès orphelins', Icon: ShieldAlert },
-  { id: 'gouv-licences-detail', label: 'Licences', Icon: ReceiptText },
-  { id: 'gouv-graphe', label: "Graphe d'accès", Icon: Network },
-  { id: 'gouv-registre', label: 'Registre', Icon: ClipboardList },
+  { id: 'gouv-orphelins', label: tt("Accès orphelins"), Icon: ShieldAlert },
+  { id: 'gouv-licences-detail', label: tt("Licences"), Icon: ReceiptText },
+  { id: 'gouv-graphe', label: tt("Graphe d'accès"), Icon: Network },
+  { id: 'gouv-registre', label: tt("Registre"), Icon: ClipboardList },
 ] as const
 
 export function DashboardGouvernanceSection({
@@ -51,7 +53,7 @@ export function DashboardGouvernanceSection({
     try {
       setData(await getDashboardGouvernance())
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du tableau de bord')
+      toast.error(e?.message || tt("Erreur de chargement du tableau de bord"))
     } finally {
       setLoading(false)
     }
@@ -86,7 +88,7 @@ export function DashboardGouvernanceSection({
 
   const today = useMemo(
     () =>
-      new Date().toLocaleDateString('fr-FR', {
+      new Date().toLocaleDateString(appLocale(), {
         weekday: 'long',
         day: '2-digit',
         month: 'long',
@@ -103,27 +105,18 @@ export function DashboardGouvernanceSection({
         <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-400" />
-              Gouvernance IT · Direction
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-              Accès &amp; risques,
-              <span className="relative inline-block ml-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-400" />{tt("Gouvernance IT · Direction")}</div>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Accès & risques,")}<span className="relative inline-block ms-2">
                 <span className="relative z-10 capitalize">{today}</span>
-                <span className="absolute left-0 right-0 bottom-1 h-2 rounded-sm bg-accent-400/60" />
+                <span className="absolute start-0 end-0 bottom-1 h-2 rounded-sm bg-accent-400/60" />
               </span>
             </h1>
-            <p className="mt-2 text-sm text-ink-500 max-w-xl">
-              Accès orphelins, économies de licences, retards d'offboarding et
-              graphe d'accès — tous calculés .
-            </p>
+            <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Accès orphelins, économies de licences, retards d'offboarding et graphe d'accès — tous calculés .")}</p>
           </div>
           <Button variant="outline" onClick={load} disabled={loading}>
             <RefreshCw
-              className={`w-4 h-4 mr-1.5 ${loading ? 'animate-spin' : ''}`}
-            />
-            Rafraîchir
-          </Button>
+              className={`w-4 h-4 me-1.5 ${loading ? 'animate-spin' : ''}`}
+            />{tt("Rafraîchir")}</Button>
         </div>
       </header>
 
@@ -137,7 +130,7 @@ export function DashboardGouvernanceSection({
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <KpiCard
-            label="Accès orphelins"
+            label={tt("Accès orphelins")}
             value={data?.nb_acces_orphelins ?? 0}
             sub="comptes encore actifs"
             Icon={ShieldAlert}
@@ -145,7 +138,7 @@ export function DashboardGouvernanceSection({
             onClick={() => allerA('gouv-orphelins')}
           />
           <KpiCard
-            label="Économie licences / mois"
+            label={tt("Économie licences / mois")}
             value={data?.economie_licences_potentielle_mensuelle_fcfa ?? 0}
             sub="FCFA récupérables"
             Icon={Coins}
@@ -153,7 +146,7 @@ export function DashboardGouvernanceSection({
             onClick={() => allerA('gouv-licences-detail')}
           />
           <KpiCard
-            label="Offboarding en retard"
+            label={tt("Offboarding en retard")}
             value={data?.nb_taches_offboarding_en_retard ?? 0}
             sub="tâches non complétées"
             Icon={Clock}
@@ -161,7 +154,7 @@ export function DashboardGouvernanceSection({
             onClick={() => allerA('gouv-registre')}
           />
           <KpiCard
-            label="Outils suivis"
+            label={tt("Outils suivis")}
             value={data?.detail_licences.length ?? 0}
             sub="lignes de licences"
             Icon={ReceiptText}
@@ -174,7 +167,7 @@ export function DashboardGouvernanceSection({
       {/* ═══ REPÈRES (navigation interne, pas des onglets) ═════════ */}
       <nav
         className="sticky top-2 z-20 flex flex-wrap items-center gap-1.5 rounded-2xl border border-ink-200/70 bg-paper/90 backdrop-blur p-1.5 shadow-raise"
-        aria-label="Repères de la page gouvernance"
+        aria-label={tt("Repères de la page gouvernance")}
       >
         {ANCRES.map(({ id, label, Icon }) => {
           const actif = id === ancreActive
@@ -199,8 +192,8 @@ export function DashboardGouvernanceSection({
       {!data && !loading && (
         <EmptyState
           icon={Gauge}
-          title="Aucune donnée"
-          text="Aucun tableau de bord."
+          title={tt("Aucune donnée")}
+          text={tt("Aucun tableau de bord.")}
         />
       )}
 
@@ -220,12 +213,8 @@ export function DashboardGouvernanceSection({
           </div>
         ) : !data || data.acces_orphelins.length === 0 ? (
           <div className="rounded-2xl border border-ink-200/70 bg-paper px-6 py-8 text-center shadow-raise">
-            <p className="text-sm font-semibold text-ink-900">
-              Aucun accès orphelin renvoyé.
-            </p>
-            <p className="mt-1 text-xs text-ink-500">
-              Rien à révoquer.
-            </p>
+            <p className="text-sm font-semibold text-ink-900">{tt("Aucun accès orphelin renvoyé.")}</p>
+            <p className="mt-1 text-xs text-ink-500">{tt("Rien à révoquer.")}</p>
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
@@ -252,9 +241,7 @@ export function DashboardGouvernanceSection({
           </div>
         ) : !data || data.detail_licences.length === 0 ? (
           <div className="rounded-2xl border border-ink-200/70 bg-paper px-6 py-8 text-center shadow-raise">
-            <p className="text-sm font-semibold text-ink-900">
-              Aucune licence renvoyée.
-            </p>
+            <p className="text-sm font-semibold text-ink-900">{tt("Aucune licence renvoyée.")}</p>
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -330,7 +317,7 @@ function SectionTitle({
 function OrphelinCard({ row }: { row: AccesOrphelinItem }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-ink-200/70 bg-paper p-5 shadow-raise transition-transform transition-shadow duration-200 hover:-translate-y-0.5 hover:shadow-raise-lg">
-      <span className="absolute left-0 top-0 bottom-0 w-1 bg-red-500" />
+      <span className="absolute start-0 top-0 bottom-0 w-1 bg-red-500" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-base font-bold text-ink-900">
@@ -343,9 +330,7 @@ function OrphelinCard({ row }: { row: AccesOrphelinItem }) {
         </span>
       </div>
       <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-        <span className="label-micro text-ink-500">
-          Octroyé le{' '}
-          <span className="font-mono text-ink-700">{row.date_octroi}</span>
+        <span className="label-micro text-ink-500">{tt("Octroyé le")}{" "}<span className="font-mono text-ink-700">{row.date_octroi}</span>
         </span>
         <span className="tag-danger shrink-0">orphelin</span>
       </div>
@@ -363,19 +348,15 @@ function LicenceCard({ lic }: { lic: LicenceInactiveItem }) {
           <h3 className="truncate text-base font-bold text-ink-900">
             {lic.outil_nom}
           </h3>
-          <p className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-            Licences
-          </p>
+          <p className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Licences")}</p>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="shrink-0 text-end">
           <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-            <TrendingDown className="h-3 w-3" strokeWidth={2.6} />
-            Économie / mois
-          </p>
+            <TrendingDown className="h-3 w-3" strokeWidth={2.6} />{tt("Économie / mois")}</p>
           <p className="mt-0.5 font-mono text-xl font-black tabular-nums text-ink-900">
             {lic.economie_potentielle_mensuelle_fcfa}
           </p>
-          <p className="text-[10px] text-ink-500">FCFA</p>
+          <p className="text-[10px] text-ink-500">{tt("FCFA")}</p>
         </div>
       </div>
 
@@ -393,9 +374,9 @@ function LicenceCard({ lic }: { lic: LicenceInactiveItem }) {
       </div>
 
       <dl className="mt-auto grid grid-cols-3 divide-x divide-ink-150 border-t border-ink-150 mt-4">
-        <Stat label="Payées" value={lic.nb_payees} />
-        <Stat label="Utilisées" value={lic.nb_utilisees} tone="text-emerald-700" />
-        <Stat label="Inactives" value={lic.nb_inactives} tone="text-red-600" />
+        <Stat label={tt("Payées")} value={lic.nb_payees} />
+        <Stat label={tt("Utilisées")} value={lic.nb_utilisees} tone="text-emerald-700" />
+        <Stat label={tt("Inactives")} value={lic.nb_inactives} tone="text-red-600" />
       </dl>
     </article>
   )
@@ -439,7 +420,7 @@ function KpiCard({
     <button
       type="button"
       onClick={onClick}
-      className="group relative w-full overflow-hidden rounded-2xl border border-ink-200/70 bg-paper p-5 text-left shadow-raise transition-transform transition-shadow duration-200 hover:-translate-y-0.5 hover:shadow-raise-lg"
+      className="group relative w-full overflow-hidden rounded-2xl border border-ink-200/70 bg-paper p-5 text-start shadow-raise transition-transform transition-shadow duration-200 hover:-translate-y-0.5 hover:shadow-raise-lg"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -459,7 +440,7 @@ function KpiCard({
         </span>
       </div>
       <span
-        className="absolute bottom-0 left-0 right-0 h-1"
+        className="absolute bottom-0 start-0 end-0 h-1"
         style={{ background: solid }}
       />
     </button>

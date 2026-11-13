@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
 import { Loader2 } from 'lucide-react';
+import { tt } from '@/i18n/translate';
 export function Abonnements() {
   const [abonnements, setAbonnements] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,19 +38,14 @@ export function Abonnements() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900">Abonnements</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{tt("Abonnements")}</h2>
         <button
           onClick={fetchAbonnements}
-          className="text-sm text-blue-600 hover:text-blue-800">
-          
-          Rafraîchir
-        </button>
+          className="text-sm text-blue-600 hover:text-blue-800">{tt("Rafraîchir")}</button>
       </div>
 
       {abonnements.length === 0 ?
-      <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">
-          Aucun abonnement trouvé.
-        </div> :
+      <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">{tt("Aucun abonnement trouvé.")}</div> :
 
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
@@ -58,40 +54,22 @@ export function Abonnements() {
                 <tr>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Entreprise ID
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Entreprise ID")}</th>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Statut
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Statut")}</th>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Formule
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Formule")}</th>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Employés
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Employés")}</th>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Échéance
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Échéance")}</th>
                   <th
                   scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
-                    Montant (FCFA)
-                  </th>
+                  className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{tt("Montant (FCFA)")}</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeftIcon, ArrowRightIcon, MousePointerClickIcon, XIcon } from 'lucide-react';
 import { findCategory, roleCategories, totalRoles } from '../../data/roles';
 import type { Selection } from './RoleGraph';
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -47,24 +48,16 @@ export function RoleDetailPanel({
           className="p-6">
           
             <span className="inline-flex items-center gap-2 rounded-full bg-accent-100 px-3 py-1 font-mono text-micro uppercase text-ink-700">
-              <MousePointerClickIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              Mode exploration
-            </span>
-            <h3 className="mt-5 font-display text-3xl leading-tight text-ink-900">
-              Chaque bulle est un métier.
-            </h3>
-            <p className="mt-3 text-sm leading-relaxed text-ink-500">
-              Cliquez sur un noyau pour isoler un pôle, sur une bulle pour lire le détail du métier
-              et voir son illustration. {totalRoles} bulles, {roleCategories.length} pôles, une seule
-              personne.
-            </p>
+              <MousePointerClickIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Mode exploration")}</span>
+            <h3 className="mt-5 font-display text-3xl leading-tight text-ink-900">{tt("Chaque bulle est un métier.")}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-500">{tt("Cliquez sur un noyau pour isoler un pôle, sur une bulle pour lire le détail du métier et voir son illustration. {{totalRoles}} bulles, {{length}} pôles, une seule personne.", { totalRoles, length: roleCategories.length })}</p>
             <ul className="mt-6 grid grid-cols-2 gap-2">
               {roleCategories.map((item) =>
             <li key={item.id}>
                   <button
                 type="button"
                 onClick={() => onSelectCategory(item.id)}
-                className="flex w-full items-center gap-2 rounded-md border border-ink-200 bg-white/50 px-2.5 py-2 text-left text-xs font-medium text-ink-700 transition-colors duration-150 ease-out hover:border-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
+                className="flex w-full items-center gap-2 rounded-md border border-ink-200 bg-white/50 px-2.5 py-2 text-start text-xs font-medium text-ink-700 transition-colors duration-150 ease-out hover:border-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
                 
                     <span
                   className="h-3 w-3 shrink-0 rounded-full ring-1 ring-ink-800"
@@ -72,7 +65,7 @@ export function RoleDetailPanel({
                   aria-hidden="true" />
                 
                     <span className="truncate">{item.short}</span>
-                    <span className="ml-auto font-mono text-micro text-ink-400">
+                    <span className="ms-auto font-mono text-micro text-ink-400">
                       {String(item.roles.length).padStart(2, '0')}
                     </span>
                   </button>
@@ -91,17 +84,15 @@ export function RoleDetailPanel({
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.22, ease: EASE }}>
           
-            <PanelHeader color={category.color} label="Pôle" onReset={onReset} />
+            <PanelHeader color={category.color} label={tt("Pôle")} onReset={onReset} />
             <img
             src={category.illustration}
-            alt={`Illustration du pôle ${category.label}`}
+            alt={tt("Illustration du pôle {{label}}", { label: category.label })}
             className="h-44 w-full border-y-2 border-ink-800 object-cover" />
           
             <div className="p-6">
               <h3 className="font-display text-3xl leading-tight text-ink-900">{category.label}</h3>
-              <p className="mt-2 font-mono text-micro uppercase text-ink-400">
-                {String(category.roles.length).padStart(2, '0')} métiers dans ce pôle
-              </p>
+              <p className="mt-2 font-mono text-micro uppercase text-ink-400">{tt("{{padStart}} métiers dans ce pôle", { padStart: String(category.roles.length).padStart(2, '0') })}</p>
               <ul className="mt-5 space-y-2">
                 {category.roles.map((item, index) => {
                 const Icon = item.icon;
@@ -110,7 +101,7 @@ export function RoleDetailPanel({
                       <button
                       type="button"
                       onClick={() => onSelectRole({ categoryId: category.id, roleIndex: index })}
-                      className="group flex w-full items-center gap-3 rounded-md border border-ink-200 bg-white/60 px-3 py-2.5 text-left transition-colors duration-150 ease-out hover:border-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
+                      className="group flex w-full items-center gap-3 rounded-md border border-ink-200 bg-white/60 px-3 py-2.5 text-start transition-colors duration-150 ease-out hover:border-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
                       
                         <span
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ring-1 ring-ink-800"
@@ -122,7 +113,7 @@ export function RoleDetailPanel({
                           {item.title}
                         </span>
                         <ArrowRightIcon
-                        className="ml-auto h-4 w-4 shrink-0 text-ink-300 transition-colors duration-150 ease-out group-hover:text-ink-800"
+                        className="ms-auto h-4 w-4 shrink-0 text-ink-300 transition-colors duration-150 ease-out group-hover:text-ink-800"
                         aria-hidden="true" />
                       
                       </button>
@@ -146,7 +137,7 @@ export function RoleDetailPanel({
             <PanelHeader color={category.color} label={category.short} onReset={onReset} />
             <img
             src={category.illustration}
-            alt={`Illustration : ${role.title}`}
+            alt={tt("Illustration : {{title}}", { title: role.title })}
             className="h-44 w-full border-y-2 border-ink-800 object-cover" />
           
             <div className="p-6">
@@ -164,9 +155,7 @@ export function RoleDetailPanel({
               </h3>
 
               {role.optional &&
-            <span className="mt-3 inline-flex rounded-full border border-ink-300 px-2.5 py-1 font-mono text-micro uppercase text-ink-500">
-                  Facultatif
-                </span>
+            <span className="mt-3 inline-flex rounded-full border border-ink-300 px-2.5 py-1 font-mono text-micro uppercase text-ink-500">{tt("Facultatif")}</span>
             }
 
               <p className="mt-4 text-[15px] leading-relaxed text-ink-600">{role.detail}</p>
@@ -180,7 +169,7 @@ export function RoleDetailPanel({
                   <button
                   type="button"
                   onClick={() => stepRole(-1)}
-                  aria-label="Métier précédent du pôle"
+                  aria-label={tt("Métier précédent du pôle")}
                   className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink-800 bg-paper text-ink-800 transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
                   
                     <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +177,7 @@ export function RoleDetailPanel({
                   <button
                   type="button"
                   onClick={() => stepRole(1)}
-                  aria-label="Métier suivant du pôle"
+                  aria-label={tt("Métier suivant du pôle")}
                   className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink-800 bg-accent-400 text-ink-900 transition-transform duration-150 ease-out hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
                   
                     <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
@@ -223,8 +212,8 @@ function PanelHeader({
       <button
         type="button"
         onClick={onReset}
-        aria-label="Réinitialiser la sélection"
-        className="ml-auto flex h-8 w-8 items-center justify-center rounded-full border border-ink-300 text-ink-500 transition-colors duration-150 ease-out hover:border-ink-800 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
+        aria-label={tt("Réinitialiser la sélection")}
+        className="ms-auto flex h-8 w-8 items-center justify-center rounded-full border border-ink-300 text-ink-500 transition-colors duration-150 ease-out hover:border-ink-800 hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800">
         
         <XIcon className="h-4 w-4" aria-hidden="true" />
       </button>

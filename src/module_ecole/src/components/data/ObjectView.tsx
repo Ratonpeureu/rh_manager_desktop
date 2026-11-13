@@ -6,6 +6,7 @@ import { humanize, isHiddenKey, resolveUrl, valueLabel } from "../../utils/forma
 import { buttonClasses } from "../ui/Button";
 import { CellValue } from "./CellValue";
 import { DataTable } from "./DataTable";
+import { tt } from '@/i18n/translate';
 
 interface ObjectViewProps {
   data: unknown;
@@ -31,11 +32,11 @@ function Muted({ children }: { children: React.ReactNode }) {
 }
 
 export function ObjectView({ data, hide = [] }: ObjectViewProps) {
-  if (data === null || data === undefined) return <Muted>Aucune information.</Muted>;
+  if (data === null || data === undefined) return <Muted>{tt("Aucune information.")}</Muted>;
   if (typeof data !== "object") return <p className="text-[14px] text-[#1A1A1A]">{valueLabel(String(data))}</p>;
 
   if (Array.isArray(data)) {
-    if (data.length === 0) return <Muted>Aucun élément.</Muted>;
+    if (data.length === 0) return <Muted>{tt("Aucun élément.")}</Muted>;
     if (data.every((x) => x && typeof x === "object" && !Array.isArray(x))) {
       return (
         <div className="overflow-hidden rounded-[10px] border border-black/[0.07] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">

@@ -14,11 +14,13 @@ import { Button } from '@/tools_rh/components/ui/custom-button'
 import { Input } from '@/tools_rh/components/ui/form-elements'
 import { cn } from '@/tools_rh/lib/utils'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const ACCEPTED = '.csv,.xls,.xlsx'
 
 function formatDate(d: string | Date) {
-  return new Date(d).toLocaleDateString('fr-FR', {
+  return new Date(d).toLocaleDateString(appLocale(), {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
 }
@@ -95,7 +97,7 @@ function SpreadsheetEditor({
             setRows([hs.map(() => '')])
           }
         })
-        .catch((e) => setError(e?.message || 'Impossible de charger les lignes'))
+        .catch((e) => setError(e?.message || tt("Impossible de charger les lignes")))
         .finally(() => setLoading(false))
     } else {
       // Tableau vierge : 5 colonnes × 8 lignes
@@ -189,8 +191,8 @@ function SpreadsheetEditor({
 
   const handleSave = useCallback(async () => {
     setError(null)
-    if (!name.trim()) { setError('Le nom du tableau est requis.'); return }
-    if (headers.length === 0) { setError('Ajoutez au moins une colonne.'); return }
+    if (!name.trim()) { setError(tt("Le nom du tableau est requis.")); return }
+    if (headers.length === 0) { setError(tt("Ajoutez au moins une colonne.")); return }
   
     setSaving(true)
     try {
@@ -208,7 +210,7 @@ function SpreadsheetEditor({
       onSaved()
       onClose()
     } catch (e: any) {
-      setError(e?.message || "Échec de l'enregistrement")
+      setError(e?.message || tt("Échec de l'enregistrement"))
     } finally {
       setSaving(false)
     }
@@ -245,7 +247,7 @@ function SpreadsheetEditor({
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Nom du tableau"
+              placeholder={tt("Nom du tableau")}
               className="font-serif text-lg max-w-md"
             />
           </div>
@@ -257,7 +259,7 @@ function SpreadsheetEditor({
             </Button>
             <Button variant="accent" size="sm" onClick={handleSave} disabled={saving || loading}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              {isEditing ? 'Mettre à jour' : 'Enregistrer'}
+              {isEditing ? tt("Mettre à jour") : tt("Enregistrer")}
             </Button>
             <button
               onClick={onClose}
@@ -270,57 +272,46 @@ function SpreadsheetEditor({
 
         {/* Toolbar lignes/colonnes */}
         <div className="bg-ink-50 border-b border-ink-200 px-6 py-2 flex items-center gap-2 flex-wrap">
-          <span className="text-xs text-ink-500 font-medium mr-2">
-            {headers.length} col. × {rows.length} lignes
-          </span>
+          <span className="text-xs text-ink-500 font-medium me-2">{tt("{{length}} col. × {{length2}} lignes", { length: headers.length, length2: rows.length })}</span>
 
           <div className="h-5 w-px bg-ink-200 mx-1" />
 
           <Button variant="ghost" size="sm" onClick={() => addRowBelow()}>
-            <Plus className="h-3.5 w-3.5" /> Ligne
-          </Button>
+            <Plus className="h-3.5 w-3.5" />{" "}{tt("Ligne")}</Button>
           <Button variant="ghost" size="sm" onClick={() => addColAfter()}>
-            <Plus className="h-3.5 w-3.5" /> Colonne
-          </Button>
+            <Plus className="h-3.5 w-3.5" />{" "}{tt("Colonne")}</Button>
 
           {selRow !== null && (
             <>
               <div className="h-5 w-px bg-ink-200 mx-1" />
-              <span className="text-xs text-ink-500">Ligne {selRow + 1} :</span>
+              <span className="text-xs text-ink-500">{tt("Ligne {{v}} :", { v: selRow + 1 })}</span>
               <Button variant="ghost" size="sm" onClick={() => addRowAbove(selRow)}>
-                <ArrowUpToLine className="h-3.5 w-3.5" /> Insérer au-dessus
-              </Button>
+                <ArrowUpToLine className="h-3.5 w-3.5" />{" "}{tt("Insérer au-dessus")}</Button>
               <Button variant="ghost" size="sm" onClick={() => addRowBelow(selRow)}>
-                <ArrowDownToLine className="h-3.5 w-3.5" /> Insérer en-dessous
-              </Button>
+                <ArrowDownToLine className="h-3.5 w-3.5" />{" "}{tt("Insérer en-dessous")}</Button>
               <button
                 onClick={() => deleteRow(selRow)}
                 className="px-2 h-8 rounded-md text-xs font-medium text-danger hover:bg-red-50 inline-flex items-center gap-1"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Supprimer
-              </button>
+                <Trash2 className="h-3.5 w-3.5" />{" "}{tt("Supprimer")}</button>
             </>
           )}
 
           {selCol !== null && (
             <>
               <div className="h-5 w-px bg-ink-200 mx-1" />
-              <span className="text-xs text-ink-500">Colonne {colLetter(selCol)} :</span>
+              <span className="text-xs text-ink-500">{tt("Colonne {{colLetter}} :", { colLetter: colLetter(selCol) })}</span>
               <Button variant="ghost" size="sm" onClick={() => addColBefore(selCol)}>
-                <ArrowLeftToLine className="h-3.5 w-3.5" /> Insérer à gauche
-              </Button>
+                <ArrowLeftToLine className="h-3.5 w-3.5" />{" "}{tt("Insérer à gauche")}</Button>
               <Button variant="ghost" size="sm" onClick={() => addColAfter(selCol)}>
-                <ArrowRightToLine className="h-3.5 w-3.5" /> Insérer à droite
-              </Button>
+                <ArrowRightToLine className="h-3.5 w-3.5" />{" "}{tt("Insérer à droite")}</Button>
               <Button variant="ghost" size="sm" onClick={() => setEditingHeader(selCol)}>
-                <Pencil className="h-3.5 w-3.5" /> Renommer
-              </Button>
+                <Pencil className="h-3.5 w-3.5" />{" "}{tt("Renommer")}</Button>
               <button
                 onClick={() => deleteCol(selCol)}
                 className="px-2 h-8 rounded-md text-xs font-medium text-danger hover:bg-red-50 inline-flex items-center gap-1"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Supprimer
-              </button>
+                <Trash2 className="h-3.5 w-3.5" />{" "}{tt("Supprimer")}</button>
             </>
           )}
         </div>
@@ -345,7 +336,7 @@ function SpreadsheetEditor({
               {/* Lettres de colonnes (A, B, C…) */}
               <tr className="bg-ink-100 sticky top-0 z-20">
                 <th
-                  className="border border-ink-200 sticky left-0 bg-ink-100 z-30"
+                  className="border border-ink-200 sticky start-0 bg-ink-100 z-30"
                   style={{ minWidth: 56, width: 56, height: 24 }}
                 />
                 {headers.map((_, ci) => (
@@ -366,7 +357,7 @@ function SpreadsheetEditor({
               {/* Noms de colonnes (éditables) */}
               <tr className="bg-ink-50 sticky z-20" style={{ top: 24 }}>
                 <th
-                  className="border border-ink-200 sticky left-0 bg-ink-50 z-30 text-center text-ink-500 font-medium"
+                  className="border border-ink-200 sticky start-0 bg-ink-50 z-30 text-center text-ink-500 font-medium"
                   style={{ minWidth: 56, width: 56, height: 34 }}
                 >
                   #
@@ -375,7 +366,7 @@ function SpreadsheetEditor({
                   <th
                     key={ci}
                     className={cn(
-                      'border border-ink-200 px-0 font-semibold text-ink-900 text-left',
+                      'border border-ink-200 px-0 font-semibold text-ink-900 text-start',
                       selCol === ci && 'bg-amber-50'
                     )}
                     style={{ minWidth: 160, height: 34 }}
@@ -394,7 +385,7 @@ function SpreadsheetEditor({
                         className="w-full h-full px-3 py-1.5 bg-white border-2 border-amber-400 outline-none text-ink-900 font-semibold"
                       />
                     ) : (
-                      <div className="px-3 py-1.5 truncate cursor-text" title="Double-clic pour renommer">
+                      <div className="px-3 py-1.5 truncate cursor-text" title={tt("Double-clic pour renommer")}>
                         {h}
                       </div>
                     )}
@@ -409,7 +400,7 @@ function SpreadsheetEditor({
                   <td
                     onClick={() => { setSelRow(ri); setSelCol(null) }}
                     className={cn(
-                      'border border-ink-200 bg-ink-50 text-center text-ink-500 font-medium sticky left-0 z-10 cursor-pointer hover:bg-ink-100 tabular-nums select-none',
+                      'border border-ink-200 bg-ink-50 text-center text-ink-500 font-medium sticky start-0 z-10 cursor-pointer hover:bg-ink-100 tabular-nums select-none',
                       selRow === ri && 'bg-amber-100 text-amber-900'
                     )}
                     style={{ minWidth: 56, width: 56, height: 30 }}
@@ -434,7 +425,7 @@ function SpreadsheetEditor({
                           onFocus={() => { setSelRow(ri); setSelCol(ci) }}
                           className={cn(
                             'w-full h-full px-3 py-1.5 bg-transparent outline-none focus:bg-white focus:ring-2 focus:ring-amber-400 focus:ring-inset',
-                            isNum ? 'text-right tabular-nums text-ink-900' : 'text-left text-ink-700'
+                            isNum ? 'text-end tabular-nums text-ink-900' : 'text-start text-ink-700'
                           )}
                         />
                       </td>
@@ -447,9 +438,7 @@ function SpreadsheetEditor({
         </div>
 
         {/* Footer (raccourcis) */}
-        <div className="bg-ink-50 border-t border-ink-200 px-6 py-2 text-xs text-ink-500">
-          Astuce : clique sur le numéro d'une ligne ou la lettre d'une colonne pour la sélectionner. Double-clic sur un nom de colonne pour le renommer.
-        </div>
+        <div className="bg-ink-50 border-t border-ink-200 px-6 py-2 text-xs text-ink-500">{tt("Astuce : clique sur le numéro d'une ligne ou la lettre d'une colonne pour la sélectionner. Double-clic sur un nom de colonne pour le renommer.")}</div>
       </div>
     </div>,
     document.body
@@ -495,7 +484,7 @@ export default function TableauPage() {
       await uploadExcelReport(file, file.name.replace(/\.(csv|xlsx?|XLSX?)$/, ''))
       await refresh()
     } catch (e: any) {
-      setError(e?.message || "Impossible d'importer le fichier")
+      setError(e?.message || tt("Impossible d'importer le fichier"))
     } finally {
       setUploading(false)
     }
@@ -518,7 +507,7 @@ export default function TableauPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Supprimer ce tableau ?')) return
+    if (!confirm(tt("Supprimer ce tableau ?"))) return
     await deleteExcelReportAction(id)
   }
 
@@ -536,33 +525,27 @@ export default function TableauPage() {
             <Link
               to="/app/outils"
               relative="path"
-              title="Retour au tableau de bord"
+              title={tt("Retour au tableau de bord")}
               className="mt-1 h-10 w-10 rounded-lg flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 border border-ink-200 bg-white transition-colors"
             >
               <LayoutDashboard className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="font-serif text-3xl text-ink-900">Tableaux Excel</h1>
-              <p className="mt-1 text-sm text-ink-500">
-                Créez, éditez et sauvegardez vos tableaux. Importez un fichier existant pour le modifier.
-              </p>
+              <h1 className="font-serif text-3xl text-ink-900">{tt("Tableaux Excel")}</h1>
+              <p className="mt-1 text-sm text-ink-500">{tt("Créez, éditez et sauvegardez vos tableaux. Importez un fichier existant pour le modifier.")}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={handleRefresh} disabled={refreshing}>
-              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-              Rafraîchir
-            </Button>
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />{tt("Rafraîchir")}</Button>
             <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
               {uploading
-                ? <><Loader2 className="h-4 w-4 animate-spin" />Import…</>
-                : <><Upload className="h-4 w-4" />Importer</>}
+                ? <><Loader2 className="h-4 w-4 animate-spin" />{tt("Import…")}</>
+                : <><Upload className="h-4 w-4" />{tt("Importer")}</>}
             </Button>
             <Button variant="accent" onClick={() => setEditor({})}>
-              <Plus className="h-4 w-4" />
-              Nouveau tableau
-            </Button>
+              <Plus className="h-4 w-4" />{tt("Nouveau tableau")}</Button>
             <input ref={fileInputRef} type="file" accept={ACCEPTED} className="hidden" onChange={onPick} />
           </div>
         </div>
@@ -571,7 +554,7 @@ export default function TableauPage() {
           <div className="rounded-lg border border-red-200 bg-red-50 p-4 flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-red-900">Erreur</p>
+              <p className="font-medium text-red-900">{tt("Erreur")}</p>
               <p className="text-sm text-red-700 mt-0.5">{error}</p>
             </div>
           </div>
@@ -580,12 +563,12 @@ export default function TableauPage() {
         {/* Recherche */}
         {excelReports.length > 0 && (
           <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher un tableau…"
-              className="pl-9"
+              placeholder={tt("Rechercher un tableau…")}
+              className="ps-9"
             />
           </div>
         )}
@@ -595,18 +578,14 @@ export default function TableauPage() {
           <Panel>
             <EmptyState
               icon={TableIcon}
-              title="Aucun tableau"
-              description="Créez votre premier tableau ou importez un fichier Excel existant."
+              title={tt("Aucun tableau")}
+              description={tt("Créez votre premier tableau ou importez un fichier Excel existant.")}
               action={
                 <div className="flex items-center gap-2">
                   <Button variant="accent" onClick={() => setEditor({})}>
-                    <Plus className="h-4 w-4" />
-                    Nouveau tableau
-                  </Button>
+                    <Plus className="h-4 w-4" />{tt("Nouveau tableau")}</Button>
                   <Button variant="outline" onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="h-4 w-4" />
-                    Importer
-                  </Button>
+                    <Upload className="h-4 w-4" />{tt("Importer")}</Button>
                 </div>
               }
             />
@@ -615,8 +594,8 @@ export default function TableauPage() {
           <Panel>
             <EmptyState
               icon={Search}
-              title="Aucun résultat"
-              description={`Aucun tableau ne correspond à « ${search} ».`}
+              title={tt("Aucun résultat")}
+              description={tt("Aucun tableau ne correspond à « {{search}} ».", { search })}
             />
           </Panel>
         ) : (
@@ -639,7 +618,7 @@ export default function TableauPage() {
                 <div className="flex items-center gap-4 text-xs text-ink-500 mb-4">
                   <div className="flex items-center gap-1">
                     <TableIcon className="h-3.5 w-3.5" />
-                    <span>{r.total_rows.toLocaleString('fr-FR')} lignes</span>
+                    <span>{r.total_rows.toLocaleString(appLocale())} lignes</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
@@ -651,14 +630,12 @@ export default function TableauPage() {
                   <Button variant="ghost" size="sm" onClick={() => openEditor(r.id)} disabled={loadingId === r.id}>
                     {loadingId === r.id
                       ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      : <Pencil className="h-3.5 w-3.5" />}
-                    Éditer
-                  </Button>
+                      : <Pencil className="h-3.5 w-3.5" />}{tt("Éditer")}</Button>
                   <div className="flex items-center gap-1">
                     <a href={getExcelReportDownloadUrl(r.id)} target="_blank" rel="noreferrer">
                       <button
                         className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-                        title="Télécharger"
+                        title={tt("Télécharger")}
                       >
                         <Download className="h-4 w-4" />
                       </button>
@@ -666,7 +643,7 @@ export default function TableauPage() {
                     <button
                       onClick={() => handleDelete(r.id)}
                       className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-danger hover:bg-red-50"
-                      title="Supprimer"
+                      title={tt("Supprimer")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/facturation_public";
 import type { EtatScan } from "./useScanFacture";
 import { EASE, formatTaille } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface ZoneDepotFactureProps {
   etat: EtatScan;
@@ -69,7 +70,7 @@ export function ZoneDepotFacture({
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label="Choisir la photo d'une facture"
+          aria-label={tt("Choisir la photo d'une facture")}
           className="sr-only"
           onFocus={() => setFocusFichier(true)}
           onBlur={() => setFocusFichier(false)}
@@ -91,10 +92,10 @@ export function ZoneDepotFacture({
               />
             </motion.span>
             <p className="mt-4 text-sm font-semibold text-ink-900">
-              {etat === "envoi" ? "Envoi de l'image…" : "Lecture de la facture…"}
+              {etat === "envoi" ? tt("Envoi de l'image…") : tt("Lecture de la facture…")}
             </p>
             <p aria-live="polite" className="mt-1 text-sm text-ink-600">
-              {statut ?? "Analyse en cours"}
+              {statut ?? tt("Analyse en cours")}
             </p>
             {nomFichier && (
               <p className="mt-3 text-xs font-medium text-ink-500">{nomFichier}</p>
@@ -108,32 +109,21 @@ export function ZoneDepotFacture({
                 aria-hidden="true"
               />
             </span>
-            <p className="mt-4 font-display text-xl text-ink-900">
-              Déposez la photo de votre facture
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600">
-              JPEG, PNG ou .webp, jusqu'à{" "}
-              {formatTaille(TAILLE_MAX_OCTETS_PUBLIC)}.{" "}
-              {QUOTA_QUOTIDIEN_SCAN_PUBLIC} factures gratuites par jour, sans
-              compte et sans carte bancaire.
-            </p>
+            <p className="mt-4 font-display text-xl text-ink-900">{tt("Déposez la photo de votre facture")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600">{tt("JPEG, PNG ou .webp, jusqu'à {{formatTaille}}. {{QUOTA_QUOTIDIEN_SCAN_PUBLIC}} factures gratuites par jour, sans compte et sans carte bancaire.", { formatTaille: formatTaille(TAILLE_MAX_OCTETS_PUBLIC), QUOTA_QUOTIDIEN_SCAN_PUBLIC })}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => input.current?.click()}
                 className="btn-primary inline-flex items-center gap-2"
               >
-                <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />
-                Choisir une image
-              </button>
+                <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />{tt("Choisir une image")}</button>
               <button
                 type="button"
                 onClick={onSaisieManuelle}
                 className="inline-flex items-center gap-2 rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
-                <ImageIcon className="h-4 w-4" aria-hidden="true" />
-                Saisir sans photo
-              </button>
+                <ImageIcon className="h-4 w-4" aria-hidden="true" />{tt("Saisir sans photo")}</button>
             </div>
             {nomFichier && (
               <p className="mt-4 text-xs font-medium text-ink-500">{nomFichier}</p>
@@ -158,16 +148,12 @@ export function ZoneDepotFacture({
                 type="button"
                 onClick={onReessayer}
                 className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-              >
-                Réessayer avec une autre image
-              </button>
+              >{tt("Réessayer avec une autre image")}</button>
               <button
                 type="button"
                 onClick={onSaisieManuelle}
                 className="rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-800 hover:bg-ink-50"
-              >
-                Continuer en saisie manuelle
-              </button>
+              >{tt("Continuer en saisie manuelle")}</button>
             </div>
           </div>
         </div>

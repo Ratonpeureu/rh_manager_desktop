@@ -21,7 +21,7 @@ export function KpiCard({ label, value, sub, Icon, gradient, solid, delay = 0 }:
       }}
     >
       <div
-        className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-2xl"
+        className="pointer-events-none absolute -top-10 -end-10 w-36 h-36 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-2xl"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -37,7 +37,7 @@ export function KpiCard({ label, value, sub, Icon, gradient, solid, delay = 0 }:
           <Icon className="w-5 h-5" strokeWidth={2.4} />
         </div>
       </div>
-      <div className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity" style={{ background: gradient }} />
+      <div className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity" style={{ background: gradient }} />
     </div>
   )
 }

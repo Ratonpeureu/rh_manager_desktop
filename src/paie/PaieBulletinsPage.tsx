@@ -25,6 +25,8 @@ import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
 import { motion, AnimatePresence } from 'framer-motion'
 import PaieBulletinDetailPage from './PaieBulletinDetailPage'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
    ════════════════════════════════════════════════════════════════════════ */
@@ -34,7 +36,7 @@ function currentPeriode() {
 }
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 
 type Vue = 'tous' | 'rejetes';
@@ -75,7 +77,7 @@ export default function PaieBulletinsPage() {
       setRejetes(Array.isArray(rej?.bulletins) ? rej!.bulletins : []);
       setEmployes(Array.isArray(emps) ? emps : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
     } finally {
       setLoading(false);
     }
@@ -110,7 +112,7 @@ export default function PaieBulletinsPage() {
   }), [bulletins, rejetes]);
 
   const handleDownloadZip = async () => {
-    if (!periode.trim()) { toast.error('Période obligatoire'); return; }
+    if (!periode.trim()) { toast.error(tt("Période obligatoire")); return; }
     setBusyAction('zip');
     try {
       const { blob, filename } = await downloadBulletinsZip(periode, {
@@ -119,13 +121,13 @@ export default function PaieBulletinsPage() {
       });
       triggerBlobDownload(blob, filename);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur téléchargement ZIP');
+      toast.error(e?.message ?? tt("Erreur téléchargement ZIP"));
     } finally {
       setBusyAction(null);
     }
   };
 
-  if (loading) return <LoadingBlock label="Chargement des bulletins…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement des bulletins…")} />;
 
   return (
     <div className="w-full overflow-x-hidden">
@@ -141,89 +143,75 @@ export default function PaieBulletinsPage() {
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Receipt className="h-3 w-3 text-accent-600" />
-              Paie · Bulletins de salaire
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Bulletins{' '}
-              <em className="not-italic relative inline-block">
-                <span className="relative z-10 text-gradient-y">de paie</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+              <Receipt className="h-3 w-3 text-accent-600" />{tt("Paie · Bulletins de salaire")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Bulletins")}{" "}<em className="not-italic relative inline-block">
+                <span className="relative z-10 text-gradient-y">{tt("de paie")}</span>
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Calcul individuel, calcul en masse, suivi du workflow, envoi et archive ZIP.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Calcul individuel, calcul en masse, suivi du workflow, envoi et archive ZIP.")}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => setShowCalc(true)} className="btn-outline">
-              <Calculator className="h-4 w-4" strokeWidth={2.6} />
-              Calculer 1 bulletin
-            </Button>
+              <Calculator className="h-4 w-4" strokeWidth={2.6} />{tt("Calculer 1 bulletin")}</Button>
             <Button onClick={() => setShowBatch(true)} className="btn-accent">
-              <Users className="h-4 w-4" strokeWidth={2.6} />
-              Calcul en masse
-            </Button>
+              <Users className="h-4 w-4" strokeWidth={2.6} />{tt("Calcul en masse")}</Button>
             <Button onClick={handleDownloadZip} disabled={busyAction === 'zip'} className="btn-outline">
-              {busyAction === 'zip' ? <Spinner className="h-4 w-4" /> : <FileArchive className="h-4 w-4" strokeWidth={2.6} />}
-              ZIP de la période
-            </Button>
+              {busyAction === 'zip' ? <Spinner className="h-4 w-4" /> : <FileArchive className="h-4 w-4" strokeWidth={2.6} />}{tt("ZIP de la période")}</Button>
             <Button onClick={() => setShowSend(true)} className="btn-outline">
-              <Mail className="h-4 w-4" strokeWidth={2.6} />
-              Envoyer aux employés
-            </Button>
+              <Mail className="h-4 w-4" strokeWidth={2.6} />{tt("Envoyer aux employés")}</Button>
           </div>
         </div>
       </header>
 
       {/* ═══════ STATS ═══════ */}
       <section className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <Counter label="Période"      value={stats.total}       tone="ink" />
-        <Counter label="Brouillons"   value={stats.brouillons}  tone="amber" />
-        <Counter label="Validés RH"   value={stats.valides_rh}  tone="emerald" />
-        <Counter label="Payés"        value={stats.payes}       tone="rose" />
-        <Counter label="Rejetés"      value={stats.rejetes}     tone="rose" />
+        <Counter label={tt("Période")}      value={stats.total}       tone="ink" />
+        <Counter label={tt("Brouillons")}   value={stats.brouillons}  tone="amber" />
+        <Counter label={tt("Validés RH")}   value={stats.valides_rh}  tone="emerald" />
+        <Counter label={tt("Payés")}        value={stats.payes}       tone="rose" />
+        <Counter label={tt("Rejetés")}      value={stats.rejetes}     tone="rose" />
       </section>
 
       {/* ═══════ VUES ═══════ */}
       <div className="flex items-center gap-1">
-        <VueButton active={vue === 'tous'} onClick={() => setVue('tous')} label="Tous les bulletins" count={bulletins.length} />
-        <VueButton active={vue === 'rejetes'} onClick={() => setVue('rejetes')} label="Rejetés" count={rejetes.length} danger />
+        <VueButton active={vue === 'tous'} onClick={() => setVue('tous')} label={tt("Tous les bulletins")} count={bulletins.length} />
+        <VueButton active={vue === 'rejetes'} onClick={() => setVue('rejetes')} label={tt("Rejetés")} count={rejetes.length} danger />
       </div>
 
       {/* ═══════ FILTRES ═══════ */}
       <section className="panel p-4 flex flex-wrap gap-3 items-end animate-slide-up">
-        <Field label="Période" className="w-[140px]">
+        <Field label={tt("Période")} className="w-[140px]">
           <Input
             type="month"
             value={periode}
             onChange={(e) => setPeriode(e.target.value)}
           />
         </Field>
-        <Field label="Employé" className="flex-1 min-w-[200px]">
+        <Field label={tt("Employé")} className="flex-1 min-w-[200px]">
           <select value={empFilter} onChange={(e) => setEmpFilter(e.target.value)} className="input-base">
-            <option value="">Tous</option>
+            <option value="">{tt("Tous")}</option>
             {employes.map((e: any) => (
               <option key={e.id} value={e.id}>{e.nom} {e.prenom} · {e.matricule}</option>
             ))}
           </select>
         </Field>
         {vue === 'tous' && (
-          <Field label="Statut" className="w-[180px]">
-            <Input value={statutFilter} onChange={(e) => setStatutFilter(e.target.value)} placeholder="brouillon, valide_rh…" />
+          <Field label={tt("Statut")} className="w-[180px]">
+            <Input value={statutFilter} onChange={(e) => setStatutFilter(e.target.value)} placeholder={tt("brouillon, valide_rh…")} />
           </Field>
         )}
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Recherche nom / matricule…" className="pl-9" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tt("Recherche nom / matricule…")} className="ps-9" />
           {search && (
-            <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
+            <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
               <X className="h-4 w-4" />
             </button>
           )}
@@ -240,13 +228,11 @@ export default function PaieBulletinsPage() {
                 : <Receipt className="h-6 w-6 text-ink-400" />}
             </div>
             <div className="text-sm text-ink-600 font-medium">
-              {vue === 'rejetes' ? 'Aucun bulletin rejeté pour ces critères' : 'Aucun bulletin pour ces critères'}
+              {vue === 'rejetes' ? tt("Aucun bulletin rejeté pour ces critères") : tt("Aucun bulletin pour ces critères")}
             </div>
             {vue === 'tous' && (
               <Button onClick={() => setShowBatch(true)} className="btn-accent mt-4">
-                <Users className="h-4 w-4" strokeWidth={2.6} />
-                Calculer la période
-              </Button>
+                <Users className="h-4 w-4" strokeWidth={2.6} />{tt("Calculer la période")}</Button>
             )}
           </div>
         ) : (
@@ -254,14 +240,14 @@ export default function PaieBulletinsPage() {
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Employé</th>
-                  <th>Période</th>
-                  <th>Jours</th>
-                  <th>Brut</th>
-                  <th>Cotis. sal.</th>
-                  <th>Net à payer</th>
-                  {vue === 'rejetes' ? <th>Motif du rejet</th> : <th>Statut</th>}
-                  <th aria-label="Actions" />
+                  <th>{tt("Employé")}</th>
+                  <th>{tt("Période")}</th>
+                  <th>{tt("Jours")}</th>
+                  <th>{tt("Brut")}</th>
+                  <th>{tt("Cotis. sal.")}</th>
+                  <th>{tt("Net à payer")}</th>
+                  {vue === 'rejetes' ? <th>{tt("Motif du rejet")}</th> : <th>{tt("Statut")}</th>}
+                  <th aria-label={tt("Actions")} />
                 </tr>
               </thead>
               <tbody>
@@ -284,7 +270,7 @@ export default function PaieBulletinsPage() {
                       {vue === 'rejetes'
                         ? <td className="text-[12px] text-danger italic max-w-[280px] truncate">{b.commentaire_rejet || '—'}</td>
                         : <td><StatutTag statut={b.statut} /></td>}
-                      <td className="text-right">
+                      <td className="text-end">
                         <ArrowRight className="inline h-4 w-4 text-ink-400" />
                       </td>
                     </tr>
@@ -333,21 +319,19 @@ export default function PaieBulletinsPage() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'tween', duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed top-0 right-0 z-[100] h-full w-full max-w-2xl bg-ink-50 shadow-raise border-l border-ink-200 flex flex-col"
+            className="fixed top-0 end-0 z-[100] h-full w-full max-w-2xl bg-ink-50 shadow-raise border-s border-ink-200 flex flex-col"
             role="dialog"
             aria-modal="false"
-            aria-label="Détail du bulletin"
+            aria-label={tt("Détail du bulletin")}
           >
             <div className="flex items-center gap-3 bg-ink-50/95 backdrop-blur border-b border-ink-200 px-5 py-4 shrink-0">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-900 text-accent-400 shrink-0">
                 <Receipt className="h-5 w-5" />
               </span>
-              <h2 className="flex-1 font-display text-xl text-ink-900 leading-tight">
-                Détail du bulletin
-              </h2>
+              <h2 className="flex-1 font-display text-xl text-ink-900 leading-tight">{tt("Détail du bulletin")}</h2>
               <button
                 onClick={() => setOpenId(null)}
-                aria-label="Fermer"
+                aria-label={tt("Fermer")}
                 className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition-colors"
               >
                 <X className="h-5 w-5" />
@@ -390,35 +374,35 @@ function CalcOneModal({
   const [showCtx, setShowCtx] = useState(false);
 
   const handleCalc = async () => {
-    if (!empId) { toast.error('Choisis un employé'); return; }
-    if (!periode.trim()) { toast.error('Période obligatoire'); return; }
+    if (!empId) { toast.error(tt("Choisis un employé")); return; }
+    if (!periode.trim()) { toast.error(tt("Période obligatoire")); return; }
     setBusy(true);
     try {
       const ctx: any = { ...contexte };
       if (ctx.score_evaluation === '') delete ctx.score_evaluation;
       else ctx.score_evaluation = Number(ctx.score_evaluation);
       await calculerBulletin(empId, periode, ctx);
-      toast.success('Bulletin calculé');
+      toast.success(tt("Bulletin calculé"));
       await onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur calcul');
+      toast.error(e?.message ?? tt("Erreur calcul"));
     } finally {
       setBusy(false);
     }
   };
 
   return createPortal(
-    <ModalShell title="Calculer un bulletin" subtitle="Pour un employé donné" iconBg="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)" onClose={onClose}>
+    <ModalShell title={tt("Calculer un bulletin")} subtitle={tt("Pour un employé donné")} iconBg="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)" onClose={onClose}>
       <div className="space-y-4">
-        <Field label="Employé *">
+        <Field label={tt("Employé *")}>
           <select value={empId} onChange={(e) => setEmpId(e.target.value)} className="input-base">
-            <option value="">— Choisir un employé —</option>
+            <option value="">{tt("— Choisir un employé —")}</option>
             {employes.map((e: any) => (
               <option key={e.id} value={e.id}>{e.nom} {e.prenom} · {e.matricule}</option>
             ))}
           </select>
         </Field>
-        <Field label="Période *">
+        <Field label={tt("Période *")}>
           <Input
             type="month"
             value={periode}
@@ -428,21 +412,21 @@ function CalcOneModal({
 
         <button type="button" onClick={() => setShowCtx(s => !s)} className="w-full flex items-center gap-2 p-3 rounded-md border border-ink-200 bg-white hover:bg-ink-50 shadow-flat transition-all">
           <Filter className="h-3.5 w-3.5 text-accent-600" />
-          <span className="label-micro">Contexte du mois (optionnel)</span>
-          <ChevronDown className={`h-4 w-4 ml-auto text-ink-500 transition-transform ${showCtx ? 'rotate-180' : ''}`} />
+          <span className="label-micro">{tt("Contexte du mois (optionnel)")}</span>
+          <ChevronDown className={`h-4 w-4 ms-auto text-ink-500 transition-transform ${showCtx ? 'rotate-180' : ''}`} />
         </button>
 
         {showCtx && (
           <div className="space-y-3 p-4 rounded-md bg-ink-50/40 border border-ink-200">
-            <CheckRow label="KPI atteint ce mois"           checked={contexte.kpi_atteint}        onChange={(v) => setContexte(c => ({ ...c, kpi_atteint: v }))} />
-            <CheckRow label="Sanction disciplinaire ce mois" checked={contexte.sanction_ce_mois}   onChange={(v) => setContexte(c => ({ ...c, sanction_ce_mois: v }))} />
-            <CheckRow label="Démission en cours"             checked={contexte.demission_en_cours} onChange={(v) => setContexte(c => ({ ...c, demission_en_cours: v }))} />
-            <CheckRow label="En période d'essai"             checked={contexte.en_periode_essai}   onChange={(v) => setContexte(c => ({ ...c, en_periode_essai: v }))} />
+            <CheckRow label={tt("KPI atteint ce mois")}           checked={contexte.kpi_atteint}        onChange={(v) => setContexte(c => ({ ...c, kpi_atteint: v }))} />
+            <CheckRow label={tt("Sanction disciplinaire ce mois")} checked={contexte.sanction_ce_mois}   onChange={(v) => setContexte(c => ({ ...c, sanction_ce_mois: v }))} />
+            <CheckRow label={tt("Démission en cours")}             checked={contexte.demission_en_cours} onChange={(v) => setContexte(c => ({ ...c, demission_en_cours: v }))} />
+            <CheckRow label={tt("En période d'essai")}             checked={contexte.en_periode_essai}   onChange={(v) => setContexte(c => ({ ...c, en_periode_essai: v }))} />
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Score évaluation (sur 5)">
+              <Field label={tt("Score évaluation (sur 5)")}>
                 <Input type="number" step="0.1" value={contexte.score_evaluation} onChange={(e) => setContexte(c => ({ ...c, score_evaluation: e.target.value }))} />
               </Field>
-              <Field label="Absences injustifiées (jours)">
+              <Field label={tt("Absences injustifiées (jours)")}>
                 <Input type="number" value={contexte.absences_injustifiees} onChange={(e) => setContexte(c => ({ ...c, absences_injustifiees: Number(e.target.value) }))} />
               </Field>
             </div>
@@ -485,26 +469,26 @@ function BatchModal({
   };
 
   const handleBatch = async () => {
-    if (!periode.trim()) { toast.error('Période obligatoire'); return; }
-    if (!allEmployees && selected.size === 0) { toast.error('Sélectionne au moins un employé'); return; }
+    if (!periode.trim()) { toast.error(tt("Période obligatoire")); return; }
+    if (!allEmployees && selected.size === 0) { toast.error(tt("Sélectionne au moins un employé")); return; }
     setBusy(true);
     try {
       const ids = allEmployees ? null : Array.from(selected);
       const res: any = await batchCalculerBulletins(periode, ids, null);
       const count = res?.bulletins_generes ?? res?.count ?? res?.length ?? '?';
-      toast.success(`Calcul en masse lancé · ${count} bulletins`);
+      toast.success(tt("Calcul en masse lancé · {{v_count}} bulletins", { v_count: count }));
       await onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur batch');
+      toast.error(e?.message ?? tt("Erreur batch"));
     } finally {
       setBusy(false);
     }
   };
 
   return createPortal(
-    <ModalShell title="Calcul en masse" subtitle="Tous les employés actifs ou sélection" iconBg="linear-gradient(135deg, #F5C518 0%, #B88800 100%)" onClose={onClose}>
+    <ModalShell title={tt("Calcul en masse")} subtitle={tt("Tous les employés actifs ou sélection")} iconBg="linear-gradient(135deg, #F5C518 0%, #B88800 100%)" onClose={onClose}>
       <div className="space-y-4">
-        <Field label="Période *">
+        <Field label={tt("Période *")}>
           <Input
             type="month"
             value={periode}
@@ -516,15 +500,15 @@ function BatchModal({
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-ink-300 transition-all cursor-pointer">
             <input type="radio" checked={allEmployees} onChange={() => setAllEmployees(true)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Tous les employés actifs</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">{employes.length} employé(s) seront traités</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Tous les employés actifs")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("{{length}} employé(s) seront traités", { length: employes.length })}</div>
             </div>
           </label>
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-ink-300 transition-all cursor-pointer">
             <input type="radio" checked={!allEmployees} onChange={() => setAllEmployees(false)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Sélection manuelle</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">{selected.size} sélectionné(s)</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Sélection manuelle")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("{{size}} sélectionné(s)", { size: selected.size })}</div>
             </div>
           </label>
         </div>
@@ -535,12 +519,12 @@ function BatchModal({
               const checked = selected.has(String(e.id));
               return (
                 <button key={e.id} type="button" onClick={() => toggle(String(e.id))}
-                  className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-ink-50 transition-all text-left">
+                  className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-ink-50 transition-all text-start">
                   {checked
                     ? <CheckSquare className="h-4 w-4 text-accent-600" strokeWidth={2.6} />
                     : <Square className="h-4 w-4 text-ink-400" strokeWidth={2.2} />}
                   <span className="text-sm font-semibold text-ink-900">{e.nom} {e.prenom}</span>
-                  <span className="font-mono text-[11px] text-ink-500 ml-auto">{e.matricule}</span>
+                  <span className="font-mono text-[11px] text-ink-500 ms-auto">{e.matricule}</span>
                 </button>
               );
             })}
@@ -586,8 +570,8 @@ function SendBulletinsModal({
   };
 
   const handleSend = async () => {
-    if (!periode.trim()) { toast.error('Période obligatoire'); return; }
-    if (!tous && selected.size === 0) { toast.error('Sélectionne au moins un employé'); return; }
+    if (!periode.trim()) { toast.error(tt("Période obligatoire")); return; }
+    if (!tous && selected.size === 0) { toast.error(tt("Sélectionne au moins un employé")); return; }
     setBusy(true);
     try {
       const res = await envoyerBulletins({
@@ -600,51 +584,51 @@ function SendBulletinsModal({
       toast.success(`Bulletins envoyés · ${res?.envoyes ?? 0}/${res?.total ?? 0}`);
       await onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur envoi');
+      toast.error(e?.message ?? tt("Erreur envoi"));
     } finally {
       setBusy(false);
     }
   };
 
   return createPortal(
-    <ModalShell title="Envoyer les bulletins" subtitle="À l'employé propriétaire de chaque bulletin" iconBg="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)" onClose={onClose}>
+    <ModalShell title={tt("Envoyer les bulletins")} subtitle={tt("À l'employé propriétaire de chaque bulletin")} iconBg="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)" onClose={onClose}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Période *">
+          <Field label={tt("Période *")}>
             <Input
               type="month"
               value={periode}
               onChange={(e) => setPeriode(e.target.value)}
             />
           </Field>
-          <Field label="Statut ciblé">
+          <Field label={tt("Statut ciblé")}>
             <select value={statut} onChange={(e) => setStatut(e.target.value)} className="input-base">
-              <option value="valide_rh">Validés RH</option>
-              <option value="valide_compta">Validés Compta</option>
-              <option value="paye">Payés</option>
-              <option value="brouillon">Brouillons</option>
+              <option value="valide_rh">{tt("Validés RH")}</option>
+              <option value="valide_compta">{tt("Validés Compta")}</option>
+              <option value="paye">{tt("Payés")}</option>
+              <option value="brouillon">{tt("Brouillons")}</option>
             </select>
           </Field>
         </div>
 
-        <Field label="Message RH (optionnel)">
+        <Field label={tt("Message RH (optionnel)")}>
           <textarea value={messageRh} onChange={(e) => setMessageRh(e.target.value)}
-            className="input-base min-h-[80px] py-2" placeholder="Note jointe à l'envoi des bulletins…" />
+            className="input-base min-h-[80px] py-2" placeholder={tt("Note jointe à l'envoi des bulletins…")} />
         </Field>
 
         <div className="space-y-2">
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-ink-300 transition-all cursor-pointer">
             <input type="radio" checked={tous} onChange={() => setTous(true)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Tous les bulletins du statut</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">Pour la période et le statut sélectionnés</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Tous les bulletins du statut")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("Pour la période et le statut sélectionnés")}</div>
             </div>
           </label>
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-ink-300 transition-all cursor-pointer">
             <input type="radio" checked={!tous} onChange={() => setTous(false)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Sélection d'employés</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">{selected.size} sélectionné(s)</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Sélection d'employés")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("{{size}} sélectionné(s)", { size: selected.size })}</div>
             </div>
           </label>
         </div>
@@ -655,12 +639,12 @@ function SendBulletinsModal({
               const checked = selected.has(String(e.id));
               return (
                 <button key={e.id} type="button" onClick={() => toggle(String(e.id))}
-                  className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-ink-50 transition-all text-left">
+                  className="w-full flex items-center gap-2 p-2 rounded-md hover:bg-ink-50 transition-all text-start">
                   {checked
                     ? <CheckSquare className="h-4 w-4 text-accent-600" strokeWidth={2.6} />
                     : <Square className="h-4 w-4 text-ink-400" strokeWidth={2.2} />}
                   <span className="text-sm font-semibold text-ink-900">{e.nom} {e.prenom}</span>
-                  <span className="font-mono text-[11px] text-ink-500 ml-auto">{e.matricule}</span>
+                  <span className="font-mono text-[11px] text-ink-500 ms-auto">{e.matricule}</span>
                 </button>
               );
             })}
@@ -714,7 +698,7 @@ function ModalFooter({
 }: { onCancel: () => void; onConfirm: () => void; confirmLabel: string; confirmIcon: any; busy: boolean }) {
   return (
     <div className="mt-6 pt-4 border-t border-ink-200 flex justify-end gap-2">
-      <Button onClick={onCancel} className="btn-ghost">Annuler</Button>
+      <Button onClick={onCancel} className="btn-ghost">{tt("Annuler")}</Button>
       <Button onClick={onConfirm} disabled={busy} className="btn-primary">
         {busy ? <Spinner className="h-4 w-4" /> : confirmIcon}
         {confirmLabel}

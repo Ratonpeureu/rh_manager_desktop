@@ -17,11 +17,12 @@ import { AutomationRules } from "./AutomationRules";
 import { AutomationTemplates } from "./AutomationTemplates";
 import type { AutomationTab } from "./automationConfig";
 import { errorMessage } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 const TABS: Array<{value: AutomationTab;label: string;hint: string;Icon: typeof FileText;}> = [
-{ value: "templates", label: "Messages", hint: "Modèles d’emails", Icon: FileText },
-{ value: "regles", label: "Règles", hint: "Quand envoyer quoi", Icon: BellRing },
-{ value: "journal", label: "Journal", hint: "Envois programmés et passés", Icon: Clock3 }];
+{ value: "templates", label: tt("Messages"), hint: tt("Modèles d’emails"), Icon: FileText },
+{ value: "regles", label: tt("Règles"), hint: tt("Quand envoyer quoi"), Icon: BellRing },
+{ value: "journal", label: tt("Journal"), hint: tt("Envois programmés et passés"), Icon: Clock3 }];
 
 
 export function AutomationPanel({ campagneId }: {campagneId: string;}) {
@@ -72,11 +73,8 @@ export function AutomationPanel({ campagneId }: {campagneId: string;}) {
     <section className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h3 className="font-display text-2xl text-ink-900">Automatisations</h3>
-          <p className="mt-1 max-w-xl text-sm text-ink-500">
-            Créez vos messages, choisissez quand ils partent, suivez les envois.
-            Les règles et envois sont exécutés exclusivement .
-          </p>
+          <h3 className="font-display text-2xl text-ink-900">{tt("Automatisations")}</h3>
+          <p className="mt-1 max-w-xl text-sm text-ink-500">{tt("Créez vos messages, choisissez quand ils partent, suivez les envois. Les règles et envois sont exécutés exclusivement .")}</p>
         </div>
         <Button
           variant="outline"
@@ -85,12 +83,10 @@ export function AutomationPanel({ campagneId }: {campagneId: string;}) {
           disabled={loading}
           onClick={() => void load(true)}>
           
-          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}
-          Actualiser
-        </Button>
+          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-3" role="tablist" aria-label="Automatisations recrutement">
+      <div className="grid gap-2 sm:grid-cols-3" role="tablist" aria-label={tt("Automatisations recrutement")}>
         {TABS.map(({ value, label, hint, Icon }, index) => {
           const active = tab === value;
           return (
@@ -100,7 +96,7 @@ export function AutomationPanel({ campagneId }: {campagneId: string;}) {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(value)}
-              className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+              className={`flex items-center gap-3 rounded-md border px-3 py-2.5 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
               active ? "border-accent-400 bg-accent-50" : "border-ink-200 bg-white hover:bg-ink-50"}`
               }>
               
@@ -129,9 +125,7 @@ export function AutomationPanel({ campagneId }: {campagneId: string;}) {
       {loading ?
       <Panel>
           <div className="flex items-center justify-center py-16 text-sm text-ink-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-            Chargement des automatisations…
-          </div>
+            <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement des automatisations…")}</div>
         </Panel> :
       tab === "templates" ?
       <AutomationTemplates templates={templates} onChanged={() => load(true)} /> :

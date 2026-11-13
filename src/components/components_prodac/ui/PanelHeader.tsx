@@ -40,7 +40,7 @@ export function PanelHeader({
       />
       {/* Glow top-right */}
       <div
-        className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+        className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
         style={{ background: `radial-gradient(circle, ${glowColor ?? accentColor} 0%, transparent 70%)` }}
       />
       {/* Bottom accent bar */}
@@ -62,7 +62,7 @@ export function PanelHeader({
                 <em className="not-italic relative inline-block">
                   <span className="relative z-10 text-gradient-y">{titleHighlight}</span>
                   <span
-                    className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                    className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                     style={{ background: highlightColor }}
                   />
                 </em>

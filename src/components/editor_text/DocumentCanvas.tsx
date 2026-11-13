@@ -1,4 +1,5 @@
 import React, { forwardRef, useEffect } from 'react'
+import { tt } from '@/i18n/translate';
 
 export type PageOrientation = 'portrait' | 'landscape'
 
@@ -51,7 +52,7 @@ export const DocumentCanvas = forwardRef<HTMLDivElement, DocumentCanvasProps>(
 
     return (
       <main
-        aria-label="Document en cours d’édition"
+        aria-label={tt("Document en cours d’édition")}
         className="editor-canvas flex-1 overflow-auto bg-ink-100 px-3 py-5 sm:px-6 sm:py-7"
       >
         <div
@@ -62,20 +63,20 @@ export const DocumentCanvas = forwardRef<HTMLDivElement, DocumentCanvasProps>(
           }}
         >
           <section
-            aria-label="Page active du document"
+            aria-label={tt("Page active du document")}
             className={`document-page relative overflow-hidden bg-white text-ink-900 shadow-raise-lg ${pageDimensions} ${marginClasses[margins]}`}
             data-orientation={orientation}
             data-margins={margins}
           >
-            <div className="pointer-events-none absolute left-[8mm] top-[8mm] h-3 w-3 border-l border-t border-ink-200" />
-            <div className="pointer-events-none absolute right-[8mm] top-[8mm] h-3 w-3 border-r border-t border-ink-200" />
+            <div className="pointer-events-none absolute start-[8mm] top-[8mm] h-3 w-3 border-s border-t border-ink-200" />
+            <div className="pointer-events-none absolute end-[8mm] top-[8mm] h-3 w-3 border-e border-t border-ink-200" />
 
             <div
               ref={ref}
               contentEditable
               role="textbox"
               aria-multiline="true"
-              aria-label="Contenu du document"
+              aria-label={tt("Contenu du document")}
               suppressContentEditableWarning
               spellCheck={spellCheck}
               onInput={onInput}
@@ -88,17 +89,12 @@ export const DocumentCanvas = forwardRef<HTMLDivElement, DocumentCanvasProps>(
           </section>
 
           <section
-            aria-label="Page suivante"
+            aria-label={tt("Page suivante")}
             className={`document-page mt-7 bg-white text-ink-400 shadow-raise ${pageDimensions} ${marginClasses[margins]}`}
           >
-            <p className="border-b border-ink-200 pb-2 text-center font-display text-sm font-bold text-ink-700">
-              Suite du document
-            </p>
+            <p className="border-b border-ink-200 pb-2 text-center font-display text-sm font-bold text-ink-700">{tt("Suite du document")}</p>
 
-            <p className="mt-10 text-center text-xs text-ink-400">
-              Les sauts de page sont visibles à l’impression. Le contenu reste
-              modifiable dans la page active.
-            </p>
+            <p className="mt-10 text-center text-xs text-ink-400">{tt("Les sauts de page sont visibles à l’impression. Le contenu reste modifiable dans la page active.")}</p>
           </section>
         </div>
       </main>

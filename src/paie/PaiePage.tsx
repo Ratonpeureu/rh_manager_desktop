@@ -14,6 +14,7 @@ import PaieConfigPage from './PaieConfigPage'
 import PaiAutomationPage from './PaiAutomationPage'
 import RapportFinancierTab from './RapportFinancierTab'
 import ScanSignatureTab from './ScanSignatureTab'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    MODULE PAIE — onglets (sections affichées en place)
@@ -27,12 +28,12 @@ export default function PaiePage() {
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
-        <TabBtn active={tab === 'bulletins'} onClick={() => setTab('bulletins')} icon={Receipt} label="Bulletins" />
-        <TabBtn active={tab === 'regles'} onClick={() => setTab('regles')} icon={Scale} label="Règles & Régimes" />
-        <TabBtn active={tab === 'config'} onClick={() => setTab('config')} icon={SlidersHorizontal} label="Configuration" />
-        <TabBtn active={tab === 'automation'} onClick={() => setTab('automation')} icon={Workflow} label="Automatisation" />
-        <TabBtn active={tab === 'rapport'} onClick={() => setTab('rapport')} icon={FileBarChart} label="Rapport financier" />
-        <TabBtn active={tab === 'scan'} onClick={() => setTab('scan')} icon={PenTool} label="Signature & Tampon" />
+        <TabBtn active={tab === 'bulletins'} onClick={() => setTab('bulletins')} icon={Receipt} label={tt("Bulletins")} />
+        <TabBtn active={tab === 'regles'} onClick={() => setTab('regles')} icon={Scale} label={tt("Règles & Régimes")} />
+        <TabBtn active={tab === 'config'} onClick={() => setTab('config')} icon={SlidersHorizontal} label={tt("Configuration")} />
+        <TabBtn active={tab === 'automation'} onClick={() => setTab('automation')} icon={Workflow} label={tt("Automatisation")} />
+        <TabBtn active={tab === 'rapport'} onClick={() => setTab('rapport')} icon={FileBarChart} label={tt("Rapport financier")} />
+        <TabBtn active={tab === 'scan'} onClick={() => setTab('scan')} icon={PenTool} label={tt("Signature & Tampon")} />
       </div>
 
       {tab === 'bulletins' && <PaieBulletinsPage />}

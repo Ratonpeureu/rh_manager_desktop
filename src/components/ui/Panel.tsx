@@ -95,7 +95,7 @@ export function StatCard({
   return (
     <div className={cn('panel panel-hover p-4 animate-slide-up relative overflow-hidden group ui-stat', accent && 'panel-accent')}>
       <div
-        className="absolute -top-8 -right-8 h-20 w-20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="absolute -top-8 -end-8 h-20 w-20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.18) 0%, transparent 70%)' }}
       />
       <div className="flex items-start justify-between mb-3">

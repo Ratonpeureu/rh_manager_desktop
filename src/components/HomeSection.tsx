@@ -17,6 +17,7 @@ import { PageHeader } from '@/components/Helper'
 import fichierEmpImg from '@/assets/fichier_emp.webp'
 import importBtnImg from '@/assets/import_btn.webp'
 import iaChatImg from '@/assets/ia_chat.webp'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    HOME — Import des employés + fichier d'exemple + assistant IA (mode démo)
@@ -31,9 +32,9 @@ export function HomeSection() {
     try {
       const { blob, filename } = await downloadEmployesTest()
       triggerBlobDownload(blob, filename)
-      toast.success("Fichier d'exemple téléchargé")
+      toast.success(tt("Fichier d'exemple téléchargé"))
     } catch (e: any) {
-      toast.error(e?.message || 'Échec du téléchargement')
+      toast.error(e?.message || tt("Échec du téléchargement"))
     } finally {
       setDownloading(false)
     }
@@ -42,10 +43,10 @@ export function HomeSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Démarrage · Import"
-        title="Importer vos"
-        highlight="employés"
-        subtitle="Importez votre effectif depuis un fichier Excel. Téléchargez le modèle d'exemple pour partir sur la bonne structure."
+        eyebrow={tt("Démarrage · Import")}
+        title={tt("Importer vos")}
+        highlight={tt("employés")}
+        subtitle={tt("Importez votre effectif depuis un fichier Excel. Téléchargez le modèle d'exemple pour partir sur la bonne structure.")}
         glow="rgba(245,197,24,0.4)"
         icon={Upload}
       />
@@ -55,22 +56,13 @@ export function HomeSection() {
         <div className="grid lg:grid-cols-2 gap-6 items-center">
           <div>
             <div className="label-micro mb-2 flex items-center gap-1.5">
-              <Upload className="h-3 w-3 text-accent-600" /> Import des employés
-            </div>
-            <h2 className="font-display text-xl text-ink-900 leading-tight mb-2">
-              Cliquez sur le bouton{' '}
-              <em className="not-italic text-gradient-y">Importer employés</em>
+              <Upload className="h-3 w-3 text-accent-600" />{" "}{tt("Import des employés")}</div>
+            <h2 className="font-display text-xl text-ink-900 leading-tight mb-2">{tt("Cliquez sur le bouton")}{" "}<em className="not-italic text-gradient-y">{tt("Importer employés")}</em>
             </h2>
-            <p className="text-sm text-ink-600 mb-4">
-              Depuis l'effectif, le bouton « Importer employés » ouvre l'écran
-              d'import. Sélectionnez votre fichier Excel pour ajouter votre
-              effectif en une seule fois.
-            </p>
+            <p className="text-sm text-ink-600 mb-4">{tt("Depuis l'effectif, le bouton « Importer employés » ouvre l'écran d'import. Sélectionnez votre fichier Excel pour ajouter votre effectif en une seule fois.")}</p>
             <Button asChild variant="outline" size="md">
               <Link to="/app/import">
-                <Upload className="h-3.5 w-3.5" />
-                Importer employés
-              </Link>
+                <Upload className="h-3.5 w-3.5" />{tt("Importer employés")}</Link>
             </Button>
           </div>
 
@@ -78,22 +70,18 @@ export function HomeSection() {
             <figure className="rounded-md border-2 border-ink-200 bg-white p-2 shadow-flat">
               <img
                 src={importBtnImg}
-                alt="Bouton Importer employés"
+                alt={tt("Bouton Importer employés")}
                 className="w-full h-auto rounded"
               />
-              <figcaption className="label-micro mt-2 text-center">
-                Le bouton « Importer »
-              </figcaption>
+              <figcaption className="label-micro mt-2 text-center">{tt("Le bouton « Importer »")}</figcaption>
             </figure>
             <figure className="rounded-md border-2 border-ink-200 bg-white p-2 shadow-flat">
               <img
                 src={fichierEmpImg}
-                alt="Exemple de fichier employés"
+                alt={tt("Exemple de fichier employés")}
                 className="w-full h-auto rounded"
               />
-              <figcaption className="label-micro mt-2 text-center">
-                Structure du fichier
-              </figcaption>
+              <figcaption className="label-micro mt-2 text-center">{tt("Structure du fichier")}</figcaption>
             </figure>
           </div>
         </div>
@@ -113,14 +101,11 @@ export function HomeSection() {
             <FileSpreadsheet className="h-5 w-5 text-white" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro mb-0.5">Modèle d'exemple</div>
+            <div className="label-micro mb-0.5">{tt("Modèle d'exemple")}</div>
             <div className="font-display text-lg text-ink-900 leading-tight">
               employes_test_rh_manager.xlsx
             </div>
-            <p className="text-[12px] text-ink-600 mt-1">
-              Fichier Excel prêt à l'emploi, avec la structure attendue pour
-              l'import de vos employés.
-            </p>
+            <p className="text-[12px] text-ink-600 mt-1">{tt("Fichier Excel prêt à l'emploi, avec la structure attendue pour l'import de vos employés.")}</p>
           </div>
           <Button
             variant="accent"
@@ -133,9 +118,7 @@ export function HomeSection() {
               <Spinner className="h-4 w-4" />
             ) : (
               <Download className="h-3.5 w-3.5" strokeWidth={2.6} />
-            )}
-            Télécharger
-          </Button>
+            )}{tt("Télécharger")}</Button>
         </div>
       </section>
 
@@ -145,27 +128,17 @@ export function HomeSection() {
           <figure className="rounded-md border-2 border-ink-200 bg-white p-2 shadow-flat order-2 lg:order-1">
             <img
               src={iaChatImg}
-              alt="Assistant IA"
+              alt={tt("Assistant IA")}
               className="w-full h-auto rounded grayscale opacity-80"
             />
           </figure>
           <div className="order-1 lg:order-2">
             <div className="label-micro mb-2 flex items-center gap-1.5">
-              <Bot className="h-3 w-3 text-accent-600" /> Assistant IA
-            </div>
-            <h2 className="font-display text-xl text-ink-900 leading-tight mb-2">
-              Assistant IA{' '}
-              <em className="not-italic text-gradient-y">indisponible</em> en
-              mode démo
-            </h2>
-            <p className="text-sm text-ink-600 mb-3">
-              L'assistant intelligent n'est pas accessible dans la version de
-              démonstration. Il est activé dans l'environnement complet.
-            </p>
+              <Bot className="h-3 w-3 text-accent-600" />{" "}{tt("Assistant IA")}</div>
+            <h2 className="font-display text-xl text-ink-900 leading-tight mb-2">{tt("Assistant IA")}{" "}<em className="not-italic text-gradient-y">indisponible</em>{" "}{tt("en mode démo")}</h2>
+            <p className="text-sm text-ink-600 mb-3">{tt("L'assistant intelligent n'est pas accessible dans la version de démonstration. Il est activé dans l'environnement complet.")}</p>
             <span className="inline-flex items-center gap-1.5 tag">
-              <Lock className="h-3 w-3" />
-              Indisponible en démo
-            </span>
+              <Lock className="h-3 w-3" />{tt("Indisponible en démo")}</span>
           </div>
         </div>
       </section>

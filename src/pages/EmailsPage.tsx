@@ -29,6 +29,8 @@ import {
 } from '@/lib/manage_docs'
 import { useAuth } from '@/lib/auth';
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -40,10 +42,10 @@ function fmtTime(iso: string) {
     const now = new Date();
     const sameDay = d.toDateString() === now.toDateString();
     if (sameDay) {
-      return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
     }
     const sameYear = d.getFullYear() === now.getFullYear();
-    return d.toLocaleDateString('fr-FR', sameYear
+    return d.toLocaleDateString(appLocale(), sameYear
       ? { day: '2-digit', month: 'short' }
       : { day: '2-digit', month: 'short', year: '2-digit' });
   } catch { return iso.slice(0, 16); }
@@ -51,7 +53,7 @@ function fmtTime(iso: string) {
 
 function fmtFull(iso: string) {
   try {
-    return new Date(iso).toLocaleString('fr-FR', {
+    return new Date(iso).toLocaleString(appLocale(), {
       weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
       hour: '2-digit', minute: '2-digit',
     });
@@ -122,7 +124,7 @@ function StatPill({
       style={{ animationDelay: `${delay}ms`, animationFillMode: 'both' }}
     >
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -137,7 +139,7 @@ function StatPill({
           <Icon className="w-6 h-6" strokeWidth={2.4} />
         </div>
       </div>
-      <div className="absolute left-0 right-0 bottom-0 h-1 opacity-70" style={{ background: gradient }} />
+      <div className="absolute start-0 end-0 bottom-0 h-1 opacity-70" style={{ background: gradient }} />
     </div>
   );
 }
@@ -160,7 +162,7 @@ function EmailRow({
       onClick={onClick}
       onKeyDown={(e) => { if (e.key === 'Enter') onClick(); }}
       className={[
-        'group relative w-full text-left px-3 py-3 transition-all duration-150 cursor-pointer',
+        'group relative w-full text-start px-3 py-3 transition-all duration-150 cursor-pointer',
         'border-b border-ink-150',
         active ? 'bg-accent-50/70' : unread ? 'bg-white' : 'bg-paper-plain',
         'hover:bg-accent-50/50',
@@ -168,7 +170,7 @@ function EmailRow({
     >
       {active && (
         <span
-          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r"
+          className="absolute start-0 top-2 bottom-2 w-[3px] rounded-e"
           style={{ background: 'linear-gradient(180deg, #FFD43B 0%, #B88800 100%)' }}
         />
       )}
@@ -197,9 +199,9 @@ function EmailRow({
               'truncate text-[13px]',
               unread ? 'font-bold text-ink-900' : 'font-semibold text-ink-700',
             ].join(' ')}>
-              {isSent ? `À ${partner}` : partner}
+              {isSent ? tt("À {{partner}}", { partner }) : partner}
             </span>
-            <span className="ml-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
+            <span className="ms-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
               {fmtTime(email.timestamp)}
             </span>
           </div>
@@ -207,7 +209,7 @@ function EmailRow({
             'truncate text-[12.5px] mt-0.5',
             unread ? 'font-semibold text-ink-900' : 'text-ink-700',
           ].join(' ')}>
-            {email.subject || '(sans objet)'}
+            {email.subject || tt("(sans objet)")}
           </div>
           <div className="truncate text-[11px] text-ink-500 mt-0.5">
             {email.body.split('\n')[0]}
@@ -279,22 +281,22 @@ function ComposerModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!to.trim() || !subject.trim()) {
-      toast.error('Destinataire et sujet requis');
+      toast.error(tt("Destinataire et sujet requis"));
       return;
     }
     setBusy(true);
-    const t = toast.loading('Envoi…');
+    const t = toast.loading(tt("Envoi…"));
     try {
       if (files.length > 0) {
         await rhEmailsSendWithFiles(to.trim(), subject.trim(), body, files);
       } else {
         await rhEmailsSend({ recipient: to.trim(), subject: subject.trim(), body });
       }
-      toast.success('Message envoyé', { id: t });
+      toast.success(tt("Message envoyé"), { id: t });
       onSent();
       onClose();
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur', { id: t });
+      toast.error(err?.message || tt("Erreur"), { id: t });
     } finally {
       setBusy(false);
     }
@@ -320,8 +322,8 @@ function ComposerModal({
             <Mail className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Composer un message</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">Nouveau message</h2>
+            <div className="label-micro">{tt("Composer un message")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Nouveau message")}</h2>
           </div>
           <button onClick={onClose} className="btn-ghost h-9 w-9 p-0">
             <X className="h-4 w-4" />
@@ -331,11 +333,11 @@ function ComposerModal({
         <form onSubmit={submit} className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Destinataire */}
           <div className="relative">
-            <label className="label-base">Destinataire</label>
+            <label className="label-base">{tt("Destinataire")}</label>
             <div className="relative">
-              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
-                className="input-base pl-9"
+                className="input-base ps-9"
                 value={to}
                 onChange={(e) => { setTo(e.target.value); setShowSuggest(true); }}
                 onFocus={() => setShowSuggest(true)}
@@ -343,14 +345,14 @@ function ComposerModal({
                 required
               />
               {searching && (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
+                <Loader2 className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
               )}
             </div>
 
             <div className="mt-2 flex flex-wrap gap-1.5">
               {[
-                { addr: rhEmail, label: 'RH (moi)' },
-                { addr: SYSTEM_INBOX_ADDR, label: 'Système' },
+                { addr: rhEmail, label: tt("RH (moi)") },
+                { addr: SYSTEM_INBOX_ADDR, label: tt("Système") },
               ].map((q) => (
                 <button
                   key={q.addr}
@@ -365,13 +367,13 @@ function ComposerModal({
             </div>
 
             {showSuggest && contacts.length > 0 && (
-              <div className="absolute z-10 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-md border border-ink-200 bg-white shadow-raise-lg divide-y divide-ink-150">
+              <div className="absolute z-10 start-0 end-0 mt-1 max-h-60 overflow-y-auto rounded-md border border-ink-200 bg-white shadow-raise-lg divide-y divide-ink-150">
                 {contacts.slice(0, 12).map((c) => (
                   <button
                     key={c.id}
                     type="button"
                     onClick={() => pickContact(c)}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent-50/70 transition-colors"
+                    className="w-full flex items-center gap-3 px-3 py-2 text-start hover:bg-accent-50/70 transition-colors"
                   >
                     <div
                       className="h-8 w-8 rounded-full flex items-center justify-center text-[11px] font-bold text-ink-900 shadow-flat shrink-0"
@@ -400,35 +402,35 @@ function ComposerModal({
 
           {/* Sujet */}
           <div>
-            <label className="label-base">Sujet</label>
+            <label className="label-base">{tt("Sujet")}</label>
             <input
               className="input-base"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="Objet du message"
+              placeholder={tt("Objet du message")}
               required
             />
           </div>
 
           {/* Corps */}
           <div>
-            <label className="label-base">Message</label>
+            <label className="label-base">{tt("Message")}</label>
             <textarea
               className="input-base min-h-[200px] py-3 leading-relaxed resize-y"
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder="Bonjour,\n\n…\n\nCordialement,\nL'équipe RH"
+              placeholder={tt("Bonjour,\\n\\n…\\n\\nCordialement,\\nL'équipe RH")}
             />
           </div>
 
           {/* Pièces jointes */}
           <div>
-            <label className="label-base">Pièces jointes</label>
+            <label className="label-base">{tt("Pièces jointes")}</label>
             <div className="flex flex-wrap gap-2 mt-2">
               {files.map((f, i) => (
                 <span key={i} className="tag inline-flex items-center gap-1">
                   <span className="truncate max-w-[120px]">{f.name}</span>
-                  <span className="text-[10px] text-ink-500">({(f.size / 1024).toFixed(0)} Ko)</span>
+                  <span className="text-[10px] text-ink-500">{tt("({{toFixed}} Ko)", { toFixed: (f.size / 1024).toFixed(0) })}</span>
                   <button type="button" onClick={() => handleRemoveFile(i)} className="text-ink-400 hover:text-danger">
                     <X className="h-3 w-3" />
                   </button>
@@ -439,8 +441,7 @@ function ComposerModal({
                 className="tag border-dashed border-ink-300 hover:bg-accent-50"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Plus className="h-3.5 w-3.5" /> Ajouter
-              </button>
+                <Plus className="h-3.5 w-3.5" />{" "}{tt("Ajouter")}</button>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -454,18 +455,14 @@ function ComposerModal({
                 }}
               />
             </div>
-            <p className="text-[11px] text-ink-500 mt-1">
-              Max. 50 Mo par fichier, 100 Mo cumulés. Les pièces sont chiffrées.
-            </p>
+            <p className="text-[11px] text-ink-500 mt-1">{tt("Max. 50 Mo par fichier, 100 Mo cumulés. Les pièces sont chiffrées.")}</p>
           </div>
         </form>
 
         <footer className="px-6 py-4 border-t border-ink-200 bg-ink-50/40 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-outline">Annuler</button>
+          <button type="button" onClick={onClose} className="btn-outline">{tt("Annuler")}</button>
           <button type="button" onClick={submit} disabled={busy || !to.trim() || !subject.trim()} className="btn-accent">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" strokeWidth={2.4} />}
-            Envoyer
-          </button>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" strokeWidth={2.4} />}{tt("Envoyer")}</button>
         </footer>
       </div>
     </div>,
@@ -558,7 +555,7 @@ function SecureComposerModal({
       const list = await listDocuments();
       if (mountedRef.current) setDocs(Array.isArray(list) ? list : []);
     } catch (err: any) {
-      toast.error(err?.message || 'Impossible de charger les documents');
+      toast.error(err?.message || tt("Impossible de charger les documents"));
     } finally {
       if (mountedRef.current) setLoadingDocs(false);
     }
@@ -581,17 +578,17 @@ function SecureComposerModal({
 
   const submit = async () => {
     if (!to.trim() || !subject.trim()) {
-      toast.error('Destinataire et sujet requis');
+      toast.error(tt("Destinataire et sujet requis"));
       return;
     }
     if (!secretPhrase.trim()) {
-      toast.error('Phrase secrète requise');
+      toast.error(tt("Phrase secrète requise"));
       return;
     }
     if (busy) return;
 
     setBusy(true);
-    const tId = toast.loading('Chiffrement et envoi…');
+    const tId = toast.loading(tt("Chiffrement et envoi…"));
     toastIdRef.current = tId;
 
     try {
@@ -608,17 +605,17 @@ function SecureComposerModal({
       );
 
       if (!mountedRef.current) {
-        toast.success('Message sécurisé envoyé', { id: tId });
+        toast.success(tt("Message sécurisé envoyé"), { id: tId });
         return;
       }
 
-      toast.success('Message sécurisé envoyé', { id: tId });
+      toast.success(tt("Message sécurisé envoyé"), { id: tId });
       toastIdRef.current = null;
       setResult(r);
       setSecretPhrase('');
       onSent();
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur', { id: tId });
+      toast.error(err?.message || tt("Erreur"), { id: tId });
       toastIdRef.current = null;
     } finally {
       if (mountedRef.current) setBusy(false);
@@ -629,9 +626,9 @@ function SecureComposerModal({
     if (!result) return;
     try {
       await navigator.clipboard.writeText(result.decrypt_code);
-      toast.success('Code copié');
+      toast.success(tt("Code copié"));
     } catch {
-      toast.error('Impossible de copier');
+      toast.error(tt("Impossible de copier"));
     }
   };
 
@@ -655,8 +652,8 @@ function SecureComposerModal({
             <ShieldCheck className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Envoi chiffré de bout en bout</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">Message sécurisé</h2>
+            <div className="label-micro">{tt("Envoi chiffré de bout en bout")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Message sécurisé")}</h2>
           </div>
           <button onClick={handleClose} className="btn-ghost h-9 w-9 p-0">
             <X className="h-4 w-4" />
@@ -670,7 +667,7 @@ function SecureComposerModal({
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-ink-900">Paquet sécurisé envoyé</p>
+                  <p className="text-sm font-bold text-ink-900">{tt("Paquet sécurisé envoyé")}</p>
                   <p className="text-[12px] text-ink-700 mt-1">{result.warning}</p>
                 </div>
               </div>
@@ -678,42 +675,37 @@ function SecureComposerModal({
 
             <div>
               <label className="label-base flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5" /> Code de déchiffrement
-              </label>
+                <Lock className="h-3.5 w-3.5" />{" "}{tt("Code de déchiffrement")}</label>
               <div className="flex items-center gap-2">
                 <code className="flex-1 font-mono text-lg font-bold text-ink-900 tracking-widest bg-ink-50 border border-ink-200 rounded-md px-4 py-3 select-all">
                   {result.decrypt_code}
                 </code>
-                <button onClick={copyCode} className="btn-outline h-12 px-3" title="Copier">
+                <button onClick={copyCode} className="btn-outline h-12 px-3" title={tt("Copier")}>
                   <Copy className="h-4 w-4" />
                 </button>
               </div>
               <p className="text-[11px] text-ink-500 mt-2 leading-relaxed">
-                <AlertTriangle className="inline h-3 w-3 text-amber-600 mr-1" />
-                Transmettez ce code <strong>hors-bande</strong> (SMS, téléphone, en personne).
-                <strong> Jamais</strong> par email ou messagerie. Ce code n'est affiché qu'une seule fois.
-              </p>
+                <AlertTriangle className="inline h-3 w-3 text-amber-600 me-1" />{tt("Transmettez ce code")}{" "}<strong>hors-bande</strong>{" "}{tt("(SMS, téléphone, en personne).")}<strong>{" "}{tt("Jamais")}</strong>{" "}{tt("par email ou messagerie. Ce code n'est affiché qu'une seule fois.")}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-[12px]">
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Expire le</div>
+                <div className="label-micro">{tt("Expire le")}</div>
                 <div className="font-semibold text-ink-900 mt-1">{fmtFull(result.expires_at)}</div>
               </div>
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Ouvertures max</div>
+                <div className="label-micro">{tt("Ouvertures max")}</div>
                 <div className="font-semibold text-ink-900 mt-1 tabular-nums">{result.max_downloads}</div>
               </div>
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Pièces jointes</div>
+                <div className="label-micro">{tt("Pièces jointes")}</div>
                 <div className="font-semibold text-ink-900 mt-1 tabular-nums">{result.attachments_count}</div>
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={handleClose} className="btn-accent">
-                <CheckCircle2 className="h-4 w-4" /> Terminé
-              </button>
+                <CheckCircle2 className="h-4 w-4" />{" "}{tt("Terminé")}</button>
             </div>
           </div>
         ) : (
@@ -722,18 +714,16 @@ function SecureComposerModal({
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="rounded-xl border border-ink-300 bg-ink-50/40 p-3 flex items-start gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-ink-700 shrink-0 mt-0.5" />
-                <p className="text-[12px] text-ink-700 leading-relaxed">
-                  Vous le recevrez après envoi — à transmettre hors-bande au destinataire.
-                </p>
+                <p className="text-[12px] text-ink-700 leading-relaxed">{tt("Vous le recevrez après envoi — à transmettre hors-bande au destinataire.")}</p>
               </div>
 
               {/* Destinataire */}
               <div className="relative">
-                <label className="label-base">Destinataire</label>
+                <label className="label-base">{tt("Destinataire")}</label>
                 <div className="relative">
-                  <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                  <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                   <input
-                    className="input-base pl-9"
+                    className="input-base ps-9"
                     value={to}
                     onChange={(e) => { setTo(e.target.value); setShowSuggest(true); }}
                     onFocus={() => setShowSuggest(true)}
@@ -741,17 +731,17 @@ function SecureComposerModal({
                     required
                   />
                   {searching && (
-                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
+                    <Loader2 className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
                   )}
                 </div>
                 {showSuggest && contacts.length > 0 && (
-                  <div className="absolute z-10 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-md border border-ink-200 bg-white shadow-raise-lg divide-y divide-ink-150">
+                  <div className="absolute z-10 start-0 end-0 mt-1 max-h-60 overflow-y-auto rounded-md border border-ink-200 bg-white shadow-raise-lg divide-y divide-ink-150">
                     {contacts.slice(0, 12).map((c) => (
                       <button
                         key={c.id}
                         type="button"
                         onClick={() => pickContact(c)}
-                        className="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-accent-50/70 transition-colors"
+                        className="w-full flex items-center gap-3 px-3 py-2 text-start hover:bg-accent-50/70 transition-colors"
                       >
                         <div
                           className="h-8 w-8 rounded-full flex items-center justify-center text-[11px] font-bold text-ink-900 shadow-flat shrink-0"
@@ -771,53 +761,48 @@ function SecureComposerModal({
 
               {/* Sujet */}
               <div>
-                <label className="label-base">Sujet</label>
+                <label className="label-base">{tt("Sujet")}</label>
                 <input
                   className="input-base"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Objet du message"
+                  placeholder={tt("Objet du message")}
                   required
                 />
               </div>
 
               {/* Corps */}
               <div>
-                <label className="label-base">Message (chiffré)</label>
+                <label className="label-base">{tt("Message (chiffré)")}</label>
                 <textarea
                   className="input-base min-h-[160px] py-3 leading-relaxed resize-y"
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Contenu confidentiel…"
+                  placeholder={tt("Contenu confidentiel…")}
                 />
               </div>
 
               {/* Phrase secrète */}
               <div>
                 <label className="label-base flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5" /> Phrase secrète de l'entreprise
-                </label>
+                  <Lock className="h-3.5 w-3.5" />{" "}{tt("Phrase secrète de l'entreprise")}</label>
                 <input
                   type="password"
                   autoComplete="off"
                   className="input-base font-mono"
                   value={secretPhrase}
                   onChange={(e) => setSecretPhrase(e.target.value)}
-                  placeholder="Saisissez votre phrase secrète"
+                  placeholder={tt("Saisissez votre phrase secrète")}
                   required
                 />
-                <p className="text-[11px] text-ink-500 mt-1">
-                  Requise pour déchiffrer les pièces jointes avant le ré-chiffrement E2E.
-                  Elle reste locale et n'est jamais stockée.
-                </p>
+                <p className="text-[11px] text-ink-500 mt-1">{tt("Requise pour déchiffrer les pièces jointes avant le ré-chiffrement E2E. Elle reste locale et n'est jamais stockée.")}</p>
               </div>
 
               {/* Options de sécurité */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label-base flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" /> Expiration (heures)
-                  </label>
+                    <Clock className="h-3.5 w-3.5" />{" "}{tt("Expiration (heures)")}</label>
                   <input
                     type="number"
                     min={1}
@@ -829,8 +814,7 @@ function SecureComposerModal({
                 </div>
                 <div>
                   <label className="label-base flex items-center gap-1.5">
-                    <Eye className="h-3.5 w-3.5" /> Ouvertures max
-                  </label>
+                    <Eye className="h-3.5 w-3.5" />{" "}{tt("Ouvertures max")}</label>
                   <input
                     type="number"
                     min={1}
@@ -846,8 +830,7 @@ function SecureComposerModal({
               <div>
                 <div className="flex items-center justify-between">
                   <label className="label-base flex items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5" /> Pièces jointes (documents)
-                  </label>
+                    <FileText className="h-3.5 w-3.5" />{" "}{tt("Pièces jointes (documents)")}</label>
                   <button
                     type="button"
                     onClick={loadDocs}
@@ -855,7 +838,7 @@ function SecureComposerModal({
                     className="tag border-dashed border-ink-300 hover:bg-accent-50"
                   >
                     {loadingDocs ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
-                    {docs.length === 0 ? 'Charger mes documents' : 'Recharger'}
+                    {docs.length === 0 ? tt("Charger mes documents") : tt("Recharger")}
                   </button>
                 </div>
 
@@ -869,7 +852,7 @@ function SecureComposerModal({
                           type="button"
                           onClick={() => toggleDoc(d.id)}
                           className={[
-                            'w-full flex items-center gap-2 px-3 py-2 text-left text-[12.5px] transition-colors',
+                            'w-full flex items-center gap-2 px-3 py-2 text-start text-[12.5px] transition-colors',
                             checked ? 'bg-accent-50/60' : 'hover:bg-ink-50',
                           ].join(' ')}
                         >
@@ -884,26 +867,20 @@ function SecureComposerModal({
                 )}
 
                 {selectedDocIds.length > 0 && (
-                  <p className="text-[11px] text-ink-500 mt-1">
-                    {selectedDocIds.length} document{selectedDocIds.length > 1 ? 's' : ''} sélectionné{selectedDocIds.length > 1 ? 's' : ''}.
-                  </p>
+                  <p className="text-[11px] text-ink-500 mt-1">{tt("{{count}} document(s) sélectionné(s).", { count: selectedDocIds.length })}</p>
                 )}
               </div>
             </div>
 
             <footer className="px-6 py-4 border-t border-ink-200 bg-ink-50/40 flex justify-end gap-2">
-              <button type="button" onClick={handleClose} className="btn-outline" disabled={busy}>
-                Annuler
-              </button>
+              <button type="button" onClick={handleClose} className="btn-outline" disabled={busy}>{tt("Annuler")}</button>
               <button
                 type="button"
                 onClick={submit}
                 disabled={busy || !to.trim() || !subject.trim() || !secretPhrase.trim()}
                 className="btn-accent"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" strokeWidth={2.4} />}
-                Envoyer chiffré
-              </button>
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" strokeWidth={2.4} />}{tt("Envoyer chiffré")}</button>
             </footer>
           </>
         )}
@@ -960,18 +937,18 @@ function SecureInboxModal({
   const handleOpen = async () => {
     if (!selected) return;
     if (!validateDecryptCode(code)) {
-      toast.error('Format de code invalide (XXXX-XXXX-XXXX-XXXX)');
+      toast.error(tt("Format de code invalide (XXXX-XXXX-XXXX-XXXX)"));
       return;
     }
     setOpening(true);
-    const t = toast.loading('Déchiffrement…');
+    const t = toast.loading(tt("Déchiffrement…"));
     try {
       const r = await secureOpen(selected.id, code);
-      toast.success('Paquet ouvert', { id: t });
+      toast.success(tt("Paquet ouvert"), { id: t });
       setOpened(r);
       refresh();
     } catch (err: any) {
-      toast.error(err?.message || 'Code incorrect', { id: t });
+      toast.error(err?.message || tt("Code incorrect"), { id: t });
     } finally {
       setOpening(false);
     }
@@ -986,19 +963,19 @@ function SecureInboxModal({
         triggerBlobDownload(blob, att.filename);
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur de téléchargement');
+      toast.error(err?.message || tt("Erreur de téléchargement"));
     }
   };
 
   const handleRevoke = async (pkgId: string) => {
-    if (!confirm('Révoquer ce paquet ? Le destinataire ne pourra plus l\'ouvrir.')) return;
-    const t = toast.loading('Révocation…');
+    if (!confirm(tt("Révoquer ce paquet ? Le destinataire ne pourra plus l'ouvrir."))) return;
+    const t = toast.loading(tt("Révocation…"));
     try {
       await secureRevoke(pkgId);
-      toast.success('Paquet révoqué', { id: t });
+      toast.success(tt("Paquet révoqué"), { id: t });
       refresh();
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur', { id: t });
+      toast.error(err?.message || tt("Erreur"), { id: t });
     }
   };
 
@@ -1035,10 +1012,10 @@ function SecureInboxModal({
             <Lock className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Messagerie chiffrée E2E</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">Boîte sécurisée</h2>
+            <div className="label-micro">{tt("Messagerie chiffrée E2E")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Boîte sécurisée")}</h2>
           </div>
-          <button onClick={refresh} className="btn-ghost h-9 w-9 p-0" title="Actualiser">
+          <button onClick={refresh} className="btn-ghost h-9 w-9 p-0" title={tt("Actualiser")}>
             <RefreshCw className="h-4 w-4" />
           </button>
           <button onClick={onClose} className="btn-ghost h-9 w-9 p-0">
@@ -1057,14 +1034,14 @@ function SecureInboxModal({
                 tab === k ? 'bg-white text-ink-900 border border-ink-200 border-b-white -mb-px' : 'text-ink-500 hover:text-ink-900',
               ].join(' ')}
             >
-              {k === 'received' ? `Reçus (${received.length})` : `Envoyés (${sent.length})`}
+              {k === 'received' ? tt("Reçus ({{length}})", { length: received.length }) : tt("Envoyés ({{length}})", { length: sent.length })}
             </button>
           ))}
         </div>
 
         <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(280px,360px)_1fr]">
           {/* Liste */}
-          <div className="border-r border-ink-200 overflow-y-auto">
+          <div className="border-e border-ink-200 overflow-y-auto">
             {loading ? (
               <div className="p-3 space-y-2">
                 {[0, 1, 2].map(i => <div key={i} className="h-16 rounded-md bg-ink-100/70 animate-shimmer" />)}
@@ -1074,7 +1051,7 @@ function SecureInboxModal({
                 <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <Lock className="h-6 w-6 text-ink-400" />
                 </div>
-                <div className="text-sm text-ink-600 font-medium">Aucun paquet</div>
+                <div className="text-sm text-ink-600 font-medium">{tt("Aucun paquet")}</div>
               </div>
             ) : (
               list.map((p) => {
@@ -1084,7 +1061,7 @@ function SecureInboxModal({
                     key={p.id}
                     onClick={() => { setSelected(p); setOpened(null); setCode(''); }}
                     className={[
-                      'w-full text-left px-3 py-3 border-b border-ink-150 transition-colors',
+                      'w-full text-start px-3 py-3 border-b border-ink-150 transition-colors',
                       active ? 'bg-accent-50/70' : 'hover:bg-accent-50/40',
                     ].join(' ')}
                   >
@@ -1093,13 +1070,13 @@ function SecureInboxModal({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="truncate text-[13px] font-semibold text-ink-900">
-                            {tab === 'received' ? p.sender : `À ${p.recipient}`}
+                            {tab === 'received' ? p.sender : tt("À {{recipient}}", { recipient: p.recipient })}
                           </span>
-                          <span className="ml-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
+                          <span className="ms-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
                             {fmtTime(p.sent_at)}
                           </span>
                         </div>
-                        <div className="truncate text-[12px] text-ink-700 mt-0.5">{p.subject_hint || '(sans objet)'}</div>
+                        <div className="truncate text-[12px] text-ink-700 mt-0.5">{p.subject_hint || tt("(sans objet)")}</div>
                         <div className="mt-1.5 flex items-center gap-1.5">
                           <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${statusColor(p.status)}`}>
                             {p.status}
@@ -1124,7 +1101,7 @@ function SecureInboxModal({
                   <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                     <Lock className="h-7 w-7 text-ink-400" />
                   </div>
-                  <div className="font-display text-xl text-ink-900">Sélectionnez un paquet</div>
+                  <div className="font-display text-xl text-ink-900">{tt("Sélectionnez un paquet")}</div>
                 </div>
               </div>
             ) : opened ? (
@@ -1148,19 +1125,18 @@ function SecureInboxModal({
                 {opened.attachments.length > 0 && (
                   <div>
                     <div className="label-base flex items-center gap-1.5">
-                      <Paperclip className="h-3.5 w-3.5" /> Pièces jointes ({opened.attachments.length})
-                    </div>
+                      <Paperclip className="h-3.5 w-3.5" />{" "}{tt("Pièces jointes ({{length}})", { length: opened.attachments.length })}</div>
                     <div className="space-y-2 mt-1">
                       {opened.attachments.map((att, i) => (
                         <button
                           key={i}
                           onClick={() => handleDownloadAtt(att)}
-                          className="flex items-center gap-2 w-full text-left p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors"
+                          className="flex items-center gap-2 w-full text-start p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors"
                         >
                           <Paperclip className="h-4 w-4 text-ink-400 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm text-ink-900 truncate font-medium">{att.filename}</p>
-                            <p className="text-[11px] text-ink-500">{(att.size_bytes / 1024).toFixed(0)} Ko · {att.mime_type}</p>
+                            <p className="text-[11px] text-ink-500">{tt("{{toFixed}} Ko · {{mime_type}}", { toFixed: (att.size_bytes / 1024).toFixed(0), mime_type: att.mime_type })}</p>
                           </div>
                           <Download className="h-4 w-4 text-accent-600 shrink-0" />
                         </button>
@@ -1176,8 +1152,7 @@ function SecureInboxModal({
                   </div>
                 )}
 
-                <div className="text-[11px] text-ink-500">
-                  Ouvertures restantes : <span className="font-bold tabular-nums">{opened.downloads_remaining}</span>
+                <div className="text-[11px] text-ink-500">{tt("Ouvertures restantes :")}{" "}<span className="font-bold tabular-nums">{opened.downloads_remaining}</span>
                 </div>
               </div>
             ) : (
@@ -1192,14 +1167,12 @@ function SecureInboxModal({
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-display text-xl text-ink-900 leading-tight truncate">
-                      {selected.subject_hint || '(sans objet)'}
+                      {selected.subject_hint || tt("(sans objet)")}
                     </h3>
                     <div className="mt-1 text-[12px] text-ink-600">
-                      <div className="flex items-center gap-1.5"><User2 className="h-3 w-3" /> De : <span className="font-semibold">{selected.sender}</span></div>
-                      <div className="flex items-center gap-1.5"><AtSign className="h-3 w-3" /> À : <span className="font-mono">{selected.recipient}</span></div>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-ink-500">
-                        Envoyé le {fmtFull(selected.sent_at)}
-                        {selected.expires_at && <> · Expire le {fmtFull(selected.expires_at)}</>}
+                      <div className="flex items-center gap-1.5"><User2 className="h-3 w-3" />{" "}{tt("De :")}{" "}<span className="font-semibold">{selected.sender}</span></div>
+                      <div className="flex items-center gap-1.5"><AtSign className="h-3 w-3" />{" "}{tt("À :")}{" "}<span className="font-mono">{selected.recipient}</span></div>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-ink-500">{tt("Envoyé le {{fmtFull}}", { fmtFull: fmtFull(selected.sent_at) })}{selected.expires_at && <>{" "}{tt("· Expire le {{fmtFull}}", { fmtFull: fmtFull(selected.expires_at) })}</>}
                       </div>
                     </div>
                   </div>
@@ -1207,17 +1180,17 @@ function SecureInboxModal({
 
                 <div className="grid grid-cols-3 gap-2 text-[11px]">
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Ouvertures</div>
+                    <div className="label-micro">{tt("Ouvertures")}</div>
                     <div className="font-bold text-ink-900 tabular-nums">{selected.downloads_remaining}/{selected.max_downloads}</div>
                   </div>
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Statut</div>
+                    <div className="label-micro">{tt("Statut")}</div>
                     <div className={`inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${statusColor(selected.status)}`}>
                       {selected.status}
                     </div>
                   </div>
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Tentatives</div>
+                    <div className="label-micro">{tt("Tentatives")}</div>
                     <div className="font-bold text-ink-900 tabular-nums">{selected.failed_attempts}</div>
                   </div>
                 </div>
@@ -1226,39 +1199,32 @@ function SecureInboxModal({
                   <div className="rounded-xl border border-ink-300 bg-ink-50/40 p-4 space-y-3">
                     <div className="flex items-center gap-2">
                       <Lock className="h-4 w-4 text-ink-700" />
-                      <span className="text-sm font-semibold text-ink-900">Code de déchiffrement requis</span>
+                      <span className="text-sm font-semibold text-ink-900">{tt("Code de déchiffrement requis")}</span>
                     </div>
                     <input
                       className="input-base font-mono uppercase tracking-widest text-center text-base"
                       value={code}
                       onChange={(e) => setCode(e.target.value.toUpperCase())}
-                      placeholder="XXXX-XXXX-XXXX-XXXX"
+                      placeholder={tt("XXXX-XXXX-XXXX-XXXX")}
                       maxLength={19}
                     />
                     <p className="text-[11px] text-ink-500">
-                      <AlertTriangle className="inline h-3 w-3 text-amber-600 mr-1" />
-                      5 tentatives maximum avant verrouillage automatique.
-                    </p>
+                      <AlertTriangle className="inline h-3 w-3 text-amber-600 me-1" />{tt("5 tentatives maximum avant verrouillage automatique.")}</p>
                     <button
                       onClick={handleOpen}
                       disabled={opening || !validateDecryptCode(code)}
                       className="btn-accent w-full"
                     >
-                      {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Unlock className="h-4 w-4" strokeWidth={2.4} />}
-                      Déchiffrer et ouvrir
-                    </button>
+                      {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Unlock className="h-4 w-4" strokeWidth={2.4} />}{tt("Déchiffrer et ouvrir")}</button>
                   </div>
                 ) : tab === 'sent' && !selected.is_revoked && !selected.is_expired ? (
                   <button
                     onClick={() => handleRevoke(selected.id)}
                     className="btn-outline w-full text-danger border-red-200 hover:bg-red-50"
                   >
-                    <Ban className="h-4 w-4" /> Révoquer ce paquet
-                  </button>
+                    <Ban className="h-4 w-4" />{" "}{tt("Révoquer ce paquet")}</button>
                 ) : (
-                  <div className="rounded-md border border-ink-200 bg-ink-50/40 p-3 text-[12px] text-ink-600 text-center">
-                    Ce paquet n'est plus accessible.
-                  </div>
+                  <div className="rounded-md border border-ink-200 bg-ink-50/40 p-3 text-[12px] text-ink-600 text-center">{tt("Ce paquet n'est plus accessible.")}</div>
                 )}
               </div>
             )}
@@ -1325,14 +1291,13 @@ function ImageLightbox({
         <button
           onClick={() => onDownload(current.att)}
           className="h-9 px-3 rounded-md bg-white/10 hover:bg-white/20 text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors"
-          title="Télécharger"
+          title={tt("Télécharger")}
         >
-          <Download className="h-4 w-4" /> Télécharger
-        </button>
+          <Download className="h-4 w-4" />{" "}{tt("Télécharger")}</button>
         <button
           onClick={onClose}
           className="h-9 w-9 rounded-md bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-          title="Fermer (Échap)"
+          title={tt("Fermer (Échap)")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -1343,8 +1308,8 @@ function ImageLightbox({
         {total > 1 && (
           <button
             onClick={(e) => { e.stopPropagation(); prev(); }}
-            className="absolute left-3 z-10 h-11 w-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
-            title="Précédente"
+            className="absolute start-3 z-10 h-11 w-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+            title={tt("Précédente")}
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -1364,8 +1329,8 @@ function ImageLightbox({
         {total > 1 && (
           <button
             onClick={(e) => { e.stopPropagation(); next(); }}
-            className="absolute right-3 z-10 h-11 w-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
-            title="Suivante"
+            className="absolute end-3 z-10 h-11 w-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+            title={tt("Suivante")}
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -1466,11 +1431,11 @@ function AttachmentsView({ emailId }: { emailId: string }) {
       const blob = await rhEmailsDownloadAttachment(attachment.id);
       triggerBlobDownload(blob, attachment.filename);
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur de téléchargement');
+      toast.error(err?.message || tt("Erreur de téléchargement"));
     }
   };
 
-  if (loading) return <p className="text-sm text-ink-500 py-2 px-4">Chargement des pièces jointes…</p>;
+  if (loading) return <p className="text-sm text-ink-500 py-2 px-4">{tt("Chargement des pièces jointes…")}</p>;
   if (attachments.length === 0) return null;
 
   const lightboxItems = images.map((att) => ({ att, url: imageUrls[att.id] }));
@@ -1594,9 +1559,7 @@ function AttachmentsView({ emailId }: { emailId: string }) {
       {images.length > 0 && (
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-600 mb-2 flex items-center gap-1.5">
-            <ImageIcon className="h-3.5 w-3.5" />
-            Images ({images.length})
-          </h4>
+            <ImageIcon className="h-3.5 w-3.5" />{tt("Images ({{length}})", { length: images.length })}</h4>
           {renderGallery()}
         </div>
       )}
@@ -1606,14 +1569,14 @@ function AttachmentsView({ emailId }: { emailId: string }) {
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-ink-600 mb-2 flex items-center gap-1.5">
             <Paperclip className="h-3.5 w-3.5" />
-            {images.length > 0 ? `Autres fichiers (${files.length})` : `Pièces jointes (${files.length})`}
+            {images.length > 0 ? tt("Autres fichiers ({{length}})", { length: files.length }) : tt("Pièces jointes ({{length}})", { length: files.length })}
           </h4>
           <div className="space-y-2">
             {files.map((att) => (
               <button
                 key={att.id}
                 onClick={() => handleDownload(att)}
-                className="flex items-center gap-2 w-full text-left p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors"
+                className="flex items-center gap-2 w-full text-start p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors"
               >
                 <Paperclip className="h-4 w-4 text-ink-400 shrink-0" />
                 <div className="flex-1 min-w-0">
@@ -1645,10 +1608,10 @@ function AttachmentsView({ emailId }: { emailId: string }) {
    PAGE
    ════════════════════════════════════════════════════════════════════════ */
 const FOLDERS: { id: EmailFolder; label: string; Icon: any; gradient: string; solid: string }[] = [
-  { id: 'inbox',  label: 'Boîte de réception', Icon: Inbox,    gradient: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)', solid: '#F5C518' },
-  { id: 'unread', label: 'Non lus',            Icon: MailOpen, gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)', solid: '#EF4444' },
-  { id: 'sent',   label: 'Envoyés',            Icon: Send,     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)', solid: '#10B981' },
-  { id: 'all',    label: 'Tous les messages',  Icon: Mail,     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)', solid: '#64748B' },
+  { id: 'inbox',  label: tt("Boîte de réception"), Icon: Inbox,    gradient: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)', solid: '#F5C518' },
+  { id: 'unread', label: tt("Non lus"),            Icon: MailOpen, gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)', solid: '#EF4444' },
+  { id: 'sent',   label: tt("Envoyés"),            Icon: Send,     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)', solid: '#10B981' },
+  { id: 'all',    label: tt("Tous les messages"),  Icon: Mail,     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)', solid: '#64748B' },
 ];
 
 export default function EmailsPage() {
@@ -1818,10 +1781,8 @@ export default function EmailsPage() {
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-red-50 border border-red-200 shadow-raise mb-4">
             <Mail className="h-6 w-6 text-danger" />
           </div>
-          <h2 className="text-xl font-bold text-ink-900 mb-2">Adresse RH non configurée</h2>
-          <p className="text-sm text-ink-500">
-            Votre adresse e-mail interne n'a pas été définie. Veuillez contacter le support pour activer votre boîte de messagerie.
-          </p>
+          <h2 className="text-xl font-bold text-ink-900 mb-2">{tt("Adresse RH non configurée")}</h2>
+          <p className="text-sm text-ink-500">{tt("Votre adresse e-mail interne n'a pas été définie. Veuillez contacter le support pour activer votre boîte de messagerie.")}</p>
         </div>
       </div>
     );
@@ -1832,7 +1793,7 @@ export default function EmailsPage() {
       {/* HERO */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
         />
         <div className="pointer-events-none absolute inset-0 bg-dotted opacity-40" />
@@ -1840,59 +1801,47 @@ export default function EmailsPage() {
         <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <Mail className="h-3 w-3 text-accent-400" />
-              Messagerie interne · Chiffrée
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-              Vos
-              <span className="relative inline-block ml-2">
-                <span className="relative z-10">messages RH</span>
+              <Mail className="h-3 w-3 text-accent-400" />{tt("Messagerie interne · Chiffrée")}</div>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Vos")}<span className="relative inline-block ms-2">
+                <span className="relative z-10">{tt("messages RH")}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                  className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                   style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
                 />
               </span>
             </h1>
             <p className="mt-2 text-sm text-ink-500 max-w-xl flex items-center gap-1.5">
-              <Crown className="h-3.5 w-3.5 text-accent-600" />
-              Boîte <span className="font-mono font-semibold text-ink-700">{rhEmail}</span> — isolée, chiffrée à la volée.
-            </p>
+              <Crown className="h-3.5 w-3.5 text-accent-600" />{tt("Boîte")}{" "}<span className="font-mono font-semibold text-ink-700">{rhEmail}</span>{" "}{tt("— isolée, chiffrée à la volée.")}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={() => refresh(true)} className="btn-outline" title="Actualiser">
+            <button onClick={() => refresh(true)} className="btn-outline" title={tt("Actualiser")}>
               <RefreshCw className="h-4 w-4" />
             </button>
-            <button onClick={() => setSecureInboxOpen(true)} className="btn-outline" title="Boîte sécurisée">
-              <Lock className="h-4 w-4" />
-              Boîte sécurisée
-            </button>
-            <button onClick={() => setSecureComposerOpen(true)} className="btn-outline border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white" title="Envoi chiffré E2E">
-              <ShieldCheck className="h-4 w-4" strokeWidth={2.4} />
-              Sécurisé
-            </button>
+            <button onClick={() => setSecureInboxOpen(true)} className="btn-outline" title={tt("Boîte sécurisée")}>
+              <Lock className="h-4 w-4" />{tt("Boîte sécurisée")}</button>
+            <button onClick={() => setSecureComposerOpen(true)} className="btn-outline border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white" title={tt("Envoi chiffré E2E")}>
+              <ShieldCheck className="h-4 w-4" strokeWidth={2.4} />{tt("Sécurisé")}</button>
             <button onClick={() => setComposer({ open: true })} className="btn-accent shadow-glow-y">
-              <Plus className="h-4 w-4" strokeWidth={2.4} />
-              Composer
-            </button>
+              <Plus className="h-4 w-4" strokeWidth={2.4} />{tt("Composer")}</button>
           </div>
         </div>
       </div>
 
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatPill icon={Inbox}     label="Reçus"   value={stats?.received ?? 0} gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" delay={0} />
-        <StatPill icon={MailOpen}  label="Non lus" value={stats?.unread ?? 0}   gradient="linear-gradient(135deg, #F87171 0%, #DC2626 100%)" solid="#EF4444" delay={80} />
-        <StatPill icon={Send}      label="Envoyés" value={stats?.sent ?? 0}     gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" delay={160} />
-        <StatPill icon={Mail}      label="Total"   value={stats?.total ?? 0}    gradient="linear-gradient(135deg, #FBBF24 0%, #D97706 100%)" solid="#F59E0B" delay={240} />
+        <StatPill icon={Inbox}     label={tt("Reçus")}   value={stats?.received ?? 0} gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" delay={0} />
+        <StatPill icon={MailOpen}  label={tt("Non lus")} value={stats?.unread ?? 0}   gradient="linear-gradient(135deg, #F87171 0%, #DC2626 100%)" solid="#EF4444" delay={80} />
+        <StatPill icon={Send}      label={tt("Envoyés")} value={stats?.sent ?? 0}     gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" delay={160} />
+        <StatPill icon={Mail}      label={tt("Total")}   value={stats?.total ?? 0}    gradient="linear-gradient(135deg, #FBBF24 0%, #D97706 100%)" solid="#F59E0B" delay={240} />
       </div>
 
       {/* 3-COL LAYOUT */}
       <div className="panel overflow-hidden grid grid-cols-1 md:grid-cols-[220px_minmax(280px,360px)_1fr] md:h-[640px]">
 
         {/* Sidebar dossiers */}
-        <aside className="border-b md:border-b-0 md:border-r border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
+        <aside className="border-b md:border-b-0 md:border-e border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
           <div className="p-3 space-y-0.5">
-            <div className="label-micro px-2 mb-2">Dossiers</div>
+            <div className="label-micro px-2 mb-2">{tt("Dossiers")}</div>
             {FOLDERS.map((f) => {
               const count =
                 f.id === 'inbox'  ? stats?.received :
@@ -1915,7 +1864,7 @@ export default function EmailsPage() {
                 >
                   {active && (
                     <span
-                      className="absolute -left-px top-1.5 bottom-1.5 w-[3px] rounded-r"
+                      className="absolute -start-px top-1.5 bottom-1.5 w-[3px] rounded-e"
                       style={{ background: 'linear-gradient(180deg, #FFD43B 0%, #B88800 100%)' }}
                     />
                   )}
@@ -1935,7 +1884,7 @@ export default function EmailsPage() {
                       style={{ color: active ? '#0F0E0A' : undefined }}
                     />
                   </span>
-                  <span className="flex-1 text-left truncate">{f.label}</span>
+                  <span className="flex-1 text-start truncate">{f.label}</span>
                   {count !== undefined && (
                     <span className={[
                       'text-[10px] font-mono font-bold tabular-nums px-1.5 py-0.5 rounded',
@@ -1956,7 +1905,7 @@ export default function EmailsPage() {
               <span className="h-7 w-7 rounded flex items-center justify-center bg-transparent group-hover:bg-white group-hover:border-ink-200 border border-transparent shrink-0">
                 <Lock className="h-3.5 w-3.5" strokeWidth={2} />
               </span>
-              <span className="flex-1 text-left truncate">Boîte sécurisée</span>
+              <span className="flex-1 text-start truncate">{tt("Boîte sécurisée")}</span>
               <ShieldCheck className="h-3 w-3 text-ink-400" />
             </button>
           </div>
@@ -1964,7 +1913,7 @@ export default function EmailsPage() {
           <div className="divider-y mx-3" />
 
           <div className="px-5 pb-4">
-            <div className="label-micro mb-2">Adresses</div>
+            <div className="label-micro mb-2">{tt("Adresses")}</div>
             <div className="space-y-1.5">
               <div className="flex items-center gap-2 text-[11px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />
@@ -1979,18 +1928,18 @@ export default function EmailsPage() {
         </aside>
 
         {/* Liste */}
-        <section className="border-b md:border-b-0 md:border-r border-ink-200 flex flex-col min-h-[400px]">
+        <section className="border-b md:border-b-0 md:border-e border-ink-200 flex flex-col min-h-[400px]">
           <div className="p-3 border-b border-ink-200 bg-white space-y-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
-                className="input-base pl-9 h-9"
-                placeholder="Rechercher dans sujet + contenu…"
+                className="input-base ps-9 h-9"
+                placeholder={tt("Rechercher dans sujet + contenu…")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
               {search !== debouncedSearch && (
-                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
+                <Loader2 className="absolute end-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 animate-spin" />
               )}
             </div>
 
@@ -2001,7 +1950,7 @@ export default function EmailsPage() {
                 className="input-base h-8 text-[11px] px-2 w-[130px]"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                title="Depuis le"
+                title={tt("Depuis le")}
               />
               <span className="text-ink-400 text-[11px]">→</span>
               <input
@@ -2009,64 +1958,54 @@ export default function EmailsPage() {
                 className="input-base h-8 text-[11px] px-2 w-[130px]"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                title="Jusqu'au"
+                title={tt("Jusqu'au")}
               />
 
               <button
                 type="button"
                 onClick={() => setStatutFilter(statutFilter === 'unread' ? '' : 'unread')}
                 className={`tag ${statutFilter === 'unread' ? 'tag-accent' : ''}`}
-              >
-                Non lus
-              </button>
+              >{tt("Non lus")}</button>
               <button
                 type="button"
                 onClick={() => setStatutFilter(statutFilter === 'read' ? '' : 'read')}
                 className={`tag ${statutFilter === 'read' ? 'tag-accent' : ''}`}
-              >
-                Lus
-              </button>
+              >{tt("Lus")}</button>
 
               {(dateFrom || dateTo || statutFilter) && (
                 <button
                   type="button"
                   onClick={() => { setDateFrom(''); setDateTo(''); setStatutFilter(''); }}
-                  className="tag hover:bg-red-50 hover:text-danger ml-auto"
+                  className="tag hover:bg-red-50 hover:text-danger ms-auto"
                 >
-                  <X className="h-3 w-3" />
-                  Effacer
-                </button>
+                  <X className="h-3 w-3" />{tt("Effacer")}</button>
               )}
             </div>
           </div>
 
           {selectedIds.size > 0 && (
             <div className="px-3 py-2 bg-ink-900 text-white flex items-center gap-2 text-[12px]">
-              <span className="font-semibold">
-                {selectedIds.size} sélectionné{selectedIds.size > 1 ? 's' : ''}
-              </span>
+              <span className="font-semibold">{tt("{{count}} sélectionné(s)", { count: selectedIds.size })}</span>
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
-                className="ml-auto text-white/70 hover:text-white"
-              >
-                Annuler
-              </button>
+                className="ms-auto text-white/70 hover:text-white"
+              >{tt("Annuler")}</button>
               <button
                 type="button"
                 disabled={bulkBusy}
                 onClick={async () => {
-                  if (!confirm(`Supprimer ${selectedIds.size} message(s) ?`)) return;
+                  if (!confirm(tt("Supprimer {{size}} message(s) ?", { size: selectedIds.size }))) return;
                   setBulkBusy(true);
-                  const t = toast.loading('Suppression…');
+                  const t = toast.loading(tt("Suppression…"));
                   try {
                     const r = await rhEmailsBulkDelete([...selectedIds]);
-                    toast.success(`${r.deleted} supprimé(s)`, { id: t });
+                    toast.success(tt("{{deleted}} supprimé(s)", { deleted: r.deleted }), { id: t });
                     setSelectedIds(new Set());
                     setSelectedId(null);
                     refresh(true);
                   } catch (e: any) {
-                    toast.error(e?.message || 'Erreur', { id: t });
+                    toast.error(e?.message || tt("Erreur"), { id: t });
                   } finally {
                     setBulkBusy(false);
                   }
@@ -2075,9 +2014,7 @@ export default function EmailsPage() {
               >
                 {bulkBusy
                   ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  : <Trash2 className="h-3.5 w-3.5" />}
-                Supprimer
-              </button>
+                  : <Trash2 className="h-3.5 w-3.5" />}{tt("Supprimer")}</button>
             </div>
           )}
 
@@ -2097,14 +2034,12 @@ export default function EmailsPage() {
                   <Mail className="h-6 w-6 text-ink-400" />
                 </div>
 
-                <div className="text-sm text-ink-600 font-medium">
-                  Aucun message
-                </div>
+                <div className="text-sm text-ink-600 font-medium">{tt("Aucun message")}</div>
 
                 <p className="text-[11px] text-ink-500 mt-1">
                   {search
-                    ? "Aucun résultat pour cette recherche"
-                    : "Cette boîte est vide"}
+                    ? tt("Aucun résultat pour cette recherche")
+                    : tt("Cette boîte est vide")}
                 </p>
               </div>
             ) : (
@@ -2133,9 +2068,7 @@ export default function EmailsPage() {
                     type="button"
                     onClick={handleShowMore}
                     className="w-full py-3 text-[12px] font-semibold text-accent-700 hover:bg-accent-50/50 transition-colors"
-                  >
-                    Charger plus de mails
-                  </button>
+                  >{tt("Charger plus de mails")}</button>
                 )}
               </>
             )}
@@ -2151,8 +2084,8 @@ export default function EmailsPage() {
                 <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <Sparkles className="h-7 w-7 text-accent-500" />
                 </div>
-                <div className="font-display text-2xl text-ink-900">Sélectionnez un message</div>
-                <p className="text-sm text-ink-500 mt-1">Ou composez-en un nouveau pour démarrer.</p>
+                <div className="font-display text-2xl text-ink-900">{tt("Sélectionnez un message")}</div>
+                <p className="text-sm text-ink-500 mt-1">{tt("Ou composez-en un nouveau pour démarrer.")}</p>
               </div>
             </div>
           ) : (
@@ -2167,7 +2100,7 @@ export default function EmailsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h2 className="font-display text-2xl text-ink-900 leading-tight truncate">
-                      {selected.subject || '(sans objet)'}
+                      {selected.subject || tt("(sans objet)")}
                     </h2>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
                       <span className="inline-flex items-center gap-1 text-ink-700">
@@ -2179,7 +2112,7 @@ export default function EmailsPage() {
                         <AtSign className="h-3 w-3 text-ink-500" />
                         <span className="font-mono">{selected.recipient}</span>
                       </span>
-                      <span className="ml-auto text-[11px] text-ink-500 font-mono">
+                      <span className="ms-auto text-[11px] text-ink-500 font-mono">
                         {fmtFull(selected.timestamp)}
                       </span>
                     </div>
@@ -2187,42 +2120,34 @@ export default function EmailsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button onClick={openReply} className="btn-accent h-9">
-                    <Reply className="h-3.5 w-3.5" strokeWidth={2.4} />
-                    Répondre
-                  </button>
+                    <Reply className="h-3.5 w-3.5" strokeWidth={2.4} />{tt("Répondre")}</button>
                   <button onClick={openForward} className="btn-outline h-9">
-                    <Forward className="h-3.5 w-3.5" />
-                    Transférer
-                  </button>
+                    <Forward className="h-3.5 w-3.5" />{tt("Transférer")}</button>
                   <button
                     onClick={async () => {
-                      if (!confirm('Supprimer ce message ?')) return;
-                      const t = toast.loading('Suppression…');
+                      if (!confirm(tt("Supprimer ce message ?"))) return;
+                      const t = toast.loading(tt("Suppression…"));
                       try {
                         await rhEmailsDelete(selected.id);
-                        toast.success('Message supprimé', { id: t });
+                        toast.success(tt("Message supprimé"), { id: t });
                         setSelectedId(null);
                         refresh(true);
                       } catch (e: any) {
-                        toast.error(e?.message || 'Erreur', { id: t });
+                        toast.error(e?.message || tt("Erreur"), { id: t });
                       }
                     }}
-                    className="btn-outline h-9 text-danger border-red-200 hover:bg-red-50 ml-auto"
-                    title="Supprimer ce message"
+                    className="btn-outline h-9 text-danger border-red-200 hover:bg-red-50 ms-auto"
+                    title={tt("Supprimer ce message")}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                   {!selectedIsSent && (
-                    <span className="ml-auto tag tag-success">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Lu
-                    </span>
+                    <span className="ms-auto tag tag-success">
+                      <CheckCircle2 className="h-3 w-3" />{tt("Lu")}</span>
                   )}
                   {selectedIsSent && (
-                    <span className="ml-auto tag-accent">
-                      <Send className="h-3 w-3" />
-                      Envoyé
-                    </span>
+                    <span className="ms-auto tag-accent">
+                      <Send className="h-3 w-3" />{tt("Envoyé")}</span>
                   )}
                 </div>
               </div>

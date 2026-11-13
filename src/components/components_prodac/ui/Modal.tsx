@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { motion, AnimatePresence } from 'framer-motion'
+import { tt } from '@/i18n/translate';
 
 
 
@@ -98,7 +99,7 @@ export function Modal({
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                aria-label="Fermer"
+                aria-label={tt("Fermer")}
               >
                 <X size={16} />
               </Button>

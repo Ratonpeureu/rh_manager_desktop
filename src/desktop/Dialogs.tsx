@@ -7,6 +7,7 @@ import { eventToCombo, formatCombo } from './shortcuts'
 import { applyZoom, callRust, checkForUpdates, win, isTauri } from './platform'
 import logoUrl from '@/assets/logo.webp'
 import { assistantPrefs, MASCOT_MODES, type MascotMode } from './assistantStore'
+import { tt } from '@/i18n/translate';
 function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(window as any).__rebinding) onClose() }
@@ -62,12 +63,12 @@ export function ShortcutsDialog() {
   const groups = Array.from(new Set(list.map((c) => c.group)))
 
   return (
-    <Modal title="Raccourcis clavier" wide onClose={() => uiStore.set({ shortcuts: false })}>
+    <Modal title={tt("Raccourcis clavier")} wide onClose={() => uiStore.set({ shortcuts: false })}>
       <div className="flex items-center gap-2 mb-4">
-        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrer les commandes…" className="input-base select-text" autoFocus />
-        <button className="btn-outline whitespace-nowrap" onClick={() => setPrefs({ keybindings: {} })}><RotateCcw className="h-3.5 w-3.5" /> Réinitialiser</button>
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={tt("Filtrer les commandes…")} className="input-base select-text" autoFocus />
+        <button className="btn-outline whitespace-nowrap" onClick={() => setPrefs({ keybindings: {} })}><RotateCcw className="h-3.5 w-3.5" />{" "}{tt("Réinitialiser")}</button>
       </div>
-      <p className="text-[11.5px] text-ink-500 mb-4">Cliquez sur un raccourci pour le modifier · <b>Retour arrière</b> pour le supprimer · <b>Échap</b> pour annuler.</p>
+      <p className="text-[11.5px] text-ink-500 mb-4">{tt("Cliquez sur un raccourci pour le modifier ·")}{" "}<b>{tt("Retour arrière")}</b>{" "}{tt("pour le supprimer ·")}{" "}<b>{tt("Échap")}</b>{" "}{tt("pour annuler.")}</p>
       {groups.map((g) => (
         <div key={g} className="mb-4">
           <div className="label-micro mb-1.5">{g}</div>
@@ -78,7 +79,7 @@ export function ShortcutsDialog() {
                 <div key={c.id} className="flex items-center gap-3 px-3 h-9">
                   <span className="flex-1 text-[12.5px] text-ink-800 truncate">{c.title}</span>
                   <button onClick={() => setRebind(c.id)} className={['min-w-[110px] h-6 px-2 rounded border text-[11px] font-mono', rebind === c.id ? 'border-accent-500 bg-accent-50 text-ink-900' : 'border-ink-200 bg-ink-50 text-ink-600 hover:bg-white'].join(' ')}>
-                    {rebind === c.id ? 'Appuyez sur une touche…' : sc ? sc.split('|').map(formatCombo).join('  ·  ') : '—'}
+                    {rebind === c.id ? tt("Appuyez sur une touche…") : sc ? sc.split('|').map(formatCombo).join('  ·  ') : '—'}
                   </button>
                 </div>
               )
@@ -103,33 +104,33 @@ export function SettingsDialog() {
     </div>
   )
   return (
-    <Modal title="Préférences" onClose={() => uiStore.set({ settings: false })}>
-      <Row label="Réduire dans la zone de notification" hint="La croix ferme la fenêtre mais l'application reste active (pointage, alertes).">
+    <Modal title={tt("Préférences")} onClose={() => uiStore.set({ settings: false })}>
+      <Row label={tt("Réduire dans la zone de notification")} hint={tt("La croix ferme la fenêtre mais l'application reste active (pointage, alertes).")}>
         <Switch on={prefs.closeToTray} onChange={(v) => { setPrefs({ closeToTray: v }); callRust('set_close_to_tray', { enabled: v }) }} />
       </Row>
-      <Row label="Notifications du système" hint="Alerte native à l'arrivée d'une notification ou d'un message.">
+      <Row label={tt("Notifications du système")} hint={tt("Alerte native à l'arrivée d'une notification ou d'un message.")}>
         <Switch on={prefs.nativeNotifs} onChange={(v) => setPrefs({ nativeNotifs: v })} />
       </Row>
-      <Row label="Toujours au premier plan">
+      <Row label={tt("Toujours au premier plan")}>
         <Switch on={prefs.alwaysOnTop} onChange={(v) => { setPrefs({ alwaysOnTop: v }); win.setAlwaysOnTop(v) }} />
       </Row>
-      <Row label="Barre de statut"><Switch on={prefs.statusbar} onChange={(v) => setPrefs({ statusbar: v })} /></Row>
-      <Row label="Assistant ancré à droite" hint="Décale la page au lieu de la recouvrir.">
+      <Row label={tt("Barre de statut")}><Switch on={prefs.statusbar} onChange={(v) => setPrefs({ statusbar: v })} /></Row>
+      <Row label={tt("Assistant ancré à droite")} hint={tt("Décale la page au lieu de la recouvrir.")}>
         <Switch on={ai.dock === 'side'} onChange={(v) => assistantPrefs.set({ dock: v ? 'side' : 'floating' })} />
       </Row>
-      <Row label="Mascotte Rubi" hint={MASCOT_MODES.find((m) => m.v === ai.mascot)?.hint}>
+      <Row label={tt("Mascotte Rubi")} hint={MASCOT_MODES.find((m) => m.v === ai.mascot)?.hint}>
         <select className="input-base !w-36 !h-8" value={ai.mascot} onChange={(e) => assistantPrefs.set({ mascot: e.target.value as MascotMode })}>
           {MASCOT_MODES.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
         </select>
       </Row>
-      <Row label="Barre latérale développée"><Switch on={prefs.sidebarOpen} onChange={(v) => setPrefs({ sidebarOpen: v })} /></Row>
-      <Row label={`Zoom de l'interface : ${Math.round(prefs.zoom * 100)} %`}>
+      <Row label={tt("Barre latérale développée")}><Switch on={prefs.sidebarOpen} onChange={(v) => setPrefs({ sidebarOpen: v })} /></Row>
+      <Row label={tt("Zoom de l'interface : {{round}} %", { round: Math.round(prefs.zoom * 100) })}>
         <input type="range" min={0.67} max={2} step={0.05} value={prefs.zoom} onChange={(e) => { const z = Number(e.target.value); setPrefs({ zoom: z }); applyZoom(z) }} className="w-40 accent-[#F5C518]" />
       </Row>
-      <Row label="Raccourcis clavier"><button className="btn-outline" onClick={() => uiStore.set({ settings: false, shortcuts: true })}><Keyboard className="h-3.5 w-3.5" /> Personnaliser</button></Row>
-      {isTauri && <Row label="Mises à jour"><button className="btn-outline" onClick={() => checkForUpdates(false)}>Rechercher</button></Row>}
-      <Row label="Réinitialiser les onglets mémorisés">
-        <button className="btn-danger" onClick={() => { Object.keys(localStorage).filter((k) => k.startsWith('rh_desktop_tabs:')).forEach((k) => localStorage.removeItem(k)); location.reload() }}>Réinitialiser</button>
+      <Row label={tt("Raccourcis clavier")}><button className="btn-outline" onClick={() => uiStore.set({ settings: false, shortcuts: true })}><Keyboard className="h-3.5 w-3.5" />{" "}{tt("Personnaliser")}</button></Row>
+      {isTauri && <Row label={tt("Mises à jour")}><button className="btn-outline" onClick={() => checkForUpdates(false)}>{tt("Rechercher")}</button></Row>}
+      <Row label={tt("Réinitialiser les onglets mémorisés")}>
+        <button className="btn-danger" onClick={() => { Object.keys(localStorage).filter((k) => k.startsWith('rh_desktop_tabs:')).forEach((k) => localStorage.removeItem(k)); location.reload() }}>{tt("Réinitialiser")}</button>
       </Row>
     </Modal>
   )
@@ -141,13 +142,13 @@ export function AboutDialog() {
   useEffect(() => { if (ui.about) callRust<string>('app_version').then((x) => setV(x ?? 'web')) }, [ui.about])
   if (!ui.about) return null
   return (
-    <Modal title="À propos" onClose={() => uiStore.set({ about: false })}>
+    <Modal title={tt("À propos")} onClose={() => uiStore.set({ about: false })}>
       <div className="text-center py-4">
-        <img src={logoUrl} alt="RH Manager" draggable={false} className="mx-auto h-16 w-16 object-contain" />
-        <h3 className="font-display text-2xl mt-3">RH Manager Desktop</h3>
-        <p className="text-sm text-ink-500">Version {v || '…'}</p>
-        <p className="text-xs text-ink-400 mt-4">Logiciel de gestion RH · pointage · paie · congés · messagerie chiffrée</p>
-        <button className="btn-outline mt-5" onClick={() => checkForUpdates(false)}>Rechercher une mise à jour</button>
+        <img src={logoUrl} alt={tt("RH Manager")} draggable={false} className="mx-auto h-16 w-16 object-contain" />
+        <h3 className="font-display text-2xl mt-3">{tt("RH Manager Desktop")}</h3>
+        <p className="text-sm text-ink-500">{tt("Version")}{" "}{v || '…'}</p>
+        <p className="text-xs text-ink-400 mt-4">{tt("Logiciel de gestion RH · pointage · paie · congés · messagerie chiffrée")}</p>
+        <button className="btn-outline mt-5" onClick={() => checkForUpdates(false)}>{tt("Rechercher une mise à jour")}</button>
       </div>
     </Modal>
   )

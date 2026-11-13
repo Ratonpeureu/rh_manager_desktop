@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { roleCategories, totalRoles } from '../../data/roles';
 import { RoleDetailPanel } from './RoleDetailPanel';
 import { RoleGraph, type Selection } from './RoleGraph';
+import { tt } from '@/i18n/translate';
 
 export function RoleGraphSection() {
   const [selectedRole, setSelectedRole] = useState<Selection>(null);
@@ -29,15 +30,10 @@ export function RoleGraphSection() {
       <div className="relative mx-auto max-w-shell px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b-2 border-ink-800 pb-6">
           <div className="max-w-xl">
-            <p className="font-mono text-micro uppercase text-ink-500">Cartographie</p>
-            <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] text-ink-900">
-              Le graphe des {totalRoles} métiers
-            </h2>
+            <p className="font-mono text-micro uppercase text-ink-500">{tt("Cartographie")}</p>
+            <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,4rem)] leading-[0.95] text-ink-900">{tt("Le graphe des {{totalRoles}} métiers", { totalRoles })}</h2>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-ink-500">
-            Des cercles qui se chevauchent, un par métier, colorés par pôle. Cliquez pour ouvrir la
-            fiche.
-          </p>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-500">{tt("Des cercles qui se chevauchent, un par métier, colorés par pôle. Cliquez pour ouvrir la fiche.")}</p>
         </div>
 
         {/* Légende / filtres */}
@@ -52,10 +48,7 @@ export function RoleGraphSection() {
                 borderColor: '#1C1B15',
                 backgroundColor: focusCategory === null ? '#1C1B15' : 'transparent',
                 color: focusCategory === null ? '#F6F5EE' : '#2F2D24'
-              }}>
-              
-              Tous
-            </button>
+              }}>{tt("Tous")}</button>
           </li>
           {roleCategories.map((category) => {
             const active = focusCategory === category.id;

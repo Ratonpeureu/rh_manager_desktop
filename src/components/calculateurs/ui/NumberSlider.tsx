@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { formatNombre } from "../formatCalcul";
+import { tt } from '@/i18n/translate';
 
 interface NumberSliderProps {
   label: string;
@@ -51,12 +52,12 @@ export function NumberSlider({
             max={max}
             step={step}
             disabled={disabled}
-            aria-label={`${label} — saisie exacte`}
+            aria-label={tt("{{label}} — saisie exacte", { label })}
             onChange={(e) => {
               const v = parseFloat(e.target.value);
               onChange(Number.isNaN(v) ? min : borne(v));
             }}
-            className="w-28 rounded-lg border border-ink-200 bg-white px-2 py-1 text-right text-sm font-bold tabular-nums text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500" /> :
+            className="w-28 rounded-lg border border-ink-200 bg-white px-2 py-1 text-end text-sm font-bold tabular-nums text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500" /> :
 
 
           <span className="text-sm font-bold tabular-nums text-ink-900">

@@ -2,6 +2,7 @@
 import type { CellValue, Workbook, Worksheet } from "exceljs";
 import type { AffichageCellule, ColonneTableur, StyleCellule } from "../types/tableur";
 import { ErreurFormule, MoteurFormules, dateDepuisSerial } from "./formules";
+import { appLocale } from '@/i18n/format';
 
 export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const HAUTEUR_LIGNE_DEFAUT = 28;
@@ -125,17 +126,17 @@ function formaterNombre(n: number, fmt?: string): string {
   if (estFormatDate(fmt)) return dateUTC(dateDepuisSerial(n));
   if (fmt && fmt.includes("%")) {
     const dec = (fmt.split(".")[1] ?? "").replace(/[^0]/g, "").length;
-    return `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n * 100)} %`;
+    return `${new Intl.NumberFormat(appLocale(), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n * 100)} %`;
   }
   if (fmt && /[#0]/.test(fmt) && fmt !== "General") {
     const dec = (fmt.split(".")[1] ?? "").replace(/[^0#]/g, "").length;
-    return new Intl.NumberFormat("fr-FR", {
+    return new Intl.NumberFormat(appLocale(), {
       minimumFractionDigits: (fmt.split(".")[1] ?? "").replace(/[^0]/g, "").length,
       maximumFractionDigits: dec,
       useGrouping: fmt.includes(",")
     }).format(n);
   }
-  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 10, useGrouping: false }).format(n);
+  return new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 10, useGrouping: false }).format(n);
 }
 
 const VIDE: AffichageCellule = { texte: "", numerique: false, erreur: false };

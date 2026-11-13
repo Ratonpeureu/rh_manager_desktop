@@ -2,6 +2,7 @@ import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { EASE, ligneVide, type LigneFormulaire } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface TableauLignesProps {
   lignes: LigneFormulaire[];
@@ -39,9 +40,7 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
                   <label
                     htmlFor={`${ligne.id}-description`}
                     className="block text-xs font-medium text-ink-600"
-                  >
-                    Description — ligne {index + 1}
-                  </label>
+                  >{tt("Description — ligne {{v}}", { v: index + 1 })}</label>
                   <input
                     id={`${ligne.id}-description`}
                     className={`mt-1 ${champ}`}
@@ -49,16 +48,14 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
                     onChange={(e) =>
                       modifier(ligne.id, "description", e.target.value)
                     }
-                    placeholder="Prestation, produit, référence…"
+                    placeholder={tt("Prestation, produit, référence…")}
                   />
                 </div>
                 <div className="md:col-span-2">
                   <label
                     htmlFor={`${ligne.id}-quantite`}
                     className="block text-xs font-medium text-ink-600"
-                  >
-                    Quantité
-                  </label>
+                  >{tt("Quantité")}</label>
                   <input
                     id={`${ligne.id}-quantite`}
                     type="number"
@@ -75,9 +72,7 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
                   <label
                     htmlFor={`${ligne.id}-pu`}
                     className="block text-xs font-medium text-ink-600"
-                  >
-                    Prix unitaire HT
-                  </label>
+                  >{tt("Prix unitaire HT")}</label>
                   <input
                     id={`${ligne.id}-pu`}
                     type="number"
@@ -94,9 +89,7 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
                   <label
                     htmlFor={`${ligne.id}-tva`}
                     className="block text-xs font-medium text-ink-600"
-                  >
-                    TVA (%)
-                  </label>
+                  >{tt("TVA (%)")}</label>
                   <div className="mt-1 flex items-center gap-2">
                     <input
                       id={`${ligne.id}-tva`}
@@ -115,7 +108,7 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
                         onChange(lignes.filter((l) => l.id !== ligne.id))
                       }
                       disabled={lignes.length === 1}
-                      aria-label={`Supprimer la ligne ${index + 1}`}
+                      aria-label={tt("Supprimer la ligne {{v}}", { v: index + 1 })}
                       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-500 transition-colors duration-150 hover:text-red-600 disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                     >
                       <Trash2Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -133,14 +126,9 @@ export function TableauLignes({ lignes, onChange }: TableauLignesProps) {
         onClick={() => onChange([...lignes, ligneVide()])}
         className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 py-2 text-xs font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
       >
-        <PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />
-        Ajouter une ligne
-      </button>
+        <PlusIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Ajouter une ligne")}</button>
 
-      <p className="mt-3 text-xs text-ink-500">
-        Les totaux HT, TVA et TTC ne sont pas calculés dans le navigateur : ils
-        sont établis par le serveur au moment de la génération du PDF.
-      </p>
+      <p className="mt-3 text-xs text-ink-500">{tt("Les totaux HT, TVA et TTC ne sont pas calculés dans le navigateur : ils sont établis par le serveur au moment de la génération du PDF.")}</p>
     </div>
   );
 }

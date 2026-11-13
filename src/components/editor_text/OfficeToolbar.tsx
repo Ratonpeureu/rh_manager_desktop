@@ -39,6 +39,7 @@ import {
 } from 'lucide-react'
 
 import type { MarginPreset, PageOrientation } from './DocumentCanvas'
+import { tt } from '@/i18n/translate';
 
 export type EditorTab = 'home' | 'insert' | 'layout' | 'review'
 
@@ -146,7 +147,7 @@ function ToolGroup({
   children: React.ReactNode
 }) {
   return (
-    <section className="flex min-h-14 items-center gap-1 border-r border-ink-200/70 pr-2 last:border-r-0">
+    <section className="flex min-h-14 items-center gap-1 border-e border-ink-200/70 pe-2 last:border-e-0">
       <span className="sr-only">{label}</span>
       {children}
     </section>
@@ -167,7 +168,7 @@ function InsertTableButton({
   return (
     <div className="relative">
       <ToolButton
-        label="Insérer un tableau"
+        label={tt("Insérer un tableau")}
         onAction={() => setIsOpen((open) => !open)}
       >
         <Table2Icon size={18} />
@@ -176,14 +177,12 @@ function InsertTableButton({
       {isOpen && (
         <div
           role="dialog"
-          aria-label="Choisir la taille du tableau"
-          className="absolute left-0 top-10 z-40 w-56 rounded-2xl border border-ink-200 bg-paper p-3 shadow-raise-lg"
+          aria-label={tt("Choisir la taille du tableau")}
+          className="absolute start-0 top-10 z-40 w-56 rounded-2xl border border-ink-200 bg-paper p-3 shadow-raise-lg"
         >
-          <p className="mb-2 text-xs font-bold text-ink-800">
-            Tableau {selected.columns} × {selected.rows}
-          </p>
+          <p className="mb-2 text-xs font-bold text-ink-800">{tt("Tableau {{columns}} × {{rows}}", { columns: selected.columns, rows: selected.rows })}</p>
 
-          <div className="grid grid-cols-6 gap-1" aria-label="Grille de sélection">
+          <div className="grid grid-cols-6 gap-1" aria-label={tt("Grille de sélection")}>
             {Array.from({ length: 36 }, (_, index) => {
               const row = Math.floor(index / 6) + 1
               const column = (index % 6) + 1
@@ -193,7 +192,7 @@ function InsertTableButton({
                 <button
                   key={`${row}-${column}`}
                   type="button"
-                  aria-label={`${column} colonnes, ${row} lignes`}
+                  aria-label={tt("{{column}} colonnes, {{row}} lignes", { column, row })}
                   onMouseEnter={() =>
                     setSelected({
                       rows: row,
@@ -227,9 +226,7 @@ function InsertTableButton({
               setIsOpen(false)
             }}
             className="mt-3 w-full rounded-lg bg-ink-900 px-2 py-2 text-xs font-semibold text-white transition-colors hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-          >
-            Insérer le tableau
-          </button>
+          >{tt("Insérer le tableau")}</button>
         </div>
       )}
     </div>
@@ -284,10 +281,10 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
   } = props
 
   const tabs: { id: EditorTab; label: string }[] = [
-    { id: 'home', label: 'Accueil' },
-    { id: 'insert', label: 'Insertion' },
-    { id: 'layout', label: 'Mise en page' },
-    { id: 'review', label: 'Révision' },
+    { id: 'home', label: tt("Accueil") },
+    { id: 'insert', label: tt("Insertion") },
+    { id: 'layout', label: tt("Mise en page") },
+    { id: 'review', label: tt("Révision") },
   ]
 
   const selectClassName =
@@ -300,16 +297,14 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
     <header className="office-toolbar shrink-0 overflow-hidden border-b border-ink-200/70 bg-paper">
       <div className="flex h-11 items-center justify-between gap-3 border-b border-ink-200/70 bg-paper px-4">
         <nav
-          aria-label="Onglets du ruban"
+          aria-label={tt("Onglets du ruban")}
           className="flex h-full items-stretch gap-1 overflow-x-auto"
         >
           <button
             type="button"
             onClick={onNewDocument}
             className="shrink-0 border-b-2 border-transparent px-2 text-[13px] font-semibold text-ink-700 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
-          >
-            Fichier
-          </button>
+          >{tt("Fichier")}</button>
 
           {tabs.map((tab) => (
             <button
@@ -329,25 +324,25 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
 
         <div className="hidden items-center gap-1 sm:flex">
           <ToolButton
-            label="Enregistrer le brouillon local"
+            label={tt("Enregistrer le brouillon local")}
             onAction={onSaveDraft}
           >
             <FileDownIcon size={17} />
           </ToolButton>
 
           <ToolButton
-            label="Charger le brouillon local"
+            label={tt("Charger le brouillon local")}
             onAction={onLoadDraft}
           >
             <FolderOpenIcon size={17} />
           </ToolButton>
 
-          <ToolButton label="Exporter en HTML" onAction={onExportHtml}>
+          <ToolButton label={tt("Exporter en HTML")} onAction={onExportHtml}>
             <DownloadIcon size={17} />
           </ToolButton>
 
           <ToolButton
-            label="Imprimer ou enregistrer en PDF"
+            label={tt("Imprimer ou enregistrer en PDF")}
             onAction={onPrint}
           >
             <PrinterIcon size={17} />
@@ -358,62 +353,56 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
       <div className="overflow-x-auto border-b border-ink-200/70 bg-ink-50/70 px-4 py-2">
         {activeTab === 'home' && (
           <div className="flex min-h-[58px] min-w-max items-center gap-2">
-            <ToolGroup label="Document">
-              <ToolButton label="Nouveau document" onAction={onNewDocument}>
+            <ToolGroup label={tt("Document")}>
+              <ToolButton label={tt("Nouveau document")} onAction={onNewDocument}>
                 <FilePlus2Icon size={18} />
               </ToolButton>
 
               <ToolButton
-                label="Importer un fichier DOCX"
+                label={tt("Importer un fichier DOCX")}
                 onAction={() => docxInputRef.current?.click()}
               >
                 <FileUpIcon size={18} />
               </ToolButton>
 
               <ToolButton
-                label="Enregistrer le brouillon local"
+                label={tt("Enregistrer le brouillon local")}
                 onAction={onSaveDraft}
               >
                 <FileDownIcon size={18} />
               </ToolButton>
             </ToolGroup>
 
-            <ToolGroup label="Historique">
-              <ToolButton label="Annuler" onAction={() => onCommand('undo')}>
+            <ToolGroup label={tt("Historique")}>
+              <ToolButton label={tt("Annuler")} onAction={() => onCommand('undo')}>
                 <Undo2Icon size={18} />
               </ToolButton>
 
-              <ToolButton label="Rétablir" onAction={() => onCommand('redo')}>
+              <ToolButton label={tt("Rétablir")} onAction={() => onCommand('redo')}>
                 <Redo2Icon size={18} />
               </ToolButton>
             </ToolGroup>
 
-            <ToolGroup label="Style">
+            <ToolGroup label={tt("Style")}>
               <div className="flex flex-col gap-0.5">
-                <label htmlFor="block-style" className="sr-only">
-                  Style du paragraphe
-                </label>
+                <label htmlFor="block-style" className="sr-only">{tt("Style du paragraphe")}</label>
 
                 <select
                   id="block-style"
                   onChange={(event) => onBlockStyle(event.target.value)}
                   className={`w-28 ${selectClassName}`}
                 >
-                  <option value="p">Normal</option>
-                  <option value="h1">Titre 1</option>
-                  <option value="h2">Titre 2</option>
-                  <option value="blockquote">Citation</option>
+                  <option value="p">{tt("Normal")}</option>
+                  <option value="h1">{tt("Titre 1")}</option>
+                  <option value="h2">{tt("Titre 2")}</option>
+                  <option value="blockquote">{tt("Citation")}</option>
                 </select>
 
-                <span className="text-center text-[9px] font-medium text-ink-500">
-                  Style
-                </span>
+                <span className="text-center text-[9px] font-medium text-ink-500">{tt("Style")}</span>
               </div>
 
               <div className="flex flex-col gap-0.5">
-                <label htmlFor="font-family" className="sr-only">
-                  Police
-                </label>
+                <label htmlFor="font-family" className="sr-only">{tt("Police")}</label>
 
                 <select
                   id="font-family"
@@ -428,15 +417,11 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                   )}
                 </select>
 
-                <span className="text-center text-[9px] font-medium text-ink-500">
-                  Police
-                </span>
+                <span className="text-center text-[9px] font-medium text-ink-500">{tt("Police")}</span>
               </div>
 
               <div className="flex flex-col gap-0.5">
-                <label htmlFor="font-size" className="sr-only">
-                  Taille
-                </label>
+                <label htmlFor="font-size" className="sr-only">{tt("Taille")}</label>
 
                 <select
                   id="font-size"
@@ -451,13 +436,11 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                   )}
                 </select>
 
-                <span className="text-center text-[9px] font-medium text-ink-500">
-                  Taille
-                </span>
+                <span className="text-center text-[9px] font-medium text-ink-500">{tt("Taille")}</span>
               </div>
 
               <ToolButton
-                label="Gras"
+                label={tt("Gras")}
                 active={activeFormats.bold}
                 onAction={() => onCommand('bold')}
               >
@@ -465,7 +448,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Italique"
+                label={tt("Italique")}
                 active={activeFormats.italic}
                 onAction={() => onCommand('italic')}
               >
@@ -473,7 +456,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Souligné"
+                label={tt("Souligné")}
                 active={activeFormats.underline}
                 onAction={() => onCommand('underline')}
               >
@@ -481,7 +464,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Effacer la mise en forme"
+                label={tt("Effacer la mise en forme")}
                 onAction={() => onCommand('removeFormat')}
               >
                 <EraserIcon size={18} />
@@ -495,14 +478,14 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                   value={textColor}
                   onChange={(event) => onTextColor(event.target.value)}
                   className="absolute bottom-0 h-1.5 w-5 cursor-pointer border-0 bg-transparent p-0"
-                  aria-label="Couleur du texte"
+                  aria-label={tt("Couleur du texte")}
                 />
               </label>
             </ToolGroup>
 
-            <ToolGroup label="Paragraphe">
+            <ToolGroup label={tt("Paragraphe")}>
               <ToolButton
-                label="Aligner à gauche"
+                label={tt("Aligner à gauche")}
                 active={activeFormats.justifyLeft}
                 onAction={() => onCommand('justifyLeft')}
               >
@@ -510,7 +493,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Centrer"
+                label={tt("Centrer")}
                 active={activeFormats.justifyCenter}
                 onAction={() => onCommand('justifyCenter')}
               >
@@ -518,7 +501,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Aligner à droite"
+                label={tt("Aligner à droite")}
                 active={activeFormats.justifyRight}
                 onAction={() => onCommand('justifyRight')}
               >
@@ -526,7 +509,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Justifier"
+                label={tt("Justifier")}
                 active={activeFormats.justifyFull}
                 onAction={() => onCommand('justifyFull')}
               >
@@ -534,7 +517,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Liste à puces"
+                label={tt("Liste à puces")}
                 active={activeFormats.insertUnorderedList}
                 onAction={() => onCommand('insertUnorderedList')}
               >
@@ -542,7 +525,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Liste numérotée"
+                label={tt("Liste numérotée")}
                 active={activeFormats.insertOrderedList}
                 onAction={() => onCommand('insertOrderedList')}
               >
@@ -550,9 +533,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <div className="flex flex-col gap-0.5">
-                <label htmlFor="line-spacing" className="sr-only">
-                  Interligne
-                </label>
+                <label htmlFor="line-spacing" className="sr-only">{tt("Interligne")}</label>
 
                 <select
                   id="line-spacing"
@@ -560,14 +541,12 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                   className={`w-20 ${selectClassName}`}
                 >
                   <option value="1.15">1,15</option>
-                  <option value="1">Simple</option>
+                  <option value="1">{tt("Simple")}</option>
                   <option value="1.5">1,5</option>
-                  <option value="2">Double</option>
+                  <option value="2">{tt("Double")}</option>
                 </select>
 
-                <span className="text-center text-[9px] font-medium text-ink-500">
-                  Interligne
-                </span>
+                <span className="text-center text-[9px] font-medium text-ink-500">{tt("Interligne")}</span>
               </div>
             </ToolGroup>
           </div>
@@ -575,59 +554,56 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
 
         {activeTab === 'insert' && (
           <div className="flex min-h-[58px] min-w-max items-center gap-2">
-            <ToolGroup label="Tableaux et médias">
+            <ToolGroup label={tt("Tableaux et médias")}>
               <InsertTableButton onInsertTable={onInsertTable} />
 
               <ToolButton
-                label="Insérer une image locale"
+                label={tt("Insérer une image locale")}
                 onAction={() => imageInputRef.current?.click()}
               >
                 <ImagePlusIcon size={18} />
               </ToolButton>
             </ToolGroup>
 
-            <ToolGroup label="Éléments">
+            <ToolGroup label={tt("Éléments")}>
               <ToolButton
-                label="Insérer un saut de page"
+                label={tt("Insérer un saut de page")}
                 onAction={onInsertPageBreak}
               >
                 <MoreHorizontalIcon size={19} />
               </ToolButton>
 
               <ToolButton
-                label="Insérer la date du jour"
+                label={tt("Insérer la date du jour")}
                 onAction={onInsertDate}
               >
                 <CalendarDaysIcon size={18} />
               </ToolButton>
 
               <ToolButton
-                label="Insérer un séparateur"
+                label={tt("Insérer un séparateur")}
                 onAction={onInsertDivider}
               >
                 <MinusIcon size={20} />
               </ToolButton>
 
               <ToolButton
-                label="Insérer une variable"
+                label={tt("Insérer une variable")}
                 onAction={onInsertVariable}
               >
                 <VariableIcon size={18} />
               </ToolButton>
             </ToolGroup>
 
-            <p className="max-w-60 text-xs leading-4 text-ink-500">
-              Les images sont incorporées dans le brouillon local et l’export
-              HTML.
-            </p>
+            <p className="max-w-60 text-xs leading-4 text-ink-500">{tt("Les images sont incorporées dans le brouillon local et l’export HTML.")}</p>
           </div>
         )}
 
         {activeTab === 'layout' && (
           <div className="flex min-h-[58px] min-w-max items-center gap-2">
-            <ToolGroup label="Orientation">
+            <ToolGroup label={tt("Orientation")}>
               <ToolButton
-                label="Format portrait"
+                label={tt("Format portrait")}
                 active={orientation === 'portrait'}
                 onAction={() => onOrientationChange('portrait')}
               >
@@ -635,7 +611,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Format paysage"
+                label={tt("Format paysage")}
                 active={orientation === 'landscape'}
                 onAction={() => onOrientationChange('landscape')}
               >
@@ -643,7 +619,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
             </ToolGroup>
 
-            <ToolGroup label="Marges">
+            <ToolGroup label={tt("Marges")}>
               {(
                 [
                   ['normal', 'Normales'],
@@ -653,7 +629,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               ).map(([value, label]) => (
                 <ToolButton
                   key={value}
-                  label={`Marges ${label.toLowerCase()}`}
+                  label={tt("Marges {{toLowerCase}}", { toLowerCase: label.toLowerCase() })}
                   active={margins === value}
                   onAction={() => onMarginsChange(value)}
                   className="min-w-[72px] text-xs"
@@ -663,9 +639,9 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               ))}
             </ToolGroup>
 
-            <ToolGroup label="Affichage">
+            <ToolGroup label={tt("Affichage")}>
               <ToolButton
-                label="Réduire le zoom"
+                label={tt("Réduire le zoom")}
                 onAction={() => onZoomChange(Math.max(60, zoom - 10))}
               >
                 <Minimize2Icon size={18} />
@@ -676,46 +652,39 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </span>
 
               <ToolButton
-                label="Augmenter le zoom"
+                label={tt("Augmenter le zoom")}
                 onAction={() => onZoomChange(Math.min(130, zoom + 10))}
               >
                 <Maximize2Icon size={18} />
               </ToolButton>
 
               <ToolButton
-                label="Ajuster à 100%"
+                label={tt("Ajuster à 100%")}
                 onAction={() => onZoomChange(100)}
               >
                 <CircleEllipsisIcon size={18} />
               </ToolButton>
             </ToolGroup>
 
-            <p className="max-w-72 text-xs leading-4 text-ink-500">
-              Ces réglages modifient le canevas et sont appliqués à
-              l’impression navigateur.
-            </p>
+            <p className="max-w-72 text-xs leading-4 text-ink-500">{tt("Ces réglages modifient le canevas et sont appliqués à l’impression navigateur.")}</p>
           </div>
         )}
 
         {activeTab === 'review' && (
           <div className="flex min-h-[58px] min-w-max items-center gap-2">
-            <ToolGroup label="Rechercher et remplacer">
+            <ToolGroup label={tt("Rechercher et remplacer")}>
               <div className="flex flex-col gap-1">
-                <label htmlFor="find-text" className="sr-only">
-                  Rechercher
-                </label>
+                <label htmlFor="find-text" className="sr-only">{tt("Rechercher")}</label>
 
                 <input
                   id="find-text"
                   value={findText}
                   onChange={(event) => onFindTextChange(event.target.value)}
-                  placeholder="Rechercher"
+                  placeholder={tt("Rechercher")}
                   className={`w-40 ${inputClassName}`}
                 />
 
-                <label htmlFor="replace-text" className="sr-only">
-                  Remplacer par
-                </label>
+                <label htmlFor="replace-text" className="sr-only">{tt("Remplacer par")}</label>
 
                 <input
                   id="replace-text"
@@ -723,18 +692,18 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                   onChange={(event) =>
                     onReplaceTextChange(event.target.value)
                   }
-                  placeholder="Remplacer par"
+                  placeholder={tt("Remplacer par")}
                   className={`w-40 ${inputClassName}`}
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <ToolButton label="Occurrence suivante" onAction={onFindNext}>
+                <ToolButton label={tt("Occurrence suivante")} onAction={onFindNext}>
                   <SearchIcon size={17} />
                 </ToolButton>
 
                 <ToolButton
-                  label="Remplacer cette occurrence"
+                  label={tt("Remplacer cette occurrence")}
                   onAction={onReplaceOne}
                 >
                   <ReplaceIcon size={17} />
@@ -742,24 +711,22 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </div>
 
               <ToolButton
-                label="Tout remplacer"
+                label={tt("Tout remplacer")}
                 onAction={onReplaceAll}
                 className="h-16 min-w-[72px] text-xs font-semibold"
               >
-                <span className="leading-4">
-                  Tout
-                  <br />
+                <span className="leading-4">{tt("Tout")}<br />
                   remplacer
                 </span>
               </ToolButton>
             </ToolGroup>
 
-            <ToolGroup label="Révision">
+            <ToolGroup label={tt("Révision")}>
               <ToolButton
                 label={
                   spellCheck
-                    ? 'Désactiver la correction orthographique'
-                    : 'Activer la correction orthographique'
+                    ? tt("Désactiver la correction orthographique")
+                    : tt("Activer la correction orthographique")
                 }
                 active={spellCheck}
                 onAction={onSpellCheckToggle}
@@ -768,16 +735,14 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
               </ToolButton>
 
               <ToolButton
-                label="Ajouter un commentaire au texte sélectionné"
+                label={tt("Ajouter un commentaire au texte sélectionné")}
                 onAction={onAddComment}
                 className="min-w-[100px] gap-1.5 text-xs font-semibold"
               >
-                <MessageSquarePlusIcon size={17} />
-                Commentaire
-              </ToolButton>
+                <MessageSquarePlusIcon size={17} />{tt("Commentaire")}</ToolButton>
 
               <ToolButton
-                label="Statistiques du document"
+                label={tt("Statistiques du document")}
                 onAction={() =>
                   document.getElementById('editor-stats')?.scrollIntoView({
                     behavior: 'smooth',
@@ -785,9 +750,7 @@ export function OfficeToolbar(props: OfficeToolbarProps) {
                 }
                 className="min-w-[86px] gap-1.5 text-xs font-semibold"
               >
-                <ClipboardCheckIcon size={17} />
-                Statistiques
-              </ToolButton>
+                <ClipboardCheckIcon size={17} />{tt("Statistiques")}</ToolButton>
             </ToolGroup>
           </div>
         )}

@@ -39,6 +39,8 @@ import { Button } from '@/components/ui/Button';
 import { Field, Textarea } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { LoadingBlock } from '@/components/ui/Spinner';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const MapComponent = lazy(() => import('@/components/register_map'));
 
@@ -165,7 +167,7 @@ const JOURS_COURTS: Record<string, string> = {
 function fmtDate(s?: string | null) {
   if (!s) return '—';
   try {
-    return new Date(s).toLocaleDateString('fr-FR', {
+    return new Date(s).toLocaleDateString(appLocale(), {
       day: '2-digit', month: 'short', year: 'numeric',
     });
   } catch { return '—'; }
@@ -174,7 +176,7 @@ function fmtDate(s?: string | null) {
 function fmtDateTime(s?: string | null) {
   if (!s) return '—';
   try {
-    return new Date(s).toLocaleString('fr-FR', {
+    return new Date(s).toLocaleString(appLocale(), {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit',
     });
@@ -182,24 +184,24 @@ function fmtDateTime(s?: string | null) {
 }
 
 function fmtFcfa(n: number) {
-  return new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
+  return new Intl.NumberFormat(appLocale()).format(n) + ' FCFA';
 }
 
 const STATUT_META: Record<string, { label: string; bg: string; text: string; border: string; Icon: any }> = {
-  en_attente: { label: 'En attente', bg: '#FEF3C7', text: '#92400E', border: '#FCD34D', Icon: Clock },
-  en_cours:   { label: 'En cours',   bg: '#DBEAFE', text: '#1E40AF', border: '#93C5FD', Icon: Loader2 },
-  traite:     { label: 'Traité',     bg: '#D1FAE5', text: '#065F46', border: '#6EE7B7', Icon: CheckCircle2 },
-  refuse:     { label: 'Refusé',     bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5', Icon: XCircle },
-  ouvert:     { label: 'Ouvert',     bg: '#FEF3C7', text: '#92400E', border: '#FCD34D', Icon: Inbox },
-  resolu:     { label: 'Résolu',     bg: '#D1FAE5', text: '#065F46', border: '#6EE7B7', Icon: CheckCircle2 },
-  ferme:      { label: 'Fermé',      bg: '#E5E7EB', text: '#374151', border: '#D1D5DB', Icon: XCircle },
+  en_attente: { label: tt("En attente"), bg: '#FEF3C7', text: '#92400E', border: '#FCD34D', Icon: Clock },
+  en_cours:   { label: tt("En cours"),   bg: '#DBEAFE', text: '#1E40AF', border: '#93C5FD', Icon: Loader2 },
+  traite:     { label: tt("Traité"),     bg: '#D1FAE5', text: '#065F46', border: '#6EE7B7', Icon: CheckCircle2 },
+  refuse:     { label: tt("Refusé"),     bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5', Icon: XCircle },
+  ouvert:     { label: tt("Ouvert"),     bg: '#FEF3C7', text: '#92400E', border: '#FCD34D', Icon: Inbox },
+  resolu:     { label: tt("Résolu"),     bg: '#D1FAE5', text: '#065F46', border: '#6EE7B7', Icon: CheckCircle2 },
+  ferme:      { label: tt("Fermé"),      bg: '#E5E7EB', text: '#374151', border: '#D1D5DB', Icon: XCircle },
 };
 
 const PRIORITE_META: Record<string, { label: string; color: string }> = {
-  basse:     { label: 'Basse',     color: '#64748B' },
-  normale:   { label: 'Normale',   color: '#F5C518' },
-  haute:     { label: 'Haute',     color: '#F97316' },
-  critique:  { label: 'Critique',  color: '#DC2626' },
+  basse:     { label: tt("Basse"),     color: '#64748B' },
+  normale:   { label: tt("Normale"),   color: '#F5C518' },
+  haute:     { label: tt("Haute"),     color: '#F97316' },
+  critique:  { label: tt("Critique"),  color: '#DC2626' },
 };
 
 function StatutPill({ statut }: { statut: string }) {
@@ -228,8 +230,8 @@ export default function ProfilPageParams() {
     <div className="relative space-y-6 pb-16 animate-fade-in">
       {/* ═══════ TABS ═══════ */}
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
-        <TabBtn active={tab === 'profil'}     onClick={() => setTab('profil')}     icon={User}     label="Profil" />
-        <TabBtn active={tab === 'parametres'} onClick={() => setTab('parametres')} icon={Settings} label="Paramètres" />
+        <TabBtn active={tab === 'profil'}     onClick={() => setTab('profil')}     icon={User}     label={tt("Profil")} />
+        <TabBtn active={tab === 'parametres'} onClick={() => setTab('parametres')} icon={Settings} label={tt("Paramètres")} />
       </div>
 
       {tab === 'profil'     && <ProfilSection />}
@@ -281,7 +283,7 @@ function ProfilSection() {
       setHistorique(h);
       setTickets(Array.isArray(t) ? t : (t as any)?.tickets || (t as any)?.data || []);
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du profil');
+      toast.error(e?.message || tt("Erreur de chargement du profil"));
     } finally {
       setLoading(false);
     }
@@ -310,7 +312,7 @@ function ProfilSection() {
         (typeof res?.export_url === 'string' ? res.export_url.split('/').pop() : null);
 
       if (!token) {
-        toast.success('Export demandé — vous recevrez un lien sous peu');
+        toast.success(tt("Export demandé — vous recevrez un lien sous peu"));
         await loadAll();
         return;
       }
@@ -324,9 +326,9 @@ function ProfilSection() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast.success('Export téléchargé');
+      toast.success(tt("Export téléchargé"));
     } catch (e: any) {
-      toast.error(e?.message || "Échec de l'export");
+      toast.error(e?.message || tt("Échec de l'export"));
     } finally {
       setExporting(false);
     }
@@ -339,13 +341,10 @@ function ProfilSection() {
     return (
       <div className="panel p-8 text-center">
         <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto mb-3" />
-        <h3 className="font-display text-xl text-ink-900 mb-1">Profil indisponible</h3>
-        <p className="text-sm text-ink-500 mb-4">
-          Impossible de charger les informations de l'entreprise. Veuillez vous reconnecter ou réessayer.
-        </p>
+        <h3 className="font-display text-xl text-ink-900 mb-1">{tt("Profil indisponible")}</h3>
+        <p className="text-sm text-ink-500 mb-4">{tt("Impossible de charger les informations de l'entreprise. Veuillez vous reconnecter ou réessayer.")}</p>
         <button onClick={loadAll} className="btn-accent inline-flex">
-          <Activity className="w-3.5 h-3.5" /> Réessayer
-        </button>
+          <Activity className="w-3.5 h-3.5" />{" "}{tt("Réessayer")}</button>
       </div>
     );
   }
@@ -377,7 +376,7 @@ function ProfilSection() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -398,14 +397,12 @@ function ProfilSection() {
             </div>
             <div className="min-w-0">
               <div className="label-micro mb-2 flex items-center gap-2">
-                <Sparkles className="h-3 w-3 text-accent-600" />
-                Profil · Espace administration
-              </div>
+                <Sparkles className="h-3 w-3 text-accent-600" />{tt("Profil · Espace administration")}</div>
               <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight truncate">
                 <em className="not-italic relative inline-block">
                   <span className="relative z-10 text-gradient-y">{entreprise?.nom || '—'}</span>
                   <span
-                    className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                    className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                     style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
                   />
                 </em>
@@ -418,8 +415,7 @@ function ProfilSection() {
                   </span>
                 )}
                 <span className="tag">
-                  <Users className="w-3 h-3" /> {statistiques.nb_employes_actifs} actifs / {statistiques.nb_employes_total}
-                </span>
+                  <Users className="w-3 h-3" />{" "}{tt("{{nb_employes_actifs}} actifs / {{nb_employes_total}}", { nb_employes_actifs: statistiques.nb_employes_actifs, nb_employes_total: statistiques.nb_employes_total })}</span>
               </div>
             </div>
           </div>
@@ -427,41 +423,35 @@ function ProfilSection() {
           <div className="flex items-center gap-2 shrink-0">
             <Link to="/app/parametres">
               <Button variant="outline">
-                <Building2 className="h-3.5 w-3.5" /> Modifier
-              </Button>
+                <Building2 className="h-3.5 w-3.5" />{" "}{tt("Modifier")}</Button>
             </Link>
             <Link to="/app/abonnement">
               <Button variant="accent">
-                <CreditCard className="h-3.5 w-3.5" /> Abonnement
-              </Button>
+                <CreditCard className="h-3.5 w-3.5" />{" "}{tt("Abonnement")}</Button>
             </Link>
           </div>
         </div>
       </header>
 
       {/* ═══════ SECTION 1 : IDENTITÉ ═══════ */}
-      <SectionProfil step="1" eyebrow="Identité" title="Informations entreprise" icon={Building2}>
+      <SectionProfil step="1" eyebrow={tt("Identité")} title={tt("Informations entreprise")} icon={Building2}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <InfoRow icon={Mail}   label="Email de contact" value={entreprise?.email_contact} />
-          <InfoRow icon={Phone}  label="Téléphone"        value={entreprise?.telephone} />
-          <InfoRow icon={Globe}  label="Site web"         value={entreprise?.site_web} link />
-          <InfoRow icon={MapPin} label="Adresse"          value={entreprise?.adresse} />
+          <InfoRow icon={Mail}   label={tt("Email de contact")} value={entreprise?.email_contact} />
+          <InfoRow icon={Phone}  label={tt("Téléphone")}        value={entreprise?.telephone} />
+          <InfoRow icon={Globe}  label={tt("Site web")}         value={entreprise?.site_web} link />
+          <InfoRow icon={MapPin} label={tt("Adresse")}          value={entreprise?.adresse} />
         </div>
 
         <div className="mt-5 flex items-center justify-between p-3 rounded-md bg-ink-50 border border-ink-200">
           <div className="flex items-center gap-2 text-xs text-ink-500">
-            <ShieldAlert className="w-3.5 h-3.5 text-accent-600" />
-            Pour modifier ces informations, rendez-vous dans <strong className="text-ink-800 mx-1">Paramètres</strong>.
-            La phrase secrète y sera requise.
-          </div>
-          <Link to="/app/parametres" className="text-xs font-semibold text-ink-800 hover:text-accent-700 inline-flex items-center gap-1">
-            Ouvrir <ChevronRight className="w-3 h-3" />
+            <ShieldAlert className="w-3.5 h-3.5 text-accent-600" />{tt("Pour modifier ces informations, rendez-vous dans")}{" "}<strong className="text-ink-800 mx-1">{tt("Paramètres")}</strong>{tt(". La phrase secrète y sera requise.")}</div>
+          <Link to="/app/parametres" className="text-xs font-semibold text-ink-800 hover:text-accent-700 inline-flex items-center gap-1">{tt("Ouvrir")}{" "}<ChevronRight className="w-3 h-3" />
           </Link>
         </div>
       </SectionProfil>
 
       {/* ═══════ SECTION 2 : ABONNEMENT + PAIEMENTS ═══════ */}
-      <SectionProfil step="2" eyebrow="Facturation" title="Abonnement & paiements" icon={CreditCard}>
+      <SectionProfil step="2" eyebrow={tt("Facturation")} title={tt("Abonnement & paiements")} icon={CreditCard}>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           {/* État abonnement */}
           <div className="lg:col-span-2">
@@ -474,7 +464,7 @@ function ProfilSection() {
               }}
             >
               <div
-                className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none"
+                className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none"
                 style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.3) 0%, transparent 70%)' }}
               />
               <div className="relative">
@@ -489,8 +479,8 @@ function ProfilSection() {
                     <BadgeCheck className="h-4 w-4 text-ink-900" strokeWidth={2.4} />
                   </div>
                   <div>
-                    <div className="label-micro">État actuel</div>
-                    <div className="font-display text-lg text-ink-900 leading-tight">Abonnement</div>
+                    <div className="label-micro">{tt("État actuel")}</div>
+                    <div className="font-display text-lg text-ink-900 leading-tight">{tt("Abonnement")}</div>
                   </div>
                 </div>
 
@@ -498,38 +488,37 @@ function ProfilSection() {
                   <div className="space-y-2.5">
                     {abonnement.plan && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-ink-500">Formule</span>
+                        <span className="text-ink-500">{tt("Formule")}</span>
                         <span className="font-semibold text-ink-900">{abonnement.plan}</span>
                       </div>
                     )}
                     {abonnement.statut && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-ink-500">Statut</span>
+                        <span className="text-ink-500">{tt("Statut")}</span>
                         <StatutPill statut={abonnement.statut} />
                       </div>
                     )}
                     {abonnement.date_fin && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-ink-500">Prochaine échéance</span>
+                        <span className="text-ink-500">{tt("Prochaine échéance")}</span>
                         <span className="font-mono font-semibold text-ink-900 tabular-nums">{fmtDate(abonnement.date_fin)}</span>
                       </div>
                     )}
                     {typeof abonnement.jours_restants === 'number' && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-ink-500">Jours restants</span>
+                        <span className="text-ink-500">{tt("Jours restants")}</span>
                         <span className="font-mono font-bold text-accent-700 tabular-nums">{abonnement.jours_restants} j</span>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="text-sm text-ink-500">Aucun abonnement actif.</div>
+                  <div className="text-sm text-ink-500">{tt("Aucun abonnement actif.")}</div>
                 )}
 
                 <div className="mt-5">
                   <Link to="/app/abonnement">
                     <Button variant="primary" className="w-full">
-                      <Wallet className="h-3.5 w-3.5" /> Gérer l'abonnement
-                    </Button>
+                      <Wallet className="h-3.5 w-3.5" />{" "}{tt("Gérer l'abonnement")}</Button>
                   </Link>
                 </div>
               </div>
@@ -541,22 +530,22 @@ function ProfilSection() {
             <div className="panel overflow-hidden h-full">
               <div className="px-5 py-3 border-b-2 border-ink-200 bg-ink-100/70 flex items-center gap-2.5">
                 <ReceiptText className="h-4 w-4 text-ink-700" />
-                <div className="font-display text-base text-ink-900 leading-tight">5 derniers paiements</div>
-                <span className="ml-auto tag">{paiements_recents.length}</span>
+                <div className="font-display text-base text-ink-900 leading-tight">{tt("5 derniers paiements")}</div>
+                <span className="ms-auto tag">{paiements_recents.length}</span>
               </div>
               {paiements_recents.length === 0 ? (
                 <div className="py-12 text-center">
                   <Wallet className="h-7 w-7 text-ink-400 mx-auto mb-2" />
-                  <div className="text-sm font-semibold text-ink-700">Aucun paiement enregistré</div>
+                  <div className="text-sm font-semibold text-ink-700">{tt("Aucun paiement enregistré")}</div>
                 </div>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-ink-200 bg-ink-100/40">
-                      <th className="text-left px-4 py-2.5 label-micro">Date</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Montant</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Mois</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Statut</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Date")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Montant")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Mois")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Statut")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -583,46 +572,46 @@ function ProfilSection() {
       {/* ═══════ SECTION 3 : AUTOMATISATIONS ═══════ */}
       <SectionProfil
         step="3"
-        eyebrow="Configuration"
-        title="Automatisations & activité"
+        eyebrow={tt("Configuration")}
+        title={tt("Automatisations & activité")}
         icon={Zap}
-        right={<span className="tag-accent">{autoCount} active{autoCount > 1 ? 's' : ''}</span>}
+        right={<span className="tag-accent">{tt("{{count}} active(s)", { count: autoCount })}</span>}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <AutoCard
             Icon={BadgeCheck}
-            title="Badge / Pointage"
+            title={tt("Badge / Pointage")}
             active={automatisations?.badge_config?.actif}
             detail={automatisations?.badge_config?.updated_at ? `Maj le ${fmtDate(automatisations.badge_config.updated_at)}` : undefined}
           />
           <AutoCard
             Icon={FileSpreadsheet}
-            title="Planning chargé"
+            title={tt("Planning chargé")}
             active={automatisations?.planning_charge?.actif}
             detail={automatisations?.planning_charge?.dernier_chargement ? `Chargé le ${fmtDate(automatisations.planning_charge.dernier_chargement)}` : 'Aucun planning récent'}
           />
           <AutoCard
             Icon={ReceiptText}
-            title="Règles de paie"
+            title={tt("Règles de paie")}
             active={automatisations?.regles_paie?.actif}
             detail={`${automatisations?.regles_paie?.nb_regles ?? 0} règle${(automatisations?.regles_paie?.nb_regles ?? 0) > 1 ? 's' : ''}`}
           />
           <AutoCard
             Icon={Clock}
-            title="Planifications paie"
+            title={tt("Planifications paie")}
             active={automatisations?.planifications_paie?.actif}
             detail={`${automatisations?.planifications_paie?.planifications?.length ?? 0} planifiée${(automatisations?.planifications_paie?.planifications?.length ?? 0) > 1 ? 's' : ''}`}
           />
-          <CountCard Icon={Bell}         label="Notifications non lues" value={automatisations?.notifications?.non_lues ?? 0} />
-          <CountCard Icon={CalendarDays} label="Événements agenda"      value={automatisations?.calendrier_events?.total_events ?? 0} />
-          <CountCard Icon={FileText}     label="Bulletins de paie"      value={automatisations?.bulletins_paie?.total_bulletins ?? 0} />
-          <CountCard Icon={Users}        label="Employés actifs"        value={statistiques.nb_employes_actifs} />
-          <CountCard Icon={Activity}     label="Employés total"         value={statistiques.nb_employes_total} />
+          <CountCard Icon={Bell}         label={tt("Notifications non lues")} value={automatisations?.notifications?.non_lues ?? 0} />
+          <CountCard Icon={CalendarDays} label={tt("Événements agenda")}      value={automatisations?.calendrier_events?.total_events ?? 0} />
+          <CountCard Icon={FileText}     label={tt("Bulletins de paie")}      value={automatisations?.bulletins_paie?.total_bulletins ?? 0} />
+          <CountCard Icon={Users}        label={tt("Employés actifs")}        value={statistiques.nb_employes_actifs} />
+          <CountCard Icon={Activity}     label={tt("Employés total")}         value={statistiques.nb_employes_total} />
         </div>
       </SectionProfil>
 
       {/* ═══════ SECTION 4 : EXPORT DES DONNÉES ═══════ */}
-      <SectionProfil step="4" eyebrow="RGPD" title="Export de vos données" icon={Download}>
+      <SectionProfil step="4" eyebrow={tt("RGPD")} title={tt("Export de vos données")} icon={Download}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 panel p-5">
             <div className="flex items-start gap-3">
@@ -633,38 +622,29 @@ function ProfilSection() {
                 <Database className="h-5 w-5 text-ink-900" strokeWidth={2.2} />
               </div>
               <div className="min-w-0">
-                <h3 className="font-display text-xl text-ink-900">Archive chiffrée complète</h3>
-                <p className="text-sm text-ink-600 mt-1">
-                  Téléchargez l'intégralité de vos données (employés, pointages, paie, calendrier, emails, documents…)
-                  dans une archive <strong>ZIP chiffrée</strong> avec votre clé d'entreprise.
-                </p>
+                <h3 className="font-display text-xl text-ink-900">{tt("Archive chiffrée complète")}</h3>
+                <p className="text-sm text-ink-600 mt-1">{tt("Téléchargez l'intégralité de vos données (employés, pointages, paie, calendrier, emails, documents…) dans une archive")}{" "}<strong>{tt("ZIP chiffrée")}</strong>{" "}{tt("avec votre clé d'entreprise.")}</p>
                 <ul className="mt-3 space-y-1.5 text-xs text-ink-600">
-                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" /> Format JSON par catégorie</li>
-                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" /> Chiffrement Fernet propre à votre entreprise</li>
-                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" /> Lien valable 24h</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" />{" "}{tt("Format JSON par catégorie")}</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" />{" "}{tt("Chiffrement Fernet propre à votre entreprise")}</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success" />{" "}{tt("Lien valable 24h")}</li>
                 </ul>
               </div>
             </div>
             <div className="mt-5 flex justify-end">
               <Button variant="accent" loading={exporting} onClick={handleExportImmediat}>
-                <Download className="h-3.5 w-3.5" /> Exporter maintenant
-              </Button>
+                <Download className="h-3.5 w-3.5" />{" "}{tt("Exporter maintenant")}</Button>
             </div>
           </div>
 
           <div className="panel p-5">
-            <div className="label-micro mb-2">Alternative</div>
-            <h4 className="font-display text-lg text-ink-900 leading-tight">Demande RGPD officielle</h4>
-            <p className="text-sm text-ink-600 mt-1">
-              Si vous préférez passer par une demande tracée (équivalent RGPD), créez une demande d'export
-              dans la zone sensible ci-dessous.
-            </p>
+            <div className="label-micro mb-2">{tt("Alternative")}</div>
+            <h4 className="font-display text-lg text-ink-900 leading-tight">{tt("Demande RGPD officielle")}</h4>
+            <p className="text-sm text-ink-600 mt-1">{tt("Si vous préférez passer par une demande tracée (équivalent RGPD), créez une demande d'export dans la zone sensible ci-dessous.")}</p>
             <button
               onClick={() => setShowSupprimer(true)}
               className="mt-4 btn-outline w-full"
-            >
-              Ouvrir une demande
-            </button>
+            >{tt("Ouvrir une demande")}</button>
           </div>
         </div>
       </SectionProfil>
@@ -672,23 +652,21 @@ function ProfilSection() {
       {/* ═══════ SECTION 5 : SUPPORT ═══════ */}
       <SectionProfil
         step="5"
-        eyebrow="Assistance"
-        title="Support & tickets"
+        eyebrow={tt("Assistance")}
+        title={tt("Support & tickets")}
         icon={LifeBuoy}
         right={
           <button onClick={() => setShowTicket(true)} className="btn-accent h-8 px-3 text-xs">
-            <MessageSquare className="w-3.5 h-3.5" /> Nouveau ticket
-          </button>
+            <MessageSquare className="w-3.5 h-3.5" />{" "}{tt("Nouveau ticket")}</button>
         }
       >
         {tickets.length === 0 ? (
           <div className="panel py-12 text-center">
             <Inbox className="h-7 w-7 text-ink-400 mx-auto mb-2" />
-            <div className="font-display text-lg text-ink-900">Aucun ticket ouvert</div>
-            <p className="text-xs text-ink-500 mt-1">Une question ? Un bug ? Notre équipe est à l'écoute.</p>
+            <div className="font-display text-lg text-ink-900">{tt("Aucun ticket ouvert")}</div>
+            <p className="text-xs text-ink-500 mt-1">{tt("Une question ? Un bug ? Notre équipe est à l'écoute.")}</p>
             <button onClick={() => setShowTicket(true)} className="mt-4 btn-accent inline-flex">
-              <MessageSquare className="w-3.5 h-3.5" /> Contacter le support
-            </button>
+              <MessageSquare className="w-3.5 h-3.5" />{" "}{tt("Contacter le support")}</button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -701,21 +679,21 @@ function ProfilSection() {
 
       {/* ═══════ SECTION 6 : HISTORIQUE DES DEMANDES ═══════ */}
       {historique && (
-        <SectionProfil step="6" eyebrow="Traçabilité" title="Historique des demandes" icon={History}>
+        <SectionProfil step="6" eyebrow={tt("Traçabilité")} title={tt("Historique des demandes")} icon={History}>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <HistoCol
-              title="Résiliations"
+              title={tt("Résiliations")}
               empty="Aucune demande de résiliation"
               items={(historique.resiliations || []).map((r) => ({
                 id: r.id,
-                title: r.raison || 'Demande de résiliation',
+                title: r.raison || tt("Demande de résiliation"),
                 meta: fmtDate(r.date_demande),
                 statut: r.statut,
                 note: r.note_admin,
               }))}
             />
             <HistoCol
-              title="Suppressions / Exports"
+              title={tt("Suppressions / Exports")}
               empty="Aucune demande"
               items={(historique.suppressions || []).map((s) => ({
                 id: s.id,
@@ -725,12 +703,12 @@ function ProfilSection() {
                 note: s.note_admin,
                 extra:
                   s.type_demande === 'export' && s.export_url && s.statut === 'traite'
-                    ? { label: 'Télécharger l\'export', url: s.export_url, expires: s.export_expires_at }
+                    ? { label: tt("Télécharger l'export"), url: s.export_url, expires: s.export_expires_at }
                     : undefined,
               }))}
             />
             <HistoCol
-              title="Tickets fermés"
+              title={tt("Tickets fermés")}
               empty="Aucun ticket"
               items={(historique.supports || []).map((s) => ({
                 id: s.id,
@@ -754,8 +732,8 @@ function ProfilSection() {
             <AlertTriangle className="h-4 w-4 text-white" strokeWidth={2.4} />
           </div>
           <div>
-            <div className="label-micro" style={{ color: '#991B1B' }}>Zone sensible</div>
-            <h2 className="section-title text-2xl">Actions irréversibles</h2>
+            <div className="label-micro" style={{ color: '#991B1B' }}>{tt("Zone sensible")}</div>
+            <h2 className="section-title text-2xl">{tt("Actions irréversibles")}</h2>
           </div>
         </div>
 
@@ -763,42 +741,36 @@ function ProfilSection() {
           <div className="rounded-lg border border-red-200 bg-red-50/40 p-5">
             <div className="flex items-center gap-2 mb-2">
               <XCircle className="w-4 h-4 text-danger" />
-              <h3 className="font-display text-lg text-ink-900">Résilier l'abonnement</h3>
+              <h3 className="font-display text-lg text-ink-900">{tt("Résilier l'abonnement")}</h3>
             </div>
-            <p className="text-xs text-ink-600 mb-4">
-              Votre demande sera étudiée par notre équipe. L'accès reste actif jusqu'à la date de résiliation effective.
-            </p>
+            <p className="text-xs text-ink-600 mb-4">{tt("Votre demande sera étudiée par notre équipe. L'accès reste actif jusqu'à la date de résiliation effective.")}</p>
             {(demandes_en_cours.resiliations?.length ?? 0) > 0 ? (
               <div className="text-xs flex items-center gap-2 p-2 rounded bg-white border border-ink-200">
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
-                <span>Une demande est déjà en cours.</span>
+                <span>{tt("Une demande est déjà en cours.")}</span>
                 <StatutPill statut={demandes_en_cours.resiliations[0].statut} />
               </div>
             ) : (
               <button onClick={() => setShowResilier(true)} className="btn-danger">
-                <XCircle className="w-3.5 h-3.5" /> Demander la résiliation
-              </button>
+                <XCircle className="w-3.5 h-3.5" />{" "}{tt("Demander la résiliation")}</button>
             )}
           </div>
 
           <div className="rounded-lg border border-red-200 bg-red-50/40 p-5">
             <div className="flex items-center gap-2 mb-2">
               <Trash2 className="w-4 h-4 text-danger" />
-              <h3 className="font-display text-lg text-ink-900">Supprimer / Exporter les données</h3>
+              <h3 className="font-display text-lg text-ink-900">{tt("Supprimer / Exporter les données")}</h3>
             </div>
-            <p className="text-xs text-ink-600 mb-4">
-              Conformément au RGPD, vous pouvez demander l'export complet ou la suppression définitive de vos données.
-            </p>
+            <p className="text-xs text-ink-600 mb-4">{tt("Conformément au RGPD, vous pouvez demander l'export complet ou la suppression définitive de vos données.")}</p>
             {(demandes_en_cours.suppressions?.length ?? 0) > 0 ? (
               <div className="text-xs flex items-center gap-2 p-2 rounded bg-white border border-ink-200">
                 <Clock className="w-3.5 h-3.5 text-amber-600" />
-                <span>Demande en cours ({demandes_en_cours.suppressions[0].type_demande}).</span>
+                <span>{tt("Demande en cours ({{type_demande}}).", { type_demande: demandes_en_cours.suppressions[0].type_demande })}</span>
                 <StatutPill statut={demandes_en_cours.suppressions[0].statut} />
               </div>
             ) : (
               <button onClick={() => setShowSupprimer(true)} className="btn-danger">
-                <ShieldAlert className="w-3.5 h-3.5" /> Ouvrir une demande RGPD
-              </button>
+                <ShieldAlert className="w-3.5 h-3.5" />{" "}{tt("Ouvrir une demande RGPD")}</button>
             )}
           </div>
         </div>
@@ -848,7 +820,7 @@ function SectionProfil({
           }}
         >
           <Icon className="h-4 w-4" strokeWidth={2.4} />
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>
@@ -882,7 +854,7 @@ function InfoRow({ icon: Icon, label, value, link }: { icon: any; label: string;
             <div className="text-sm font-semibold text-ink-900 truncate">{value}</div>
           )
         ) : (
-          <div className="text-sm text-ink-400 italic">Non renseigné</div>
+          <div className="text-sm text-ink-400 italic">{tt("Non renseigné")}</div>
         )}
       </div>
     </div>
@@ -923,7 +895,7 @@ function AutoCard({
             color: active ? '#065F46' : '#6A6657',
           }}
         >
-          {active ? 'Actif' : 'Inactif'}
+          {active ? tt("Actif") : tt("Inactif")}
         </span>
       </div>
       {detail && <div className="text-[11px] text-ink-500 mt-1">{detail}</div>}
@@ -971,10 +943,10 @@ function TicketCard({ t, delay }: { t: Support; delay: number }) {
             <span className="tag font-mono">{t.categorie}</span>
           </div>
           {t.message && <p className="text-xs text-ink-600 line-clamp-2">{t.message}</p>}
-          <div className="mt-1.5 text-[11px] text-ink-400 font-mono">Ouvert le {fmtDateTime(t.date_creation)}</div>
+          <div className="mt-1.5 text-[11px] text-ink-400 font-mono">{tt("Ouvert le {{fmtDateTime}}", { fmtDateTime: fmtDateTime(t.date_creation) })}</div>
           {t.reponse && (
             <div className="mt-3 p-3 rounded bg-accent-50 border border-accent-200">
-              <div className="label-micro mb-1">Réponse {t.reponse_par && `· ${t.reponse_par}`}</div>
+              <div className="label-micro mb-1">{tt("Réponse")}{" "}{t.reponse_par && `· ${t.reponse_par}`}</div>
               <p className="text-xs text-ink-800">{t.reponse}</p>
             </div>
           )}
@@ -995,7 +967,7 @@ function HistoCol({ title, empty, items }: { title: string; empty: string; items
     <div className="panel overflow-hidden">
       <div className="px-4 py-3 border-b-2 border-ink-200 bg-ink-100/70">
         <div className="font-display text-sm text-ink-900">{title}</div>
-        <div className="label-micro mt-0.5">{items.length} entrée{items.length > 1 ? 's' : ''}</div>
+        <div className="label-micro mt-0.5">{tt("{{count}} entrée(s)", { count: items.length })}</div>
       </div>
       {items.length === 0 ? (
         <div className="py-10 text-center text-xs text-ink-500">{empty}</div>
@@ -1012,7 +984,7 @@ function HistoCol({ title, empty, items }: { title: string; empty: string; items
               {it.extra && (
                 <a href={it.extra.url} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent-700 hover:text-accent-800">
                   <Download className="w-3 h-3" /> {it.extra.label}
-                  {it.extra.expires && <span className="text-ink-400 font-normal">· expire le {fmtDate(it.extra.expires)}</span>}
+                  {it.extra.expires && <span className="text-ink-400 font-normal">{tt("· expire le {{fmtDate}}", { fmtDate: fmtDate(it.extra.expires) })}</span>}
                 </a>
               )}
             </div>
@@ -1069,14 +1041,14 @@ function ResiliationModal({ onClose, onDone }: { onClose: () => void; onDone: ()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!raison.trim()) { toast.error('La raison est requise'); return; }
+    if (!raison.trim()) { toast.error(tt("La raison est requise")); return; }
     setSubmitting(true);
     try {
       await entrepriseDemanderResiliation({ raison: raison.trim(), details: details.trim() || undefined });
-      toast.success('Demande de résiliation enregistrée');
+      toast.success(tt("Demande de résiliation enregistrée"));
       onDone();
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la demande');
+      toast.error(e?.message || tt("Échec de la demande"));
     } finally {
       setSubmitting(false);
     }
@@ -1092,21 +1064,21 @@ function ResiliationModal({ onClose, onDone }: { onClose: () => void; onDone: ()
 
   return (
     <ModalShell
-      title="Demander la résiliation"
-      subtitle="Notre équipe vous recontactera pour confirmer"
+      title={tt("Demander la résiliation")}
+      subtitle={tt("Notre équipe vous recontactera pour confirmer")}
       icon={XCircle}
       danger
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Raison principale" required>
+        <Field label={tt("Raison principale")} required>
           <div className="grid grid-cols-2 gap-2">
             {raisons.map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRaison(r)}
-                className={`text-left text-sm px-3 py-2 rounded-md border transition ${
+                className={`text-start text-sm px-3 py-2 rounded-md border transition ${
                   raison === r
                     ? 'border-accent-500 bg-accent-50 text-ink-900 font-semibold'
                     : 'border-ink-200 bg-white text-ink-700 hover:border-ink-300'
@@ -1118,15 +1090,14 @@ function ResiliationModal({ onClose, onDone }: { onClose: () => void; onDone: ()
           </div>
         </Field>
 
-        <Field label="Détails complémentaires" hint="Aidez-nous à comprendre votre choix">
+        <Field label={tt("Détails complémentaires")} hint={tt("Aidez-nous à comprendre votre choix")}>
           <Textarea rows={4} value={details} onChange={(e) => setDetails(e.target.value)} />
         </Field>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="btn-ghost">Annuler</button>
+          <button type="button" onClick={onClose} className="btn-ghost">{tt("Annuler")}</button>
           <Button type="submit" variant="primary" loading={submitting} disabled={!raison.trim()}>
-            <Send className="w-3.5 h-3.5" /> Envoyer la demande
-          </Button>
+            <Send className="w-3.5 h-3.5" />{" "}{tt("Envoyer la demande")}</Button>
         </div>
       </form>
     </ModalShell>
@@ -1141,7 +1112,7 @@ function SuppressionModal({ onClose, onDone }: { onClose: () => void; onDone: ()
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!raison.trim()) { toast.error('La raison est requise'); return; }
+    if (!raison.trim()) { toast.error(tt("La raison est requise")); return; }
     setSubmitting(true);
     try {
       await entrepriseDemanderSuppressionDonnees({
@@ -1149,10 +1120,10 @@ function SuppressionModal({ onClose, onDone }: { onClose: () => void; onDone: ()
         raison: raison.trim(),
         details: details.trim() || undefined,
       });
-      toast.success(type === 'export' ? 'Demande d\'export enregistrée' : 'Demande de suppression enregistrée');
+      toast.success(type === 'export' ? tt("Demande d'export enregistrée") : tt("Demande de suppression enregistrée"));
       onDone();
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la demande');
+      toast.error(e?.message || tt("Échec de la demande"));
     } finally {
       setSubmitting(false);
     }
@@ -1160,64 +1131,63 @@ function SuppressionModal({ onClose, onDone }: { onClose: () => void; onDone: ()
 
   return (
     <ModalShell
-      title="Demande RGPD"
-      subtitle="Export ou suppression définitive de vos données"
+      title={tt("Demande RGPD")}
+      subtitle={tt("Export ou suppression définitive de vos données")}
       icon={ShieldAlert}
       danger
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Type de demande" required>
+        <Field label={tt("Type de demande")} required>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setType('export')}
-              className={`text-left p-3 rounded-md border transition ${
+              className={`text-start p-3 rounded-md border transition ${
                 type === 'export'
                   ? 'border-accent-500 bg-accent-50'
                   : 'border-ink-200 bg-white hover:border-ink-300'
               }`}
             >
               <Download className="w-4 h-4 mb-1.5 text-ink-700" />
-              <div className="text-sm font-semibold text-ink-900">Export</div>
-              <div className="text-[11px] text-ink-500">Archive chiffrée téléchargeable</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Export")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Archive chiffrée téléchargeable")}</div>
             </button>
             <button
               type="button"
               onClick={() => setType('suppression')}
-              className={`text-left p-3 rounded-md border transition ${
+              className={`text-start p-3 rounded-md border transition ${
                 type === 'suppression'
                   ? 'border-red-400 bg-red-50'
                   : 'border-ink-200 bg-white hover:border-ink-300'
               }`}
             >
               <Trash2 className="w-4 h-4 mb-1.5 text-danger" />
-              <div className="text-sm font-semibold text-ink-900">Suppression</div>
-              <div className="text-[11px] text-ink-500">Effacement définitif (irréversible)</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Suppression")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Effacement définitif (irréversible)")}</div>
             </button>
           </div>
         </Field>
 
-        <Field label="Raison" required>
-          <Input value={raison} onChange={(e) => setRaison(e.target.value)} placeholder="Ex. Fin d'activité, droit à l'oubli, …" />
+        <Field label={tt("Raison")} required>
+          <Input value={raison} onChange={(e) => setRaison(e.target.value)} placeholder={tt("Ex. Fin d'activité, droit à l'oubli, …")} />
         </Field>
 
-        <Field label="Détails" hint="Précisions optionnelles">
+        <Field label={tt("Détails")} hint={tt("Précisions optionnelles")}>
           <Textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
         </Field>
 
         {type === 'suppression' && (
           <div className="p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span><strong>Action irréversible.</strong> Toutes vos données seront effacées après validation.</span>
+            <span><strong>{tt("Action irréversible.")}</strong>{" "}{tt("Toutes vos données seront effacées après validation.")}</span>
           </div>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="btn-ghost">Annuler</button>
+          <button type="button" onClick={onClose} className="btn-ghost">{tt("Annuler")}</button>
           <Button type="submit" variant={type === 'suppression' ? 'primary' : 'accent'} loading={submitting} disabled={!raison.trim()}>
-            <Send className="w-3.5 h-3.5" /> Envoyer la demande
-          </Button>
+            <Send className="w-3.5 h-3.5" />{" "}{tt("Envoyer la demande")}</Button>
         </div>
       </form>
     </ModalShell>
@@ -1233,7 +1203,7 @@ function TicketModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!sujet.trim() || !message.trim()) { toast.error('Sujet et message requis'); return; }
+    if (!sujet.trim() || !message.trim()) { toast.error(tt("Sujet et message requis")); return; }
     setSubmitting(true);
     try {
       await entrepriseCreerTicketSupport({
@@ -1242,10 +1212,10 @@ function TicketModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
         categorie,
         priorite,
       });
-      toast.success('Ticket envoyé');
+      toast.success(tt("Ticket envoyé"));
       onDone();
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de l\'envoi');
+      toast.error(e?.message || tt("Échec de l'envoi"));
     } finally {
       setSubmitting(false);
     }
@@ -1256,18 +1226,18 @@ function TicketModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
 
   return (
     <ModalShell
-      title="Nouveau ticket de support"
-      subtitle="Notre équipe vous répondra rapidement"
+      title={tt("Nouveau ticket de support")}
+      subtitle={tt("Notre équipe vous répondra rapidement")}
       icon={MessageSquare}
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Sujet" required>
-          <Input value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder="Ex. Problème de connexion" />
+        <Field label={tt("Sujet")} required>
+          <Input value={sujet} onChange={(e) => setSujet(e.target.value)} placeholder={tt("Ex. Problème de connexion")} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Catégorie">
+          <Field label={tt("Catégorie")}>
             <div className="flex flex-wrap gap-1.5">
               {cats.map((c) => (
                 <button
@@ -1282,7 +1252,7 @@ function TicketModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
             </div>
           </Field>
 
-          <Field label="Priorité">
+          <Field label={tt("Priorité")}>
             <div className="flex flex-wrap gap-1.5">
               {prios.map((p) => (
                 <button
@@ -1298,20 +1268,19 @@ function TicketModal({ onClose, onDone }: { onClose: () => void; onDone: () => v
           </Field>
         </div>
 
-        <Field label="Message" required>
+        <Field label={tt("Message")} required>
           <Textarea
             rows={5}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Décrivez votre demande en détail…"
+            placeholder={tt("Décrivez votre demande en détail…")}
           />
         </Field>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onClose} className="btn-ghost">Annuler</button>
+          <button type="button" onClick={onClose} className="btn-ghost">{tt("Annuler")}</button>
           <Button type="submit" variant="accent" loading={submitting} disabled={!sujet.trim() || !message.trim()}>
-            <Send className="w-3.5 h-3.5" /> Envoyer
-          </Button>
+            <Send className="w-3.5 h-3.5" />{" "}{tt("Envoyer")}</Button>
         </div>
       </form>
     </ModalShell>
@@ -1349,7 +1318,7 @@ function ParametresSection() {
         setProfile(p || {});
         setInfo(i || null);
       } catch (e: any) {
-        toast.error(e?.message || 'Erreur de chargement');
+        toast.error(e?.message || tt("Erreur de chargement"));
       } finally {
         setLoading(false);
       }
@@ -1361,9 +1330,9 @@ function ParametresSection() {
     setSaving(true);
     try {
       await authUpdateProfile(profile);
-      toast.success('Profil mis à jour');
+      toast.success(tt("Profil mis à jour"));
     } catch (err: any) {
-      toast.error(err?.message || 'Échec de la mise à jour');
+      toast.error(err?.message || tt("Échec de la mise à jour"));
     } finally {
       setSaving(false);
     }
@@ -1375,7 +1344,7 @@ function ParametresSection() {
     setUploading(true);
     try {
       const res = await paramsLoadSchedule(f);
-      toast.success('Planning chargé');
+      toast.success(tt("Planning chargé"));
       setInfo({
         file_name: f.name,
         uploaded_at: new Date().toISOString(),
@@ -1384,7 +1353,7 @@ function ParametresSection() {
         unknown: res?.unknown ?? 0,
       });
     } catch (err: any) {
-      toast.error(err?.message || 'Échec du chargement');
+      toast.error(err?.message || tt("Échec du chargement"));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -1409,7 +1378,7 @@ function ParametresSection() {
         setResult({ ...r, semaine });
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur de recherche');
+      toast.error(err?.message || tt("Erreur de recherche"));
     } finally {
       setSearching(false);
     }
@@ -1429,9 +1398,9 @@ function ParametresSection() {
         siege_lat: profile.siege_lat,
         siege_lon: profile.siege_lon,
       });
-      toast.success('Localisation enregistrée');
+      toast.success(tt("Localisation enregistrée"));
     } catch (err: any) {
-      toast.error(err?.message || 'Échec de l’enregistrement');
+      toast.error(err?.message || tt("Échec de l’enregistrement"));
     } finally {
       setSavingLocation(false);
     }
@@ -1458,53 +1427,47 @@ function ParametresSection() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
 
         <div className="relative px-6 lg:px-8 py-6">
           <div className="label-micro mb-3 flex items-center gap-2">
-            <Sparkles className="h-3 w-3 text-accent-600" />
-            Configuration · Administration
-          </div>
-          <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-            Paramètres de{' '}
-            <em className="not-italic relative inline-block">
-              <span className="relative z-10 text-gradient-y">l'entreprise</span>
+            <Sparkles className="h-3 w-3 text-accent-600" />{tt("Configuration · Administration")}</div>
+          <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Paramètres de")}{" "}<em className="not-italic relative inline-block">
+              <span className="relative z-10 text-gradient-y">{tt("l'entreprise")}</span>
               <span
-                className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                 style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
               />
             </em>
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-ink-600">
-            Profil, planning hebdomadaire, localisation, sécurité IP.
-          </p>
+          <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Profil, planning hebdomadaire, localisation, sécurité IP.")}</p>
         </div>
       </header>
 
       {/* ═══════ SECTION 1 : PROFIL ═══════ */}
-      <SectionParams step="1" eyebrow="Identité" title="Profil entreprise" icon={Building2}>
+      <SectionParams step="1" eyebrow={tt("Identité")} title={tt("Profil entreprise")} icon={Building2}>
 
         <form onSubmit={onSaveProfile} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-          <Field label="Nom de l'entreprise" required>
+          <Field label={tt("Nom de l'entreprise")} required>
             <Input
               value={profile.nom || ''}
               onChange={(e) => setProfile({ ...profile, nom: e.target.value })}
-              placeholder="Ex. EmploiDakar SARL"
+              placeholder={tt("Ex. EmploiDakar SARL")}
             />
           </Field>
 
-          <Field label="Secteur d'activité">
+          <Field label={tt("Secteur d'activité")}>
             <Input
               value={profile.secteur || ''}
               onChange={(e) => setProfile({ ...profile, secteur: e.target.value })}
-              placeholder="Ex. Services"
+              placeholder={tt("Ex. Services")}
             />
           </Field>
 
-          <Field label="Téléphone">
+          <Field label={tt("Téléphone")}>
             <Input
               value={profile.telephone || ''}
               onChange={(e) => setProfile({ ...profile, telephone: e.target.value })}
@@ -1512,7 +1475,7 @@ function ParametresSection() {
             />
           </Field>
 
-          <Field label="Site web">
+          <Field label={tt("Site web")}>
             <Input
               value={profile.site_web || ''}
               onChange={(e) => setProfile({ ...profile, site_web: e.target.value })}
@@ -1521,17 +1484,17 @@ function ParametresSection() {
           </Field>
 
           <div className="md:col-span-2">
-            <Field label="Adresse">
+            <Field label={tt("Adresse")}>
               <Input
                 value={profile.adresse || ''}
                 onChange={(e) => setProfile({ ...profile, adresse: e.target.value })}
-                placeholder="Adresse complète"
+                placeholder={tt("Adresse complète")}
               />
             </Field>
           </div>
 
           <div className="md:col-span-2">
-            <Field label="Description" hint="Brève présentation de l'entreprise">
+            <Field label={tt("Description")} hint={tt("Brève présentation de l'entreprise")}>
               <Textarea
                 rows={3}
                 value={profile.description || ''}
@@ -1542,24 +1505,20 @@ function ParametresSection() {
 
           <div className="md:col-span-2 flex justify-end pt-2">
             <Button type="submit" variant="accent" loading={saving}>
-              <Settings className="h-3.5 w-3.5" />
-              Enregistrer le profil
-            </Button>
+              <Settings className="h-3.5 w-3.5" />{tt("Enregistrer le profil")}</Button>
           </div>
         </form>
       </SectionParams>
 
       {/* ═══════ SECTION 2 : LOCALISATION DU SIÈGE ═══════ */}
-      <SectionParams step="2" eyebrow="Géographie" title="Localisation du siège" icon={MapPin}>
+      <SectionParams step="2" eyebrow={tt("Géographie")} title={tt("Localisation du siège")} icon={MapPin}>
         <div className="space-y-4">
           <div className="panel-accent p-4">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-ink-800">Zone de sécurité de 40 km</p>
-                <p className="text-xs text-ink-600 mt-1">
-                  La position du siège définit un périmètre de 40 km dans lequel les connexions IP sont autorisées.
-                </p>
+                <p className="text-sm font-semibold text-ink-800">{tt("Zone de sécurité de 40 km")}</p>
+                <p className="text-xs text-ink-600 mt-1">{tt("La position du siège définit un périmètre de 40 km dans lequel les connexions IP sont autorisées.")}</p>
               </div>
             </div>
           </div>
@@ -1579,14 +1538,14 @@ function ParametresSection() {
                   <MapPin className="w-5 h-5 text-accent-600" />
                 </div>
                 <div>
-                  <p className="text-xs text-ink-500">Coordonnées sélectionnées</p>
+                  <p className="text-xs text-ink-500">{tt("Coordonnées sélectionnées")}</p>
                   <p className="text-sm font-mono font-medium text-ink-800">
                     {profile.siege_lat.toFixed(6)}, {profile.siege_lon.toFixed(6)}
                   </p>
                 </div>
                 <button
                   onClick={() => setProfile({ ...profile, siege_lat: null, siege_lon: null })}
-                  className="ml-auto btn-ghost h-8 px-2"
+                  className="ms-auto btn-ghost h-8 px-2"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1596,20 +1555,16 @@ function ParametresSection() {
 
           <div className="flex justify-end">
             <Button onClick={saveLocation} variant="accent" loading={savingLocation} disabled={!profile.siege_lat}>
-              <MapPin className="h-3.5 w-3.5" />
-              Enregistrer la position
-            </Button>
+              <MapPin className="h-3.5 w-3.5" />{tt("Enregistrer la position")}</Button>
           </div>
 
-          <p className="text-xs text-ink-400">
-            Cliquez sur la carte pour définir l'emplacement exact de votre siège social.
-          </p>
+          <p className="text-xs text-ink-400">{tt("Cliquez sur la carte pour définir l'emplacement exact de votre siège social.")}</p>
         </div>
       </SectionParams>
 
 
       {/* ═══════ SECTION 3 : PLANNING ═══════ */}
-      <SectionParams step="3" eyebrow="Données" title="Planning hebdomadaire" icon={FileSpreadsheet}>
+      <SectionParams step="3" eyebrow={tt("Données")} title={tt("Planning hebdomadaire")} icon={FileSpreadsheet}>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           {/* ── Upload ── */}
           <div className="lg:col-span-2">
@@ -1622,7 +1577,7 @@ function ParametresSection() {
               }}
             >
               <div
-                className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none"
+                className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none"
                 style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.3) 0%, transparent 70%)' }}
               />
               <div className="relative">
@@ -1637,8 +1592,8 @@ function ParametresSection() {
                     <FileUp className="h-4 w-4 text-ink-900" strokeWidth={2.4} />
                   </div>
                   <div>
-                    <div className="label-micro">Fichier actuel</div>
-                    <div className="font-display text-lg text-ink-900 leading-tight">Source de données</div>
+                    <div className="label-micro">{tt("Fichier actuel")}</div>
+                    <div className="font-display text-lg text-ink-900 leading-tight">{tt("Source de données")}</div>
                   </div>
                 </div>
 
@@ -1646,20 +1601,20 @@ function ParametresSection() {
                   <div className="bg-white rounded-md border border-ink-200 p-3 shadow-flat mb-4">
                     <div className="flex items-center gap-2 mb-1">
                       <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" strokeWidth={2.6} />
-                      <span className="label-micro text-success normal-case tracking-normal">Chargé</span>
+                      <span className="label-micro text-success normal-case tracking-normal">{tt("Chargé")}</span>
                     </div>
                     <div className="text-sm font-semibold text-ink-900 truncate">{info.file_name}</div>
                     {info.uploaded_at && (
                       <div className="text-[11px] font-mono tabular-nums text-ink-500 mt-1">
-                        {new Date(info.uploaded_at).toLocaleString('fr-FR')}
+                        {new Date(info.uploaded_at).toLocaleString(appLocale())}
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="bg-white rounded-md border-2 border-dashed border-ink-300 p-5 text-center mb-4">
                     <FileSpreadsheet className="h-7 w-7 text-ink-400 mx-auto mb-2" strokeWidth={1.5} />
-                    <div className="text-sm font-semibold text-ink-700">Aucun fichier chargé</div>
-                    <div className="text-[11px] text-ink-500 mt-0.5">Téléversez un planning pour commencer</div>
+                    <div className="text-sm font-semibold text-ink-700">{tt("Aucun fichier chargé")}</div>
+                    <div className="text-[11px] text-ink-500 mt-0.5">{tt("Téléversez un planning pour commencer")}</div>
                   </div>
                 )}
 
@@ -1678,7 +1633,7 @@ function ParametresSection() {
                   className="w-full"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  {info?.file_name ? 'Remplacer le fichier' : 'Charger un fichier'}
+                  {info?.file_name ? tt("Remplacer le fichier") : tt("Charger un fichier")}
                 </Button>
 
                 <div className="mt-3 flex items-center justify-center gap-1.5 flex-wrap">
@@ -1696,19 +1651,19 @@ function ParametresSection() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <StatCard
                   icon={User}
-                  label="Total fichier"
+                  label={tt("Total fichier")}
                   value={total}
                   tone="ink"
                 />
                 <KpiCardBar
-                  label="Reconnus"
+                  label={tt("Reconnus")}
                   value={reconnus}
                   total={total}
                   tone="emerald"
                   icon={CheckCircle2}
                 />
                 <KpiCardBar
-                  label="Inconnus"
+                  label={tt("Inconnus")}
                   value={inconnus}
                   total={total}
                   tone="rose"
@@ -1732,13 +1687,8 @@ function ParametresSection() {
                     <AlertTriangle className="h-4 w-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-amber-900 mb-0.5">
-                      {inconnus} matricule{inconnus > 1 ? 's' : ''} non reconnu{inconnus > 1 ? 's' : ''}
-                    </div>
-                    <div className="text-[12px] text-amber-800/80 leading-relaxed">
-                      Vérifiez la cohérence du fichier avec votre base employés. Les matricules
-                      doivent correspondre exactement.
-                    </div>
+                    <div className="text-sm font-bold text-amber-900 mb-0.5">{tt("{{count}} matricule(s) non reconnu(s)", { count: inconnus })}</div>
+                    <div className="text-[12px] text-amber-800/80 leading-relaxed">{tt("Vérifiez la cohérence du fichier avec votre base employés. Les matricules doivent correspondre exactement.")}</div>
                   </div>
                 </div>
               )}
@@ -1759,12 +1709,8 @@ function ParametresSection() {
                     <CheckCircle2 className="h-4 w-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-emerald-900 mb-0.5">
-                      Tous les matricules ont été reconnus
-                    </div>
-                    <div className="text-[12px] text-emerald-800/80 leading-relaxed">
-                      Le fichier est parfaitement aligné avec votre base employés.
-                    </div>
+                    <div className="text-sm font-bold text-emerald-900 mb-0.5">{tt("Tous les matricules ont été reconnus")}</div>
+                    <div className="text-[12px] text-emerald-800/80 leading-relaxed">{tt("Le fichier est parfaitement aligné avec votre base employés.")}</div>
                   </div>
                 </div>
               )}
@@ -1776,10 +1722,8 @@ function ParametresSection() {
                   >
                     <FileSpreadsheet className="h-6 w-6 text-ink-400" />
                   </div>
-                  <div className="font-display text-lg text-ink-900">Aucune donnée à analyser</div>
-                  <p className="mt-1 text-xs text-ink-500 px-4">
-                    Chargez un fichier pour voir les statistiques de reconnaissance.
-                  </p>
+                  <div className="font-display text-lg text-ink-900">{tt("Aucune donnée à analyser")}</div>
+                  <p className="mt-1 text-xs text-ink-500 px-4">{tt("Chargez un fichier pour voir les statistiques de reconnaissance.")}</p>
                 </div>
               )}
             </div>
@@ -1788,30 +1732,28 @@ function ParametresSection() {
       </SectionParams>
 
       {/* ═══════ SECTION 5 : RECHERCHE ═══════ */}
-      <SectionParams step="4" eyebrow="Consultation" title="Recherche par matricule" icon={Search}>
+      <SectionParams step="4" eyebrow={tt("Consultation")} title={tt("Recherche par matricule")} icon={Search}>
         <form onSubmit={onSearch} className="flex flex-col sm:flex-row gap-3 max-w-2xl mb-5">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={matricule}
               onChange={(e) => setMatricule(e.target.value)}
-              placeholder="Saisir un matricule (ex : EMP-001)"
-              className="pl-9 pr-9 font-mono h-11"
+              placeholder={tt("Saisir un matricule (ex : EMP-001)")}
+              className="ps-9 pe-9 font-mono h-11"
             />
             {matricule && (
               <button
                 type="button"
                 onClick={() => { setMatricule(''); setResult(null); setNotFound(false); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
           <Button type="submit" variant="accent" loading={searching} disabled={!matricule.trim()}>
-            <Search className="h-3.5 w-3.5" />
-            Rechercher
-          </Button>
+            <Search className="h-3.5 w-3.5" />{tt("Rechercher")}</Button>
         </form>
 
         {notFound && (
@@ -1821,10 +1763,8 @@ function ParametresSection() {
             >
               <Search className="h-6 w-6 text-ink-400" />
             </div>
-            <div className="font-display text-lg text-ink-900 mb-1">Aucun résultat</div>
-            <p className="text-xs text-ink-500">
-              Aucun planning trouvé pour le matricule{' '}
-              <span className="font-mono font-semibold text-ink-900 bg-ink-100 px-1.5 py-0.5 rounded">
+            <div className="font-display text-lg text-ink-900 mb-1">{tt("Aucun résultat")}</div>
+            <p className="text-xs text-ink-500">{tt("Aucun planning trouvé pour le matricule")}{" "}<span className="font-mono font-semibold text-ink-900 bg-ink-100 px-1.5 py-0.5 rounded">
                 {matricule}
               </span>
             </p>
@@ -1839,7 +1779,7 @@ function ParametresSection() {
               style={{ background: 'linear-gradient(180deg, #FFFDF2 0%, #FFFFFF 100%)' }}
             >
               <div
-                className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none"
+                className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none"
                 style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.25) 0%, transparent 70%)' }}
               />
               <div className="relative flex items-center gap-4">
@@ -1877,30 +1817,26 @@ function ParametresSection() {
                 >
                   <Calendar className="h-3.5 w-3.5" strokeWidth={2.4} />
                 </div>
-                <div className="font-display text-base text-ink-900 leading-tight">Semaine type</div>
-                <span className="ml-auto tag-accent">
-                  {result.semaine.filter((r) => r.debut || r.fin).length} jour{result.semaine.filter((r) => r.debut || r.fin).length > 1 ? 's' : ''} travaillé{result.semaine.filter((r) => r.debut || r.fin).length > 1 ? 's' : ''}
-                </span>
+                <div className="font-display text-base text-ink-900 leading-tight">{tt("Semaine type")}</div>
+                <span className="ms-auto tag-accent">
+                  {result.semaine.filter((r) => r.debut || r.fin).length}{" "}{tt("jour(s) travaillé(s)", { count: result.semaine.filter((r) => r.debut || r.fin).length })}</span>
               </div>
 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-ink-200 bg-ink-100/40">
-                    <th className="text-left px-4 py-2.5 label-micro">Jour</th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">{tt("Jour")}</th>
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3 w-3" /> Début
-                      </span>
+                        <Clock className="h-3 w-3" />{" "}{tt("Début")}</span>
                     </th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3 w-3" /> Fin
-                      </span>
+                        <Clock className="h-3 w-3" />{" "}{tt("Fin")}</span>
                     </th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Coffee className="h-3 w-3" /> Pause
-                      </span>
+                        <Coffee className="h-3 w-3" />{" "}{tt("Pause")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -1943,9 +1879,7 @@ function ParametresSection() {
                               {row.jour}
                             </span>
                             {off && (
-                              <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>
-                                Repos
-                              </span>
+                              <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>{tt("Repos")}</span>
                             )}
                           </div>
                         </td>
@@ -1990,11 +1924,9 @@ function ParametresSection() {
             <Database className="h-5 w-5 text-ink-900" strokeWidth={2.2} />
           </div>
           <div className="flex-1">
-            <div className="label-micro mb-1">Import avancé</div>
-            <h3 className="font-display text-xl text-ink-900">Base de données externe</h3>
-            <p className="text-sm text-ink-600 mt-1">
-              Connectez MySQL, PostgreSQL, MongoDB ou importez via SSH.
-            </p>
+            <div className="label-micro mb-1">{tt("Import avancé")}</div>
+            <h3 className="font-display text-xl text-ink-900">{tt("Base de données externe")}</h3>
+            <p className="text-sm text-ink-600 mt-1">{tt("Connectez MySQL, PostgreSQL, MongoDB ou importez via SSH.")}</p>
           </div>
           <div className="h-10 w-10 rounded-full bg-ink-100 flex items-center justify-center">
             <ArrowRight className="h-4 w-4 text-ink-500" />
@@ -2028,7 +1960,7 @@ function SectionParams({
           }}
         >
           <Icon className="h-4 w-4" strokeWidth={2.4} />
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>

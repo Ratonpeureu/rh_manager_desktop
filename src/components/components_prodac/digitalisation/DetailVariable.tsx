@@ -5,6 +5,7 @@ import { Field, Input, Select, Textarea } from '../ui/Field'
 import { TemplateVariable } from '@/lib/api/templating_contrat_api'
 import { Employe } from '@/lib/type'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 const GROUPES = [
   'employeur',
@@ -32,7 +33,7 @@ export function VariableFormFields({
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Libellé">
+        <Field label={tt("Libellé")}>
           <Input
             value={variable.label ?? ''}
             onChange={(e) =>
@@ -42,7 +43,7 @@ export function VariableFormFields({
             }
           />
         </Field>
-        <Field label="Groupe">
+        <Field label={tt("Groupe")}>
           <Select
             value={variable.groupe ?? ''}
             onChange={(e) =>
@@ -51,7 +52,7 @@ export function VariableFormFields({
               })
             }
           >
-            <option value="">— aucun —</option>
+            <option value="">{tt("— aucun —")}</option>
             {GROUPES.map((g) => (
               <option key={g} value={g}>
                 {g}
@@ -61,7 +62,7 @@ export function VariableFormFields({
         </Field>
       </div>
 
-      <Field label="Description (front)">
+      <Field label={tt("Description (front)")}>
         <Textarea
           rows={2}
           value={variable.description_front ?? ''}
@@ -74,7 +75,7 @@ export function VariableFormFields({
       </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Type">
+        <Field label={tt("Type")}>
           <Select
             value={variable.type ?? 'text'}
             onChange={(e) =>
@@ -90,7 +91,7 @@ export function VariableFormFields({
             ))}
           </Select>
         </Field>
-        <Field label="Mapping des Données" hint="Lecture seule côté RH">
+        <Field label={tt("Mapping des Données")} hint={tt("Lecture seule côté RH")}>
           <Input
             value={variable.source_mapping ?? ''}
             onChange={(e) =>
@@ -103,7 +104,7 @@ export function VariableFormFields({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Valeur par défaut">
+        <Field label={tt("Valeur par défaut")}>
           <Input
             value={variable.valeur_defaut ?? ''}
             onChange={(e) =>
@@ -113,7 +114,7 @@ export function VariableFormFields({
             }
           />
         </Field>
-        <Field label="Format date" hint="ex : %d/%m/%Y">
+        <Field label={tt("Format date")} hint={tt("ex : %d/%m/%Y")}>
           <Input
             value={variable.format_date ?? ''}
             onChange={(e) =>
@@ -126,8 +127,8 @@ export function VariableFormFields({
       </div>
 
       <Field
-        label="Options (séparées par des virgules)"
-        hint="Pour les variables de type select"
+        label={tt("Options (séparées par des virgules)")}
+        hint={tt("Pour les variables de type select")}
       >
         <Input
           value={(variable.options ?? []).join(', ')}
@@ -143,7 +144,7 @@ export function VariableFormFields({
       </Field>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <Field label="Astuce RH">
+        <Field label={tt("Astuce RH")}>
           <Input
             value={variable.hint_rh ?? ''}
             onChange={(e) =>
@@ -153,7 +154,7 @@ export function VariableFormFields({
             }
           />
         </Field>
-        <Field label="Ordre d'affichage">
+        <Field label={tt("Ordre d'affichage")}>
           <Input
             type="number"
             value={variable.ordre_affichage ?? ''}
@@ -178,9 +179,7 @@ export function VariableFormFields({
                 obligatoire: e.target.checked,
               })
             }
-          />
-          Obligatoire
-        </label>
+          />{tt("Obligatoire")}</label>
         <label className="flex items-center gap-2 text-sm text-ink-700">
           <input
             type="checkbox"
@@ -191,9 +190,7 @@ export function VariableFormFields({
                 sensible: e.target.checked,
               })
             }
-          />
-          Sensible
-        </label>
+          />{tt("Sensible")}</label>
       </div>
     </div>
   )
@@ -226,7 +223,7 @@ export function VariableEditor({
       >
         <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-ink-200 bg-paper/95 backdrop-blur px-5 py-4">
           <div className="min-w-0">
-            <div className="label-micro">Éditer la variable</div>
+            <div className="label-micro">{tt("Éditer la variable")}</div>
             <div className="font-mono text-sm text-ink-700 truncate">
               {variable.placeholder}
             </div>
@@ -235,7 +232,7 @@ export function VariableEditor({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X size={16} />
           </Button>
@@ -246,17 +243,14 @@ export function VariableEditor({
         </div>
 
         <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-ink-200 bg-paper/95 backdrop-blur px-5 py-3">
-          <Button variant="ghost" size="md" onClick={onClose}>
-            Annuler
-          </Button>
+          <Button variant="ghost" size="md" onClick={onClose}>{tt("Annuler")}</Button>
           <Button
             variant="accent"
             size="md"
             loading={busy}
             onClick={() => onSave(draft)}
           >
-            <Save size={14} /> Enregistrer
-          </Button>
+            <Save size={14} />{" "}{tt("Enregistrer")}</Button>
         </div>
       </div>
     </div>
@@ -317,7 +311,7 @@ export function DetailVariable({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X size={16} />
           </Button>
@@ -343,12 +337,12 @@ export function DetailVariable({
 
           {/* Aperçu / override pour un employé donné */}
           <div className="border-t border-ink-200 pt-4 space-y-3">
-            <Field label="Employé" hint="Pour tester la valeur résolue">
+            <Field label={tt("Employé")} hint={tt("Pour tester la valeur résolue")}>
               <Select
                 value={agentId}
                 onChange={(e) => onAgentChange(e.target.value)}
               >
-                <option value="">— Sans employé —</option>
+                <option value="">{tt("— Sans employé —")}</option>
                 {employes.map((e) => (
                   <option key={e.id} value={String(e.id)}>
                     {e.prenom} {e.nom} · {e.id}
@@ -357,13 +351,13 @@ export function DetailVariable({
               </Select>
             </Field>
 
-            <Field label="Valeur forcée (override)" hint={variable.placeholder}>
+            <Field label={tt("Valeur forcée (override)")} hint={variable.placeholder}>
               {variable.options?.length ? (
                 <Select
                   value={override}
                   onChange={(e) => onOverrideChange(e.target.value)}
                 >
-                  <option value="">— défaut —</option>
+                  <option value="">{tt("— défaut —")}</option>
                   {variable.options.map((opt) => (
                     <option key={opt} value={opt}>
                       {opt}
@@ -382,9 +376,7 @@ export function DetailVariable({
 
           {/* Édition rapide de la variable */}
           <details className="border-t border-ink-200 pt-4">
-            <summary className="cursor-pointer text-sm font-medium text-ink-700">
-              Modifier la variable
-            </summary>
+            <summary className="cursor-pointer text-sm font-medium text-ink-700">{tt("Modifier la variable")}</summary>
             <div className="mt-3">
               <VariableFormFields variable={draft} onChange={setDraft} />
             </div>
@@ -392,17 +384,14 @@ export function DetailVariable({
         </div>
 
         <div className="sticky bottom-0 flex items-center justify-end gap-2 border-t border-ink-200 bg-paper/95 backdrop-blur px-5 py-3">
-          <Button variant="ghost" size="md" onClick={onClose}>
-            Fermer
-          </Button>
+          <Button variant="ghost" size="md" onClick={onClose}>{tt("Fermer")}</Button>
           <Button
             variant="accent"
             size="md"
             loading={busy}
             onClick={() => onSave(draft)}
           >
-            <Save size={14} /> Enregistrer
-          </Button>
+            <Save size={14} />{" "}{tt("Enregistrer")}</Button>
         </div>
       </div>
     </div>

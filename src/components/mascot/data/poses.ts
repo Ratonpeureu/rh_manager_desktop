@@ -1,34 +1,35 @@
 import type { AraForce, Mood } from '../types/mascot';
+import { tt } from '@/i18n/translate';
 
 export const poses: {id: Mood;label: string;}[] = [
-{ id: 'idle', label: 'Repos' },
-{ id: 'hop', label: 'Sautille' },
-{ id: 'fly', label: 'Vole' },
-{ id: 'hover', label: 'Plane' },
-{ id: 'wave', label: 'Salue' },
-{ id: 'dance', label: 'Danse' },
-{ id: 'talk', label: 'Parle' },
-{ id: 'look', label: 'Regarde' },
-{ id: 'think', label: 'Réfléchit' },
-{ id: 'happy', label: 'Content' },
-{ id: 'alert', label: 'Alerte' },
-{ id: 'error', label: 'Oups' },
-{ id: 'ruffle', label: 'S’ébouriffe' },
-{ id: 'sleep', label: 'Dort' }];
+{ id: 'idle', label: tt("Repos") },
+{ id: 'hop', label: tt("Sautille") },
+{ id: 'fly', label: tt("Vole") },
+{ id: 'hover', label: tt("Plane") },
+{ id: 'wave', label: tt("Salue") },
+{ id: 'dance', label: tt("Danse") },
+{ id: 'talk', label: tt("Parle") },
+{ id: 'look', label: tt("Regarde") },
+{ id: 'think', label: tt("Réfléchit") },
+{ id: 'happy', label: tt("Content") },
+{ id: 'alert', label: tt("Alerte") },
+{ id: 'error', label: tt("Oups") },
+{ id: 'ruffle', label: tt("S’ébouriffe") },
+{ id: 'sleep', label: tt("Dort") }];
 
 
 export const forces: {id: Exclude<AraForce, null>;label: string;}[] = [
-{ id: 'greet', label: 'Saluer' },
-{ id: 'think', label: 'Réfléchir' },
-{ id: 'happy', label: 'Succès' },
-{ id: 'error', label: 'Erreur' },
-{ id: 'alert', label: 'Nouveau message' }];
+{ id: 'greet', label: tt("Saluer") },
+{ id: 'think', label: tt("Réfléchir") },
+{ id: 'happy', label: tt("Succès") },
+{ id: 'error', label: tt("Erreur") },
+{ id: 'alert', label: tt("Nouveau message") }];
 
 
 export const realSizes = [
-{ size: 48, label: 'En-tête du chat' },
-{ size: 68, label: 'Autour du bouton' },
-{ size: 96, label: 'Écran d’accueil' }];
+{ size: 48, label: tt("En-tête du chat") },
+{ size: 68, label: tt("Autour du bouton") },
+{ size: 96, label: tt("Écran d’accueil") }];
 
 
 export const launcherLines = ['Salut !', 'Besoin d’un coup de main ?', 'Psst… par ici !', 'Une question ?', 'Rrraa !'];

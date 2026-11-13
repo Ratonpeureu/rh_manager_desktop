@@ -61,6 +61,7 @@ import { DocumentThumb } from '../documents/DocumentThumb'
 import { EmailAllModal } from '../documents/EmailAllModal'
 import { ScanDocumentModal } from '../documents/ScanDocumentModal'
 import { SendDocumentModal } from '../documents/SendDocumentModal'
+import { tt } from '@/i18n/translate';
 
 interface DocumentsPageProps {
   filterType?: DocType
@@ -133,7 +134,7 @@ export default function DocumentsPage({
       setLoadError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Impossible de charger les documents.',
+          : tt("Impossible de charger les documents."),
       )
     } finally {
       setLoading(false)
@@ -228,7 +229,7 @@ export default function DocumentsPage({
       )
 
       if (!document) {
-        setActionError('Document introuvable dans la liste actuelle.')
+        setActionError(tt("Document introuvable dans la liste actuelle."))
         return
       }
 
@@ -323,7 +324,7 @@ export default function DocumentsPage({
         setActionError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Une erreur est survenue. L’opération n’a pas été enregistrée.',
+            : tt("Une erreur est survenue. L’opération n’a pas été enregistrée."),
         )
       }
     },
@@ -332,7 +333,7 @@ export default function DocumentsPage({
 
   const handleDelete = useCallback(
     async (id: string) => {
-      if (!window.confirm('Supprimer ce document ?')) {
+      if (!window.confirm(tt("Supprimer ce document ?"))) {
         return
       }
 
@@ -345,7 +346,7 @@ export default function DocumentsPage({
         setActionError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Impossible de supprimer le document.',
+            : tt("Impossible de supprimer le document."),
         )
       }
     },
@@ -362,7 +363,7 @@ export default function DocumentsPage({
       setActionError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Impossible de télécharger le document.',
+          : tt("Impossible de télécharger le document."),
       )
     }
   }, [])
@@ -418,7 +419,7 @@ export default function DocumentsPage({
         setActionError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Impossible d’importer les fichiers.',
+            : tt("Impossible d’importer les fichiers."),
         )
       } finally {
         await refresh()
@@ -446,7 +447,7 @@ export default function DocumentsPage({
         setActionError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Erreur lors de l’envoi.',
+            : tt("Erreur lors de l’envoi."),
         )
 
         throw caughtError
@@ -493,7 +494,7 @@ export default function DocumentsPage({
             <Link
               to="/app/outils"
               relative="path"
-              title="Retour au tableau de bord"
+              title={tt("Retour au tableau de bord")}
               className="mt-1 flex h-10 w-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
             >
               <LayoutDashboard className="h-4 w-4" />
@@ -505,7 +506,7 @@ export default function DocumentsPage({
               </h1>
 
               <p className="mt-1 text-sm text-ink-500">
-                {loading ? 'Chargement…' : pageSubtitle}
+                {loading ? tt("Chargement…") : pageSubtitle}
               </p>
             </div>
           </div>
@@ -521,33 +522,25 @@ export default function DocumentsPage({
                   'h-4 w-4',
                   refreshing && 'animate-spin',
                 )}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
 
             <Button
               variant="outline"
               onClick={() => setEmailModal(true)}
             >
-              <Mail className="h-4 w-4" />
-              Email à tous
-            </Button>
+              <Mail className="h-4 w-4" />{tt("Email à tous")}</Button>
 
             <Button
               variant="outline"
               onClick={() => setScanModal(true)}
             >
-              <ScanLine className="h-4 w-4" />
-              Scanner
-            </Button>
+              <ScanLine className="h-4 w-4" />{tt("Scanner")}</Button>
 
             <Button
               variant="accent"
               onClick={() => setModal({ mode: 'create' })}
             >
-              <Plus className="h-4 w-4" />
-              Nouveau document
-            </Button>
+              <Plus className="h-4 w-4" />{tt("Nouveau document")}</Button>
           </div>
         </div>
 
@@ -575,10 +568,7 @@ export default function DocumentsPage({
                   : 'border-ink-200 bg-white text-ink-700 hover:bg-ink-50',
               )}
             >
-              <FolderOpen className="h-4 w-4" />
-              Tous
-
-              <span
+              <FolderOpen className="h-4 w-4" />{tt("Tous")}<span
                 className={cn(
                   'rounded px-1.5 py-0.5 text-xs',
                   typeFilter === 'all'
@@ -660,15 +650,13 @@ export default function DocumentsPage({
 
           <p className="text-sm text-ink-600">
             {uploading
-              ? 'Envoi en cours…'
+              ? tt("Envoi en cours…")
               : isDragActive
-                ? 'Déposez les fichiers ici…'
-                : 'Glissez-déposez vos fichiers ici ou cliquez pour sélectionner'}
+                ? tt("Déposez les fichiers ici…")
+                : tt("Glissez-déposez vos fichiers ici ou cliquez pour sélectionner")}
           </p>
 
-          <p className="mt-1 text-xs text-ink-400">
-            PDF, images, Word, Excel, CSV, TXT — type sélectionné :{' '}
-            <span className="font-medium">
+          <p className="mt-1 text-xs text-ink-400">{tt("PDF, images, Word, Excel, CSV, TXT — type sélectionné :")}{" "}<span className="font-medium">
               {selectedUploadTypeMeta.label}
             </span>
           </p>
@@ -676,13 +664,13 @@ export default function DocumentsPage({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-[200px] max-w-md flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
 
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Rechercher par nom, catégorie ou tags…"
-              className="pl-9"
+              placeholder={tt("Rechercher par nom, catégorie ou tags…")}
+              className="ps-9"
             />
           </div>
 
@@ -691,10 +679,10 @@ export default function DocumentsPage({
             onChange={(event) => setStatusFilter(event.target.value)}
             className="w-40"
           >
-            <option value="all">Tous les statuts</option>
-            <option value="draft">Brouillons</option>
-            <option value="validated">Validés</option>
-            <option value="archived">Archivés</option>
+            <option value="all">{tt("Tous les statuts")}</option>
+            <option value="draft">{tt("Brouillons")}</option>
+            <option value="validated">{tt("Validés")}</option>
+            <option value="archived">{tt("Archivés")}</option>
           </Select>
 
           <Select
@@ -706,9 +694,9 @@ export default function DocumentsPage({
             }}
             className="w-36"
           >
-            <option value="date">Date</option>
-            <option value="name">Nom</option>
-            <option value="size">Taille</option>
+            <option value="date">{tt("Date")}</option>
+            <option value="name">{tt("Nom")}</option>
+            <option value="size">{tt("Taille")}</option>
           </Select>
 
           <button
@@ -719,7 +707,7 @@ export default function DocumentsPage({
               )
             }}
             className="flex h-10 w-10 items-center justify-center rounded-md border border-ink-200 bg-white transition-colors hover:bg-ink-50"
-            title={sortDir === 'asc' ? 'Croissant' : 'Décroissant'}
+            title={sortDir === 'asc' ? tt("Croissant") : tt("Décroissant")}
           >
             {sortDir === 'asc' ? (
               <SortAsc className="h-4 w-4" />
@@ -738,7 +726,7 @@ export default function DocumentsPage({
                   ? 'bg-accent-100 text-accent-700'
                   : 'text-ink-500 hover:bg-ink-50',
               )}
-              aria-label="Vue liste"
+              aria-label={tt("Vue liste")}
             >
               <List className="h-4 w-4" />
             </button>
@@ -752,7 +740,7 @@ export default function DocumentsPage({
                   ? 'bg-accent-100 text-accent-700'
                   : 'text-ink-500 hover:bg-ink-50',
               )}
-              aria-label="Vue grille"
+              aria-label={tt("Vue grille")}
             >
               <Grid className="h-4 w-4" />
             </button>
@@ -762,24 +750,20 @@ export default function DocumentsPage({
         {loading ? (
           <Panel>
             <div className="flex items-center justify-center py-16 text-ink-500">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Chargement des documents…
-            </div>
+              <Loader2 className="me-2 h-5 w-5 animate-spin" />{tt("Chargement des documents…")}</div>
           </Panel>
         ) : filteredDocs.length === 0 ? (
           <Panel>
             <EmptyState
               icon={FolderOpen}
-              title="Aucun document"
-              description="Ajoutez votre premier document ou importez des fichiers."
+              title={tt("Aucun document")}
+              description={tt("Ajoutez votre premier document ou importez des fichiers.")}
               action={
                 <Button
                   variant="accent"
                   onClick={() => setModal({ mode: 'create' })}
                 >
-                  <Plus className="h-4 w-4" />
-                  Ajouter un document
-                </Button>
+                  <Plus className="h-4 w-4" />{tt("Ajouter un document")}</Button>
               }
             />
           </Panel>
@@ -788,11 +772,11 @@ export default function DocumentsPage({
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Document</th>
-                  <th>Catégorie</th>
-                  <th>Modifié</th>
-                  <th>Taille</th>
-                  <th>Statut</th>
+                  <th>{tt("Document")}</th>
+                  <th>{tt("Catégorie")}</th>
+                  <th>{tt("Modifié")}</th>
+                  <th>{tt("Taille")}</th>
+                  <th>{tt("Statut")}</th>
                   <th className="w-48" />
                 </tr>
               </thead>
@@ -849,7 +833,7 @@ export default function DocumentsPage({
                       <td>
                         <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                           <ActionButton
-                            label="Envoyer par email"
+                            label={tt("Envoyer par email")}
                             onClick={() => setSendDocModal(doc)}
                             tone="accent"
                           >
@@ -857,14 +841,14 @@ export default function DocumentsPage({
                           </ActionButton>
 
                           <ActionButton
-                            label="Télécharger"
+                            label={tt("Télécharger")}
                             onClick={() => void handleDownload(doc.id)}
                           >
                             <Download className="h-4 w-4" />
                           </ActionButton>
 
                           <ActionButton
-                            label="Voir"
+                            label={tt("Voir")}
                             onClick={() =>
                               openDocumentModal(doc.id, 'view')
                             }
@@ -873,7 +857,7 @@ export default function DocumentsPage({
                           </ActionButton>
 
                           <ActionButton
-                            label="Modifier"
+                            label={tt("Modifier")}
                             onClick={() =>
                               openDocumentModal(doc.id, 'edit')
                             }
@@ -882,7 +866,7 @@ export default function DocumentsPage({
                           </ActionButton>
 
                           <ActionButton
-                            label="Supprimer"
+                            label={tt("Supprimer")}
                             onClick={() => void handleDelete(doc.id)}
                             tone="danger"
                           >
@@ -910,19 +894,17 @@ export default function DocumentsPage({
                   <button
                     type="button"
                     onClick={() => openDocumentModal(doc.id, 'view')}
-                    title="Ouvrir le document"
-                    className="relative block w-full text-left"
+                    title={tt("Ouvrir le document")}
+                    className="relative block w-full text-start"
                   >
                     <DocumentThumb doc={doc} />
 
                     <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 opacity-0 transition-all group-hover:bg-ink-900/25 group-hover:opacity-100">
                       <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-[12px] font-semibold text-ink-900 shadow-lift">
-                        <Eye size={15} />
-                        Ouvrir
-                      </span>
+                        <Eye size={15} />{tt("Ouvrir")}</span>
                     </div>
 
-                    <div className="absolute right-2 top-2">
+                    <div className="absolute end-2 top-2">
                       <span className={status.class}>
                         {status.label}
                       </span>
@@ -961,7 +943,7 @@ export default function DocumentsPage({
                       <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                         <ActionButton
                           size="small"
-                          label="Envoyer par email"
+                          label={tt("Envoyer par email")}
                           onClick={() => setSendDocModal(doc)}
                           tone="accent"
                         >
@@ -970,7 +952,7 @@ export default function DocumentsPage({
 
                         <ActionButton
                           size="small"
-                          label="Télécharger"
+                          label={tt("Télécharger")}
                           onClick={() => void handleDownload(doc.id)}
                         >
                           <Download className="h-3.5 w-3.5" />
@@ -978,7 +960,7 @@ export default function DocumentsPage({
 
                         <ActionButton
                           size="small"
-                          label="Voir"
+                          label={tt("Voir")}
                           onClick={() =>
                             openDocumentModal(doc.id, 'view')
                           }
@@ -988,7 +970,7 @@ export default function DocumentsPage({
 
                         <ActionButton
                           size="small"
-                          label="Modifier"
+                          label={tt("Modifier")}
                           onClick={() =>
                             openDocumentModal(doc.id, 'edit')
                           }
@@ -998,7 +980,7 @@ export default function DocumentsPage({
 
                         <ActionButton
                           size="small"
-                          label="Supprimer"
+                          label={tt("Supprimer")}
                           onClick={() => void handleDelete(doc.id)}
                           tone="danger"
                         >

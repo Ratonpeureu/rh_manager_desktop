@@ -69,6 +69,7 @@ import {
   VariableFormFields,
 } from './DetailVariable'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 const CREATED_BY = 'web'
 /**
@@ -118,13 +119,13 @@ function NavTab({
       {children}
       {count != null && (
         <span
-          className={`ml-0.5 text-[10px] font-mono px-1 rounded ${active ? 'bg-accent-100 text-accent-700' : 'bg-ink-100 text-ink-500'}`}
+          className={`ms-0.5 text-[10px] font-mono px-1 rounded ${active ? 'bg-accent-100 text-accent-700' : 'bg-ink-100 text-ink-500'}`}
         >
           {count}
         </span>
       )}
       {active && (
-        <span className="absolute left-2 right-2 -bottom-px h-0.5 rounded-full bg-ink-900" />
+        <span className="absolute start-2 end-2 -bottom-px h-0.5 rounded-full bg-ink-900" />
       )}
     </button>
   )
@@ -228,7 +229,7 @@ export function TemplateDetailPanel({
       setTexteDirty(false)
       setNomFichier(t?.nom ? `${t.nom}` : '')
     } catch (e: any) {
-      setError(e?.message || 'Erreur lors du chargement du template.')
+      setError(e?.message || tt("Erreur lors du chargement du template."))
       setTpl(null)
     } finally {
       setLoading(false)
@@ -270,7 +271,7 @@ export function TemplateDetailPanel({
       const res = await contratsEmploye(employeId)
       setContrats(toArray<ContratGenere>(res))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur contrats')
+      toast.error(e?.message || tt("Erreur contrats"))
     } finally {
       setContratsLoading(false)
     }
@@ -282,7 +283,7 @@ export function TemplateDetailPanel({
       const res = await templateDocuments(templateId)
       setDocs(toArray<TemplateDocument>(res?.documents ?? []))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur documents')
+      toast.error(e?.message || tt("Erreur documents"))
     } finally {
       setDocsLoading(false)
     }
@@ -294,7 +295,7 @@ export function TemplateDetailPanel({
       const res = await templateVariablesPositions(templateId)
       setPositions(toArray<VariablePosition>(res?.variables_positions ?? []))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur positions')
+      toast.error(e?.message || tt("Erreur positions"))
     } finally {
       setPositionsLoading(false)
     }
@@ -306,7 +307,7 @@ export function TemplateDetailPanel({
       const res = await templateHistorique(templateId, 100)
       setHist(toArray<any>(res?.historique ?? []))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur historique')
+      toast.error(e?.message || tt("Erreur historique"))
     } finally {
       setHistLoading(false)
     }
@@ -322,7 +323,7 @@ export function TemplateDetailPanel({
   const runPreview = async () => {
     if (!templateId) return
     if (!employeId) {
-      toast.error('Sélectionnez un employé pour aperçu')
+      toast.error(tt("Sélectionnez un employé pour aperçu"))
       return
     }
     setPreviewLoading(true)
@@ -331,7 +332,7 @@ export function TemplateDetailPanel({
       const data = await templatePrevisualiser(templateId, employeId, ov)
       setPreview(toArray<VariablePreview>(data))
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la prévisualisation')
+      toast.error(e?.message || tt("Échec de la prévisualisation"))
       setPreview(null)
     } finally {
       setPreviewLoading(false)
@@ -340,7 +341,7 @@ export function TemplateDetailPanel({
   /* ── Aperçu visuel : DOCX rempli (apercu-visuel) → HTML via mammoth ── */
   const runApercuVisuel = async () => {
     if (!templateId || !employeId) {
-      toast.error('Sélectionnez un employé pour l’aperçu visuel')
+      toast.error(tt("Sélectionnez un employé pour l’aperçu visuel"))
       return
     }
     setApercuLoading(true)
@@ -360,7 +361,7 @@ export function TemplateDetailPanel({
         setApercuHtml(result.value)
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de l’aperçu visuel')
+      toast.error(e?.message || tt("Échec de l’aperçu visuel"))
       setApercuHtml('')
     } finally {
       setApercuLoading(false)
@@ -375,16 +376,16 @@ export function TemplateDetailPanel({
   const reanalyser = async () => {
     if (!templateId) return
     setBusy(true)
-    const t = toast.loading('Ré-analyse LLM en cours…')
+    const t = toast.loading(tt("Ré-analyse LLM en cours…"))
     try {
       await templateReanalyser(templateId)
-      toast.success('Ré-analyse lancée', {
+      toast.success(tt("Ré-analyse lancée"), {
         id: t,
       })
       await loadTemplate()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la ré-analyse', {
+      toast.error(e?.message || tt("Échec de la ré-analyse"), {
         id: t,
       })
     } finally {
@@ -394,17 +395,17 @@ export function TemplateDetailPanel({
   const saveTexte = async () => {
     if (!templateId) return
     setBusy(true)
-    const t = toast.loading('Enregistrement du texte…')
+    const t = toast.loading(tt("Enregistrement du texte…"))
     try {
       await templateUpdateTexte(templateId, texteDraft)
-      toast.success('Texte enregistré', {
+      toast.success(tt("Texte enregistré"), {
         id: t,
       })
       setTexteDirty(false)
       await loadTemplate()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de l’enregistrement', {
+      toast.error(e?.message || tt("Échec de l’enregistrement"), {
         id: t,
       })
     } finally {
@@ -413,18 +414,18 @@ export function TemplateDetailPanel({
   }
   const supprimerTemplate = async () => {
     if (!templateId) return
-    if (!window.confirm('Supprimer définitivement ce template ?')) return
+    if (!window.confirm(tt("Supprimer définitivement ce template ?"))) return
     setBusy(true)
-    const t = toast.loading('Suppression…')
+    const t = toast.loading(tt("Suppression…"))
     try {
       await templateDelete(templateId)
-      toast.success('Template supprimé', {
+      toast.success(tt("Template supprimé"), {
         id: t,
       })
       onChanged()
       onClose()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la suppression', {
+      toast.error(e?.message || tt("Échec de la suppression"), {
         id: t,
       })
     } finally {
@@ -434,7 +435,7 @@ export function TemplateDetailPanel({
   const saveVariable = async (v: TemplateVariable) => {
     if (!templateId) return
     setBusy(true)
-    const t = toast.loading('Mise à jour de la variable…')
+    const t = toast.loading(tt("Mise à jour de la variable…"))
     try {
       await templateUpdateVariable(templateId, v.id_variable, {
         label: v.label,
@@ -450,7 +451,7 @@ export function TemplateDetailPanel({
         sensible: v.sensible,
         ordre_affichage: v.ordre_affichage,
       })
-      toast.success('Variable mise à jour', {
+      toast.success(tt("Variable mise à jour"), {
         id: t,
       })
       setEditVar(null)
@@ -458,7 +459,7 @@ export function TemplateDetailPanel({
       await loadTemplate()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la mise à jour', {
+      toast.error(e?.message || tt("Échec de la mise à jour"), {
         id: t,
       })
     } finally {
@@ -469,14 +470,14 @@ export function TemplateDetailPanel({
   const generer = async () => {
     if (!templateId || !employeId) return
     setBusy(true)
-    const t = toast.loading('Génération du document…')
+    const t = toast.loading(tt("Génération du document…"))
     try {
       const contrat = await templateGenererContrat(templateId, employeId, {
         overrides: Object.keys(overrides).length ? overrides : {},
         generer_pdf: genererPdf,
         sauvegarder: true,
       })
-      toast.success('Document généré', {
+      toast.success(tt("Document généré"), {
         id: t,
       })
       onChanged()
@@ -487,7 +488,7 @@ export function TemplateDetailPanel({
         setContratDetail(detail)
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la génération', {
+      toast.error(e?.message || tt("Échec de la génération"), {
         id: t,
       })
     } finally {
@@ -500,23 +501,23 @@ export function TemplateDetailPanel({
       const detail = await contratGet(c.id)
       setContratDetail(detail)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur détail contrat')
+      toast.error(e?.message || tt("Erreur détail contrat"))
     }
   }
   const doAttach = async () => {
     if (!attachTarget || !attachEmploye) return
     setBusy(true)
-    const t = toast.loading('Rattachement du contrat à l’employé…')
+    const t = toast.loading(tt("Rattachement du contrat à l’employé…"))
     try {
       await contratAttacher(attachTarget.id, attachEmploye)
-      toast.success('Contrat rattaché', {
+      toast.success(tt("Contrat rattaché"), {
         id: t,
       })
       setAttachTarget(null)
       setAttachEmploye('')
       await loadContrats()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec du rattachement', {
+      toast.error(e?.message || tt("Échec du rattachement"), {
         id: t,
       })
     } finally {
@@ -524,18 +525,18 @@ export function TemplateDetailPanel({
     }
   }
   const doDeleteContrat = async (c: ContratGenere) => {
-    if (!window.confirm('Supprimer ce contrat généré ?')) return
+    if (!window.confirm(tt("Supprimer ce contrat généré ?"))) return
     setBusy(true)
-    const t = toast.loading('Suppression du contrat…')
+    const t = toast.loading(tt("Suppression du contrat…"))
     try {
       await contratDelete(c.id)
-      toast.success('Contrat supprimé', {
+      toast.success(tt("Contrat supprimé"), {
         id: t,
       })
       if (contratDetail?.id === c.id) setContratDetail(null)
       await loadContrats()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la suppression', {
+      toast.error(e?.message || tt("Échec de la suppression"), {
         id: t,
       })
     } finally {
@@ -546,7 +547,7 @@ export function TemplateDetailPanel({
     try {
       await fn()
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible')
+      toast.error(e?.message || tt("Téléchargement impossible"))
     }
   }
   // Clic sur une variable (page Variables) → insère le jeton dans l'éditeur.
@@ -563,7 +564,7 @@ export function TemplateDetailPanel({
       (x) => x.placeholder === `{{${key}}}` || x.placeholder === key,
     )
     if (!v) {
-      toast.error(`Variable inconnue : ${key}`)
+      toast.error(tt("Variable inconnue : {{key}}", { key }))
       return
     }
     setVarPopover({
@@ -580,7 +581,7 @@ export function TemplateDetailPanel({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="font-display text-xl text-ink-900 truncate">
-                {tpl?.nom || 'Template'}
+                {tpl?.nom || tt("Template")}
               </h2>
               <StatutBadge statut={tpl?.statut} />
             </div>
@@ -593,12 +594,12 @@ export function TemplateDetailPanel({
               {tpl?.fichier_nom_original && (
                 <span className="tag">{tpl.fichier_nom_original}</span>
               )}
-              <span>{variables.length} variable(s)</span>
+              <span>{tt("{{length}} variable(s)", { length: variables.length })}</span>
               {tpl?.nb_variables_detectees != null && (
-                <span>{tpl.nb_variables_detectees} détectée(s)</span>
+                <span>{tt("{{nb_variables_detectees}} détectée(s)", { nb_variables_detectees: tpl.nb_variables_detectees })}</span>
               )}
               {tpl?.nb_variables_mappees != null && (
-                <span>{tpl.nb_variables_mappees} mappée(s)</span>
+                <span>{tt("{{nb_variables_mappees}} mappée(s)", { nb_variables_mappees: tpl.nb_variables_mappees })}</span>
               )}
             </p>
             {tpl?.erreur_analyse && (
@@ -609,7 +610,7 @@ export function TemplateDetailPanel({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X size={16} />
           </Button>
@@ -625,8 +626,7 @@ export function TemplateDetailPanel({
               loading={busy}
               disabled={!texteDirty}
             >
-              <Save size={14} /> Enregistrer le texte
-            </Button>
+              <Save size={14} />{" "}{tt("Enregistrer le texte")}</Button>
           )}
           <Button
             variant="outline"
@@ -634,8 +634,7 @@ export function TemplateDetailPanel({
             onClick={reanalyser}
             loading={busy}
           >
-            <Sparkles size={14} /> Ré-analyser (LLM)
-          </Button>
+            <Sparkles size={14} />{" "}{tt("Ré-analyser (LLM)")}</Button>
           <Button
             variant="outline"
             size="sm"
@@ -643,8 +642,7 @@ export function TemplateDetailPanel({
               dl(async () => saveBlob(await templateDownloadModele(templateId)))
             }
           >
-            <FileCode size={14} /> DOCX annoté
-          </Button>
+            <FileCode size={14} />{" "}{tt("DOCX annoté")}</Button>
           <Button
             variant="outline"
             size="sm"
@@ -654,20 +652,17 @@ export function TemplateDetailPanel({
               )
             }
           >
-            <FileDown size={14} /> Original
-          </Button>
+            <FileDown size={14} />{" "}{tt("Original")}</Button>
           <Button variant="ghost" size="sm" onClick={loadTemplate}>
-            <RefreshCw size={14} /> Rafraîchir
-          </Button>
+            <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
           <Button
             variant="danger"
             size="sm"
-            className="ml-auto"
+            className="ms-auto"
             onClick={supprimerTemplate}
             loading={busy}
           >
-            <Trash2 size={14} /> Supprimer
-          </Button>
+            <Trash2 size={14} />{" "}{tt("Supprimer")}</Button>
         </div>
 
         {/* Navigation principale par pages (montée en haut) */}
@@ -676,26 +671,18 @@ export function TemplateDetailPanel({
             active={page === 'editeur'}
             onClick={() => setPage('editeur')}
             icon={Pencil}
-          >
-            Éditeur
-          </NavTab>
-          <NavTab active={page === 'apercu'} onClick={ouvrirApercu} icon={Eye}>
-            Aperçu
-          </NavTab>
+          >{tt("Éditeur")}</NavTab>
+          <NavTab active={page === 'apercu'} onClick={ouvrirApercu} icon={Eye}>{tt("Aperçu")}</NavTab>
           <NavTab
             active={page === 'generation'}
             onClick={() => setPage('generation')}
             icon={Wand2}
-          >
-            Génération
-          </NavTab>
+          >{tt("Génération")}</NavTab>
           <NavTab
             active={page === 'contrats'}
             onClick={() => setPage('contrats')}
             icon={FileSignature}
-          >
-            Contrats
-          </NavTab>
+          >{tt("Contrats")}</NavTab>
       
           
         </div>
@@ -705,18 +692,17 @@ export function TemplateDetailPanel({
       <div className="flex-1 overflow-hidden bg-ink-50/30">
         {loading ? (
           <div className="p-5">
-            <LoadingBlock label="Chargement du template…" />
+            <LoadingBlock label={tt("Chargement du template…")} />
           </div>
         ) : error ? (
           <div className="p-5">
             <EmptyState
               icon={X}
-              title="Erreur"
+              title={tt("Erreur")}
               description={error}
               action={
                 <Button variant="outline" onClick={loadTemplate}>
-                  <RefreshCw size={14} /> Réessayer
-                </Button>
+                  <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
               }
             />
           </div>
@@ -724,8 +710,8 @@ export function TemplateDetailPanel({
           <div className="p-5">
             <EmptyState
               icon={FileText}
-              title="Introuvable"
-              description="Aucun template recu."
+              title={tt("Introuvable")}
+              description={tt("Aucun template recu.")}
             />
           </div>
         ) : (
@@ -733,18 +719,11 @@ export function TemplateDetailPanel({
             {/* ── PAGE ÉDITEUR ── */}
             {page === 'editeur' && (
               <div className="mx-auto max-w-5xl px-5 py-5 space-y-3">
-                <p className="text-xs text-ink-500">
-                  Document annoté — clique un jeton surligné{' '}
-                  <span className="font-mono">{'{{VAR_NNN}}'}</span> dans le
-                  texte pour ouvrir et éditer sa variable directement. Pour
-                  insérer une nouvelle variable, va dans l’onglet{' '}
-                  <button
+                <p className="text-xs text-ink-500">{tt("Document annoté — clique un jeton surligné")}{" "}<span className="font-mono">{'{{VAR_NNN}}'}</span>{" "}{tt("dans le texte pour ouvrir et éditer sa variable directement. Pour insérer une nouvelle variable, va dans l’onglet")}{" "}<button
                     type="button"
                     className="underline hover:text-ink-800"
                     onClick={() => setPage('variables')}
-                  >
-                    Variables
-                  </button>
+                  >{tt("Variables")}</button>
                   .
                 </p>
                 <RichTextEditor
@@ -755,7 +734,7 @@ export function TemplateDetailPanel({
                     setTexteDirty(true)
                   }}
                   onVariableClick={handleVariableTokenClick}
-                  placeholder="Texte annoté du template…"
+                  placeholder={tt("Texte annoté du template…")}
                   minHeight={620}
                 />
               </div>
@@ -767,14 +746,14 @@ export function TemplateDetailPanel({
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-end gap-3 flex-wrap">
                     <Field
-                      label="Employé"
-                      hint="Renseigne les valeurs depuis sa fiche"
+                      label={tt("Employé")}
+                      hint={tt("Renseigne les valeurs depuis sa fiche")}
                     >
                       <Select
                         value={employeId}
                         onChange={(e) => setEmployeId(e.target.value)}
                       >
-                        <option value="">— Sans employé —</option>
+                        <option value="">{tt("— Sans employé —")}</option>
                         {employes.map((e) => (
                           <option key={e.id} value={String(e.id)}>
                             {e.prenom} {e.nom} · {e.id}
@@ -788,39 +767,29 @@ export function TemplateDetailPanel({
                       onClick={runPreview}
                       loading={previewLoading}
                     >
-                      <RefreshCw size={14} /> Recalculer
-                    </Button>
+                      <RefreshCw size={14} />{" "}{tt("Recalculer")}</Button>
                     <Button
                       variant="primary"
                       size="sm"
                       onClick={runApercuVisuel}
                       loading={apercuLoading}
                     >
-                      <Eye size={14} /> Aperçu visuel (DOCX)
-                    </Button>
+                      <Eye size={14} />{" "}{tt("Aperçu visuel (DOCX)")}</Button>
                   </div>
                   <div className="text-xs text-ink-500">
                     {preview && (
-                      <>
-                        {previewStats.nb_variables} variables ·{' '}
-                        <span className="text-danger">
-                          {previewStats.nb_vides_obligatoires} obligatoires
-                          vides
-                        </span>{' '}
-                        · {previewStats.nb_auto} auto ·{' '}
-                        {previewStats.nb_manuels} manuels
-                      </>
+                      <>{tt("{{nb_variables}} variables ·", { nb_variables: previewStats.nb_variables })}{" "}<span className="text-danger">{tt("{{nb_vides_obligatoires}} obligatoires vides", { nb_vides_obligatoires: previewStats.nb_vides_obligatoires })}</span>{" "}{tt("· {{nb_auto}} auto · {{nb_manuels}} manuels", { nb_auto: previewStats.nb_auto, nb_manuels: previewStats.nb_manuels })}</>
                     )}
                   </div>
                 </div>
 
                 {previewLoading ? (
-                  <LoadingBlock label="Calcul de l'aperçu…" />
+                  <LoadingBlock label={tt("Calcul de l'aperçu…")} />
                 ) : !preview ? (
                   <EmptyState
                     icon={Eye}
-                    title="Aucun aperçu"
-                    description="Sélectionnez un employé et cliquez Recalculer."
+                    title={tt("Aucun aperçu")}
+                    description={tt("Sélectionnez un employé et cliquez Recalculer.")}
                   />
                 ) : (
                   <PreviewDocumentRendu
@@ -831,10 +800,10 @@ export function TemplateDetailPanel({
 
                 {/* Aperçu visuel DOCX rendu (apercu-visuel) */}
                 {apercuLoading ? (
-                  <LoadingBlock label="Rendu de l'aperçu visuel…" />
+                  <LoadingBlock label={tt("Rendu de l'aperçu visuel…")} />
                 ) : apercuHtml ? (
                   <div className="panel bg-paper min-h-[420px] px-8 py-10 shadow-inner">
-                    <div className="label-micro mb-3">Aperçu visuel (DOCX)</div>
+                    <div className="label-micro mb-3">{tt("Aperçu visuel (DOCX)")}</div>
                     <div
                       className="font-serif text-sm leading-relaxed text-ink-900 whitespace-pre-wrap break-words"
                       style={{
@@ -858,13 +827,13 @@ export function TemplateDetailPanel({
                   <div className="relative flex-1 min-w-[220px] max-w-md">
                     <Search
                       size={15}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+                      className="absolute start-3 top-1/2 -translate-y-1/2 text-ink-400"
                     />
                     <Input
                       value={varSearch}
                       onChange={(e) => setVarSearch(e.target.value)}
-                      placeholder="Rechercher une variable…"
-                      className="pl-9"
+                      placeholder={tt("Rechercher une variable…")}
+                      className="ps-9"
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -874,19 +843,18 @@ export function TemplateDetailPanel({
                       onClick={ouvrirApercu}
                       loading={previewLoading}
                     >
-                      <Eye size={14} /> Aperçu
-                    </Button>
+                      <Eye size={14} />{" "}{tt("Aperçu")}</Button>
                   </div>
                 </div>
 
                 {variablesFiltered.length === 0 ? (
                   <EmptyState
                     icon={Settings2}
-                    title="Aucune variable"
+                    title={tt("Aucune variable")}
                     description={
                       varSearch
-                        ? 'Aucune variable ne correspond à votre recherche.'
-                        : 'Aucune variable pour ce template.'
+                        ? tt("Aucune variable ne correspond à votre recherche.")
+                        : tt("Aucune variable pour ce template.")
                     }
                   />
                 ) : (
@@ -898,8 +866,8 @@ export function TemplateDetailPanel({
                           <div className="flex items-start justify-between gap-2">
                             <button
                               type="button"
-                              className="min-w-0 text-left group"
-                              title="Insérer le jeton dans le document"
+                              className="min-w-0 text-start group"
+                              title={tt("Insérer le jeton dans le document")}
                               onClick={() => insertVariable(v)}
                             >
                               <div className="flex items-center gap-2 flex-wrap">
@@ -929,18 +897,18 @@ export function TemplateDetailPanel({
                                 </div>
                               )}
                               <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-500">
-                                {v.groupe && <span>Groupe : {v.groupe}</span>}
+                                {v.groupe && <span>{tt("Groupe : {{groupe}}", { groupe: v.groupe })}</span>}
                                 {v.source_mapping && (
-                                  <span>Mapping : {v.source_mapping}</span>
+                                  <span>{tt("Mapping : {{source_mapping}}", { source_mapping: v.source_mapping })}</span>
                                 )}
-                                {v.hint_rh && <span>Astuce : {v.hint_rh}</span>}
+                                {v.hint_rh && <span>{tt("Astuce : {{hint_rh}}", { hint_rh: v.hint_rh })}</span>}
                               </div>
                             </button>
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => setEditVar(v)}
-                              aria-label="Éditer la variable"
+                              aria-label={tt("Éditer la variable")}
                             >
                               <Settings2 size={14} />
                             </Button>
@@ -948,7 +916,7 @@ export function TemplateDetailPanel({
 
                           {/* Override (valeur forcée) */}
                           <div className="mt-3 border-t border-ink-200 pt-3">
-                            <Field label="Valeur forcée (override)" hint={key}>
+                            <Field label={tt("Valeur forcée (override)")} hint={key}>
                               {v.options?.length ? (
                                 <Select
                                   value={overrides[key] ?? ''}
@@ -959,7 +927,7 @@ export function TemplateDetailPanel({
                                     }))
                                   }
                                 >
-                                  <option value="">— défaut —</option>
+                                  <option value="">{tt("— défaut —")}</option>
                                   {v.options.map((opt) => (
                                     <option key={opt} value={opt}>
                                       {opt}
@@ -994,15 +962,15 @@ export function TemplateDetailPanel({
             {page === 'generation' && (
               <div className="mx-auto max-w-3xl px-5 py-5 space-y-4">
                 <Field
-                  label="Employé"
-                  hint="Obligatoire pour générer le document"
+                  label={tt("Employé")}
+                  hint={tt("Obligatoire pour générer le document")}
                   required
                 >
                   <Select
                     value={employeId}
                     onChange={(e) => setEmployeId(e.target.value)}
                   >
-                    <option value="">— Sélectionner un employé —</option>
+                    <option value="">{tt("— Sélectionner un employé —")}</option>
                     {employes.map((e) => (
                       <option key={e.id} value={String(e.id)}>
                         {e.prenom} {e.nom} · {e.id}
@@ -1011,7 +979,7 @@ export function TemplateDetailPanel({
                   </Select>
                 </Field>
 
-                <Field label="Nom du fichier (optionnel)">
+                <Field label={tt("Nom du fichier (optionnel)")}>
                   <Input
                     value={nomFichier}
                     onChange={(e) => setNomFichier(e.target.value)}
@@ -1025,13 +993,11 @@ export function TemplateDetailPanel({
                     checked={genererPdf}
                     onChange={(e) => setGenererPdf(e.target.checked)}
                     className="accent-accent-500"
-                  />
-                  Générer aussi le PDF
-                </label>
+                  />{tt("Générer aussi le PDF")}</label>
 
                 {variables.length > 0 && (
                   <div className="panel p-4 space-y-3 bg-paper">
-                    <div className="label-micro">Valeurs (overrides)</div>
+                    <div className="label-micro">{tt("Valeurs (overrides)")}</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {variables.map((v) => {
                         const key = varKey(v)
@@ -1052,7 +1018,7 @@ export function TemplateDetailPanel({
                                   }))
                                 }
                               >
-                                <option value="">— défaut —</option>
+                                <option value="">{tt("— défaut —")}</option>
                                 {v.options.map((opt) => (
                                   <option key={opt} value={opt}>
                                     {opt}
@@ -1088,8 +1054,7 @@ export function TemplateDetailPanel({
                   disabled={!employeId}
                   className="w-full"
                 >
-                  <Wand2 size={15} /> Générer le document
-                </Button>
+                  <Wand2 size={15} />{" "}{tt("Générer le document")}</Button>
               </div>
             )}
 
@@ -1097,14 +1062,14 @@ export function TemplateDetailPanel({
             {page === 'contrats' && (
               <div className="mx-auto max-w-4xl px-5 py-5 space-y-3">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <Field label="Employé" hint="Liste ses contrats générés">
+                  <Field label={tt("Employé")} hint={tt("Liste ses contrats générés")}>
                     <Select
                       value={employeId}
                       onChange={(e) => {
                         setEmployeId(e.target.value)
                       }}
                     >
-                      <option value="">— Sélectionner un employé —</option>
+                      <option value="">{tt("— Sélectionner un employé —")}</option>
                       {employes.map((e) => (
                         <option key={e.id} value={String(e.id)}>
                           {e.prenom} {e.nom} · {e.id}
@@ -1118,30 +1083,29 @@ export function TemplateDetailPanel({
                     onClick={loadContrats}
                     disabled={!employeId}
                   >
-                    <RefreshCw size={14} /> Rafraîchir
-                  </Button>
+                    <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
                 </div>
 
                 {!employeId ? (
                   <EmptyState
                     icon={FileSignature}
-                    title="Sélectionnez un employé"
-                    description="Les contrats générés sont listés par employé."
+                    title={tt("Sélectionnez un employé")}
+                    description={tt("Les contrats générés sont listés par employé.")}
                   />
                 ) : contratsLoading ? (
-                  <LoadingBlock label="Chargement des contrats…" />
+                  <LoadingBlock label={tt("Chargement des contrats…")} />
                 ) : contrats.length === 0 ? (
                   <EmptyState
                     icon={FileSignature}
-                    title="Aucun contrat"
-                    description="Aucun contrat généré pour cet employé."
+                    title={tt("Aucun contrat")}
+                    description={tt("Aucun contrat généré pour cet employé.")}
                   />
                 ) : (
                   contrats.map((c) => (
                     <div key={c.id} className="panel p-4 bg-paper">
                       <div className="flex items-start justify-between gap-3">
                         <button
-                          className="min-w-0 text-left"
+                          className="min-w-0 text-start"
                           onClick={() => openContratDetail(c)}
                         >
                           <div className="font-medium text-ink-900 truncate flex items-center gap-1">
@@ -1153,9 +1117,9 @@ export function TemplateDetailPanel({
                             {c.date_generation && (
                               <span>{c.date_generation}</span>
                             )}
-                            <span>Employé : {c.employe_id}</span>
-                            {c.a_docx && <span className="tag">DOCX</span>}
-                            {c.a_pdf && <span className="tag">PDF</span>}
+                            <span>{tt("Employé : {{employe_id}}", { employe_id: c.employe_id })}</span>
+                            {c.a_docx && <span className="tag">{tt("DOCX")}</span>}
+                            {c.a_pdf && <span className="tag">{tt("PDF")}</span>}
                           </div>
                         </button>
                       </div>
@@ -1171,8 +1135,7 @@ export function TemplateDetailPanel({
                             )
                           }
                         >
-                          <FileCode size={14} /> DOCX
-                        </Button>
+                          <FileCode size={14} />{" "}{tt("DOCX")}</Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -1183,8 +1146,7 @@ export function TemplateDetailPanel({
                             )
                           }
                         >
-                          <FileText size={14} /> PDF
-                        </Button>
+                          <FileText size={14} />{" "}{tt("PDF")}</Button>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -1193,26 +1155,24 @@ export function TemplateDetailPanel({
                             setAttachEmploye('')
                           }}
                         >
-                          <Paperclip size={14} /> Rattacher
-                        </Button>
+                          <Paperclip size={14} />{" "}{tt("Rattacher")}</Button>
                         <Button
                           variant="danger"
                           size="sm"
-                          className="ml-auto"
+                          className="ms-auto"
                           onClick={() => doDeleteContrat(c)}
                         >
-                          <Trash2 size={14} /> Supprimer
-                        </Button>
+                          <Trash2 size={14} />{" "}{tt("Supprimer")}</Button>
                       </div>
 
                       {attachTarget?.id === c.id && (
                         <div className="mt-3 flex items-end gap-2 border-t border-ink-200 pt-3">
-                          <Field label="Employé" className="flex-1">
+                          <Field label={tt("Employé")} className="flex-1">
                             <Select
                               value={attachEmploye}
                               onChange={(e) => setAttachEmploye(e.target.value)}
                             >
-                              <option value="">— Sélectionner —</option>
+                              <option value="">{tt("— Sélectionner —")}</option>
                               {employes.map((e) => (
                                 <option
                                   key={e.id}
@@ -1257,21 +1217,18 @@ export function TemplateDetailPanel({
             {page === 'documents' && (
               <div className="mx-auto max-w-4xl px-5 py-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="label-micro">
-                    {docs.length} document(s) attaché(s)
-                  </div>
+                  <div className="label-micro">{tt("{{length}} document(s) attaché(s)", { length: docs.length })}</div>
                   <Button variant="ghost" size="sm" onClick={loadDocs}>
-                    <RefreshCw size={14} /> Rafraîchir
-                  </Button>
+                    <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
                 </div>
 
                 {docsLoading ? (
-                  <LoadingBlock label="Chargement des documents…" />
+                  <LoadingBlock label={tt("Chargement des documents…")} />
                 ) : docs.length === 0 ? (
                   <EmptyState
                     icon={Paperclip}
-                    title="Aucun document"
-                    description="Aucun document attaché à ce template."
+                    title={tt("Aucun document")}
+                    description={tt("Aucun document attaché à ce template.")}
                   />
                 ) : (
                   docs.map((d, i) => (
@@ -1292,8 +1249,7 @@ export function TemplateDetailPanel({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          <Download size={14} /> Télécharger
-                        </a>
+                          <Download size={14} />{" "}{tt("Télécharger")}</a>
                       </div>
                     </div>
                   ))
@@ -1305,37 +1261,30 @@ export function TemplateDetailPanel({
             {page === 'positions' && (
               <div className="mx-auto max-w-4xl px-5 py-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="label-micro">
-                    {positions.length} position(s) de placeholder
-                  </div>
+                  <div className="label-micro">{tt("{{length}} position(s) de placeholder", { length: positions.length })}</div>
                   <Button variant="ghost" size="sm" onClick={loadPositions}>
-                    <RefreshCw size={14} /> Rafraîchir
-                  </Button>
+                    <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
                 </div>
 
                 {positionsLoading ? (
-                  <LoadingBlock label="Chargement des positions…" />
+                  <LoadingBlock label={tt("Chargement des positions…")} />
                 ) : positions.length === 0 ? (
                   <EmptyState
                     icon={MapPin}
-                    title="Aucune position"
-                    description="Aucune position de placeholder."
+                    title={tt("Aucune position")}
+                    description={tt("Aucune position de placeholder.")}
                   />
                 ) : (
                   <div className="panel bg-paper overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-[11px] uppercase tracking-wider text-ink-500 border-b border-ink-200">
-                          <th className="px-4 py-2 font-semibold">
-                            Placeholder
-                          </th>
-                          <th className="px-4 py-2 font-semibold">Variable</th>
-                          <th className="px-4 py-2 font-semibold">
-                            Paragraphe
-                          </th>
-                          <th className="px-4 py-2 font-semibold">Run</th>
-                          <th className="px-4 py-2 font-semibold">Début</th>
-                          <th className="px-4 py-2 font-semibold">Fin</th>
+                        <tr className="text-start text-[11px] uppercase tracking-wider text-ink-500 border-b border-ink-200">
+                          <th className="px-4 py-2 font-semibold">{tt("Placeholder")}</th>
+                          <th className="px-4 py-2 font-semibold">{tt("Variable")}</th>
+                          <th className="px-4 py-2 font-semibold">{tt("Paragraphe")}</th>
+                          <th className="px-4 py-2 font-semibold">{tt("Run")}</th>
+                          <th className="px-4 py-2 font-semibold">{tt("Début")}</th>
+                          <th className="px-4 py-2 font-semibold">{tt("Fin")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1373,27 +1322,26 @@ export function TemplateDetailPanel({
             {page === 'historique' && (
               <div className="mx-auto max-w-3xl px-5 py-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="label-micro">{hist.length} entrée(s)</div>
+                  <div className="label-micro">{tt("{{length}} entrée(s)", { length: hist.length })}</div>
                   <Button variant="ghost" size="sm" onClick={loadHist}>
-                    <RefreshCw size={14} /> Rafraîchir
-                  </Button>
+                    <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
                 </div>
 
                 {histLoading ? (
-                  <LoadingBlock label="Chargement de l’historique…" />
+                  <LoadingBlock label={tt("Chargement de l’historique…")} />
                 ) : hist.length === 0 ? (
                   <EmptyState
                     icon={History}
-                    title="Aucun historique"
-                    description="Aucune action enregistrée pour ce template."
+                    title={tt("Aucun historique")}
+                    description={tt("Aucune action enregistrée pour ce template.")}
                   />
                 ) : (
-                  <ol className="relative border-l border-ink-200 ml-2 space-y-4">
+                  <ol className="relative border-s border-ink-200 ms-2 space-y-4">
                     {hist.map((h, i) => (
-                      <li key={h.id ?? i} className="ml-4">
-                        <span className="absolute -left-[5px] mt-1.5 w-2.5 h-2.5 rounded-full bg-accent-500 border-2 border-paper" />
+                      <li key={h.id ?? i} className="ms-4">
+                        <span className="absolute -start-[5px] mt-1.5 w-2.5 h-2.5 rounded-full bg-accent-500 border-2 border-paper" />
                         <div className="text-sm font-medium text-ink-900">
-                          {h.action || 'Action'}
+                          {h.action || tt("Action")}
                         </div>
                         {h.detail && (
                           <div className="text-xs text-ink-600">{h.detail}</div>
@@ -1500,9 +1448,7 @@ function PreviewDocumentRendu({
             }}
           >
             {'{{VAR}}'}
-          </mark>
-          Obligatoire vide
-        </span>
+          </mark>{tt("Obligatoire vide")}</span>
         <span className="flex items-center gap-1">
           <mark
             style={{
@@ -1513,18 +1459,14 @@ function PreviewDocumentRendu({
             }}
           >
             {'{{VAR}}'}
-          </mark>
-          Optionnel vide
-        </span>
+          </mark>{tt("Optionnel vide")}</span>
         <span
           className="flex items-center gap-1"
           style={{
             color: '#166534',
             fontWeight: 500,
           }}
-        >
-          Valeur remplie
-        </span>
+        >{tt("Valeur remplie")}</span>
       </div>
 
       {/* Document rendu */}
@@ -1545,9 +1487,7 @@ function PreviewDocumentRendu({
       {/* Tableau récap des variables vides obligatoires */}
       {variables.filter((v) => v.est_vide && v.obligatoire).length > 0 && (
         <div className="panel bg-paper p-4">
-          <div className="label-micro mb-2 text-danger">
-            Champs obligatoires manquants
-          </div>
+          <div className="label-micro mb-2 text-danger">{tt("Champs obligatoires manquants")}</div>
           <div className="space-y-1">
             {variables
               .filter((v) => v.est_vide && v.obligatoire)

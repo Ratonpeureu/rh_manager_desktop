@@ -10,6 +10,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIndemnitePreavis() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -38,7 +39,7 @@ export function CalculateurIndemnitePreavis() {
       
       <SectionChamps titre="Catégorie du salarié">
         <OptionSelect
-          label="Catégorie de préavis"
+          label={tt("Catégorie de préavis")}
           value={categorie}
           onChange={setCategorie}
           options={categories.options}
@@ -50,7 +51,7 @@ export function CalculateurIndemnitePreavis() {
 
       <SectionChamps titre="Préavis">
         <NumberSlider
-          label="Salaire mensuel"
+          label={tt("Salaire mensuel")}
           value={salaire}
           onChange={setSalaire}
           min={0}
@@ -59,7 +60,7 @@ export function CalculateurIndemnitePreavis() {
           unite="FCFA" />
         
         <NumberSlider
-          label="Jours de préavis déjà effectués"
+          label={tt("Jours de préavis déjà effectués")}
           value={joursEffectues}
           onChange={setJoursEffectues}
           min={0}

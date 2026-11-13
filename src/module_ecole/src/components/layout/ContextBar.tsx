@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { EASE_OUT } from "../ui/Motion";
+import { tt } from '@/i18n/translate';
 
 interface Step {
   label: string;
@@ -41,7 +42,7 @@ export function ContextBar({ icon: Icon, color, title, text, steps, aside, actio
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {steps && steps.length > 0 ?
-          <ol className="flex flex-wrap items-center gap-1.5" aria-label="Sélection">
+          <ol className="flex flex-wrap items-center gap-1.5" aria-label={tt("Sélection")}>
               {steps.map((s) => <StepChip key={s.label} {...s} color={color} />)}
             </ol> :
           null}

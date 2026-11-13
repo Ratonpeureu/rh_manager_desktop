@@ -9,6 +9,7 @@ import { PageStage, Reveal, TabStage } from "../../components/ui/Motion";
 import { FormAction } from "../../components/form/FormAction";
 import { materielPedaFields, salleFields } from "../../data/fields/services";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#486860";
 
@@ -31,15 +32,15 @@ export function Patrimoine() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={LandmarkIcon} color={COLOR} title="Patrimoine" subtitle="Salles, matériel pédagogique et catalogue" />
+        <PageHeader icon={LandmarkIcon} color={COLOR} title={tt("Patrimoine")} subtitle={tt("Salles, matériel pédagogique et catalogue")} />
       </Reveal>
 
       <Reveal>
         <Tabs
           tabs={[
-          { id: "salles", label: "Salles", icon: DoorOpenIcon },
-          { id: "materiel", label: "Matériel pédagogique", icon: BoxesIcon },
-          { id: "catalogue", label: "Catalogue", icon: PackageSearchIcon }]
+          { id: "salles", label: tt("Salles"), icon: DoorOpenIcon },
+          { id: "materiel", label: tt("Matériel pédagogique"), icon: BoxesIcon },
+          { id: "catalogue", label: tt("Catalogue"), icon: PackageSearchIcon }]
           }
           value={tab}
           onChange={(t) => setParams({ tab: t })} />
@@ -52,7 +53,7 @@ export function Patrimoine() {
             load={listerSalles}
             deps={[]}
             actions={(reload) =>
-            <FormAction label="Nouvelle salle" icon={PlusIcon} variant="primary" fields={salleFields} onSubmit={creerSalle} successMessage="Salle ajoutée" onDone={reload} />
+            <FormAction label={tt("Nouvelle salle")} icon={PlusIcon} variant="primary" fields={salleFields} onSubmit={creerSalle} successMessage="Salle ajoutée" onDone={reload} />
             }
             emptyTitle="Aucune salle"
             emptyIcon={DoorOpenIcon}
@@ -64,7 +65,7 @@ export function Patrimoine() {
             load={listerMaterielPedagogique}
             deps={[]}
             actions={(reload) =>
-            <FormAction label="Nouveau matériel" icon={PlusIcon} variant="primary" fields={materielPedaFields} modalSize="lg" onSubmit={creerMaterielPedagogique} successMessage="Matériel ajouté" onDone={reload} />
+            <FormAction label={tt("Nouveau matériel")} icon={PlusIcon} variant="primary" fields={materielPedaFields} modalSize="lg" onSubmit={creerMaterielPedagogique} successMessage="Matériel ajouté" onDone={reload} />
             }
             emptyTitle="Aucun matériel"
             emptyIcon={BoxesIcon}
@@ -76,7 +77,7 @@ export function Patrimoine() {
             load={() => getCatalogueMaterielScolaire()}
             deps={[]}
             emptyTitle="Catalogue vide"
-            emptyText="Chargez les catalogues communs depuis Paramètres › Initialisation."
+            emptyText={tt("Chargez les catalogues communs depuis Paramètres › Initialisation.")}
             emptyIcon={PackageSearchIcon}
             detailTitle={(r) => str(r.libelle)} />
           }

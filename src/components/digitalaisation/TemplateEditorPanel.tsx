@@ -85,6 +85,7 @@ import {
   type OptionsSignatures,
   type SignataireOption,
 } from './SignaturesOptionsEditor'
+import { tt } from '@/i18n/translate';
 
 
 
@@ -205,10 +206,10 @@ export function TemplateEditorPanel({
   const reanalyser = async () => {
     setMenuOuvert(false)
     setBusy('analyse')
-    const t = toast.loading('Nouvelle analyse du document…')
+    const t = toast.loading(tt("Nouvelle analyse du document…"))
     try {
       await documentTemplateReanalyser(templateId)
-      toast.success('Analyse terminée', { id: t })
+      toast.success(tt("Analyse terminée"), { id: t })
       await rechargerSilencieux()
       onChanged()
     } catch (e: unknown) {
@@ -241,10 +242,10 @@ export function TemplateEditorPanel({
     setMenuOuvert(false)
     if (!window.confirm(`Supprimer le modèle « ${modele?.nom ?? ''} » ?`)) return
     setBusy('suppression')
-    const t = toast.loading('Suppression…')
+    const t = toast.loading(tt("Suppression…"))
     try {
       await documentTemplateDelete(templateId)
-      toast.success('Modèle supprimé', { id: t })
+      toast.success(tt("Modèle supprimé"), { id: t })
       onChanged()
       onClose()
     } catch (e: unknown) {
@@ -257,17 +258,17 @@ export function TemplateEditorPanel({
   const surGeneration = (res: ResultatGeneration) => {
     onChanged()
     if (res.document_id) {
-      toast.success('Document créé')
+      toast.success(tt("Document créé"))
       onDocumentGenerated(res.document_id)
     } else {
-      toast.success('Document téléchargé (non enregistré)')
+      toast.success(tt("Document téléchargé (non enregistré)"))
     }
   }
 
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center bg-paper">
-        <LoadingBlock label="Ouverture du modèle…" />
+        <LoadingBlock label={tt("Ouverture du modèle…")} />
       </div>
     )
   }
@@ -276,19 +277,18 @@ export function TemplateEditorPanel({
     return (
       <div className="flex h-full flex-col bg-paper">
         <div className="flex justify-end px-5 py-4">
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label={tt("Fermer")}>
             <X size={16} />
           </Button>
         </div>
         <div className="px-5">
           <EmptyState
             icon={AlertTriangle}
-            title="Impossible d'ouvrir le modèle"
+            title={tt("Impossible d'ouvrir le modèle")}
             description={erreur ?? undefined}
             action={
               <Button variant="outline" onClick={() => void charger()}>
-                <RefreshCw size={14} /> Réessayer
-              </Button>
+                <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
             }
           />
         </div>
@@ -310,7 +310,7 @@ export function TemplateEditorPanel({
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink-500">
               <StatutBadge statut={modele.statut} />
               {bulletin && <TagBulletinPaie />}
-              <span>{variables.length} champ(s)</span>
+              <span>{tt("{{length}} champ(s)", { length: variables.length })}</span>
               {objets.map((o) => (
                 <span key={o} className="tag">
                   {LIBELLE_OBJET[o] ?? o}
@@ -320,14 +320,13 @@ export function TemplateEditorPanel({
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <Button variant="outline" size="sm" onClick={() => setViergeOuvert(true)}>
-              <Printer size={14} /> Version à imprimer
-            </Button>
+              <Printer size={14} />{" "}{tt("Version à imprimer")}</Button>
             <div className="relative">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setMenuOuvert((v) => !v)}
-                aria-label="Plus d'actions"
+                aria-label={tt("Plus d'actions")}
                 aria-expanded={menuOuvert}
                 loading={busy === 'analyse' || busy === 'technique' || busy === 'suppression'}
               >
@@ -337,43 +336,31 @@ export function TemplateEditorPanel({
                 <>
                   <button
                     type="button"
-                    aria-label="Fermer le menu"
+                    aria-label={tt("Fermer le menu")}
                     className="fixed inset-0 z-20 cursor-default"
                     onClick={() => setMenuOuvert(false)}
                   />
-                  <div className="panel absolute right-0 top-full z-30 mt-1 w-72 bg-white p-1 shadow-lift animate-fade-in" role="menu">
-                    <MenuItem icon={<RefreshCw size={14} />} onClick={reanalyser}>
-                      Relancer l&apos;analyse du document
-                    </MenuItem>
-                    <MenuItem icon={<FileCode size={14} />} onClick={telechargerTechnique}>
-                      Télécharger le fichier technique (avancé)
-                    </MenuItem>
+                  <div className="panel absolute end-0 top-full z-30 mt-1 w-72 bg-white p-1 shadow-lift animate-fade-in" role="menu">
+                    <MenuItem icon={<RefreshCw size={14} />} onClick={reanalyser}>{tt("Relancer l'analyse du document")}</MenuItem>
+                    <MenuItem icon={<FileCode size={14} />} onClick={telechargerTechnique}>{tt("Télécharger le fichier technique (avancé)")}</MenuItem>
                     <div className="my-1 h-px bg-ink-100" />
-                    <MenuItem icon={<Trash2 size={14} />} onClick={supprimer} danger>
-                      Supprimer le modèle
-                    </MenuItem>
+                    <MenuItem icon={<Trash2 size={14} />} onClick={supprimer} danger>{tt("Supprimer le modèle")}</MenuItem>
                   </div>
                 </>
               )}
             </div>
-            <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
+            <Button variant="ghost" size="sm" onClick={onClose} aria-label={tt("Fermer")}>
               <X size={16} />
             </Button>
           </div>
         </div>
 
-        <nav className="mt-4 flex items-center gap-1" aria-label="Sections du modèle">
-          <OngletBouton actif={onglet === 'remplir'} onClick={() => setOnglet('remplir')} icon={<Wand2 size={15} />}>
-            Créer un document
-          </OngletBouton>
+        <nav className="mt-4 flex items-center gap-1" aria-label={tt("Sections du modèle")}>
+          <OngletBouton actif={onglet === 'remplir'} onClick={() => setOnglet('remplir')} icon={<Wand2 size={15} />}>{tt("Créer un document")}</OngletBouton>
           {!bulletin && (
-            <OngletBouton actif={onglet === 'lot'} onClick={() => setOnglet('lot')} icon={<Layers size={15} />}>
-              Plusieurs employés
-            </OngletBouton>
+            <OngletBouton actif={onglet === 'lot'} onClick={() => setOnglet('lot')} icon={<Layers size={15} />}>{tt("Plusieurs employés")}</OngletBouton>
           )}
-          <OngletBouton actif={onglet === 'champs'} onClick={() => setOnglet('champs')} icon={<Settings2 size={15} />}>
-            Champs du modèle
-          </OngletBouton>
+          <OngletBouton actif={onglet === 'champs'} onClick={() => setOnglet('champs')} icon={<Settings2 size={15} />}>{tt("Champs du modèle")}</OngletBouton>
         </nav>
       </header>
 
@@ -381,32 +368,27 @@ export function TemplateEditorPanel({
       {modele.statut === 'analysing' && (
         <div className="flex items-center gap-3 border-b border-blue-200 bg-blue-50 px-5 py-3 text-sm text-blue-800">
           <Loader2 size={16} className="shrink-0 animate-spin" />
-          <span className="flex-1">Le document est en cours de lecture. Actualisez dans quelques instants.</span>
+          <span className="flex-1">{tt("Le document est en cours de lecture. Actualisez dans quelques instants.")}</span>
           <Button variant="outline" size="sm" onClick={actualiser} loading={busy === 'actualiser'}>
-            <RefreshCw size={14} /> Actualiser
-          </Button>
+            <RefreshCw size={14} />{" "}{tt("Actualiser")}</Button>
         </div>
       )}
       {modele.statut === 'error' && (
         <div className="flex items-start gap-3 border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-800">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <div className="flex-1">
-            <div className="font-semibold">L&apos;analyse a échoué</div>
+            <div className="font-semibold">{tt("L'analyse a échoué")}</div>
             {modele.erreur_analyse && <div className="text-xs">{modele.erreur_analyse}</div>}
           </div>
           <Button variant="outline" size="sm" onClick={reanalyser} loading={busy === 'analyse'}>
-            <RefreshCw size={14} /> Relancer
-          </Button>
+            <RefreshCw size={14} />{" "}{tt("Relancer")}</Button>
         </div>
       )}
 
       {bulletin && modele.statut === 'ready' && (
         <div className="flex items-start gap-3 border-b border-accent-200 bg-accent-50 px-5 py-3 text-sm text-accent-700">
           <Receipt size={16} className="mt-0.5 shrink-0" />
-          <span>
-            Ce modèle est proposé dans la Paie (Modèles de bulletin) : vous pouvez l&apos;y choisir comme modèle par défaut
-            ou pour un régime.
-          </span>
+          <span>{tt("Ce modèle est proposé dans la Paie (Modèles de bulletin) : vous pouvez l'y choisir comme modèle par défaut ou pour un régime.")}</span>
         </div>
       )}
 
@@ -485,7 +467,7 @@ function MenuItem({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors ${
+      className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-start text-sm transition-colors ${
         danger ? 'text-red-700 hover:bg-red-50' : 'text-ink-700 hover:bg-ink-50'
       }`}
     >
@@ -520,7 +502,7 @@ function SaisieValeur({
   if (type === 'select') {
     return (
       <Select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cls}>
-        <option value="">— Choisir —</option>
+        <option value="">{tt("— Choisir —")}</option>
         {options.map((o) => (
           <option key={o} value={o}>
             {o}
@@ -570,7 +552,7 @@ function ReglageBlancFields({
   const style = value.blanc_style ?? limites.blanc_defaut
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <Field label="Apparence des espaces vides">
+      <Field label={tt("Apparence des espaces vides")}>
         <Select value={style} onChange={(e) => onChange({ ...value, blanc_style: e.target.value as StyleBlanc })}>
           {limites.blancs.map((b) => (
             <option key={b.id} value={b.id}>
@@ -579,7 +561,7 @@ function ReglageBlancFields({
           ))}
         </Select>
       </Field>
-      <Field label="Longueur" hint={`Jusqu'à ${limites.blanc_longueur_max} caractères`}>
+      <Field label={tt("Longueur")} hint={tt("Jusqu'à {{blanc_longueur_max}} caractères", { blanc_longueur_max: limites.blanc_longueur_max })}>
         <Input
           type="number"
           min={1}
@@ -589,7 +571,7 @@ function ReglageBlancFields({
         />
       </Field>
       {style === 'personnalise' && (
-        <Field label="Motif personnalisé">
+        <Field label={tt("Motif personnalisé")}>
           <Input value={value.blanc_personnalise ?? ''} onChange={(e) => onChange({ ...value, blanc_personnalise: e.target.value })} />
         </Field>
       )}
@@ -774,11 +756,11 @@ function FormulaireGeneration({
     <div className="space-y-5 px-5 pt-5">
       {/* 1. Employé */}
       <section className="panel space-y-3 bg-paper p-4">
-        <h3 className="text-sm font-semibold text-ink-900">Pour quel employé ?</h3>
+        <h3 className="text-sm font-semibold text-ink-900">{tt("Pour quel employé ?")}</h3>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Employé" required>
+          <Field label={tt("Employé")} required>
             <Select value={employeId} onChange={(e) => setEmployeId(e.target.value)}>
-              <option value="">— Choisir un employé —</option>
+              <option value="">{tt("— Choisir un employé —")}</option>
               {employes.map((e) => (
                 <option key={e.id} value={e.id}>
                   {employeLabel(e)}
@@ -790,13 +772,13 @@ function FormulaireGeneration({
             objets.map((ns) => {
               const liste = objetsDispo[ns] ?? []
               return (
-                <Field key={ns} label={LIBELLE_OBJET[ns] ?? ns} hint="Élément de l'employé repris dans le document">
+                <Field key={ns} label={LIBELLE_OBJET[ns] ?? ns} hint={tt("Élément de l'employé repris dans le document")}>
                   <Select
                     value={externes[ns] ?? ''}
                     disabled={objetsLoading}
                     onChange={(e) => setExternes((x) => ({ ...x, [ns]: e.target.value }))}
                   >
-                    <option value="">{objetsLoading ? 'Chargement…' : liste.length ? '— Choisir —' : 'Aucun élément'}</option>
+                    <option value="">{objetsLoading ? tt("Chargement…") : liste.length ? tt("— Choisir —") : tt("Aucun élément")}</option>
                     {liste.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.libelle}
@@ -814,36 +796,33 @@ function FormulaireGeneration({
       {!employeId ? (
         <EmptyState
           icon={UserRound}
-          title="Choisissez un employé"
-          description="Ses informations seront reprises automatiquement dans le document."
+          title={tt("Choisissez un employé")}
+          description={tt("Ses informations seront reprises automatiquement dans le document.")}
         />
       ) : formLoading && !formulaire ? (
-        <LoadingBlock label="Préparation des informations…" />
+        <LoadingBlock label={tt("Préparation des informations…")} />
       ) : formErreur ? (
         <EmptyState
           icon={AlertTriangle}
-          title="Impossible de préparer le document"
+          title={tt("Impossible de préparer le document")}
           description={formErreur}
           action={
             <Button variant="outline" onClick={() => void chargerFormulaire()}>
-              <RefreshCw size={14} /> Réessayer
-            </Button>
+              <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
           }
         />
       ) : formulaire ? (
         <>
           <section className="space-y-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-xl text-ink-900">Informations du document</h3>
+              <h3 className="font-display text-xl text-ink-900">{tt("Informations du document")}</h3>
               <span className={`text-xs font-semibold ${manquants ? 'text-red-700' : 'text-accent-700'}`}>
-                {manquants ? `${manquants} information(s) obligatoire(s) à compléter` : 'Tout est complet'}
+                {manquants ? tt("{{manquants}} information(s) obligatoire(s) à compléter", { manquants }) : tt("Tout est complet")}
               </span>
             </div>
 
             {aCompleter.length === 0 ? (
-              <p className="text-sm text-ink-600">
-                Toutes les informations ont été remplies automatiquement. Vous pouvez les vérifier ci-dessous.
-              </p>
+              <p className="text-sm text-ink-600">{tt("Toutes les informations ont été remplies automatiquement. Vous pouvez les vérifier ci-dessous.")}</p>
             ) : (
               blocChamps(aCompleter)
             )}
@@ -854,12 +833,10 @@ function FormulaireGeneration({
                   type="button"
                   onClick={() => setAutoOuvert((v) => !v)}
                   aria-expanded={autoOuvert}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-ink-50"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-ink-50"
                 >
                   <span className="flex items-center gap-2 text-sm text-ink-800">
-                    <CheckCircle2 size={16} className="text-accent-600" />
-                    {nbAuto} information(s) remplie(s) automatiquement
-                  </span>
+                    <CheckCircle2 size={16} className="text-accent-600" />{tt("{{nbAuto}} information(s) remplie(s) automatiquement", { nbAuto })}</span>
                   <ChevronDown size={16} className={`text-ink-500 transition-transform duration-200 ${autoOuvert ? 'rotate-180' : ''}`} />
                 </button>
                 {autoOuvert && <div className="space-y-5 border-t border-ink-200 p-4">{blocChamps(remplisAuto)}</div>}
@@ -869,28 +846,22 @@ function FormulaireGeneration({
 
           {/* 3. Options */}
           <section className="panel space-y-3 bg-paper p-4">
-            <h3 className="text-sm font-semibold text-ink-900">Options</h3>
-            <Field label="Nom du document" hint="Facultatif">
+            <h3 className="text-sm font-semibold text-ink-900">{tt("Options")}</h3>
+            <Field label={tt("Nom du document")} hint={tt("Facultatif")}>
               <Input value={nomDocument} onChange={(e) => setNomDocument(e.target.value)} placeholder={modele.nom} />
             </Field>
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm text-ink-700">
-                <input type="checkbox" className="accent-accent-500" checked={genererPdf} onChange={(e) => setGenererPdf(e.target.checked)} />
-                Créer aussi une version PDF
-              </label>
+                <input type="checkbox" className="accent-accent-500" checked={genererPdf} onChange={(e) => setGenererPdf(e.target.checked)} />{tt("Créer aussi une version PDF")}</label>
               <label className="flex items-center gap-2 text-sm text-ink-700">
-                <input type="checkbox" className="accent-accent-500" checked={sauvegarder} onChange={(e) => setSauvegarder(e.target.checked)} />
-                Enregistrer le document (sinon il est seulement téléchargé)
-              </label>
+                <input type="checkbox" className="accent-accent-500" checked={sauvegarder} onChange={(e) => setSauvegarder(e.target.checked)} />{tt("Enregistrer le document (sinon il est seulement téléchargé)")}</label>
               <label className="flex items-center gap-2 text-sm text-ink-700">
                 <input
                   type="checkbox"
                   className="accent-accent-500"
                   checked={autoriserBlancs}
                   onChange={(e) => setAutoriserBlancs(e.target.checked)}
-                />
-                Laisser en blanc les informations manquantes (à compléter à la main)
-              </label>
+                />{tt("Laisser en blanc les informations manquantes (à compléter à la main)")}</label>
             </div>
             <SignaturesOptionsEditor
               value={optSignatures}
@@ -906,13 +877,10 @@ function FormulaireGeneration({
           {dernier && !dernier.document_id && (
             <div className="flex flex-wrap items-center gap-3 rounded-md border border-accent-300 bg-accent-50 px-4 py-3 text-sm text-ink-800">
               <CheckCircle2 size={16} className="text-accent-700" />
-              <span className="flex-1">
-                Document téléchargé.
-                {dernier.nb_champs_vides > 0 && ` ${dernier.nb_champs_vides} information(s) laissée(s) en blanc.`}
+              <span className="flex-1">{tt("Document téléchargé.")}{dernier.nb_champs_vides > 0 && tt("{{nb_champs_vides}} information(s) laissée(s) en blanc.", { nb_champs_vides: dernier.nb_champs_vides })}
               </span>
               <Button variant="outline" size="sm" onClick={() => telechargerResultat(dernier)}>
-                <Download size={14} /> Télécharger à nouveau
-              </Button>
+                <Download size={14} />{" "}{tt("Télécharger à nouveau")}</Button>
             </div>
           )}
         </>
@@ -924,13 +892,13 @@ function FormulaireGeneration({
       <div className="sticky bottom-0 -mx-5 flex items-center gap-3 border-t border-ink-200 bg-paper px-5 py-3">
         <span className="min-w-0 flex-1 truncate text-xs text-ink-500">
           {!employeId
-            ? 'Choisissez un employé pour commencer.'
+            ? tt("Choisissez un employé pour commencer.")
             : manquants > 0 && !autoriserBlancs
-              ? `Complétez ${manquants} information(s) obligatoire(s) ou laissez-les en blanc.`
-              : 'Prêt à créer le document.'}
+              ? tt("Complétez {{manquants}} information(s) obligatoire(s) ou laissez-les en blanc.", { manquants })
+              : tt("Prêt à créer le document.")}
         </span>
         <Button variant="accent" onClick={generer} loading={busy} disabled={bloque}>
-          <Wand2 size={15} /> {sauvegarder ? 'Créer le document' : 'Créer et télécharger'}
+          <Wand2 size={15} /> {sauvegarder ? tt("Créer le document") : tt("Créer et télécharger")}
         </Button>
       </div>
     </div>
@@ -984,44 +952,41 @@ function ChampSaisie({
 
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1">
-          <span className="text-[11px] text-ink-500">Déjà utilisé :</span>
+          <span className="text-[11px] text-ink-500">{tt("Déjà utilisé :")}</span>
           {suggestions.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => onSaisir(s.valeur)}
-              title={`Utilisé ${s.nb_utilisations} fois`}
+              title={tt("Utilisé {{nb_utilisations}} fois", { nb_utilisations: s.nb_utilisations })}
               className="max-w-full truncate rounded border border-ink-200 bg-white px-1.5 py-0.5 text-[11px] text-ink-700 transition-colors hover:border-accent-300 hover:bg-accent-50"
             >
               {s.valeur}
-              {s.specifique_employe && <span className="text-ink-400"> · cet employé</span>}
+              {s.specifique_employe && <span className="text-ink-400">{" "}{tt("· cet employé")}</span>}
             </button>
           ))}
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        {champ.sensible && <span className="text-[11px] text-ink-500">Confidentiel — jamais mémorisé</span>}
+        {champ.sensible && <span className="text-[11px] text-ink-500">{tt("Confidentiel — jamais mémorisé")}</span>}
         {modifie && champ.valeur_auto && (
           <button
             type="button"
             onClick={onReinitialiser}
             className="inline-flex items-center gap-1 text-[11px] text-ink-500 underline-offset-2 transition-colors hover:text-ink-900 hover:underline"
           >
-            <RotateCcw size={11} /> Revenir à « {champ.valeur_auto} »
-          </button>
+            <RotateCcw size={11} />{" "}{tt("Revenir à « {{valeur_auto}} »", { valeur_auto: champ.valeur_auto })}</button>
         )}
         {modifie && !champ.sensible && (
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-600">
-            Retenir cette valeur
-            <select
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-600">{tt("Retenir cette valeur")}<select
               value={choix[champ.key] ?? ''}
               onChange={(e) => onPortee(e.target.value as '' | 'employe' | 'entreprise')}
               className="rounded border border-ink-200 bg-white px-1 py-0.5 text-[11px] text-ink-800"
             >
-              <option value="">Non</option>
-              <option value="employe">Pour cet employé</option>
-              <option value="entreprise">Pour toute l&apos;entreprise</option>
+              <option value="">{tt("Non")}</option>
+              <option value="employe">{tt("Pour cet employé")}</option>
+              <option value="entreprise">{tt("Pour toute l'entreprise")}</option>
             </select>
           </label>
         )}
@@ -1091,7 +1056,7 @@ function GenerationLot({
       const res = await documentGenererBatch(modele.id, ids, { overrides, ...reglageEnvoye(blanc, limites) })
       setResultat(res)
       const ok = res.filter((r) => !r.erreur).length
-      toast.success(`${ok} document(s) créé(s)`)
+      toast.success(tt("{{ok}} document(s) créé(s)", { ok }))
       onTermine()
     } catch (e: unknown) {
       setErreur(messageHumain(e))
@@ -1104,27 +1069,20 @@ function GenerationLot({
     <div className="space-y-5 px-5 pt-5">
       {indisponible && (
         <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
-          Ce modèle reprend un élément propre à chaque employé ({objets.map((o) => LIBELLE_OBJET[o] ?? o).join(', ')}) : la
-          création groupée n&apos;est pas possible. Utilisez « Créer un document ».
-        </div>
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />{tt("Ce modèle reprend un élément propre à chaque employé (")}{objets.map((o) => LIBELLE_OBJET[o] ?? o).join(', ')}{tt(") : la création groupée n'est pas possible. Utilisez « Créer un document ».")}</div>
       )}
 
       <section className="panel space-y-3 bg-paper p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-ink-900">Employés · {ids.length} sélectionné(s)</h3>
+          <h3 className="text-sm font-semibold text-ink-900">{tt("Employés · {{length}} sélectionné(s)", { length: ids.length })}</h3>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => setIds(Array.from(new Set([...ids, ...filtres.map((e) => e.id)])))}>
-              Tout sélectionner
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => setIds([])}>
-              Aucun
-            </Button>
+            <Button variant="ghost" size="sm" onClick={() => setIds(Array.from(new Set([...ids, ...filtres.map((e) => e.id)])))}>{tt("Tout sélectionner")}</Button>
+            <Button variant="ghost" size="sm" onClick={() => setIds([])}>{tt("Aucun")}</Button>
           </div>
         </div>
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
-          <Input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher un employé…" className="pl-9" />
+          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <Input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tt("Rechercher un employé…")} className="ps-9" />
         </div>
         <div className="grid max-h-72 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2">
           {filtres.map((e) => {
@@ -1146,7 +1104,7 @@ function GenerationLot({
               </label>
             )
           })}
-          {filtres.length === 0 && <p className="col-span-full py-4 text-center text-xs text-ink-500">Aucun employé.</p>}
+          {filtres.length === 0 && <p className="col-span-full py-4 text-center text-xs text-ink-500">{tt("Aucun employé.")}</p>}
         </div>
       </section>
 
@@ -1156,11 +1114,11 @@ function GenerationLot({
             type="button"
             onClick={() => setValeursOuvert((v) => !v)}
             aria-expanded={valeursOuvert}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-ink-50"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-ink-50"
           >
             <span>
-              <span className="block text-sm font-semibold text-ink-900">Valeurs identiques pour tous</span>
-              <span className="block text-[11px] text-ink-500">Facultatif — laissez vide pour reprendre les informations de chaque employé.</span>
+              <span className="block text-sm font-semibold text-ink-900">{tt("Valeurs identiques pour tous")}</span>
+              <span className="block text-[11px] text-ink-500">{tt("Facultatif — laissez vide pour reprendre les informations de chaque employé.")}</span>
             </span>
             <ChevronDown size={16} className={`shrink-0 text-ink-500 transition-transform duration-200 ${valeursOuvert ? 'rotate-180' : ''}`} />
           </button>
@@ -1194,8 +1152,8 @@ function GenerationLot({
       {limites && (
         <section className="panel space-y-3 bg-paper p-4">
           <div>
-            <h3 className="text-sm font-semibold text-ink-900">Informations manquantes</h3>
-            <p className="text-[11px] text-ink-500">Apparence des espaces laissés en blanc dans les documents.</p>
+            <h3 className="text-sm font-semibold text-ink-900">{tt("Informations manquantes")}</h3>
+            <p className="text-[11px] text-ink-500">{tt("Apparence des espaces laissés en blanc dans les documents.")}</p>
           </div>
           <ReglageBlancFields limites={limites} value={blanc} onChange={setBlanc} />
         </section>
@@ -1205,9 +1163,7 @@ function GenerationLot({
 
       {resultat && (
         <section className="panel overflow-hidden bg-paper">
-          <div className="border-b border-ink-200 px-4 py-3 text-sm font-semibold text-ink-900">
-            Résultat · {resultat.filter((r) => !r.erreur).length} créé(s), {resultat.filter((r) => r.erreur).length} en échec
-          </div>
+          <div className="border-b border-ink-200 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Résultat ·")}{" "}{resultat.filter((r) => !r.erreur).length}{" "}{tt("créé(s),")}{" "}{resultat.filter((r) => r.erreur).length}{" "}{tt("en échec")}</div>
           <ul className="divide-y divide-ink-100">
             {resultat.map((r) => (
               <li key={r.employe_id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
@@ -1221,13 +1177,11 @@ function GenerationLot({
                   {r.erreur ? (
                     <div className="text-[11px] text-red-700">{r.erreur}</div>
                   ) : (
-                    !!r.nb_champs_vides && <div className="text-[11px] text-ink-500">{r.nb_champs_vides} information(s) en blanc</div>
+                    !!r.nb_champs_vides && <div className="text-[11px] text-ink-500">{tt("{{nb_champs_vides}} information(s) en blanc", { nb_champs_vides: r.nb_champs_vides })}</div>
                   )}
                 </div>
                 {r.document_id && (
-                  <Button variant="ghost" size="sm" onClick={() => onOuvrirDocument(r.document_id as string)}>
-                    Ouvrir
-                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => onOuvrirDocument(r.document_id as string)}>{tt("Ouvrir")}</Button>
                 )}
               </li>
             ))}
@@ -1237,11 +1191,10 @@ function GenerationLot({
 
       <div className="sticky bottom-0 -mx-5 flex items-center gap-3 border-t border-ink-200 bg-paper px-5 py-3">
         <span className="min-w-0 flex-1 truncate text-xs text-ink-500">
-          {ids.length ? `${ids.length} document(s) seront créés et enregistrés.` : 'Sélectionnez au moins un employé.'}
+          {ids.length ? tt("{{length}} document(s) seront créés et enregistrés.", { length: ids.length }) : tt("Sélectionnez au moins un employé.")}
         </span>
         <Button variant="accent" onClick={lancer} loading={busy} disabled={!ids.length || indisponible}>
-          <Layers size={15} /> Créer {ids.length || ''} document(s)
-        </Button>
+          <Layers size={15} />{" "}{tt("Créer")}{" "}{ids.length || ''}{" "}{tt("document(s)")}</Button>
       </div>
     </div>
   )
@@ -1279,17 +1232,14 @@ function VersionViergeModal({
     <Modal
       open
       onClose={onClose}
-      title="Version à imprimer"
-      subtitle="Le modèle avec des espaces vides, à remplir à la main"
+      title={tt("Version à imprimer")}
+      subtitle={tt("Le modèle avec des espaces vides, à remplir à la main")}
       icon={Printer}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={busy}>
-            Annuler
-          </Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{tt("Annuler")}</Button>
           <Button variant="accent" onClick={telecharger} loading={busy}>
-            <Download size={14} /> Télécharger
-          </Button>
+            <Download size={14} />{" "}{tt("Télécharger")}</Button>
         </>
       }
     >
@@ -1297,7 +1247,7 @@ function VersionViergeModal({
         {limites ? (
           <ReglageBlancFields limites={limites} value={reglage} onChange={setReglage} />
         ) : (
-          <p className="text-sm text-ink-600">La version avec les réglages par défaut sera téléchargée.</p>
+          <p className="text-sm text-ink-600">{tt("La version avec les réglages par défaut sera téléchargée.")}</p>
         )}
         {erreur && <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erreur}</div>}
       </div>

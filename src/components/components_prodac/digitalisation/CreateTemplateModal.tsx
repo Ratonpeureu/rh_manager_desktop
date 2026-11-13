@@ -10,6 +10,7 @@ import {
   type MetaCategorie,
 } from '@/lib/api/templating_contrat_api'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 export function CreerTemplateModal({
   onClose,
@@ -37,7 +38,7 @@ export function CreerTemplateModal({
         }
       })
       .catch((e: any) => {
-        toast.error(e?.message || 'Impossible de charger les types de contrat')
+        toast.error(e?.message || tt("Impossible de charger les types de contrat"))
       })
     return () => {
       vivant = false
@@ -53,15 +54,15 @@ export function CreerTemplateModal({
 
   const submit = async () => {
     if (!file) {
-      toast.error('Sélectionne le fichier DOCX modèle')
+      toast.error(tt("Sélectionne le fichier DOCX modèle"))
       return
     }
     if (!nom.trim()) {
-      toast.error('Le nom est requis')
+      toast.error(tt("Le nom est requis"))
       return
     }
     setBusy(true)
-    const t = toast.loading('Analyse du document…')
+    const t = toast.loading(tt("Analyse du document…"))
     try {
       await templateUpload({
         fichier: file,
@@ -69,11 +70,11 @@ export function CreerTemplateModal({
         type_contrat_code: typeContratCode,
         created_by: createdBy.trim() || undefined,
       })
-      toast.success('Template créé depuis le document', { id: t })
+      toast.success(tt("Template créé depuis le document"), { id: t })
       onCreated()
       onClose()
     } catch (e: any) {
-      toast.error(e?.message || "Échec de l'analyse", { id: t })
+      toast.error(e?.message || tt("Échec de l'analyse"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -83,17 +84,15 @@ export function CreerTemplateModal({
     <Modal
       open
       onClose={onClose}
-      title="Importer un document"
-      subtitle="DOCX modèle — sera analysé en template"
+      title={tt("Importer un document")}
+      subtitle={tt("DOCX modèle — sera analysé en template")}
       icon={UploadCloud}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            <X size={14} /> Annuler
-          </Button>
+            <X size={14} />{" "}{tt("Annuler")}</Button>
           <Button variant="accent" onClick={submit} loading={busy}>
-            <UploadCloud size={14} /> Importer
-          </Button>
+            <UploadCloud size={14} />{" "}{tt("Importer")}</Button>
         </>
       }
     >
@@ -113,35 +112,31 @@ export function CreerTemplateModal({
           {file ? (
             <div className="flex items-center justify-center gap-3">
               <FileText className="h-8 w-8 text-accent-600" />
-              <div className="text-left">
+              <div className="text-start">
                 <div className="font-medium text-ink-900 truncate max-w-xs">
                   {file.name}
                 </div>
-                <div className="text-xs text-ink-500">
-                  {(file.size / 1024).toFixed(0)} Ko
-                </div>
+                <div className="text-xs text-ink-500">{tt("{{toFixed}} Ko", { toFixed: (file.size / 1024).toFixed(0) })}</div>
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 text-ink-500">
               <UploadCloud className="h-8 w-8 text-ink-400" />
-              <span className="text-sm">
-                Cliquer pour choisir le fichier DOCX modèle
-              </span>
+              <span className="text-sm">{tt("Cliquer pour choisir le fichier DOCX modèle")}</span>
             </div>
           )}
         </button>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Nom" required>
+          <Field label={tt("Nom")} required>
             <Input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
-              placeholder="Nom du template"
+              placeholder={tt("Nom du template")}
             />
           </Field>
 
-          <Field label="Type de contrat">
+          <Field label={tt("Type de contrat")}>
             <Select
               value={typeContratCode}
               onChange={(e) => setTypeContratCode(e.target.value)}
@@ -155,11 +150,11 @@ export function CreerTemplateModal({
           </Field>
         </div>
 
-        <Field label="Créé par" hint="Optionnel — identifiant de l'auteur">
+        <Field label={tt("Créé par")} hint={tt("Optionnel — identifiant de l'auteur")}>
           <Input
             value={createdBy}
             onChange={(e) => setCreatedBy(e.target.value)}
-            placeholder="Ex. : identifiant RH"
+            placeholder={tt("Ex. : identifiant RH")}
           />
         </Field>
       </div>

@@ -26,6 +26,8 @@ import { ComptabiliteSection } from '@/components/Facturation/ComptabiliteSectio
 import { StockSection } from '@/components/Facturation/StockSection';
 import { ExportSection } from '@/components/Facturation/ExportSection';
 import { Segmented } from '@/components/Facturation/ui';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /* ════════════════════════════════════════════════════════════════════════
    CLASSES CHAMPS
    ════════════════════════════════════════════════════════════════════════ */
@@ -43,10 +45,10 @@ function currentPeriode(): string {
 }
 function formatFcfa(n: number | undefined | null): string {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 function formatDateLong(d: Date) {
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
 }
@@ -97,10 +99,10 @@ function payeEnRetard(f: Facture): boolean {
 }
 
 const MODES_PAIEMENT: { value: ModePaiement; label: string }[] = [
-  { value: 'virement', label: 'Virement' },
-  { value: 'especes', label: 'Espèces' },
-  { value: 'cheque', label: 'Chèque' },
-  { value: 'mobile_money', label: 'Mobile Money' },
+  { value: 'virement', label: tt("Virement") },
+  { value: 'especes', label: tt("Espèces") },
+  { value: 'cheque', label: tt("Chèque") },
+  { value: 'mobile_money', label: tt("Mobile Money") },
 ];
 
 type LigneForm = LigneBody & { article_id?: string | null; lot?: string | null; date_peremption?: string | null };
@@ -160,14 +162,14 @@ export default function FacturationPage() {
   const handleRefresh = async () => { setRefreshing(true); try { await refreshAll(); } finally { setRefreshing(false); } };
 
   const handleValider = async (f: Facture) => {
-    if (!confirm('Valider définitivement ? La pièce sera numérotée, comptabilisée (et le stock mis à jour) puis ne sera plus modifiable.')) return;
-    try { await facturationFactureValider(f.id); toast.success('Pièce validée et comptabilisée'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur validation'); }
+    if (!confirm(tt("Valider définitivement ? La pièce sera numérotée, comptabilisée (et le stock mis à jour) puis ne sera plus modifiable."))) return;
+    try { await facturationFactureValider(f.id); toast.success(tt("Pièce validée et comptabilisée")); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? tt("Erreur validation")); }
   };
-  const handleAnnuler = async (f: Facture) => { if (!confirm('Annuler ce brouillon ?')) return; try { await facturationFactureAnnuler(f.id); toast.success('Brouillon annulé'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur'); } };
-  const handleDelete = async (f: Facture) => { if (!confirm('Supprimer ce brouillon ?')) return; try { await facturationFactureDelete(f.id); toast.success('Brouillon supprimé'); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? 'Erreur'); } };
-  const handlePdf = async (f: Facture) => { try { const { blob, filename } = await facturationFacturePdf(f.id); blobDownload(blob, filename); } catch (e: any) { toast.error(e?.message ?? 'Erreur PDF'); } };
+  const handleAnnuler = async (f: Facture) => { if (!confirm(tt("Annuler ce brouillon ?"))) return; try { await facturationFactureAnnuler(f.id); toast.success(tt("Brouillon annulé")); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? tt("Erreur")); } };
+  const handleDelete = async (f: Facture) => { if (!confirm(tt("Supprimer ce brouillon ?"))) return; try { await facturationFactureDelete(f.id); toast.success(tt("Brouillon supprimé")); await loadFactures(); } catch (e: any) { toast.error(e?.message ?? tt("Erreur")); } };
+  const handlePdf = async (f: Facture) => { try { const { blob, filename } = await facturationFacturePdf(f.id); blobDownload(blob, filename); } catch (e: any) { toast.error(e?.message ?? tt("Erreur PDF")); } };
 
-  if (loading) return <LoadingBlock label="Chargement de la facturation…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement de la facturation…")} />;
 
   const nbBrouillon = factures.filter((f) => f.statut === 'brouillon').length;
   const nbOuvertes = factures.filter((f) => f.statut === 'validee' || f.statut === 'partiellement_payee').length;
@@ -177,12 +179,12 @@ export default function FacturationPage() {
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
-        <TabBtn active={tab === 'dashboard'} onClick={() => setTab('dashboard')} icon={LayoutDashboard} label="Tableau de bord" />
-        <TabBtn active={tab === 'factures'} onClick={() => setTab('factures')} icon={ReceiptText} label="Pièces" />
-        <TabBtn active={tab === 'comptabilite'} onClick={() => setTab('comptabilite')} icon={Calculator} label="Comptabilité" />
-        <TabBtn active={tab === 'stock'} onClick={() => setTab('stock')} icon={Boxes} label="Stock" />
-        <TabBtn active={tab === 'export'} onClick={() => setTab('export')} icon={FileDown} label="Exports" />
-        <TabBtn active={tab === 'parametres'} onClick={() => setTab('parametres')} icon={Settings2} label="Paramètres" />
+        <TabBtn active={tab === 'dashboard'} onClick={() => setTab('dashboard')} icon={LayoutDashboard} label={tt("Tableau de bord")} />
+        <TabBtn active={tab === 'factures'} onClick={() => setTab('factures')} icon={ReceiptText} label={tt("Pièces")} />
+        <TabBtn active={tab === 'comptabilite'} onClick={() => setTab('comptabilite')} icon={Calculator} label={tt("Comptabilité")} />
+        <TabBtn active={tab === 'stock'} onClick={() => setTab('stock')} icon={Boxes} label={tt("Stock")} />
+        <TabBtn active={tab === 'export'} onClick={() => setTab('export')} icon={FileDown} label={tt("Exports")} />
+        <TabBtn active={tab === 'parametres'} onClick={() => setTab('parametres')} icon={Settings2} label={tt("Paramètres")} />
       </div>
 
       {tab === 'dashboard' && <DashboardSection />}
@@ -195,48 +197,47 @@ export default function FacturationPage() {
         <>
           <header className="relative panel overflow-hidden animate-slide-up" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}>
             <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-            <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.45) 0%, transparent 70%)' }} />
+            <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.45) 0%, transparent 70%)' }} />
             <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
             <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
               <div>
-                <div className="label-micro mb-3 flex items-center gap-2"><ReceiptText className="h-3 w-3 text-accent-600" />Module Facturation & Comptabilité</div>
-                <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-                  Gestion des{' '}<em className="not-italic relative inline-block"><span className="relative z-10 text-gradient-y">{achat ? 'achats' : 'ventes'}</span>
-                    <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} /></em>
+                <div className="label-micro mb-3 flex items-center gap-2"><ReceiptText className="h-3 w-3 text-accent-600" />{tt("Module Facturation & Comptabilité")}</div>
+                <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Gestion des")}{" "}<em className="not-italic relative inline-block"><span className="relative z-10 text-gradient-y">{achat ? 'achats' : 'ventes'}</span>
+                    <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} /></em>
                 </h1>
-                <p className="mt-2 max-w-xl text-sm text-ink-600">{achat ? 'Factures fournisseurs, règlements, avoirs — comptabilisés en partie double et reliés au stock.' : 'Brouillons, validation, encaissements partiels, avoirs — comptabilisés automatiquement.'}</p>
-                <div className="mt-4"><Segmented value={sens} onChange={setSens} options={[{ value: 'vente', label: 'Ventes', icon: TrendingUp }, { value: 'achat', label: 'Achats', icon: ShoppingCart }]} /></div>
+                <p className="mt-2 max-w-xl text-sm text-ink-600">{achat ? tt("Factures fournisseurs, règlements, avoirs — comptabilisés en partie double et reliés au stock.") : tt("Brouillons, validation, encaissements partiels, avoirs — comptabilisés automatiquement.")}</p>
+                <div className="mt-4"><Segmented value={sens} onChange={setSens} options={[{ value: 'vente', label: tt("Ventes"), icon: TrendingUp }, { value: 'achat', label: tt("Achats"), icon: ShoppingCart }]} /></div>
               </div>
               <div className="flex flex-col items-end gap-1 rounded-md border border-ink-200 bg-white px-5 py-3 shadow-raise"><div className="label-micro">{formatDateLong(now)}</div><div className="font-display text-3xl leading-none text-ink-900">{periode}</div></div>
             </div>
           </header>
 
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <CounterCard label="Pièces listées" value={factures.length} icon={ReceiptText} tone="neutral" />
-            <CounterCard label="Brouillons" value={nbBrouillon} icon={FileText} tone="draft" />
-            <CounterCard label={achat ? 'À payer' : 'À encaisser'} value={nbOuvertes} icon={CheckCircle2} tone="valid" />
-            <CounterCard label={nbRetard ? `Soldées · ${nbRetard} en retard` : 'Soldées'} value={nbSoldees} icon={Wallet} tone="paid" />
+            <CounterCard label={tt("Pièces listées")} value={factures.length} icon={ReceiptText} tone="neutral" />
+            <CounterCard label={tt("Brouillons")} value={nbBrouillon} icon={FileText} tone="draft" />
+            <CounterCard label={achat ? tt("À payer") : tt("À encaisser")} value={nbOuvertes} icon={CheckCircle2} tone="valid" />
+            <CounterCard label={nbRetard ? tt("Soldées · {{nbRetard}} en retard", { nbRetard }) : tt("Soldées")} value={nbSoldees} icon={Wallet} tone="paid" />
           </section>
 
           <section className="panel p-4 animate-slide-up">
             <div className="flex items-end gap-3 flex-wrap">
-              <FieldBox label="Statut"><select value={fStatut} onChange={(e) => setFStatut(e.target.value as StatutFacture | '')} className={selectCls}>
-                <option value="">Tous</option><option value="brouillon">Brouillon</option><option value="validee">Validée</option><option value="partiellement_payee">Partiellement payée</option><option value="payee">Payée</option><option value="annulee">Annulée</option></select></FieldBox>
-              <FieldBox label={achat ? 'Fournisseur' : 'Client'}><select value={fTiers} onChange={(e) => setFTiers(e.target.value)} className={selectCls}><option value="">Tous</option>{tiersSens.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select></FieldBox>
-              <FieldBox label="Type"><select value={fType} onChange={(e) => setFType(e.target.value as TypeDocumentFacture | '')} className={selectCls}><option value="">Tous</option><option value={achat ? 'FAF' : 'FAC'}>Facture</option><option value={achat ? 'AVF' : 'AVO'}>Avoir</option></select></FieldBox>
-              <FieldBox label="Période"><input type="month" value={fPeriode} onChange={(e) => setFPeriode(e.target.value)} className={inputCls} /></FieldBox>
-              <div className="ml-auto flex items-center gap-2">
-                <Button onClick={handleRefresh} disabled={refreshing} className="btn-outline"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />Rafraîchir</Button>
-                <Button onClick={() => setScanModal(true)} className="btn-outline"><ScanLine className="h-4 w-4" />Scanner</Button>
-                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" strokeWidth={2.6} />{achat ? 'Nouvelle facture d\'achat' : 'Nouvelle facture'}</Button>
+              <FieldBox label={tt("Statut")}><select value={fStatut} onChange={(e) => setFStatut(e.target.value as StatutFacture | '')} className={selectCls}>
+                <option value="">{tt("Tous")}</option><option value="brouillon">{tt("Brouillon")}</option><option value="validee">{tt("Validée")}</option><option value="partiellement_payee">{tt("Partiellement payée")}</option><option value="payee">{tt("Payée")}</option><option value="annulee">{tt("Annulée")}</option></select></FieldBox>
+              <FieldBox label={achat ? tt("Fournisseur") : tt("Client")}><select value={fTiers} onChange={(e) => setFTiers(e.target.value)} className={selectCls}><option value="">{tt("Tous")}</option>{tiersSens.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select></FieldBox>
+              <FieldBox label={tt("Type")}><select value={fType} onChange={(e) => setFType(e.target.value as TypeDocumentFacture | '')} className={selectCls}><option value="">{tt("Tous")}</option><option value={achat ? 'FAF' : 'FAC'}>{tt("Facture")}</option><option value={achat ? 'AVF' : 'AVO'}>{tt("Avoir")}</option></select></FieldBox>
+              <FieldBox label={tt("Période")}><input type="month" value={fPeriode} onChange={(e) => setFPeriode(e.target.value)} className={inputCls} /></FieldBox>
+              <div className="ms-auto flex items-center gap-2">
+                <Button onClick={handleRefresh} disabled={refreshing} className="btn-outline"><RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />{tt("Rafraîchir")}</Button>
+                <Button onClick={() => setScanModal(true)} className="btn-outline"><ScanLine className="h-4 w-4" />{tt("Scanner")}</Button>
+                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" strokeWidth={2.6} />{achat ? tt("Nouvelle facture d'achat") : tt("Nouvelle facture")}</Button>
               </div>
             </div>
           </section>
 
           <section className="animate-slide-up">
             {factures.length === 0 ? (
-              <div className="panel flex flex-col items-center justify-center gap-3 py-16 text-ink-500"><FilePlus2 className="h-10 w-10 text-ink-300" /><p className="text-sm">Aucune pièce pour ces critères.</p>
-                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" /> Créer</Button></div>
+              <div className="panel flex flex-col items-center justify-center gap-3 py-16 text-ink-500"><FilePlus2 className="h-10 w-10 text-ink-300" /><p className="text-sm">{tt("Aucune pièce pour ces critères.")}</p>
+                <Button onClick={() => setFactureModal({ mode: 'create' })} className="btn-accent"><Plus className="h-4 w-4" />{" "}{tt("Créer")}</Button></div>
             ) : (
               <FacturesTable factures={factures} tiersMap={tiersMap} sens={sens} onView={setViewModal} onPdf={handlePdf} onEdit={(f) => setFactureModal({ mode: 'edit', facture: f })}
                 onValider={handleValider} onAnnuler={handleAnnuler} onDelete={handleDelete} onPaiement={setPaiementModal} onAvoir={setAvoirModal} />
@@ -264,11 +265,11 @@ export default function FacturationPage() {
    ════════════════════════════════════════════════════════════════════════ */
 const STATUT_ACCENT: Record<string, string> = { brouillon: '#F5C518', validee: '#2563EB', partiellement_payee: '#7C3AED', payee: '#059669', annulee: '#DC2626' };
 const STATUT_STYLE: Record<string, { cls: string; icon: any; label: string }> = {
-  brouillon: { cls: 'bg-amber-50 text-amber-700 border border-amber-200', icon: FileText, label: 'Brouillon' },
-  validee: { cls: 'bg-blue-50 text-blue-700 border border-blue-200', icon: CheckCircle2, label: 'Validée' },
-  partiellement_payee: { cls: 'bg-violet-50 text-violet-700 border border-violet-200', icon: Wallet, label: 'Part. payée' },
-  payee: { cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: Wallet, label: 'Payée' },
-  annulee: { cls: 'bg-red-50 text-danger border border-red-200', icon: Ban, label: 'Annulée' },
+  brouillon: { cls: 'bg-amber-50 text-amber-700 border border-amber-200', icon: FileText, label: tt("Brouillon") },
+  validee: { cls: 'bg-blue-50 text-blue-700 border border-blue-200', icon: CheckCircle2, label: tt("Validée") },
+  partiellement_payee: { cls: 'bg-violet-50 text-violet-700 border border-violet-200', icon: Wallet, label: tt("Part. payée") },
+  payee: { cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200', icon: Wallet, label: tt("Payée") },
+  annulee: { cls: 'bg-red-50 text-danger border border-red-200', icon: Ban, label: tt("Annulée") },
 };
 
 
@@ -281,9 +282,9 @@ function FacturesTable({ factures, tiersMap, sens, onView, onPdf, onEdit, onVali
   const isAvoir = (f: Facture) => f.type_document === 'AVO' || f.type_document === 'AVF';
   const columns = useMemo(() => [
     columnHelper.accessor('numero', { header: 'N°', cell: (i) => (
-      <div><span className="font-mono font-semibold text-ink-900">{i.getValue() || 'Brouillon'}</span>
-        {i.row.original.numero_fournisseur && <div className="text-[11px] text-ink-500">Réf. {i.row.original.numero_fournisseur}</div>}</div>) }),
-    columnHelper.accessor('type_document', { header: 'Type', cell: (i) => <span className={isAvoir(i.row.original) ? 'tag-danger' : 'tag'}>{isAvoir(i.row.original) ? 'Avoir' : sens === 'achat' ? 'Fact. achat' : 'Facture'}</span> }),
+      <div><span className="font-mono font-semibold text-ink-900">{i.getValue() || tt("Brouillon")}</span>
+        {i.row.original.numero_fournisseur && <div className="text-[11px] text-ink-500">{tt("Réf. {{numero_fournisseur}}", { numero_fournisseur: i.row.original.numero_fournisseur })}</div>}</div>) }),
+    columnHelper.accessor('type_document', { header: 'Type', cell: (i) => <span className={isAvoir(i.row.original) ? 'tag-danger' : 'tag'}>{isAvoir(i.row.original) ? tt("Avoir") : sens === 'achat' ? tt("Fact. achat") : tt("Facture")}</span> }),
     columnHelper.accessor('tiers_id', { header: sens === 'achat' ? 'Fournisseur' : 'Client', cell: (i) => {
       const t = tiersMap.get(i.getValue());
       return <div className="flex items-center gap-2.5"><img src={tiersPhotoSrc(t)} alt="" className="h-8 w-8 rounded-md object-cover border border-ink-200 shrink-0" loading="lazy" /><span className="font-medium text-ink-900">{t?.nom || t?.raison_sociale || i.getValue()}</span></div>; } }),
@@ -292,22 +293,22 @@ function FacturesTable({ factures, tiersMap, sens, onView, onPdf, onEdit, onVali
     columnHelper.accessor('total_ttc', { header: 'Total TTC', cell: ({ row }) => <PrixCell facture={row.original} /> }),
     columnHelper.display({ id: 'reste', header: 'Reste', cell: ({ row }) => {
       const f = row.original; if (isAvoir(f) || f.statut === 'brouillon' || f.statut === 'annulee') return <span className="text-ink-300">—</span>;
-      const r = f.reste_a_payer ?? 0; return r > 0.01 ? <span className="font-mono text-sm font-semibold text-amber-700">{formatFcfa(r)}</span> : <span className="text-emerald-600 text-xs font-semibold">Soldée</span>; } }),
+      const r = f.reste_a_payer ?? 0; return r > 0.01 ? <span className="font-mono text-sm font-semibold text-amber-700">{formatFcfa(r)}</span> : <span className="text-emerald-600 text-xs font-semibold">{tt("Soldée")}</span>; } }),
     columnHelper.accessor('statut', { header: 'Statut', cell: ({ row }) => <div className="flex items-center gap-1.5 flex-wrap"><StatutTag statut={row.original.statut} />{row.original.statut === 'payee' && payeEnRetard(row.original) && <PayeRetardTag />}</div> }),
-    columnHelper.display({ id: 'actions', header: () => <span className="sr-only">Actions</span>, cell: ({ row }) => {
+    columnHelper.display({ id: 'actions', header: () => <span className="sr-only">{tt("Actions")}</span>, cell: ({ row }) => {
       const f = row.original; const valide = ['validee', 'partiellement_payee', 'payee'].includes(f.statut);
       return (
         <div className="flex items-center justify-end gap-1">
-          <IconBtn title="Voir" onClick={() => onView(f)}><Eye className="h-4 w-4" /></IconBtn>
-          {valide && <IconBtn title="PDF" onClick={() => onPdf(f)}><Download className="h-4 w-4" /></IconBtn>}
+          <IconBtn title={tt("Voir")} onClick={() => onView(f)}><Eye className="h-4 w-4" /></IconBtn>
+          {valide && <IconBtn title={tt("PDF")} onClick={() => onPdf(f)}><Download className="h-4 w-4" /></IconBtn>}
           {f.statut === 'brouillon' && (<>
-            <IconBtn title="Modifier" onClick={() => onEdit(f)}><Pencil className="h-4 w-4" /></IconBtn>
-            <IconBtn title="Valider & comptabiliser" tone="success" onClick={() => onValider(f)}><CheckCircle2 className="h-4 w-4" /></IconBtn>
-            <IconBtn title="Annuler" onClick={() => onAnnuler(f)}><Ban className="h-4 w-4" /></IconBtn>
-            <IconBtn title="Supprimer" tone="danger" onClick={() => onDelete(f)}><Trash2 className="h-4 w-4" /></IconBtn></>)}
+            <IconBtn title={tt("Modifier")} onClick={() => onEdit(f)}><Pencil className="h-4 w-4" /></IconBtn>
+            <IconBtn title={tt("Valider & comptabiliser")} tone="success" onClick={() => onValider(f)}><CheckCircle2 className="h-4 w-4" /></IconBtn>
+            <IconBtn title={tt("Annuler")} onClick={() => onAnnuler(f)}><Ban className="h-4 w-4" /></IconBtn>
+            <IconBtn title={tt("Supprimer")} tone="danger" onClick={() => onDelete(f)}><Trash2 className="h-4 w-4" /></IconBtn></>)}
           {valide && !isAvoir(f) && (<>
-            {f.statut !== 'payee' && <IconBtn title={f.sens === 'achat' ? 'Régler (total ou partiel)' : 'Encaisser (total ou partiel)'} tone="success" onClick={() => onPaiement(f)}><Wallet className="h-4 w-4" /></IconBtn>}
-            <IconBtn title="Générer un avoir" onClick={() => onAvoir(f)}><RotateCcw className="h-4 w-4" /></IconBtn></>)}
+            {f.statut !== 'payee' && <IconBtn title={f.sens === 'achat' ? tt("Régler (total ou partiel)") : tt("Encaisser (total ou partiel)")} tone="success" onClick={() => onPaiement(f)}><Wallet className="h-4 w-4" /></IconBtn>}
+            <IconBtn title={tt("Générer un avoir")} onClick={() => onAvoir(f)}><RotateCcw className="h-4 w-4" /></IconBtn></>)}
         </div>); } }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [tiersMap, sens]);
@@ -316,10 +317,10 @@ function FacturesTable({ factures, tiersMap, sens, onView, onPdf, onEdit, onVali
   return (
     <div className="panel overflow-hidden"><div className="overflow-x-auto">
       <table className="w-full text-sm border-separate border-spacing-0">
-        <thead>{table.getHeaderGroups().map((hg) => <tr key={hg.id} className="bg-ink-50">{hg.headers.map((h) => <th key={h.id} className="text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-500 border-b border-ink-200 first:pl-5 last:text-right last:pr-5">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}</tr>)}</thead>
+        <thead>{table.getHeaderGroups().map((hg) => <tr key={hg.id} className="bg-ink-50">{hg.headers.map((h) => <th key={h.id} className="text-start px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-ink-500 border-b border-ink-200 first:ps-5 last:text-end last:pe-5">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}</tr>)}</thead>
         <tbody>{table.getRowModel().rows.map((row, i) => (
           <motion.tr key={row.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, delay: Math.min(i * 0.025, 0.3) }} className="group hover:bg-accent-50/40 transition-colors" style={{ boxShadow: `inset 4px 0 0 ${STATUT_ACCENT[row.original.statut] ?? '#A8A29E'}` }}>
-            {row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-3 border-b border-ink-100 align-middle first:pl-5 last:pr-5">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
+            {row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-3 border-b border-ink-100 align-middle first:ps-5 last:pe-5">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
           </motion.tr>))}</tbody>
       </table></div></div>
   );
@@ -358,7 +359,7 @@ function EcheanceCell({ facture }: { facture: Facture }) {
       <span className="inline-flex items-center gap-1.5 rounded-md bg-red-50 px-2 py-1 text-xs font-semibold text-danger">
         <AlertCircle className="h-3.5 w-3.5" />
         {label}
-        <span className="opacity-70">· en retard{days !== null ? ` (${Math.abs(days)} j)` : ''}</span>
+        <span className="opacity-70">{tt("· en retard")}{days !== null ? tt("({{abs}} j)", { abs: Math.abs(days) }) : ''}</span>
       </span>
     );
   }
@@ -371,7 +372,7 @@ function EcheanceCell({ facture }: { facture: Facture }) {
       >
         <Clock className="h-3.5 w-3.5" />
         {label}
-        <span className="opacity-70">· {days === 0 ? "aujourd'hui" : `dans ${days} j`}</span>
+        <span className="opacity-70">· {days === 0 ? tt("aujourd'hui") : tt("dans {{days}} j", { days })}</span>
       </motion.span>
     );
   }
@@ -382,9 +383,7 @@ function EcheanceCell({ facture }: { facture: Facture }) {
 function PayeRetardTag() {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 border border-amber-200">
-      <CalendarClock className="h-3.5 w-3.5" />
-      Payée en retard
-    </span>
+      <CalendarClock className="h-3.5 w-3.5" />{tt("Payée en retard")}</span>
   );
 }
 
@@ -438,7 +437,7 @@ function ScanModal({
   };
 
   const handleScan = async () => {
-    if (!file) { toast.error('Choisis l’image de la facture'); return; }
+    if (!file) { toast.error(tt("Choisis l’image de la facture")); return; }
     setScanning(true);
     try {
       const res: any = await facturationScan(file, sens);
@@ -491,14 +490,14 @@ function ScanModal({
             setTiersStatusLabel(`Nouveau ${labelTiersMin} créé : ${created.nom || created.raison_sociale || created.id}.`);
           } catch (e: any) {
             setTiersStatusLabel(`${labelTiers} non identifié — sélectionne-le ou crée-le ci-dessous.`);
-            toast.error(e?.message ?? `Impossible de créer le ${labelTiersMin} détecté`);
+            toast.error(e?.message ?? tt("Impossible de créer le {{labelTiersMin}} détecté", { labelTiersMin }));
           }
         }
       }
       setAnalysed(true);
-      toast.success('Facture analysée');
+      toast.success(tt("Facture analysée"));
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur lors de l’analyse');
+      toast.error(e?.message ?? tt("Erreur lors de l’analyse"));
     } finally { setScanning(false); }
   };
 
@@ -509,7 +508,7 @@ function ScanModal({
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tiersId) { toast.error(`Sélectionne ou crée un ${labelTiersMin}`); return; }
+    if (!tiersId) { toast.error(tt("Sélectionne ou crée un {{labelTiersMin}}", { labelTiersMin })); return; }
     setConfirming(true);
     const body: ConfirmerScanBody = {
       tiers_id: tiersId,
@@ -522,34 +521,34 @@ function ScanModal({
     };
     try {
       await facturationScanConfirmer(body);
-      toast.success('Facture créée depuis le scan');
+      toast.success(tt("Facture créée depuis le scan"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création de la facture');
+      toast.error(e?.message ?? tt("Erreur création de la facture"));
     } finally { setConfirming(false); }
   };
 
   return createPortal(
-    <ModalShell title="Scanner une facture" onClose={onClose} wide>
+    <ModalShell title={tt("Scanner une facture")} onClose={onClose} wide>
       <div className="p-6 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <span className="label-micro">Photo / image de la facture</span>
+            <span className="label-micro">{tt("Photo / image de la facture")}</span>
             <label className="mt-1 flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-ink-300 bg-ink-50/60 px-4 py-8 text-center cursor-pointer hover:bg-ink-50 transition-colors">
               <Upload className="h-6 w-6 text-ink-400" />
               <span className="text-sm text-ink-600">
-                {file ? file.name : 'Cliquer pour choisir une image (JPG, PNG, PDF)'}
+                {file ? file.name : tt("Cliquer pour choisir une image (JPG, PNG, PDF)")}
               </span>
               <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => onPickFile(e.target.files?.[0] ?? null)} />
             </label>
           </div>
           <div className="flex items-center justify-center rounded-md border border-ink-200 bg-white overflow-hidden min-h-[160px]">
             {preview ? (
-              <img src={preview} alt="Aperçu facture" className="max-h-48 object-contain" />
+              <img src={preview} alt={tt("Aperçu facture")} className="max-h-48 object-contain" />
             ) : (
               <div className="flex flex-col items-center gap-2 text-ink-400">
                 <ImageIcon className="h-7 w-7" />
-                <span className="text-xs">Aucun aperçu</span>
+                <span className="text-xs">{tt("Aucun aperçu")}</span>
               </div>
             )}
           </div>
@@ -558,7 +557,7 @@ function ScanModal({
         <div className="flex justify-end">
           <Button type="button" onClick={handleScan} disabled={!file || scanning} className="btn-accent">
             {scanning ? <Spinner className="h-4 w-4" /> : <ScanLine className="h-4 w-4" />}
-            {scanning ? 'Analyse en cours…' : 'Analyser'}
+            {scanning ? tt("Analyse en cours…") : tt("Analyser")}
           </Button>
         </div>
 
@@ -566,9 +565,8 @@ function ScanModal({
           <div className="rounded-md border border-ink-200 bg-ink-50/60 p-4 space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="tag-accent inline-flex items-center gap-1">
-                <Sparkles className="h-3 w-3" /> Analyse terminée
-              </span>
-              {confiance !== null && <span className="tag">Fiabilité : {confiance}%</span>}
+                <Sparkles className="h-3 w-3" />{" "}{tt("Analyse terminée")}</span>
+              {confiance !== null && <span className="tag">{tt("Fiabilité : {{confiance}}%", { confiance })}</span>}
             </div>
             {tiersStatusLabel && (
               <div className="flex items-center gap-2 text-sm text-ink-700">
@@ -586,7 +584,7 @@ function ScanModal({
                 ))}
               </ul>
             )}
-            <p className="text-[11px] text-ink-500">Vérifie et complète les informations ci-dessous avant de valider.</p>
+            <p className="text-[11px] text-ink-500">{tt("Vérifie et complète les informations ci-dessous avant de valider.")}</p>
           </div>
         )}
 
@@ -596,7 +594,7 @@ function ScanModal({
               <FieldBox label={labelTiers} full>
                 <div className="flex items-center gap-2">
                   <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}>
-                    <option value="">{tiers.length === 0 ? `— Aucun ${labelTiersMin}, créez-en un —` : '— Sélectionner —'}</option>
+                    <option value="">{tiers.length === 0 ? tt("— Aucun {{labelTiersMin}}, créez-en un —", { labelTiersMin }) : tt("— Sélectionner —")}</option>
                     {tiers.map((t) => (
                       <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>
                     ))}
@@ -604,17 +602,16 @@ function ScanModal({
                   <button
                     type="button"
                     onClick={() => setShowNewTiers((v) => !v)}
-                    title={`Nouveau ${labelTiersMin}`}
+                    title={tt("Nouveau {{labelTiersMin}}", { labelTiersMin })}
                     className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50 transition-colors"
                   >
-                    <UserPlus className="h-4 w-4" /> Nouveau
-                  </button>
+                    <UserPlus className="h-4 w-4" />{" "}{tt("Nouveau")}</button>
                 </div>
               </FieldBox>
-              <FieldBox label="Date d'émission">
+              <FieldBox label={tt("Date d'émission")}>
                 <input type="date" value={dateEmission} onChange={(e) => setDateEmission(e.target.value)} className={inputCls} required />
               </FieldBox>
-              <FieldBox label="Date d'échéance">
+              <FieldBox label={tt("Date d'échéance")}>
                 <input type="date" value={dateEcheance} onChange={(e) => setDateEcheance(e.target.value)} className={inputCls} />
               </FieldBox>
             </div>
@@ -627,40 +624,39 @@ function ScanModal({
               />
             )}
 
-            <FieldBox label="Conditions de paiement" full>
-              <input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="ex: Net 30 jours" className={inputCls} />
+            <FieldBox label={tt("Conditions de paiement")} full>
+              <input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder={tt("ex: Net 30 jours")} className={inputCls} />
             </FieldBox>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="label-micro">Lignes</span>
+                <span className="label-micro">{tt("Lignes")}</span>
                 <button type="button" onClick={addLigne} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900">
-                  <Plus className="h-3 w-3" /> Ajouter une ligne
-                </button>
+                  <Plus className="h-3 w-3" />{" "}{tt("Ajouter une ligne")}</button>
               </div>
               <div className="overflow-x-auto rounded-md border border-ink-200">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="bg-ink-50 text-left">
-                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs">Description</th>
-                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">Qté</th>
-                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">PU HT</th>
-                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">TVA %</th>
-                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">Compte</th>
+                    <tr className="bg-ink-50 text-start">
+                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs">{tt("Description")}</th>
+                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">{tt("Qté")}</th>
+                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">{tt("PU HT")}</th>
+                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">{tt("TVA %")}</th>
+                      <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">{tt("Compte")}</th>
                       <th className="px-2 py-2 w-10" />
                     </tr>
                   </thead>
                   <tbody>
                     {lignes.map((l, i) => (
                       <tr key={i} className="border-t border-ink-100">
-                        <td className="px-2 py-2"><input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={inputCls} placeholder="Désignation" required /></td>
-                        <td className="px-2 py-2"><input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                        <td className="px-2 py-2"><input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                        <td className="px-2 py-2"><input type="number" step="any" value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
+                        <td className="px-2 py-2"><input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={inputCls} placeholder={tt("Désignation")} required /></td>
+                        <td className="px-2 py-2"><input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
+                        <td className="px-2 py-2"><input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
+                        <td className="px-2 py-2"><input type="number" step="any" value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
                         <td className="px-2 py-2"><input value={l.compte_comptable} onChange={(e) => updateLigne(i, { compte_comptable: e.target.value })} className={`${inputCls} font-mono`} /></td>
                         <td className="px-2 py-2 text-center">
                           {lignes.length > 1 && (
-                            <button type="button" onClick={() => removeLigne(i)} className="text-ink-400 hover:text-danger" aria-label="Retirer la ligne">
+                            <button type="button" onClick={() => removeLigne(i)} className="text-ink-400 hover:text-danger" aria-label={tt("Retirer la ligne")}>
                               <X className="h-4 w-4" />
                             </button>
                           )}
@@ -670,19 +666,17 @@ function ScanModal({
                   </tbody>
                 </table>
               </div>
-              <p className="text-[11px] text-ink-500 mt-1.5">Les totaux (HT, TVA, TTC) sont calculés automatiquement à la validation.</p>
+              <p className="text-[11px] text-ink-500 mt-1.5">{tt("Les totaux (HT, TVA, TTC) sont calculés automatiquement à la validation.")}</p>
             </div>
 
-            <FieldBox label="Notes" full>
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[80px] py-2`} placeholder="Notes internes…" />
+            <FieldBox label={tt("Notes")} full>
+              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[80px] py-2`} placeholder={tt("Notes internes…")} />
             </FieldBox>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
-              <Button type="button" onClick={onClose} disabled={confirming} className="btn-outline">Annuler</Button>
+              <Button type="button" onClick={onClose} disabled={confirming} className="btn-outline">{tt("Annuler")}</Button>
               <Button type="submit" disabled={confirming} className="btn-accent">
-                {confirming ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                Créer la facture
-              </Button>
+                {confirming ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{tt("Créer la facture")}</Button>
             </div>
           </form>
         )}
@@ -725,7 +719,7 @@ function FactureModal({ mode, facture, sens, tiers, onTiersCreated, onClose, onS
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tiersId) return toast.error(achat ? 'Sélectionne ou crée un fournisseur' : 'Sélectionne ou crée un client');
+    if (!tiersId) return toast.error(achat ? tt("Sélectionne ou crée un fournisseur") : tt("Sélectionne ou crée un client"));
     setSaving(true);
     const body: FactureBody = {
       sens, tiers_id: tiersId, date_emission: dateEmission, date_echeance: dateEcheance || undefined, numero_fournisseur: achat ? numFourn || undefined : undefined,
@@ -733,10 +727,10 @@ function FactureModal({ mode, facture, sens, tiers, onTiersCreated, onClose, onS
       lignes: lignes.map((l) => ({ ...l, compte_comptable: l.compte_comptable || undefined, article_id: l.article_id || undefined, lot: l.lot || undefined, date_peremption: l.date_peremption || undefined })),
     };
     try {
-      if (mode === 'create') { await facturationFactureCreate(body); toast.success('Brouillon créé'); }
-      else if (facture) { await facturationFactureUpdate(facture.id, body); toast.success('Pièce modifiée'); }
+      if (mode === 'create') { await facturationFactureCreate(body); toast.success(tt("Brouillon créé")); }
+      else if (facture) { await facturationFactureUpdate(facture.id, body); toast.success(tt("Pièce modifiée")); }
       await onSaved();
-    } catch (er: any) { toast.error(er?.message ?? 'Erreur enregistrement'); } finally { setSaving(false); }
+    } catch (er: any) { toast.error(er?.message ?? tt("Erreur enregistrement")); } finally { setSaving(false); }
   };
 
   return createPortal(
@@ -744,52 +738,52 @@ function FactureModal({ mode, facture, sens, tiers, onTiersCreated, onClose, onS
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
         <datalist id="comptes-ligne">{comptes.map((c) => <option key={c.numero} value={c.numero}>{c.libelle}</option>)}</datalist>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <FieldBox label={achat ? 'Fournisseur' : 'Client'} full>
+          <FieldBox label={achat ? tt("Fournisseur") : tt("Client")} full>
             <div className="flex items-center gap-2">
-              <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}><option value="">{tiers.length === 0 ? `— Aucun ${achat ? 'fournisseur' : 'client'}, créez-en un —` : '— Sélectionner —'}</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select>
-              <button type="button" onClick={() => setShowNewTiers((v) => !v)} className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50"><UserPlus className="h-4 w-4" /> Nouveau</button>
+              <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}><option value="">{tiers.length === 0 ? `— Aucun ${achat ? 'fournisseur' : 'client'}, créez-en un —` : tt("— Sélectionner —")}</option>{tiers.map((t) => <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>)}</select>
+              <button type="button" onClick={() => setShowNewTiers((v) => !v)} className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50"><UserPlus className="h-4 w-4" />{" "}{tt("Nouveau")}</button>
             </div>
           </FieldBox>
-          <FieldBox label="Date d'émission"><input type="date" value={dateEmission} onChange={(e) => setDateEmission(e.target.value)} className={inputCls} required /></FieldBox>
-          <FieldBox label="Date d'échéance"><input type="date" value={dateEcheance} onChange={(e) => setDateEcheance(e.target.value)} className={inputCls} /></FieldBox>
+          <FieldBox label={tt("Date d'émission")}><input type="date" value={dateEmission} onChange={(e) => setDateEmission(e.target.value)} className={inputCls} required /></FieldBox>
+          <FieldBox label={tt("Date d'échéance")}><input type="date" value={dateEcheance} onChange={(e) => setDateEcheance(e.target.value)} className={inputCls} /></FieldBox>
         </div>
-        {achat && <FieldBox label="N° de la facture du fournisseur (anti-doublon)" full><input value={numFourn} onChange={(e) => setNumFourn(e.target.value)} className={`${inputCls} font-mono`} placeholder="ex: FA-2026-0412" /></FieldBox>}
+        {achat && <FieldBox label={tt("N° de la facture du fournisseur (anti-doublon)")} full><input value={numFourn} onChange={(e) => setNumFourn(e.target.value)} className={`${inputCls} font-mono`} placeholder={tt("ex: FA-2026-0412")} /></FieldBox>}
         {showNewTiers && <NewTiersInline defaultType={achat ? 'fournisseur' : 'client'} onCancel={() => setShowNewTiers(false)} onCreated={(t) => { onTiersCreated(t); setTiersId(t.id); setShowNewTiers(false); }} />}
-        <FieldBox label="Conditions de paiement" full><input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder="ex: Net 30 jours" className={inputCls} /></FieldBox>
+        <FieldBox label={tt("Conditions de paiement")} full><input value={conditions} onChange={(e) => setConditions(e.target.value)} placeholder={tt("ex: Net 30 jours")} className={inputCls} /></FieldBox>
 
         <div>
-          <div className="flex items-center justify-between mb-2"><span className="label-micro">Lignes</span>
-            <button type="button" onClick={() => setLignes((p) => [...p, emptyLigne()])} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900"><Plus className="h-3 w-3" /> Ajouter une ligne</button></div>
+          <div className="flex items-center justify-between mb-2"><span className="label-micro">{tt("Lignes")}</span>
+            <button type="button" onClick={() => setLignes((p) => [...p, emptyLigne()])} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900"><Plus className="h-3 w-3" />{" "}{tt("Ajouter une ligne")}</button></div>
           <div className="space-y-2">
             {lignes.map((l, i) => (
               <div key={i} className="rounded-md border border-ink-200 p-3 bg-white space-y-2">
                 <div className="grid grid-cols-12 gap-2">
-                  <input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={`${inputCls} col-span-12 sm:col-span-5`} placeholder="Désignation" required />
-                  <input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} col-span-3 sm:col-span-1 text-right`} title="Quantité" />
-                  <input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} col-span-5 sm:col-span-2 text-right`} title="PU HT" />
+                  <input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={`${inputCls} col-span-12 sm:col-span-5`} placeholder={tt("Désignation")} required />
+                  <input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} col-span-3 sm:col-span-1 text-end`} title={tt("Quantité")} />
+                  <input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} col-span-5 sm:col-span-2 text-end`} title={tt("PU HT")} />
                   <select value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${selectCls} col-span-4 sm:col-span-1`}><option value={0}>0%</option><option value={10}>10%</option><option value={18}>18%</option></select>
                   <input list="comptes-ligne" value={l.compte_comptable} onChange={(e) => updateLigne(i, { compte_comptable: e.target.value })} className={`${inputCls} col-span-10 sm:col-span-2 font-mono`} placeholder={achat ? '605000' : '706000'} />
                   <div className="col-span-2 sm:col-span-1 flex items-center justify-end">{lignes.length > 1 && <button type="button" onClick={() => setLignes((p) => p.filter((_, k) => k !== i))} className="text-ink-400 hover:text-danger"><X className="h-4 w-4" /></button>}</div>
                 </div>
                 {articles.length > 0 && (
                   <div className="grid grid-cols-12 gap-2">
-                    <select value={l.article_id || ''} onChange={(e) => pickArticle(i, e.target.value)} className={`${selectCls} col-span-12 sm:col-span-6`}><option value="">Article de stock (optionnel)</option>{articles.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.libelle}</option>)}</select>
-                    {l.article_id && achat && <><input value={l.lot || ''} onChange={(e) => updateLigne(i, { lot: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} placeholder="N° de lot" /><input type="date" value={l.date_peremption || ''} onChange={(e) => updateLigne(i, { date_peremption: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} title="Péremption" /></>}
-                    {l.article_id && !achat && <span className="col-span-12 sm:col-span-6 text-[11px] text-ink-500 self-center">Une sortie de stock au CMUP sera générée à la validation.</span>}
+                    <select value={l.article_id || ''} onChange={(e) => pickArticle(i, e.target.value)} className={`${selectCls} col-span-12 sm:col-span-6`}><option value="">{tt("Article de stock (optionnel)")}</option>{articles.map((a) => <option key={a.id} value={a.id}>{a.code} — {a.libelle}</option>)}</select>
+                    {l.article_id && achat && <><input value={l.lot || ''} onChange={(e) => updateLigne(i, { lot: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} placeholder={tt("N° de lot")} /><input type="date" value={l.date_peremption || ''} onChange={(e) => updateLigne(i, { date_peremption: e.target.value })} className={`${inputCls} col-span-6 sm:col-span-3`} title={tt("Péremption")} /></>}
+                    {l.article_id && !achat && <span className="col-span-12 sm:col-span-6 text-[11px] text-ink-500 self-center">{tt("Une sortie de stock au CMUP sera générée à la validation.")}</span>}
                   </div>)}
               </div>))}
           </div>
-          <div className="ml-auto mt-3 w-full sm:w-72 space-y-1 text-sm">
-            <div className="flex justify-between px-1"><span className="text-ink-600">Total HT</span><span className="font-mono">{formatFcfa(totaux.ht)}</span></div>
-            <div className="flex justify-between px-1"><span className="text-ink-600">{achat ? 'TVA récupérable' : 'TVA'}</span><span className="font-mono">{formatFcfa(totaux.tva)}</span></div>
-            <div className="flex justify-between rounded-md px-3 py-2 text-white font-display" style={{ background: 'linear-gradient(135deg,#2F2D24,#0F0E0A)' }}><span>TOTAL TTC</span><span className="font-mono">{formatFcfa(totaux.ttc)}</span></div>
+          <div className="ms-auto mt-3 w-full sm:w-72 space-y-1 text-sm">
+            <div className="flex justify-between px-1"><span className="text-ink-600">{tt("Total HT")}</span><span className="font-mono">{formatFcfa(totaux.ht)}</span></div>
+            <div className="flex justify-between px-1"><span className="text-ink-600">{achat ? tt("TVA récupérable") : tt("TVA")}</span><span className="font-mono">{formatFcfa(totaux.tva)}</span></div>
+            <div className="flex justify-between rounded-md px-3 py-2 text-white font-display" style={{ background: 'linear-gradient(135deg,#2F2D24,#0F0E0A)' }}><span>{tt("TOTAL TTC")}</span><span className="font-mono">{formatFcfa(totaux.ttc)}</span></div>
           </div>
-          <p className="text-[11px] text-ink-500 mt-1.5">Compte vide = {achat ? '605000 (autres achats)' : '706000 (services vendus)'}. Les totaux sont recalculés à l'enregistrement.</p>
+          <p className="text-[11px] text-ink-500 mt-1.5">{tt("Compte vide =")}{" "}{achat ? tt("605000 (autres achats)") : tt("706000 (services vendus)")}{tt(". Les totaux sont recalculés à l'enregistrement.")}</p>
         </div>
-        <FieldBox label="Notes" full><textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[70px] py-2`} /></FieldBox>
+        <FieldBox label={tt("Notes")} full><textarea value={notes} onChange={(e) => setNotes(e.target.value)} className={`${inputCls} h-auto min-h-[70px] py-2`} /></FieldBox>
         <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
-          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">Annuler</Button>
-          <Button type="submit" disabled={saving} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{mode === 'create' ? 'Créer le brouillon' : 'Enregistrer'}</Button>
+          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">{tt("Annuler")}</Button>
+          <Button type="submit" disabled={saving} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}{mode === 'create' ? tt("Créer le brouillon") : tt("Enregistrer")}</Button>
         </div>
       </form>
     </ModalShell>, window.document.body);
@@ -832,7 +826,7 @@ function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCre
   };
 
   const handleCreate = async () => {
-    if (!nom.trim()) { toast.error('Le nom du client est requis'); return; }
+    if (!nom.trim()) { toast.error(tt("Le nom du client est requis")); return; }
     setSaving(true);
     const body: TiersCreateBody = {
       type_tiers: typeTiers,
@@ -847,11 +841,11 @@ function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCre
     };
     try {
       const created = await facturationTiersCreate(body);
-      toast.success('Client créé');
+      toast.success(tt("Client créé"));
       setCreatedTiers(created);
       onCreated(created);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création client');
+      toast.error(e?.message ?? tt("Erreur création client"));
     } finally { setSaving(false); }
   };
 
@@ -860,10 +854,10 @@ function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCre
     setPhotoBusy(true);
     try {
       await facturationUploadPhotoTiers(createdTiers.id, photoFile);
-      toast.success('Photo enregistrée');
+      toast.success(tt("Photo enregistrée"));
       setPhotoUploaded(true);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur envoi photo');
+      toast.error(e?.message ?? tt("Erreur envoi photo"));
     } finally { setPhotoBusy(false); }
   };
 
@@ -872,93 +866,87 @@ function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCre
     setPhotoBusy(true);
     try {
       await facturationDeletePhotoTiers(createdTiers.id);
-      toast.success('Photo supprimée');
+      toast.success(tt("Photo supprimée"));
       setPhotoUploaded(false);
       onPickPhoto(null);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur suppression photo');
+      toast.error(e?.message ?? tt("Erreur suppression photo"));
     } finally { setPhotoBusy(false); }
   };
 
   return (
     <div className="rounded-md border border-ink-200 bg-ink-50/60 p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="label-micro flex items-center gap-1.5"><UserPlus className="h-3 w-3" /> Nouveau client</span>
-        <button type="button" onClick={onCancel} className="text-ink-400 hover:text-ink-900" aria-label="Fermer">
+        <span className="label-micro flex items-center gap-1.5"><UserPlus className="h-3 w-3" />{" "}{tt("Nouveau client")}</span>
+        <button type="button" onClick={onCancel} className="text-ink-400 hover:text-ink-900" aria-label={tt("Fermer")}>
           <X className="h-4 w-4" />
         </button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <FieldBox label="Type de tiers" full>
+        <FieldBox label={tt("Type de tiers")} full>
           <select value={typeTiers} onChange={(e) => setTypeTiers(e.target.value)} className={selectCls} disabled={!!createdTiers}>
-            <option value="client">Client</option>
-            <option value="fournisseur">Fournisseur</option>
-            <option value="mixte">Client & fournisseur</option>
+            <option value="client">{tt("Client")}</option>
+            <option value="fournisseur">{tt("Fournisseur")}</option>
+            <option value="mixte">{tt("Client & fournisseur")}</option>
           </select>
         </FieldBox>
-        <FieldBox label="Secteur" full>
+        <FieldBox label={tt("Secteur")} full>
           <select value={secteur} onChange={(e) => setSecteur(e.target.value)} className={selectCls} disabled={!!createdTiers}>
-            <option value="">— Aucun —</option>
+            <option value="">{tt("— Aucun —")}</option>
             {secteurs.map((s, idx) => {
               const o = secteurOption(s);
               return <option key={`${o.value}-${idx}`} value={o.value}>{o.label}</option>;
             })}
           </select>
         </FieldBox>
-        <FieldBox label="Catégorie" full>
+        <FieldBox label={tt("Catégorie")} full>
           <input value={categorie} onChange={(e) => setCategorie(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="Nom" full>
-          <input value={nom} onChange={(e) => setNom(e.target.value)} className={inputCls} placeholder="Nom du client" disabled={!!createdTiers} />
+        <FieldBox label={tt("Nom")} full>
+          <input value={nom} onChange={(e) => setNom(e.target.value)} className={inputCls} placeholder={tt("Nom du client")} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="Raison sociale" full>
+        <FieldBox label={tt("Raison sociale")} full>
           <input value={raisonSociale} onChange={(e) => setRaisonSociale(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="NINEA / RCCM" full>
+        <FieldBox label={tt("NINEA / RCCM")} full>
           <input value={ninea} onChange={(e) => setNinea(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="Téléphone" full>
+        <FieldBox label={tt("Téléphone")} full>
           <input value={telephone} onChange={(e) => setTelephone(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="Adresse" full>
+        <FieldBox label={tt("Adresse")} full>
           <input value={adresse} onChange={(e) => setAdresse(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
-        <FieldBox label="Email" full>
+        <FieldBox label={tt("Email")} full>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} disabled={!!createdTiers} />
         </FieldBox>
       </div>
 
       {!createdTiers ? (
         <div className="flex justify-end gap-2">
-          <Button type="button" onClick={onCancel} disabled={saving} className="btn-outline">Annuler</Button>
+          <Button type="button" onClick={onCancel} disabled={saving} className="btn-outline">{tt("Annuler")}</Button>
           <Button type="button" onClick={handleCreate} disabled={saving} className="btn-accent">
-            {saving ? <Spinner className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-            Créer le client
-          </Button>
+            {saving ? <Spinner className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}{tt("Créer le client")}</Button>
         </div>
       ) : (
         <div className="rounded-md border border-ink-200 bg-white p-3 space-y-3">
-          <span className="label-micro flex items-center gap-1.5"><Camera className="h-3 w-3" /> Photo / logo du client</span>
+          <span className="label-micro flex items-center gap-1.5"><Camera className="h-3 w-3" />{" "}{tt("Photo / logo du client")}</span>
           <div className="flex items-center gap-3">
             <img src={photoPreview || tiersPhotoSrc(createdTiers)} alt="" className="h-14 w-14 rounded-md object-cover border border-ink-200" />
             <label className="inline-flex items-center gap-1.5 h-9 rounded-md border border-ink-200 bg-white px-3 text-sm text-ink-700 hover:bg-ink-50 cursor-pointer transition-colors">
-              <ImageIcon className="h-4 w-4" /> Choisir
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => onPickPhoto(e.target.files?.[0] ?? null)} />
+              <ImageIcon className="h-4 w-4" />{" "}{tt("Choisir")}<input type="file" accept="image/*" className="hidden" onChange={(e) => onPickPhoto(e.target.files?.[0] ?? null)} />
             </label>
             <Button type="button" onClick={handleUploadPhoto} disabled={!photoFile || photoBusy} className="btn-accent">
-              {photoBusy ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-              Enregistrer
-            </Button>
+              {photoBusy ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}{tt("Enregistrer")}</Button>
             {photoUploaded && (
               <Button type="button" onClick={handleDeletePhoto} disabled={photoBusy} className="btn-outline">
-                <Trash2 className="h-4 w-4" /> Supprimer
-              </Button>
+                <Trash2 className="h-4 w-4" />{" "}{tt("Supprimer")}</Button>
             )}
           </div>
-          <p className="text-[11px] text-ink-500">Sans photo, une image par défaut est utilisée selon le type de tiers.</p>
+          <p className="text-[11px] text-ink-500">{tt("Sans photo, une image par défaut est utilisée selon le type de tiers.")}</p>
           <div className="flex justify-end">
-            <Button type="button" onClick={onCancel} className="btn-outline">Terminer</Button>
+            <Button type="button" onClick={onCancel} className="btn-outline">{tt("Terminer")}</Button>
           </div>
         </div>
       )}
@@ -984,52 +972,50 @@ function FactureViewModal({
     setLoading(true);
     facturationFactureGet(factureId)
       .then((f) => { if (active) setFacture(f); })
-      .catch((e: any) => { toast.error(e?.message ?? 'Erreur chargement'); })
+      .catch((e: any) => { toast.error(e?.message ?? tt("Erreur chargement")); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [factureId]);
 
   return createPortal(
     <ModalShell
-      title={facture?.numero ? `Facture ${facture.numero}` : 'Détail de la facture'}
+      title={facture?.numero ? tt("Facture {{numero}}", { numero: facture.numero }) : tt("Détail de la facture")}
       onClose={onClose}
       wide
       headerAction={
         facture && (['validee','partiellement_payee','payee'].includes(facture.statut)) ? (
           <Button type="button" onClick={() => onPdf(facture)} className="btn-outline">
-            <Download className="h-4 w-4" /> PDF
-          </Button>
+            <Download className="h-4 w-4" />{" "}{tt("PDF")}</Button>
         ) : undefined
       }
     >
       <div className="p-6 space-y-5">
         {loading ? (
           <div className="flex items-center justify-center py-16 text-ink-500">
-            <Loader2 className="h-5 w-5 animate-spin mr-2" /> Chargement…
-          </div>
+            <Loader2 className="h-5 w-5 animate-spin me-2" />{" "}{tt("Chargement…")}</div>
         ) : !facture ? (
-          <p className="text-sm text-ink-500">Facture introuvable.</p>
+          <p className="text-sm text-ink-500">{tt("Facture introuvable.")}</p>
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Info label="Statut">
+              <Info label={tt("Statut")}>
                 <span className="flex items-center gap-1.5 flex-wrap">
                   <StatutTag statut={facture.statut} />
                   {facture.statut === 'payee' && payeEnRetard(facture) && <PayeRetardTag />}
                 </span>
               </Info>
-              <Info label="Type">{(facture.type_document === 'AVO' || facture.type_document === 'AVF') ? 'Avoir' : facture.sens === 'achat' ? 'Facture d\'achat' : 'Facture'}</Info>
-              <Info label="Émission">{facture.date_emission || '—'}</Info>
-              <Info label="Échéance"><EcheanceCell facture={facture} /></Info>
+              <Info label={tt("Type")}>{(facture.type_document === 'AVO' || facture.type_document === 'AVF') ? tt("Avoir") : facture.sens === 'achat' ? tt("Facture d'achat") : tt("Facture")}</Info>
+              <Info label={tt("Émission")}>{facture.date_emission || '—'}</Info>
+              <Info label={tt("Échéance")}><EcheanceCell facture={facture} /></Info>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Info label="Tiers">
+              <Info label={tt("Tiers")}>
                 <span className="flex items-center gap-2.5">
                   <img src={tiersPhotoSrc(facture.tiers)} alt="" className="h-8 w-8 rounded-md object-cover border border-ink-200 shrink-0" />
                   <span>{facture.tiers?.nom || facture.tiers?.raison_sociale || facture.tiers_id}</span>
                 </span>
               </Info>
-              <Info label="Conditions">{facture.conditions_paiement || '—'}</Info>
+              <Info label={tt("Conditions")}>{facture.conditions_paiement || '—'}</Info>
             </div>
 
             {facture.lignes && facture.lignes.length > 0 && (
@@ -1037,12 +1023,12 @@ function FactureViewModal({
                 <table className="table-base">
                   <thead>
                     <tr>
-                      <th>Description</th>
-                      <th>Qté</th>
-                      <th>PU HT</th>
-                      <th>TVA</th>
-                      <th>Total HT</th>
-                      <th>Total TTC</th>
+                      <th>{tt("Description")}</th>
+                      <th>{tt("Qté")}</th>
+                      <th>{tt("PU HT")}</th>
+                      <th>{tt("TVA")}</th>
+                      <th>{tt("Total HT")}</th>
+                      <th>{tt("Total TTC")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1061,34 +1047,34 @@ function FactureViewModal({
               </div>
             )}
 
-            <div className="ml-auto w-full sm:w-72 space-y-1.5">
-              <TotalRow label="Total HT" value={formatFcfa(facture.total_ht)} />
-              <TotalRow label="Total TVA" value={formatFcfa(facture.total_tva)} />
+            <div className="ms-auto w-full sm:w-72 space-y-1.5">
+              <TotalRow label={tt("Total HT")} value={formatFcfa(facture.total_ht)} />
+              <TotalRow label={tt("Total TVA")} value={formatFcfa(facture.total_tva)} />
               <div className="flex items-center justify-between rounded-md px-3 py-2 text-white font-display"
                 style={{ background: 'linear-gradient(135deg, #2F2D24 0%, #0F0E0A 100%)' }}>
-                <span>TOTAL TTC</span>
+                <span>{tt("TOTAL TTC")}</span>
                 <span className="font-mono">{formatFcfa(facture.total_ttc)}</span>
               </div>
               {(facture.montant_paye ?? 0) > 0 && (<>
-                <TotalRow label={facture.sens === 'achat' ? 'Déjà réglé' : 'Déjà encaissé'} value={formatFcfa(facture.montant_paye)} />
-                <div className="flex items-center justify-between rounded-md px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 font-semibold"><span>Reste à payer</span><span className="font-mono">{formatFcfa(facture.reste_a_payer)}</span></div></>)}
-              {facture.numero_fournisseur && <Info label="Réf. fournisseur">{facture.numero_fournisseur}</Info>}
+                <TotalRow label={facture.sens === 'achat' ? tt("Déjà réglé") : tt("Déjà encaissé")} value={formatFcfa(facture.montant_paye)} />
+                <div className="flex items-center justify-between rounded-md px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 font-semibold"><span>{tt("Reste à payer")}</span><span className="font-mono">{formatFcfa(facture.reste_a_payer)}</span></div></>)}
+              {facture.numero_fournisseur && <Info label={tt("Réf. fournisseur")}>{facture.numero_fournisseur}</Info>}
             </div>
 
             {(facture.mode_paiement || facture.date_paiement) && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                <Info label="Mode paiement">{facture.mode_paiement || '—'}</Info>
-                <Info label="Date paiement">
+                <Info label={tt("Mode paiement")}>{facture.mode_paiement || '—'}</Info>
+                <Info label={tt("Date paiement")}>
                   <span className="flex items-center gap-1.5 flex-wrap">
                     {facture.date_paiement || '—'}
                     {payeEnRetard(facture) && <PayeRetardTag />}
                   </span>
                 </Info>
-                <Info label="Référence">{facture.reference_paiement || '—'}</Info>
+                <Info label={tt("Référence")}>{facture.reference_paiement || '—'}</Info>
               </div>
             )}
 
-            {facture.notes && <Info label="Notes" full>{facture.notes}</Info>}
+            {facture.notes && <Info label={tt("Notes")} full>{facture.notes}</Info>}
           </>
         )}
       </div>
@@ -1116,10 +1102,10 @@ function PaiementModal({ facture, onClose, onSaved }: { facture: Facture; onClos
   const invalide = montant <= 0 || montant > reste + 0.01;
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); if (invalide) return toast.error('Montant invalide'); setSaving(true);
+    e.preventDefault(); if (invalide) return toast.error(tt("Montant invalide")); setSaving(true);
     const body: PaiementBody = { mode_paiement: mode, date_paiement: date, montant, reference: reference || undefined, compte_tresorerie: compte || undefined };
-    try { await facturationFacturePayer(facture.id, body); toast.success(montant >= reste - 0.01 ? 'Pièce soldée' : 'Règlement partiel enregistré'); await onSaved(); }
-    catch (er: any) { toast.error(er?.message ?? 'Erreur paiement'); } finally { setSaving(false); }
+    try { await facturationFacturePayer(facture.id, body); toast.success(montant >= reste - 0.01 ? tt("Pièce soldée") : tt("Règlement partiel enregistré")); await onSaved(); }
+    catch (er: any) { toast.error(er?.message ?? tt("Erreur paiement")); } finally { setSaving(false); }
   };
   return createPortal(
     <ModalShell title={`${achat ? 'Règlement' : 'Encaissement'} — ${facture.numero || facture.id}`} onClose={onClose}>
@@ -1127,19 +1113,19 @@ function PaiementModal({ facture, onClose, onSaved }: { facture: Facture; onClos
         <div className="grid grid-cols-3 gap-2 text-center">
           {[['Total TTC', facture.total_ttc], ['Déjà réglé', facture.montant_paye ?? 0], ['Reste', reste]].map(([l, v], i) => <div key={l as string} className={`rounded-md border px-2 py-2 ${i === 2 ? 'border-amber-300 bg-amber-50' : 'border-ink-200'}`}><div className="label-micro">{l}</div><div className="font-mono text-sm font-bold">{formatFcfa(v as number)}</div></div>)}
         </div>
-        <FieldBox label="Montant" full>
-          <div className="flex gap-2"><input type="number" step="any" min={0} max={reste} value={montant || ''} onChange={(e) => setMontant(Number(e.target.value))} className={`${inputCls} text-right font-mono`} required />
-            <button type="button" onClick={() => setMontant(reste)} className="h-9 rounded-md border border-ink-200 px-3 text-xs font-semibold hover:bg-ink-50">Solder</button></div>
+        <FieldBox label={tt("Montant")} full>
+          <div className="flex gap-2"><input type="number" step="any" min={0} max={reste} value={montant || ''} onChange={(e) => setMontant(Number(e.target.value))} className={`${inputCls} text-end font-mono`} required />
+            <button type="button" onClick={() => setMontant(reste)} className="h-9 rounded-md border border-ink-200 px-3 text-xs font-semibold hover:bg-ink-50">{tt("Solder")}</button></div>
         </FieldBox>
         <div className="grid grid-cols-2 gap-3">
-          <FieldBox label="Mode"><select value={mode} onChange={(e) => setMode(e.target.value as ModePaiement)} className={selectCls}>{MODES_PAIEMENT.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></FieldBox>
-          <FieldBox label="Date"><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} required /></FieldBox>
+          <FieldBox label={tt("Mode")}><select value={mode} onChange={(e) => setMode(e.target.value as ModePaiement)} className={selectCls}>{MODES_PAIEMENT.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></FieldBox>
+          <FieldBox label={tt("Date")}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} required /></FieldBox>
         </div>
-        <FieldBox label="Compte de trésorerie" full><select value={compte} onChange={(e) => setCompte(e.target.value)} className={selectCls}>{COMPTES_TRESO.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></FieldBox>
-        <FieldBox label="Référence (optionnel)" full><input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} placeholder="N° transaction, chèque…" /></FieldBox>
+        <FieldBox label={tt("Compte de trésorerie")} full><select value={compte} onChange={(e) => setCompte(e.target.value)} className={selectCls}>{COMPTES_TRESO.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></FieldBox>
+        <FieldBox label={tt("Référence (optionnel)")} full><input value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} placeholder={tt("N° transaction, chèque…")} /></FieldBox>
         <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
-          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">Annuler</Button>
-          <Button type="submit" disabled={saving || invalide} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}Confirmer</Button>
+          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">{tt("Annuler")}</Button>
+          <Button type="submit" disabled={saving || invalide} className="btn-accent">{saving ? <Spinner className="h-4 w-4" /> : <Wallet className="h-4 w-4" />}{tt("Confirmer")}</Button>
         </div>
       </form>
     </ModalShell>, window.document.body);
@@ -1168,7 +1154,7 @@ function AvoirModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!motif.trim()) { toast.error('Indique un motif'); return; }
+    if (!motif.trim()) { toast.error(tt("Indique un motif")); return; }
     setSaving(true);
     const body: AvoirBody = {
       motif: motif.trim(),
@@ -1176,41 +1162,38 @@ function AvoirModal({
     };
     try {
       await facturationFactureAvoir(facture.id, body);
-      toast.success('Avoir généré');
+      toast.success(tt("Avoir généré"));
       await onSaved();
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur génération avoir'); }
+    } catch (e: any) { toast.error(e?.message ?? tt("Erreur génération avoir")); }
     finally { setSaving(false); }
   };
 
   return createPortal(
     <ModalShell title={`Avoir sur ${facture.numero || facture.id}`} onClose={onClose} wide={partiel}>
       <form onSubmit={handleSubmit} className="p-6 space-y-4">
-        <FieldBox label="Motif" full>
-          <input value={motif} onChange={(e) => setMotif(e.target.value)} className={inputCls} placeholder="Raison de l'avoir" required />
+        <FieldBox label={tt("Motif")} full>
+          <input value={motif} onChange={(e) => setMotif(e.target.value)} className={inputCls} placeholder={tt("Raison de l'avoir")} required />
         </FieldBox>
         <label className="flex items-center gap-2 text-sm text-ink-700">
           <input type="checkbox" checked={partiel} onChange={(e) => setPartiel(e.target.checked)}
-            className="w-4 h-4 rounded border-ink-300 text-accent-500 focus:ring-accent-400" />
-          Avoir partiel (sinon avoir total — annule toute la facture)
-        </label>
+            className="w-4 h-4 rounded border-ink-300 text-accent-500 focus:ring-accent-400" />{tt("Avoir partiel (sinon avoir total — annule toute la facture)")}</label>
 
         {partiel && (
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="label-micro">Lignes de l'avoir</span>
+              <span className="label-micro">{tt("Lignes de l'avoir")}</span>
               <button type="button" onClick={addLigne} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900">
-                <Plus className="h-3 w-3" /> Ajouter
-              </button>
+                <Plus className="h-3 w-3" />{" "}{tt("Ajouter")}</button>
             </div>
             <div className="overflow-x-auto rounded-md border border-ink-200">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-ink-50 text-left">
-                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs">Description</th>
-                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">Qté</th>
-                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">PU HT</th>
-                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">TVA %</th>
-                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">Compte</th>
+                  <tr className="bg-ink-50 text-start">
+                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs">{tt("Description")}</th>
+                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">{tt("Qté")}</th>
+                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">{tt("PU HT")}</th>
+                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-24">{tt("TVA %")}</th>
+                    <th className="px-2 py-2 font-semibold text-ink-600 text-xs w-32">{tt("Compte")}</th>
                     <th className="px-2 py-2 w-10" />
                   </tr>
                 </thead>
@@ -1218,13 +1201,13 @@ function AvoirModal({
                   {lignes.map((l, i) => (
                     <tr key={i} className="border-t border-ink-100">
                       <td className="px-2 py-2"><input value={l.description} onChange={(e) => updateLigne(i, { description: e.target.value })} className={inputCls} required /></td>
-                      <td className="px-2 py-2"><input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                      <td className="px-2 py-2"><input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
-                      <td className="px-2 py-2"><input type="number" step="any" value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${inputCls} text-right`} /></td>
+                      <td className="px-2 py-2"><input type="number" step="any" value={l.quantite} onChange={(e) => updateLigne(i, { quantite: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
+                      <td className="px-2 py-2"><input type="number" step="any" value={l.prix_unitaire_ht} onChange={(e) => updateLigne(i, { prix_unitaire_ht: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
+                      <td className="px-2 py-2"><input type="number" step="any" value={l.taux_tva} onChange={(e) => updateLigne(i, { taux_tva: Number(e.target.value) })} className={`${inputCls} text-end`} /></td>
                       <td className="px-2 py-2"><input value={l.compte_comptable} onChange={(e) => updateLigne(i, { compte_comptable: e.target.value })} className={`${inputCls} font-mono`} /></td>
                       <td className="px-2 py-2 text-center">
                         {lignes.length > 1 && (
-                          <button type="button" onClick={() => removeLigne(i)} className="text-ink-400 hover:text-danger" aria-label="Retirer">
+                          <button type="button" onClick={() => removeLigne(i)} className="text-ink-400 hover:text-danger" aria-label={tt("Retirer")}>
                             <X className="h-4 w-4" />
                           </button>
                         )}
@@ -1237,16 +1220,12 @@ function AvoirModal({
           </div>
         )}
 
-        <p className="text-[11px] text-ink-500">
-          L'avoir est validé automatiquement (numéro + QR). La facture d'origine n'est jamais modifiée.
-        </p>
+        <p className="text-[11px] text-ink-500">{tt("L'avoir est validé automatiquement (numéro + QR). La facture d'origine n'est jamais modifiée.")}</p>
 
         <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
-          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">Annuler</Button>
+          <Button type="button" onClick={onClose} disabled={saving} className="btn-outline">{tt("Annuler")}</Button>
           <Button type="submit" disabled={saving} className="btn-accent">
-            {saving ? <Spinner className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
-            Générer l'avoir
-          </Button>
+            {saving ? <Spinner className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}{tt("Générer l'avoir")}</Button>
         </div>
       </form>
     </ModalShell>,
@@ -1371,7 +1350,7 @@ function ModalShell({
             {headerAction}
             <button onClick={onClose}
               className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-              aria-label="Fermer">
+              aria-label={tt("Fermer")}>
               <X className="h-4 w-4" />
             </button>
           </div>

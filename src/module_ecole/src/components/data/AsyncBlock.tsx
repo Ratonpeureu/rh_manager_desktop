@@ -1,6 +1,7 @@
 import React from "react";
 import { useAsync } from "../../hooks/useAsync";
 import { EmptyState, ErrorState, LoadingState } from "./States";
+import { tt } from '@/i18n/translate';
 
 interface AsyncBlockProps<T> {
   load: () => Promise<T>;
@@ -21,6 +22,6 @@ export function AsyncBlock<T>({ load, deps, children, empty, isEmpty, enabled = 
 
   const vide = data === null || data === undefined || (isEmpty ? isEmpty(data) : Array.isArray(data) && data.length === 0);
 
-  if (vide) return <>{empty ?? <EmptyState compact title="Aucune information pour le moment" />}</>;
+  if (vide) return <>{empty ?? <EmptyState compact title={tt("Aucune information pour le moment")} />}</>;
   return <>{children(data as T, reload)}</>;
 }

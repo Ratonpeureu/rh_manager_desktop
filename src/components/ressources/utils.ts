@@ -1,4 +1,5 @@
 import type { ArbreNoeud } from "@/lib/api/ressources_api";
+import { appLocale } from '@/i18n/format';
 
 /** 5 Mo — TAILLE_MAX_OCTETS côté service. */
 export const TAILLE_MAX_OCTETS = 5 * 1024 * 1024;
@@ -29,7 +30,7 @@ export function formatTaille(octets: number): string {
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",

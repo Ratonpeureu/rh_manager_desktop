@@ -4,12 +4,13 @@ import { HAUTEUR_ENTETE, LARGEUR_NUMEROS, useTableurGrille } from "../../hooks/u
 import type { OptionsGrille } from "../../hooks/useTableurGrille";
 import { HAUTEUR_LIGNE_DEFAUT, affichageCellule, hauteurLigne, styleCellule } from "../../utils/xlsx";
 import { fondConditionnel, reglesConditionnelles } from "../../utils/miseEnForme";
+import { tt } from '@/i18n/translate';
 
 interface TableurGrilleProps extends OptionsGrille {
   modifiees: Set<string>;
 }
 
-const BORD = "border-b border-r border-black/[0.08]";
+const BORD = "border-b border-e border-black/[0.08]";
 
 export function TableurGrille(props: TableurGrilleProps) {
   const g = useTableurGrille(props);
@@ -55,8 +56,8 @@ export function TableurGrille(props: TableurGrilleProps) {
         <span className={retour ? "block whitespace-pre-wrap break-words py-1" : "block truncate"}>{aff.texte}</span>
         {modifiee &&
         <span
-          aria-label="Cellule modifiée"
-          className="absolute right-0 top-0 h-0 w-0 border-l-[7px] border-t-[7px] border-l-transparent border-t-[var(--em-accent)]" />
+          aria-label={tt("Cellule modifiée")}
+          className="absolute end-0 top-0 h-0 w-0 border-s-[7px] border-t-[7px] border-s-transparent border-t-[var(--em-accent)]" />
 
         }
         {sel && !enEdition &&
@@ -66,7 +67,7 @@ export function TableurGrille(props: TableurGrilleProps) {
         g.edition.liste ?
         <select
           autoFocus
-          aria-label="Valeur de la cellule"
+          aria-label={tt("Valeur de la cellule")}
           defaultValue={g.edition.texte}
           onChange={(e) => g.terminerEdition(e.target.value, [0, 0])}
           onKeyDown={g.onToucheEdition}
@@ -74,7 +75,7 @@ export function TableurGrille(props: TableurGrilleProps) {
           className="absolute inset-0 z-[2] h-full w-full min-w-[140px] rounded-none border-0 bg-[var(--em-surface,#ffffff)] px-1.5 text-[12.5px] text-[#1A1A1A] outline-none"
           style={{ boxShadow: "inset 0 0 0 2px var(--em-accent)" }}>
           
-              <option value="">(vide)</option>
+              <option value="">{tt("(vide)")}</option>
               {g.edition.liste.map((v) =>
           <option key={v} value={v}>
                   {v}
@@ -84,7 +85,7 @@ export function TableurGrille(props: TableurGrilleProps) {
 
         <input
           autoFocus
-          aria-label="Valeur de la cellule"
+          aria-label={tt("Valeur de la cellule")}
           value={g.edition.texte}
           onChange={(e) => g.setTexteEdition(e.target.value)}
           onKeyDown={g.onToucheEdition}
@@ -109,7 +110,7 @@ export function TableurGrille(props: TableurGrilleProps) {
         <th
           scope="row"
           style={top !== null ? { top } : undefined}
-          className={`sticky left-0 select-none px-1 text-center text-[11.5px] font-medium tabular-nums transition-colors duration-150 ${BORD} ${
+          className={`sticky start-0 select-none px-1 text-center text-[11.5px] font-medium tabular-nums transition-colors duration-150 ${BORD} ${
           top !== null ? "z-[25]" : "z-10"} ${
           ligneSel ? "bg-[var(--em-accent-soft)] text-[var(--em-accent)]" : "bg-[#F5F5F5] text-[#5D5D5D]"}`}>
           
@@ -127,7 +128,7 @@ export function TableurGrille(props: TableurGrilleProps) {
       ref={g.conteneur}
       tabIndex={0}
       role="grid"
-      aria-label={`Feuille ${ws.name}`}
+      aria-label={tt("Feuille {{name}}", { name: ws.name })}
       aria-rowcount={ws.rowCount}
       aria-colcount={g.colonnes.length}
       data-revision={revision}
@@ -138,7 +139,7 @@ export function TableurGrille(props: TableurGrilleProps) {
       className="ecole_m-scroll relative h-full overflow-auto bg-[var(--em-surface,#ffffff)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--em-accent)]">
       
       {g.colonnes.length === 0 ?
-      <div className="grid h-full place-items-center text-[13px] text-[#5D5D5D]">Cette feuille est vide.</div> :
+      <div className="grid h-full place-items-center text-[13px] text-[#5D5D5D]">{tt("Cette feuille est vide.")}</div> :
 
       <table className="border-separate border-spacing-0" style={{ width: largeur, tableLayout: "fixed" }}>
           <colgroup>
@@ -149,7 +150,7 @@ export function TableurGrille(props: TableurGrilleProps) {
           </colgroup>
           <thead>
             <tr style={{ height: HAUTEUR_ENTETE }}>
-              <th aria-label="Numéros de ligne" className={`sticky left-0 top-0 z-30 bg-[#EDEDED] ${BORD}`} />
+              <th aria-label={tt("Numéros de ligne")} className={`sticky start-0 top-0 z-30 bg-[#EDEDED] ${BORD}`} />
               {g.colonnes.map((c) => {
               const triActif = g.tri?.colonne === c.index;
               const colSel = selection?.colonne === c.index;
@@ -164,7 +165,7 @@ export function TableurGrille(props: TableurGrilleProps) {
                     type="button"
                     tabIndex={-1}
                     onClick={() => g.basculerTri(c.index)}
-                    title={c.cachee ? "Colonne masquée dans Excel — cliquer pour trier" : "Cliquer pour trier"}
+                    title={c.cachee ? tt("Colonne masquée dans Excel — cliquer pour trier") : tt("Cliquer pour trier")}
                     className={`flex h-[26px] w-full items-center justify-center gap-1 text-[11.5px] font-semibold transition-colors duration-150 hover:bg-black/[0.05] ${
                     colSel || triActif ? "text-[var(--em-accent)]" : "text-[#5D5D5D]"} ${
                     c.cachee ? "italic opacity-70" : ""}`}>
@@ -193,9 +194,7 @@ export function TableurGrille(props: TableurGrilleProps) {
           }
             {g.lignesCorps.length === 0 && props.recherche.trim() !== "" &&
           <tr>
-                <td colSpan={nbCol} className="sticky left-0 px-4 py-8 text-left text-[13px] text-[#5D5D5D]">
-                  Aucune ligne ne contient « {props.recherche.trim()} ».
-                </td>
+                <td colSpan={nbCol} className="sticky start-0 px-4 py-8 text-start text-[13px] text-[#5D5D5D]">{tt("Aucune ligne ne contient « {{trim}} ».", { trim: props.recherche.trim() })}</td>
               </tr>
           }
           </tbody>

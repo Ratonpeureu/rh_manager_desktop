@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { getStatsPubliques } from "@/lib/api/facturation_public";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /** Chiffre de preuve sociale — valeur fournie par GET /stats, jamais calculée ici. */
 export function StatsPubliques() {
@@ -24,9 +26,7 @@ export function StatsPubliques() {
   return (
     <p className="text-sm text-ink-600">
       <span className="font-semibold text-ink-900">
-        {total.toLocaleString("fr-FR")}
-      </span>{" "}
-      factures déjà scannées avec cet outil.
-    </p>
+        {total.toLocaleString(appLocale())}
+      </span>{" "}{tt("factures déjà scannées avec cet outil.")}</p>
   );
 }

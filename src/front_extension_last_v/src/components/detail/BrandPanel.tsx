@@ -3,25 +3,26 @@ import type { Extension } from '../../types/extension';
 import { BrandMark } from '../BrandMark';
 import { CopyButton } from '../CopyButton';
 import { iconFormats } from '../../data/marketplace';
+import { tt } from '@/i18n/translate';
 
 interface BrandPanelProps {
   extension: Extension;
 }
 
 const sizes = [
-{ px: 128, label: '128 px' },
-{ px: 64, label: '64 px' },
-{ px: 32, label: '32 px' }];
+{ px: 128, label: tt("128 px") },
+{ px: 64, label: tt("64 px") },
+{ px: 32, label: tt("32 px") }];
 
 
 export function BrandPanel({ extension }: BrandPanelProps) {
   const identity = [
-  { label: 'Nom', value: extension.name },
-  { label: 'Tagline', value: extension.tagline },
-  { label: 'Personnalité', value: extension.personality },
-  { label: 'Positionnement', value: extension.positioning },
-  { label: 'Utilisateur cible', value: extension.audience },
-  { label: 'Émotion recherchée', value: extension.emotion }].
+  { label: tt("Nom"), value: extension.name },
+  { label: tt("Tagline"), value: extension.tagline },
+  { label: tt("Personnalité"), value: extension.personality },
+  { label: tt("Positionnement"), value: extension.positioning },
+  { label: tt("Utilisateur cible"), value: extension.audience },
+  { label: tt("Émotion recherchée"), value: extension.emotion }].
   filter((item) => Boolean(item.value));
 
   const prompts = [
@@ -37,9 +38,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
     <div className="space-y-16">
       {identity.length > 0 &&
       <section>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">
-            Identité de marque
-          </h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Identité de marque")}</h2>
           <dl className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             {identity.map((item) =>
           <div key={item.label} className="border-t border-ash-200 pt-4">
@@ -54,10 +53,9 @@ export function BrandPanel({ extension }: BrandPanelProps) {
       {extension.palette.length > 0 &&
       <section>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">Palette</h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Palette")}</h2>
             {extension.signature &&
-          <p className="text-sm font-medium" style={{ color: extension.signature }}>
-                Signature : {extension.signatureName ? `${extension.signatureName} ` : ''}
+          <p className="text-sm font-medium" style={{ color: extension.signature }}>{tt("Signature :")}{" "}{extension.signatureName ? `${extension.signatureName} ` : ''}
                 {extension.signature}
               </p>
           }
@@ -68,19 +66,17 @@ export function BrandPanel({ extension }: BrandPanelProps) {
             </p>
         }
           <div className="mt-6 overflow-hidden rounded-2xl border border-ash-200 bg-paper">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-ash-50">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold text-ash-900">Couleur</th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-ash-900">{tt("Couleur")}</th>
                   {showRole &&
-                <th scope="col" className="px-4 py-3 font-semibold text-ash-900">Rôle</th>
+                <th scope="col" className="px-4 py-3 font-semibold text-ash-900">{tt("Rôle")}</th>
                 }
                   {showUsage &&
-                <th scope="col" className="hidden px-4 py-3 font-semibold text-ash-900 sm:table-cell">
-                      Usage
-                    </th>
+                <th scope="col" className="hidden px-4 py-3 font-semibold text-ash-900 sm:table-cell">{tt("Usage")}</th>
                 }
-                  <th scope="col" className="px-4 py-3 font-semibold text-ash-900">Hex</th>
+                  <th scope="col" className="px-4 py-3 font-semibold text-ash-900">{tt("Hex")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,10 +115,10 @@ export function BrandPanel({ extension }: BrandPanelProps) {
       }
 
       <section>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">Typographie</h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Typographie")}</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-ash-200 bg-paper p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">Display</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Display")}</p>
             <p
               className="mt-3 text-3xl font-bold tracking-tight text-ash-900"
               style={
@@ -130,14 +126,14 @@ export function BrandPanel({ extension }: BrandPanelProps) {
               { fontFamily: `"${extension.typography.display}", sans-serif` } :
               undefined
               }>
-              {extension.typography.display ? 'Aa' : '—'}
+              {extension.typography.display ? tt("Aa") : '—'}
             </p>
             <p className="mt-2 text-sm font-medium text-ash-700">
-              {extension.typography.display ?? 'Non déclarée'}
+              {extension.typography.display ?? tt("Non déclarée")}
             </p>
           </div>
           <div className="rounded-2xl border border-ash-200 bg-paper p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">Texte</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Texte")}</p>
             <p
               className="mt-3 text-3xl font-semibold text-ash-900"
               style={
@@ -145,14 +141,14 @@ export function BrandPanel({ extension }: BrandPanelProps) {
               { fontFamily: `"${extension.typography.sans}", sans-serif` } :
               undefined
               }>
-              {extension.typography.sans ? 'Aa' : '—'}
+              {extension.typography.sans ? tt("Aa") : '—'}
             </p>
             <p className="mt-2 text-sm font-medium text-ash-700">
-              {extension.typography.sans ?? 'Non déclarée'}
+              {extension.typography.sans ?? tt("Non déclarée")}
             </p>
           </div>
           <div className="rounded-2xl border border-ash-200 bg-paper p-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">Monospace</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Monospace")}</p>
             <p
               className="mt-3 text-3xl font-medium text-ash-900"
               style={
@@ -160,10 +156,10 @@ export function BrandPanel({ extension }: BrandPanelProps) {
               { fontFamily: `"${extension.typography.mono}", monospace` } :
               undefined
               }>
-              {extension.typography.mono ? 'Aa' : '—'}
+              {extension.typography.mono ? tt("Aa") : '—'}
             </p>
             <p className="mt-2 text-sm font-medium text-ash-700">
-              {extension.typography.mono ?? 'Non utilisée dans cette identité'}
+              {extension.typography.mono ?? tt("Non utilisée dans cette identité")}
             </p>
           </div>
         </div>
@@ -175,8 +171,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
       </section>
 
       <section>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">
-          Concept de logo{logoTitle ? ` — ${logoTitle}` : ''}
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Concept de logo")}{logoTitle ? ` — ${logoTitle}` : ''}
         </h2>
         {extension.logo.rationale &&
         <p className="mt-4 max-w-3xl text-[15px] leading-7 text-ash-600">
@@ -188,7 +183,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
             {extension.logo.colors.map((color) =>
           <span
             key={color}
-            className="inline-flex items-center gap-2 rounded-lg border border-ash-200 py-1 pl-1 pr-2">
+            className="inline-flex items-center gap-2 rounded-lg border border-ash-200 py-1 ps-1 pe-2">
                 <span
               className="h-6 w-6 rounded-md"
               style={{ backgroundColor: color }}
@@ -202,13 +197,11 @@ export function BrandPanel({ extension }: BrandPanelProps) {
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-2xl border border-ash-200 bg-paper p-7">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">Icône maître</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Icône maître")}</p>
             <div className="mt-5 flex items-center justify-center rounded-xl bg-ash-50 py-10">
               <BrandMark slug={extension.slug} className="h-28 w-28" animated />
             </div>
-            <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-ash-400">
-              Test de silhouette
-            </p>
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Test de silhouette")}</p>
             <div className="mt-4 flex items-end gap-6">
               {sizes.map((size) =>
               <div key={size.px} className="text-center">
@@ -230,9 +223,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
             style={{ backgroundColor: extension.signature }}>
             <p
               className="self-start text-xs font-semibold uppercase tracking-wide"
-              style={{ color: extension.onSignature, opacity: 0.75 }}>
-              Vignette catalogue 400 × 400
-            </p>
+              style={{ color: extension.onSignature, opacity: 0.75 }}>{tt("Vignette catalogue 400 × 400")}</p>
             <div className="flex flex-1 items-center py-10">
               <span className="flex h-32 w-32 items-center justify-center rounded-3xl bg-paper">
                 <BrandMark slug={extension.slug} className="h-20 w-20" />
@@ -257,7 +248,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
           <div key={item.label} className="rounded-2xl border border-ash-200 bg-paper p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-[15px] font-semibold text-ash-900">{item.label}</h3>
-                  <CopyButton value={item.prompt} label="Copier le prompt" accent={extension.signature} />
+                  <CopyButton value={item.prompt} label={tt("Copier le prompt")} accent={extension.signature} />
                 </div>
                 <p className="mt-3 rounded-xl bg-ash-50 p-4 font-mono text-[12.5px] leading-6 text-ash-700">
                   {item.prompt}
@@ -270,9 +261,7 @@ export function BrandPanel({ extension }: BrandPanelProps) {
 
       {iconFormats.length > 0 &&
       <section>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">
-            Formats à produire
-          </h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Formats à produire")}</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {iconFormats.map((format) =>
           <div key={format.label} className="rounded-2xl border border-ash-200 bg-paper p-5">
@@ -288,20 +277,18 @@ export function BrandPanel({ extension }: BrandPanelProps) {
       }
 
       <section>
-        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">
-          Copy marketplace
-        </h2>
+        <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Copy marketplace")}</h2>
         <div className="mt-5 space-y-4">
           <div className="rounded-2xl border border-ash-200 bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-[15px] font-semibold text-ash-900">Description courte</h3>
+              <h3 className="text-[15px] font-semibold text-ash-900">{tt("Description courte")}</h3>
               <CopyButton value={extension.shortDescription} accent={extension.signature} />
             </div>
             <p className="mt-3 text-[15px] leading-7 text-ash-700">{extension.shortDescription}</p>
           </div>
           <div className="rounded-2xl border border-ash-200 bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-[15px] font-semibold text-ash-900">Description longue</h3>
+              <h3 className="text-[15px] font-semibold text-ash-900">{tt("Description longue")}</h3>
               <CopyButton value={extension.longDescription} accent={extension.signature} />
             </div>
             <p className="mt-3 text-[15px] leading-7 text-ash-700">{extension.longDescription}</p>

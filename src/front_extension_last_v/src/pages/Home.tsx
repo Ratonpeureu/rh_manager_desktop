@@ -10,6 +10,7 @@ import { FamilySection } from '../components/home/FamilySection';
 import { PortfolioTable } from '../components/home/PortfolioTable';
 import { BrandLottie } from '../components/BrandLottie';
 import { extPath } from '../routes';
+import { tt } from '@/i18n/translate';
 
 export function Home() {
   const [query, setQuery] = useState('');
@@ -18,7 +19,7 @@ export function Home() {
   /** Les familles proviennent du branding backend, jamais d'une liste locale. */
   const filters = useMemo(
     () => [
-    { key: 'toutes', label: 'Toutes les extensions' },
+    { key: 'toutes', label: tt("Toutes les extensions") },
     ...families.map((family) => ({ key: family.key as string, label: family.label }))],
 
     [families.length]
@@ -54,17 +55,10 @@ export function Home() {
       <section className="mx-auto max-w-shell px-5 pb-12 pt-16 lg:px-8 lg:pt-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-16">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-ash-500">
-              Suite RH · {extensions.length} extensions
-            </p>
-            <h1 className="mt-4 font-display text-[42px] font-bold leading-[1.05] tracking-tight text-ash-900 lg:text-[58px]">
-              Le marketplace des extensions RH.
-            </h1>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-ash-500">{tt("Suite RH · {{length}} extensions", { length: extensions.length })}</p>
+            <h1 className="mt-4 font-display text-[42px] font-bold leading-[1.05] tracking-tight text-ash-900 lg:text-[58px]">{tt("Le marketplace des extensions RH.")}</h1>
             <p className="mt-5 max-w-xl text-[17px] leading-8 text-ash-600">
-              {extensions.map((extension) => extension.category).join(', ')}. Chaque extension
-              s’installe indépendamment, avec sa propre identité et sa documentation utilisateur
-              complète.
-            </p>
+              {extensions.map((extension) => extension.category).join(', ')}{tt(". Chaque extension s’installe indépendamment, avec sa propre identité et sa documentation utilisateur complète.")}</p>
 
             <div className="mt-8 flex items-center gap-2 rounded-xl border border-ash-300 bg-paper px-4 py-3 shadow-soft focus-within:border-slateblue-500">
               <SearchIcon className="h-4 w-4 shrink-0 text-ash-400" aria-hidden="true" />
@@ -72,15 +66,15 @@ export function Home() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Rechercher une extension, une fonctionnalité, un mot-clé…"
-                aria-label="Rechercher une extension"
+                placeholder={tt("Rechercher une extension, une fonctionnalité, un mot-clé…")}
+                aria-label={tt("Rechercher une extension")}
                 className="w-full bg-transparent text-[15px] text-ash-900 outline-none placeholder:text-ash-400" />
               
               {query &&
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="Effacer la recherche"
+                aria-label={tt("Effacer la recherche")}
                 className="rounded-md p-1 text-ash-400 transition-colors duration-150 ease-out hover:bg-ash-100 hover:text-ash-700">
                   <XIcon className="h-4 w-4" />
                 </button>
@@ -145,30 +139,22 @@ export function Home() {
 
       <section id="catalogue" className="mx-auto max-w-shell scroll-mt-24 px-5 py-12 lg:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-ash-200 pb-5">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">Catalogue</h2>
-          <p className="text-sm text-ash-500">
-            {results.length} extension{results.length > 1 ? 's' : ''}
-            {isBrowsing ? ' correspondant à votre recherche' : ' disponibles'}
+          <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Catalogue")}</h2>
+          <p className="text-sm text-ash-500">{tt("{{count}} extension(s)", { count: results.length })}{isBrowsing ? tt(" correspondant à votre recherche") : ' disponibles'}
           </p>
         </div>
 
         {results.length === 0 &&
         <div className="mt-10 rounded-2xl border border-dashed border-ash-300 bg-paper p-10 text-center">
-            <p className="font-display text-lg font-semibold text-ash-900">
-              Aucune extension ne correspond
-            </p>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ash-600">
-              Essayez un autre terme, ou réinitialisez la recherche pour revoir tout le catalogue.
-            </p>
+            <p className="font-display text-lg font-semibold text-ash-900">{tt("Aucune extension ne correspond")}</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ash-600">{tt("Essayez un autre terme, ou réinitialisez la recherche pour revoir tout le catalogue.")}</p>
             <button
             type="button"
             onClick={() => {
               setQuery('');
               setFilter('toutes');
             }}
-            className="mt-6 rounded-xl bg-ash-900 px-4 py-2.5 text-sm font-semibold text-paper transition-opacity duration-150 ease-out hover:opacity-90">
-              Réinitialiser
-            </button>
+            className="mt-6 rounded-xl bg-ash-900 px-4 py-2.5 text-sm font-semibold text-paper transition-opacity duration-150 ease-out hover:opacity-90">{tt("Réinitialiser")}</button>
           </div>
         }
 

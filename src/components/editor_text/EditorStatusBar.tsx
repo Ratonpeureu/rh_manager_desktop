@@ -4,6 +4,7 @@ import {
   FileTextIcon,
   SpellCheck2Icon,
 } from 'lucide-react'
+import { tt } from '@/i18n/translate';
 
 interface EditorStatusBarProps {
   words: number
@@ -34,20 +35,18 @@ export function EditorStatusBar({
 
       <div className="hidden items-center gap-4 text-ink-500 sm:flex">
         <span className="inline-flex items-center gap-1.5">
-          <FileTextIcon size={13} />
-          Page 1 sur {pageCount}
-        </span>
+          <FileTextIcon size={13} />{tt("Page 1 sur {{pageCount}}", { pageCount })}</span>
 
         <span className="tabular-nums">{words} mots</span>
 
-        <span className="tabular-nums">{characters} caractères</span>
+        <span className="tabular-nums">{tt("{{characters}} caractères", { characters })}</span>
 
         <span className="inline-flex items-center gap-1.5">
           <SpellCheck2Icon
             size={13}
             className={spellCheck ? 'text-emerald-600' : 'text-ink-400'}
           />
-          {spellCheck ? 'Correction active' : 'Correction désactivée'}
+          {spellCheck ? tt("Correction active") : tt("Correction désactivée")}
         </span>
 
         <span className="rounded-md bg-ink-100 px-2 py-0.5 font-mono font-semibold text-ink-700">

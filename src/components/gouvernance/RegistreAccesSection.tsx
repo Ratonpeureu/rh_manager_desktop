@@ -22,6 +22,7 @@ import {
   type RegistreAccesEmployeItem,
   type AccesOrphelinItem,
 } from '@/lib/api/gouvernance_and_bank'
+import { tt } from '@/i18n/translate';
 
 /* Backend seul :
    - GET  /api/gouvernance/employes/{id}/acces      → registre d'accès
@@ -56,7 +57,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
       const data = await getAccesOrphelins()
       setOrphelins(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des accès orphelins')
+      toast.error(e?.message || tt("Erreur de chargement des accès orphelins"))
     } finally {
       setLoadingOrphelins(false)
     }
@@ -79,7 +80,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
       setMateriel(Array.isArray(m) ? m : [])
       setTaches([])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du registre')
+      toast.error(e?.message || tt("Erreur de chargement du registre"))
     } finally {
       setLoadingEmploye(false)
     }
@@ -100,9 +101,9 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
     try {
       const data = await genererChecklistOffboarding(employeId)
       setTaches(Array.isArray(data) ? data : [])
-      toast.success('Checklist générée')
+      toast.success(tt("Checklist générée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de génération de la checklist')
+      toast.error(e?.message || tt("Erreur de génération de la checklist"))
     } finally {
       setLoadingEmploye(false)
     }
@@ -117,9 +118,9 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
           String(t.id) === tacheId ? { ...t, statut: res.statut } : t,
         ),
       )
-      toast.success('Tâche complétée')
+      toast.success(tt("Tâche complétée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de complétion de la tâche')
+      toast.error(e?.message || tt("Erreur de complétion de la tâche"))
     } finally {
       setBusyTache('')
     }
@@ -134,10 +135,10 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
     <div className="space-y-6">
       {!embedded && (
         <PageHeader
-          eyebrow="Gouvernance IT · Registre"
-          title="Registre des accès"
+          eyebrow={tt("Gouvernance IT · Registre")}
+          title={tt("Registre des accès")}
           highlight=""
-          subtitle="Accès, matériel et offboarding d'un employé, tels qu'enregistrés ."
+          subtitle={tt("Accès, matériel et offboarding d'un employé, tels qu'enregistrés .")}
           glow="rgba(245,197,24,0.4)"
           icon={ClipboardList}
           actions={
@@ -154,9 +155,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
                 className={`h-3.5 w-3.5 ${
                   loadingEmploye || loadingOrphelins ? 'animate-spin' : ''
                 }`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
           }
         />
       )}
@@ -165,17 +164,17 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
       <section className="panel p-4 animate-slide-up">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
           <div className="space-y-1.5">
-            <span className="label-micro">Employé</span>
+            <span className="label-micro">{tt("Employé")}</span>
             <EmployeSelect value={employeId} onChange={setEmployeId} />
           </div>
           <div className="space-y-1.5">
-            <span className="label-micro">Statut de l'accès</span>
+            <span className="label-micro">{tt("Statut de l'accès")}</span>
             <Select
               value={statutFiltre}
               onChange={(event) => setStatutFiltre(event.target.value)}
               disabled={!acces.length}
             >
-              <option value="">— Tous les statuts —</option>
+              <option value="">{tt("— Tous les statuts —")}</option>
               {statuts.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -189,42 +188,38 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
             onClick={genererChecklist}
             disabled={!employeId || loadingEmploye}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            Générer la checklist d'offboarding
-          </Button>
+            <ListChecks className="h-3.5 w-3.5" />{tt("Générer la checklist d'offboarding")}</Button>
         </div>
       </section>
 
       {!employeId ? (
         <EmptyState
           icon={ClipboardList}
-          title="Aucun employé sélectionné"
-          text="Choisissez un employé pour afficher son registre d'accès et son matériel."
+          title={tt("Aucun employé sélectionné")}
+          text={tt("Choisissez un employé pour afficher son registre d'accès et son matériel.")}
         />
       ) : loadingEmploye ? (
-        <LoadingBlock label="Chargement du registre…" />
+        <LoadingBlock label={tt("Chargement du registre…")} />
       ) : (
         <>
           {/* ── Accès ─────────────────────────────────────────────── */}
           <section className="panel overflow-hidden animate-slide-up">
             <div className="px-4 py-3 border-b border-ink-150">
-              <span className="label-micro">Accès ({accesAffiches.length})</span>
+              <span className="label-micro">{tt("Accès ({{length}})", { length: accesAffiches.length })}</span>
             </div>
             {accesAffiches.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-ink-700">
-                Aucun accès renvoyé pour cet employé.
-              </p>
+              <p className="px-4 py-6 text-sm text-ink-700">{tt("Aucun accès renvoyé pour cet employé.")}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-ink-50/60 border-b-2 border-ink-200">
-                      <th className="text-left px-4 py-2.5 label-micro">Outil</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Catégorie</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Niveau</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Statut</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Octroi</th>
-                      <th className="text-left px-4 py-2.5 label-micro">Révocation</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Outil")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Catégorie")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Niveau")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Statut")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Octroi")}</th>
+                      <th className="text-start px-4 py-2.5 label-micro">{tt("Révocation")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -269,12 +264,10 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
           <section className="panel overflow-hidden animate-slide-up">
             <div className="px-4 py-3 border-b border-ink-150 flex items-center gap-2">
               <Laptop className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">Matériel ({materiel.length})</span>
+              <span className="label-micro">{tt("Matériel ({{length}})", { length: materiel.length })}</span>
             </div>
             {materiel.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-ink-700">
-                Aucun matériel attribué renvoyé .
-              </p>
+              <p className="px-4 py-6 text-sm text-ink-700">{tt("Aucun matériel attribué renvoyé .")}</p>
             ) : (
               <ul className="divide-y divide-ink-150">
                 {materiel.map((m, i) => (
@@ -286,7 +279,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
                           className="flex items-baseline justify-between gap-3"
                         >
                           <dt className="label-micro">{k}</dt>
-                          <dd className="text-sm text-ink-900 font-mono text-right break-all">
+                          <dd className="text-sm text-ink-900 font-mono text-end break-all">
                             {v === null || v === undefined
                               ? '—'
                               : typeof v === 'boolean'
@@ -311,9 +304,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
             <section className="panel overflow-hidden animate-slide-up">
               <div className="px-4 py-3 border-b border-ink-150 flex items-center gap-2">
                 <ListChecks className="h-4 w-4 text-ink-700" />
-                <span className="label-micro">
-                  Checklist d'offboarding ({taches.length})
-                </span>
+                <span className="label-micro">{tt("Checklist d'offboarding ({{length}})", { length: taches.length })}</span>
               </div>
               <ul className="divide-y divide-ink-150">
                 {taches.map((t, i) => {
@@ -339,7 +330,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
                             onChange={(event) =>
                               setPreuve((p) => ({ ...p, [id]: event.target.value }))
                             }
-                            placeholder="Preuve (optionnel)"
+                            placeholder={tt("Preuve (optionnel)")}
                             className="w-full sm:w-56"
                           />
                           <Button
@@ -352,9 +343,7 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
                               <Spinner />
                             ) : (
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                            )}
-                            Compléter
-                          </Button>
+                            )}{tt("Compléter")}</Button>
                         </>
                       )}
                     </li>
@@ -370,27 +359,23 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
       <section className="panel overflow-hidden animate-slide-up">
         <div className="px-4 py-3 border-b border-ink-150 flex items-center gap-2">
           <UserX className="h-4 w-4 text-ink-700" />
-          <span className="label-micro">
-            Accès orphelins · registre RH ({orphelins.length})
-          </span>
+          <span className="label-micro">{tt("Accès orphelins · registre RH ({{length}})", { length: orphelins.length })}</span>
         </div>
         {loadingOrphelins ? (
           <div className="px-4 py-6">
             <Spinner />
           </div>
         ) : orphelins.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-ink-700">
-            Aucun accès orphelin renvoyé .
-          </p>
+          <p className="px-4 py-6 text-sm text-ink-700">{tt("Aucun accès orphelin renvoyé .")}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-ink-50/60 border-b-2 border-ink-200">
-                  <th className="text-left px-4 py-2.5 label-micro">Employé</th>
-                  <th className="text-left px-4 py-2.5 label-micro">Outil</th>
-                  <th className="text-left px-4 py-2.5 label-micro">Octroi</th>
-                  <th className="text-left px-4 py-2.5 label-micro"> </th>
+                  <th className="text-start px-4 py-2.5 label-micro">{tt("Employé")}</th>
+                  <th className="text-start px-4 py-2.5 label-micro">{tt("Outil")}</th>
+                  <th className="text-start px-4 py-2.5 label-micro">{tt("Octroi")}</th>
+                  <th className="text-start px-4 py-2.5 label-micro"> </th>
                 </tr>
               </thead>
               <tbody>
@@ -406,14 +391,12 @@ export function RegistreAccesSection({ embedded = false }: { embedded?: boolean 
                     <td className="px-4 py-2.5 font-mono text-ink-800">
                       {o.date_octroi}
                     </td>
-                    <td className="px-4 py-2.5 text-right">
+                    <td className="px-4 py-2.5 text-end">
                       <Button
                         variant="outline"
                         size="md"
                         onClick={() => setEmployeId(o.employe_id)}
-                      >
-                        Ouvrir le registre
-                      </Button>
+                      >{tt("Ouvrir le registre")}</Button>
                     </td>
                   </tr>
                 ))}

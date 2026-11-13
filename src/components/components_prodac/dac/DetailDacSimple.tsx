@@ -23,6 +23,7 @@ import {
 import { annuaireAgents } from '@/lib/api/affectation_api'
 import { Button } from '../ui/Button'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 const toArray = (x: any): any[] => {
   if (Array.isArray(x)) return x
@@ -43,7 +44,7 @@ function StatPresence({ stats }: { stats: any }) {
   const items = [
     {
       key: 'presents',
-      label: 'Présents',
+      label: tt("Présents"),
       icon: UserCheck,
       val: stats.presents,
       gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
@@ -51,7 +52,7 @@ function StatPresence({ stats }: { stats: any }) {
     },
     {
       key: 'absents',
-      label: 'Absents',
+      label: tt("Absents"),
       icon: UserX,
       val: stats.absents,
       gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)',
@@ -59,7 +60,7 @@ function StatPresence({ stats }: { stats: any }) {
     },
     {
       key: 'off_planning',
-      label: 'Hors planning',
+      label: tt("Hors planning"),
       icon: CalendarOff,
       val: stats.off_planning,
       gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
@@ -67,7 +68,7 @@ function StatPresence({ stats }: { stats: any }) {
     },
     {
       key: 'total',
-      label: 'Effectif',
+      label: tt("Effectif"),
       icon: Users,
       val: stats.total,
       gradient: 'linear-gradient(135deg, #928E7C 0%, #494638 100%)',
@@ -115,7 +116,7 @@ function StatPresence({ stats }: { stats: any }) {
       {taux != null && (
         <div className="rounded-lg border border-accent-300 bg-accent-50 px-3 py-2.5">
           <div className="flex items-center justify-between">
-            <span className="label-micro text-accent-700">Taux de présence</span>
+            <span className="label-micro text-accent-700">{tt("Taux de présence")}</span>
             <span className="font-mono text-base font-bold tabular-nums text-accent-700">
               {taux}%
             </span>
@@ -173,7 +174,7 @@ function AgentRow({ a }: { a: any }) {
           {a.fonction || a.poste_occupe || '—'}
         </div>
       </div>
-      <div className="shrink-0 text-right">
+      <div className="shrink-0 text-end">
         {a.statut_jour && (
           <div className="text-[11px] font-medium text-ink-700">{a.statut_jour}</div>
         )}
@@ -243,17 +244,14 @@ function DacDetailInner({
       <div className="panel h-full w-full flex items-center justify-center">
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-ink-400">
-            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin" />{" "}{tt("Chargement…")}</div>
         ) : (
           <div className="text-center px-6 py-10">
             <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-ink-100 border border-ink-200 text-ink-400 mb-3">
               <Building2 className="h-5 w-5" />
             </div>
-            <p className="font-display text-base text-ink-900">Domaine introuvable</p>
-            <p className="text-[11px] text-ink-400 mt-1">
-              Aucune information renvoyée.
-            </p>
+            <p className="font-display text-base text-ink-900">{tt("Domaine introuvable")}</p>
+            <p className="text-[11px] text-ink-400 mt-1">{tt("Aucune information renvoyée.")}</p>
           </div>
         )}
       </div>
@@ -272,7 +270,7 @@ function DacDetailInner({
         </div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="label-micro truncate">
-            {dac.type_centre || 'DAC'} · {dac.code}
+            {dac.type_centre || tt("DAC")} · {dac.code}
           </div>
           <div className="font-display text-lg text-ink-900 leading-none truncate">
             {dac.intitule}
@@ -281,7 +279,7 @@ function DacDetailInner({
         <button
           onClick={onClose}
           className="h-9 w-9 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-          aria-label="Fermer le détail"
+          aria-label={tt("Fermer le détail")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -303,8 +301,7 @@ function DacDetailInner({
             {typeof dac.superficie_ha === 'number' && (
               <div className="rounded-lg border border-ink-200 bg-white px-3 py-2.5 shadow-flat">
                 <div className="label-micro flex items-center gap-1.5">
-                  <Maximize className="h-3 w-3" /> Superficie
-                </div>
+                  <Maximize className="h-3 w-3" />{" "}{tt("Superficie")}</div>
                 <div className="mt-1 font-mono text-base font-bold text-ink-900 tabular-nums">
                   {dac.superficie_ha.toLocaleString()} ha
                 </div>
@@ -313,8 +310,7 @@ function DacDetailInner({
             {typeof dac.nb_gea === 'number' && (
               <div className="rounded-lg border border-ink-200 bg-white px-3 py-2.5 shadow-flat">
                 <div className="label-micro flex items-center gap-1.5">
-                  <Users className="h-3 w-3" /> GEA
-                </div>
+                  <Users className="h-3 w-3" />{" "}{tt("GEA")}</div>
                 <div className="mt-1 font-mono text-base font-bold text-ink-900 tabular-nums">
                   {dac.nb_gea}
                 </div>
@@ -326,8 +322,7 @@ function DacDetailInner({
         {Array.isArray(dac.filieres) && dac.filieres.length > 0 && (
           <div>
             <div className="mb-2.5 flex items-center gap-1.5 label-micro text-ink-900">
-              <Target className="h-3.5 w-3.5" /> Filières
-            </div>
+              <Target className="h-3.5 w-3.5" />{" "}{tt("Filières")}</div>
             <div className="flex flex-wrap gap-1.5">
               {dac.filieres.map((f: string) => (
                 <span
@@ -344,8 +339,7 @@ function DacDetailInner({
         <div>
           <div className="mb-2.5 flex items-center justify-between">
             <span className="flex items-center gap-1.5 label-micro text-ink-900">
-              <Layers className="h-3.5 w-3.5" /> Structures
-            </span>
+              <Layers className="h-3.5 w-3.5" />{" "}{tt("Structures")}</span>
             {!loading && (
               <span className="text-[11px] text-ink-400 font-semibold">
                 {structures.length}
@@ -354,10 +348,9 @@ function DacDetailInner({
           </div>
           {loading ? (
             <div className="flex items-center gap-2 text-xs text-ink-400">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement…
-            </div>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}{tt("Chargement…")}</div>
           ) : structures.length === 0 ? (
-            <p className="text-xs text-ink-400">Aucune structure rattachée.</p>
+            <p className="text-xs text-ink-400">{tt("Aucune structure rattachée.")}</p>
           ) : (
             <div className="space-y-1.5">
               {structures.map((s) => (
@@ -385,20 +378,16 @@ function DacDetailInner({
         <div>
           <div className="mb-2.5 flex items-center justify-between">
             <span className="flex items-center gap-1.5 label-micro text-ink-900">
-              <Briefcase className="h-3.5 w-3.5" /> Agents
-            </span>
+              <Briefcase className="h-3.5 w-3.5" />{" "}{tt("Agents")}</span>
             {!loading && (
-              <span className="text-[11px] text-ink-400 font-semibold">
-                {agents.length} agent{agents.length > 1 ? 's' : ''}
-              </span>
+              <span className="text-[11px] text-ink-400 font-semibold">{tt("{{count}} agent(s)", { count: agents.length })}</span>
             )}
           </div>
           {loading ? (
             <div className="flex items-center gap-2 text-xs text-ink-400">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement…
-            </div>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}{tt("Chargement…")}</div>
           ) : agents.length === 0 ? (
-            <p className="text-xs text-ink-400">Aucun agent rattaché.</p>
+            <p className="text-xs text-ink-400">{tt("Aucun agent rattaché.")}</p>
           ) : (
             <div className="space-y-4">
               {groupes.map(([fonction, list]) => (
@@ -422,9 +411,7 @@ function DacDetailInner({
       </div>
 
       <div className="px-5 py-3 border-t border-ink-200 shrink-0">
-        <Button variant="outline" className="w-full" onClick={onClose}>
-          Fermer
-        </Button>
+        <Button variant="outline" className="w-full" onClick={onClose}>{tt("Fermer")}</Button>
       </div>
     </div>
   )

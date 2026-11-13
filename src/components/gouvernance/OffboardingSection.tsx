@@ -10,6 +10,7 @@ import {
   completerTacheOffboarding,
 } from '@/lib/api/gouvernance_and_bank'
 import { EmployeSelect } from '@/components/gouvernance/EmployeSelect'
+import { tt } from '@/i18n/translate';
 
 /* Backend seul :
    POST /api/gouvernance/employes/{employe_id}/offboarding
@@ -33,9 +34,9 @@ export function OffboardingSection() {
       setTaches(Array.isArray(data) ? data : [])
       setCompletees({})
       setPreuves({})
-      toast.success('Checklist générée')
+      toast.success(tt("Checklist générée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la génération de la checklist')
+      toast.error(e?.message || tt("Erreur lors de la génération de la checklist"))
     } finally {
       setGenerating(false)
     }
@@ -52,9 +53,9 @@ export function OffboardingSection() {
         ...current,
         [tacheId]: String(result?.statut || ''),
       }))
-      toast.success('Tâche complétée')
+      toast.success(tt("Tâche complétée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la complétion')
+      toast.error(e?.message || tt("Erreur lors de la complétion"))
     } finally {
       setCompleting(null)
     }
@@ -63,17 +64,17 @@ export function OffboardingSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Départ"
-        title="Offboarding"
+        eyebrow={tt("Gouvernance IT · Départ")}
+        title={tt("Offboarding")}
         highlight=""
-        subtitle="Génération de la checklist de révocation et horodatage des coupures."
+        subtitle={tt("Génération de la checklist de révocation et horodatage des coupures.")}
         glow="rgba(245,197,24,0.4)"
         icon={LogOut}
       />
 
       <section className="panel p-4 animate-slide-up">
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3 sm:items-end">
-          <Field label="Employé qui part">
+          <Field label={tt("Employé qui part")}>
             <EmployeSelect value={employeId} onChange={setEmployeId} />
           </Field>
           <Button
@@ -83,9 +84,7 @@ export function OffboardingSection() {
             onClick={generer}
             disabled={!employeId}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            Générer la checklist
-          </Button>
+            <ListChecks className="h-3.5 w-3.5" />{tt("Générer la checklist")}</Button>
         </div>
       </section>
 
@@ -96,14 +95,14 @@ export function OffboardingSection() {
       ) : taches === null ? (
         <EmptyState
           icon={LogOut}
-          title="Aucune checklist"
-          text="Sélectionne un employé puis génère sa checklist de départ."
+          title={tt("Aucune checklist")}
+          text={tt("Sélectionne un employé puis génère sa checklist de départ.")}
         />
       ) : taches.length === 0 ? (
         <EmptyState
           icon={LogOut}
-          title="Aucune tâche renvoyée"
-          text="Aucune tâche pour cet employé."
+          title={tt("Aucune tâche renvoyée")}
+          text={tt("Aucune tâche pour cet employé.")}
         />
       ) : (
         <section className="space-y-3 animate-slide-up">
@@ -135,8 +134,8 @@ export function OffboardingSection() {
                   </div>
                   <div className="w-full sm:w-auto sm:min-w-[320px] grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 sm:items-end">
                     <Field
-                      label="Preuve"
-                      hint="Transmise au support en paramètre de requête"
+                      label={tt("Preuve")}
+                      hint={tt("Transmise au support en paramètre de requête")}
                     >
                       <Input
                         value={preuves[tacheId] || ''}
@@ -146,7 +145,7 @@ export function OffboardingSection() {
                             [tacheId]: event.target.value,
                           }))
                         }
-                        placeholder="Capture confirmée par IT"
+                        placeholder={tt("Capture confirmée par IT")}
                       />
                     </Field>
                     <Button
@@ -156,9 +155,7 @@ export function OffboardingSection() {
                       onClick={() => completer(tacheId)}
                       disabled={statut === 'complete'}
                     >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      Compléter
-                    </Button>
+                      <CheckCircle2 className="h-3.5 w-3.5" />{tt("Compléter")}</Button>
                   </div>
                 </div>
               </article>

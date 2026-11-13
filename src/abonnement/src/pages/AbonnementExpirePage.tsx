@@ -13,6 +13,7 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { useAbonnement } from '@/lib/AbonnementContext';
 import { formatDateFR } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
 
 export default function AbonnementExpirePage() {
   const { status, statutLive } = useAbonnement();
@@ -29,11 +30,11 @@ export default function AbonnementExpirePage() {
       <div className="max-w-2xl w-full">
         <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-paper shadow-raise-lg">
           <div
-            className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+            className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
             style={{ background: 'radial-gradient(circle, #F8717166 0%, transparent 60%)' }}
           />
           <div
-            className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
             style={{ background: 'radial-gradient(circle, #F5C51844 0%, transparent 60%)' }}
           />
           <div className="pointer-events-none absolute inset-0 bg-dotted opacity-30" />
@@ -51,40 +52,34 @@ export default function AbonnementExpirePage() {
               <div className="flex-1 min-w-0">
                 <Badge tone="danger" className="mb-2">
                   {isSuspendu
-                    ? 'Abonnement suspendu'
+                    ? tt("Abonnement suspendu")
                     : isIntrouvable
-                    ? 'Abonnement introuvable'
+                    ? tt("Abonnement introuvable")
                     : fromTrial
-                    ? 'Essai terminé'
-                    : 'Abonnement expiré'}
+                    ? tt("Essai terminé")
+                    : tt("Abonnement expiré")}
                 </Badge>
                 <h1 className="font-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
                   {fromTrial ? (
-                    <>
-                      Votre essai gratuit est{' '}
-                      <span className="text-red-600">terminé</span>
+                    <>{tt("Votre essai gratuit est")}{" "}<span className="text-red-600">{tt("terminé")}</span>
                     </>
                   ) : isSuspendu ? (
-                    <>
-                      Votre abonnement est{' '}
-                      <span className="text-red-600">suspendu</span>
+                    <>{tt("Votre abonnement est")}{" "}<span className="text-red-600">suspendu</span>
                     </>
                   ) : (
-                    <>
-                      Votre abonnement a{' '}
-                      <span className="text-red-600">expiré</span>
+                    <>{tt("Votre abonnement a")}{" "}<span className="text-red-600">{tt("expiré")}</span>
                     </>
                   )}
                 </h1>
                 <p className="mt-2 text-sm sm:text-base text-ink-600">
                   {fromTrial &&
-                    'Pour continuer à utiliser RH Manager, activez votre abonnement. Vos données sont conservées en lieu sûr.'}
+                    tt("Pour continuer à utiliser RH Manager, activez votre abonnement. Vos données sont conservées en lieu sûr.")}
                   {!fromTrial && !isSuspendu &&
-                    `Votre dernier paiement couvrait la période jusqu'au ${formatDateFR(
+                    tt("Votre dernier paiement couvrait la période jusqu'au {{formatDateFR}}. Régularisez votre situation pour reprendre l'accès complet.", { formatDateFR: formatDateFR(
                       status?.date_prochaine_echeance,
-                    )}. Régularisez votre situation pour reprendre l'accès complet.`}
+                    ) })}
                   {isSuspendu &&
-                    "Contactez notre support pour rétablir votre accès."}
+                    tt("Contactez notre support pour rétablir votre accès.")}
                 </p>
               </div>
             </div>
@@ -92,20 +87,20 @@ export default function AbonnementExpirePage() {
             <div className="mt-7 grid sm:grid-cols-3 gap-3">
               <ReassureCard
                 Icon={Database}
-                title="Données préservées"
-                subtitle="Vos employés, pointages et bulletins restent intacts."
+                title={tt("Données préservées")}
+                subtitle={tt("Vos employés, pointages et bulletins restent intacts.")}
                 tint="emerald"
               />
               <ReassureCard
                 Icon={Clock}
-                title="Reprise immédiate"
-                subtitle="Activation instantanée après paiement par carte."
+                title={tt("Reprise immédiate")}
+                subtitle={tt("Activation instantanée après paiement par carte.")}
                 tint="blue"
               />
               <ReassureCard
                 Icon={ShieldOff}
-                title="Aucune perte"
-                subtitle="Sauvegardes quotidiennes conservées 90 jours."
+                title={tt("Aucune perte")}
+                subtitle={tt("Sauvegardes quotidiennes conservées 90 jours.")}
                 tint="violet"
               />
             </div>
@@ -116,21 +111,15 @@ export default function AbonnementExpirePage() {
                   variant="accent"
                   size="lg"
                   fullWidth
-                  rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Activer mon abonnement
-                </Button>
+                  rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Activer mon abonnement")}</Button>
               </Link>
               <Link to="/app/abonnement">
-                <Button variant="outline" size="lg">
-                  Consulter mes paiements
-                </Button>
+                <Button variant="outline" size="lg">{tt("Consulter mes paiements")}</Button>
               </Link>
             </div>
 
             <div className="mt-5 flex items-center justify-center gap-2 text-[11px] text-ink-500">
-              <Sparkles className="w-3 h-3 text-accent-600" />
-              Forfait dès 50 000 FCFA / mois · ou 2 700 FCFA / employé · sans engagement
-            </div>
+              <Sparkles className="w-3 h-3 text-accent-600" />{tt("Forfait dès 50 000 FCFA / mois · ou 2 700 FCFA / employé · sans engagement")}</div>
           </div>
         </div>
       </div>

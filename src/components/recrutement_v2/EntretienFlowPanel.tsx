@@ -36,6 +36,8 @@ import { planifierEntretien } from "@/lib/api_routes/config_auto_recrut";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, Panel } from "@/components/ui/Panel";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type EntretienFlowPanelProps = {
   campagneId: string;
@@ -50,34 +52,34 @@ type StatusMeta = {
 function getStatusMeta(statut: string): StatusMeta {
   const statuses: Record<string, StatusMeta> = {
     a_faire: {
-      label: "À mener",
+      label: tt("À mener"),
       className: "tag",
     },
     en_cours: {
-      label: "En cours",
+      label: tt("En cours"),
       className: "tag border-amber-200 bg-amber-50 text-amber-800",
     },
     termine: {
-      label: "Synthèse en cours",
+      label: tt("Synthèse en cours"),
       className: "tag-accent",
     },
     analyse_en_cours: {
-      label: "Analyse IA",
+      label: tt("Analyse IA"),
       className: "tag-accent",
     },
     analyse_prete: {
-      label: "Synthèse prête",
+      label: tt("Synthèse prête"),
       className: "tag-success",
     },
     clos: {
-      label: "Décision enregistrée",
+      label: tt("Décision enregistrée"),
       className: "tag",
     },
   };
 
   return (
     statuses[statut] ?? {
-      label: statut || "Inconnu",
+      label: statut || tt("Inconnu"),
       className: "tag",
     }
   );
@@ -90,7 +92,7 @@ function formatDateTime(value?: string | null) {
 
   if (Number.isNaN(date.getTime())) return "—";
 
-  return date.toLocaleString("fr-FR", {
+  return date.toLocaleString(appLocale(), {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -144,7 +146,7 @@ export function EntretienFlowPanel({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de charger la file d’entretiens.",
+          : tt("Impossible de charger la file d’entretiens."),
       );
     } finally {
       setLoading(false);
@@ -164,20 +166,14 @@ export function EntretienFlowPanel({
         title={
           <div>
             <div className="label-micro flex items-center gap-2">
-              <ClipboardList className="h-3.5 w-3.5 text-accent-700" />
-              Parcours de recrutement
-            </div>
-            <h3 className="mt-2 font-display text-2xl text-ink-900">
-              Entretiens et décisions
-            </h3>
+              <ClipboardList className="h-3.5 w-3.5 text-accent-700" />{tt("Parcours de recrutement")}</div>
+            <h3 className="mt-2 font-display text-2xl text-ink-900">{tt("Entretiens et décisions")}</h3>
           </div>
         }
         subtitle={
           sessions.length
-            ? `${sessions.length} entretien${
-                sessions.length > 1 ? "s" : ""
-              } dans la file`
-            : "Aucun entretien planifié"
+            ? tt("{{count}} entretien(s) dans la file", { count: sessions.length })
+            : tt("Aucun entretien planifié")
         }
         action={
           <div className="flex flex-wrap justify-end gap-2">
@@ -187,42 +183,32 @@ export function EntretienFlowPanel({
               loading={loading}
               onClick={() => void load()}
             >
-              {!loading && <RefreshCw className="h-3.5 w-3.5" />}
-              Actualiser
-            </Button>
+              {!loading && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
 
             <Button variant="accent" size="sm" onClick={() => setStartOpen(true)}>
-              <Play className="h-3.5 w-3.5" fill="currentColor" />
-              Démarrer les entretiens
-            </Button>
+              <Play className="h-3.5 w-3.5" fill="currentColor" />{tt("Démarrer les entretiens")}</Button>
           </div>
         }
       >
         {loading ? (
           <div className="flex items-center justify-center py-16 text-sm text-ink-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-            Chargement de la file d’entretiens…
-          </div>
+            <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement de la file d’entretiens…")}</div>
         ) : !sessions.length ? (
           <EmptyState
             icon={Users}
-            title="Aucun entretien planifié"
-            description="Sélectionnez les candidats retenus pour créer une file d’entretiens et lancer le suivi RH."
+            title={tt("Aucun entretien planifié")}
+            description={tt("Sélectionnez les candidats retenus pour créer une file d’entretiens et lancer le suivi RH.")}
             action={
               <Button variant="accent" onClick={() => setStartOpen(true)}>
-                <Play className="h-4 w-4" fill="currentColor" />
-                Créer la file d’entretiens
-              </Button>
+                <Play className="h-4 w-4" fill="currentColor" />{tt("Créer la file d’entretiens")}</Button>
             }
           />
         ) : (
           <div className="grid gap-5 xl:grid-cols-[290px_minmax(0,1fr)]">
             <aside className="overflow-hidden rounded-lg border border-ink-200 bg-white shadow-flat">
               <div className="border-b border-ink-200 bg-gradient-to-b from-ink-50 to-white px-4 py-4">
-                <div className="label-micro">File d’entretien</div>
-                <p className="mt-1 text-xs text-ink-500">
-                  Triée selon l’ordre défini à la création.
-                </p>
+                <div className="label-micro">{tt("File d’entretien")}</div>
+                <p className="mt-1 text-xs text-ink-500">{tt("Triée selon l’ordre défini à la création.")}</p>
               </div>
 
               <div className="max-h-[640px] overflow-y-auto p-2">
@@ -238,7 +224,7 @@ export function EntretienFlowPanel({
                       key={session.id}
                       type="button"
                       onClick={() => setSelectedSessionId(session.id)}
-                      className={`mb-1 w-full rounded-md border p-3 text-left transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
+                      className={`mb-1 w-full rounded-md border p-3 text-start transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
                         active
                           ? "border-accent-400 bg-accent-50 shadow-flat"
                           : "border-transparent hover:border-ink-200 hover:bg-ink-50"
@@ -346,7 +332,7 @@ function StartInterviewDialog({
 
   const launch = async () => {
     if (!selectedIds.length) {
-      toast.error("Sélectionnez au moins un candidat.");
+      toast.error(tt("Sélectionnez au moins un candidat."));
       return;
     }
 
@@ -360,8 +346,8 @@ function StartInterviewDialog({
 
       toast.success(
         response.sessions_creees
-          ? `${response.sessions_creees} entretien(s) ajouté(s) à la file`
-          : "Les candidats sélectionnés ont déjà une session active.",
+          ? tt("{{sessions_creees}} entretien(s) ajouté(s) à la file", { sessions_creees: response.sessions_creees })
+          : tt("Les candidats sélectionnés ont déjà une session active."),
       );
 
       await onStarted(response.premiere_session_id);
@@ -369,7 +355,7 @@ function StartInterviewDialog({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de démarrer les entretiens.",
+          : tt("Impossible de démarrer les entretiens."),
       );
     } finally {
       setBusy(false);
@@ -384,30 +370,27 @@ function StartInterviewDialog({
       <section
         role="dialog"
         aria-modal="true"
-        aria-label="Créer la file d’entretiens"
+        aria-label={tt("Créer la file d’entretiens")}
         onMouseDown={(event) => event.stopPropagation()}
         className="panel flex max-h-[88vh] w-full max-w-2xl flex-col animate-slide-up"
       >
         <header className="border-b border-ink-200 bg-gradient-to-b from-ink-50 to-white px-6 py-5">
-          <div className="label-micro">Étape suivante</div>
-          <h2 className="mt-2 text-2xl">Créer la file d’entretiens</h2>
-          <p className="mt-2 text-sm text-ink-600">
-            Les candidats avec un score supérieur ou égal à 45 sont
-            présélectionnés.
-          </p>
+          <div className="label-micro">{tt("Étape suivante")}</div>
+          <h2 className="mt-2 text-2xl">{tt("Créer la file d’entretiens")}</h2>
+          <p className="mt-2 text-sm text-ink-600">{tt("Les candidats avec un score supérieur ou égal à 45 sont présélectionnés.")}</p>
         </header>
 
         <div className="max-h-[58vh] space-y-5 overflow-y-auto px-6 py-6">
-          <Field label="Grille d’évaluation">
+          <Field label={tt("Grille d’évaluation")}>
             <Select
               value={grilleId}
               onChange={(event) => setGrilleId(event.target.value)}
             >
-              <option value="">Sans grille pour le moment</option>
+              <option value="">{tt("Sans grille pour le moment")}</option>
               {grilles.map((grille) => (
                 <option key={grille.id} value={grille.id}>
                   {grille.nom}
-                  {grille.campagne_id ? " · dédiée à cette campagne" : ""}
+                  {grille.campagne_id ? tt(" · dédiée à cette campagne") : ""}
                 </option>
               ))}
             </Select>
@@ -416,10 +399,8 @@ function StartInterviewDialog({
           <section>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <div className="label-micro">Candidats à convoquer</div>
-                <p className="mt-1 text-sm text-ink-600">
-                  {selectedIds.length} candidat(s) sélectionné(s)
-                </p>
+                <div className="label-micro">{tt("Candidats à convoquer")}</div>
+                <p className="mt-1 text-sm text-ink-600">{tt("{{length}} candidat(s) sélectionné(s)", { length: selectedIds.length })}</p>
               </div>
 
               <Button
@@ -434,8 +415,8 @@ function StartInterviewDialog({
                 }
               >
                 {selectedIds.length === candidats.length
-                  ? "Tout désélectionner"
-                  : "Tout sélectionner"}
+                  ? tt("Tout désélectionner")
+                  : tt("Tout sélectionner")}
               </Button>
             </div>
 
@@ -461,7 +442,7 @@ function StartInterviewDialog({
                         {candidat.name}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-ink-500">
-                        {candidat.category || "Candidature spontanée"}
+                        {candidat.category || tt("Candidature spontanée")}
                       </span>
                     </span>
 
@@ -476,9 +457,7 @@ function StartInterviewDialog({
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-ink-200 bg-ink-50/60 px-6 py-4">
-          <Button variant="outline" type="button" onClick={onClose}>
-            Annuler
-          </Button>
+          <Button variant="outline" type="button" onClick={onClose}>{tt("Annuler")}</Button>
 
           <Button
             variant="accent"
@@ -487,9 +466,7 @@ function StartInterviewDialog({
             disabled={!selectedIds.length}
             onClick={() => void launch()}
           >
-            {!busy && <Play className="h-4 w-4" fill="currentColor" />}
-            Créer la file
-          </Button>
+            {!busy && <Play className="h-4 w-4" fill="currentColor" />}{tt("Créer la file")}</Button>
         </footer>
       </section>
     </div>
@@ -530,7 +507,7 @@ function InterviewWorkspace({
       setDecisionNotes(data.session.decision_rh_notes ?? "");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Dossier indisponible.",
+        error instanceof Error ? error.message : tt("Dossier indisponible."),
       );
     } finally {
       setLoading(false);
@@ -557,7 +534,7 @@ function InterviewWorkspace({
           setSynthesisTaskId(null);
           await loadDossier();
           await onQueueChanged();
-          toast.success("La synthèse IA est prête.");
+          toast.success(tt("La synthèse IA est prête."));
         }
 
         if (
@@ -566,7 +543,7 @@ function InterviewWorkspace({
           state === "ECHEC"
         ) {
           setSynthesisTaskId(null);
-          toast.error(task.error || "La génération de la synthèse a échoué.");
+          toast.error(task.error || tt("La génération de la synthèse a échoué."));
           await loadDossier();
         }
       } catch {
@@ -621,7 +598,7 @@ function InterviewWorkspace({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’enregistrer la réponse.",
+          : tt("Impossible d’enregistrer la réponse."),
       );
     } finally {
       setSavingCritereId(null);
@@ -639,12 +616,12 @@ function InterviewWorkspace({
       await ajouterNoteEntretien(session.id, contenu);
       setNoteText("");
       await loadDossier();
-      toast.success("Note ajoutée au dossier.");
+      toast.success(tt("Note ajoutée au dossier."));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’ajouter la note.",
+          : tt("Impossible d’ajouter la note."),
       );
     } finally {
       setSavingNote(false);
@@ -654,7 +631,7 @@ function InterviewWorkspace({
   const finishInterview = async () => {
     if (
       !window.confirm(
-        "Terminer cet entretien et lancer la synthèse IA du dossier ?",
+        tt("Terminer cet entretien et lancer la synthèse IA du dossier ?"),
       )
     ) {
       return;
@@ -667,12 +644,12 @@ function InterviewWorkspace({
       setSynthesisTaskId(response.synthese_task_id);
       await loadDossier();
       await onQueueChanged();
-      toast.success("Entretien terminé. La synthèse IA est en cours.");
+      toast.success(tt("Entretien terminé. La synthèse IA est en cours."));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de terminer l’entretien.",
+          : tt("Impossible de terminer l’entretien."),
       );
     } finally {
       setFinishing(false);
@@ -681,7 +658,7 @@ function InterviewWorkspace({
 
   const saveDecision = async () => {
     if (!decision) {
-      toast.error("Sélectionnez une décision RH.");
+      toast.error(tt("Sélectionnez une décision RH."));
       return;
     }
 
@@ -693,14 +670,14 @@ function InterviewWorkspace({
         decision_rh_notes: decisionNotes,
       });
 
-      toast.success("Décision RH enregistrée.");
+      toast.success(tt("Décision RH enregistrée."));
       await loadDossier();
       await onQueueChanged();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’enregistrer la décision.",
+          : tt("Impossible d’enregistrer la décision."),
       );
     } finally {
       setSavingDecision(false);
@@ -710,9 +687,7 @@ function InterviewWorkspace({
   if (loading && !dossier) {
     return (
       <div className="flex min-h-[320px] items-center justify-center rounded-lg border border-ink-200 bg-white text-sm text-ink-500 shadow-flat">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-        Chargement du dossier d’entretien…
-      </div>
+        <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement du dossier d’entretien…")}</div>
     );
   }
 
@@ -720,8 +695,8 @@ function InterviewWorkspace({
     return (
       <EmptyState
         icon={ClipboardList}
-        title="Dossier indisponible"
-        description="Aucun dossier pour cet entretien."
+        title={tt("Dossier indisponible")}
+        description={tt("Aucun dossier pour cet entretien.")}
       />
     );
   }
@@ -738,7 +713,7 @@ function InterviewWorkspace({
       <Panel
         title={
           <div>
-            <div className="label-micro">Dossier d’entretien</div>
+            <div className="label-micro">{tt("Dossier d’entretien")}</div>
             <h3 className="mt-1 truncate text-3xl">
               {dossier.candidat?.name || candidateName}
             </h3>
@@ -746,24 +721,22 @@ function InterviewWorkspace({
         }
         subtitle={
           <>
-            {dossier.candidat?.category || "Candidature"}
+            {dossier.candidat?.category || tt("Candidature")}
             {currentSession.date_debut
-              ? ` · commencé le ${formatDateTime(currentSession.date_debut)}`
+              ? tt("· commencé le {{formatDateTime}}", { formatDateTime: formatDateTime(currentSession.date_debut) })
               : ""}
           </>
         }
         action={
           <span className={status.className}>
-            {synthesisTaskId ? "Analyse IA en cours" : status.label}
+            {synthesisTaskId ? tt("Analyse IA en cours") : status.label}
           </span>
         }
       >
         {dossier.rapport_scoring?.score_global != null && (
           <div className="inline-flex items-center gap-3 rounded-md border border-ink-200 bg-ink-50 px-3 py-2">
             <Sparkles className="h-4 w-4 text-accent-700" />
-            <span className="text-xs font-semibold text-ink-600">
-              Score du CV
-            </span>
+            <span className="text-xs font-semibold text-ink-600">{tt("Score du CV")}</span>
             <span className="font-mono text-xl font-semibold text-ink-900">
               {Math.round(Number(dossier.rapport_scoring.score_global) || 0)}
             </span>
@@ -779,11 +752,9 @@ function InterviewWorkspace({
       <Panel
         title={
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-accent-700" />
-            Évaluation
-          </div>
+            <ClipboardList className="h-4 w-4 text-accent-700" />{tt("Évaluation")}</div>
         }
-        subtitle={grille?.nom || "Notes libres — aucune grille sélectionnée"}
+        subtitle={grille?.nom || tt("Notes libres — aucune grille sélectionnée")}
       >
         {grille?.criteres?.length ? (
           <div className="space-y-5">
@@ -799,21 +770,16 @@ function InterviewWorkspace({
             ))}
           </div>
         ) : (
-          <p className="text-sm leading-relaxed text-ink-500">
-            Aucune grille n’est liée à cette session. Vous pouvez tout de même
-            conserver des notes libres et prendre une décision RH.
-          </p>
+          <p className="text-sm leading-relaxed text-ink-500">{tt("Aucune grille n’est liée à cette session. Vous pouvez tout de même conserver des notes libres et prendre une décision RH.")}</p>
         )}
       </Panel>
 
       <Panel
         title={
           <div className="flex items-center gap-2">
-            <MessageSquare className="h-4 w-4 text-accent-700" />
-            Notes du recruteur
-          </div>
+            <MessageSquare className="h-4 w-4 text-accent-700" />{tt("Notes du recruteur")}</div>
         }
-        subtitle="Observations pendant l’entretien"
+        subtitle={tt("Observations pendant l’entretien")}
       >
         {dossier.notes.length > 0 && (
           <div className="space-y-3">
@@ -826,7 +792,7 @@ function InterviewWorkspace({
                   {note.contenu}
                 </p>
                 <p className="mt-3 font-mono text-[10px] uppercase tracking-wide text-ink-400">
-                  {note.auteur || "RH"} · {formatDateTime(note.created_at)}
+                  {note.auteur || tt("RH")} · {formatDateTime(note.created_at)}
                 </p>
               </article>
             ))}
@@ -838,7 +804,7 @@ function InterviewWorkspace({
             <Textarea
               value={noteText}
               onChange={(event) => setNoteText(event.target.value)}
-              placeholder="Ajouter une observation, un point fort, une réserve ou une information à vérifier…"
+              placeholder={tt("Ajouter une observation, un point fort, une réserve ou une information à vérifier…")}
               className="min-h-[112px]"
             />
             <div className="mt-3 flex justify-end">
@@ -849,17 +815,15 @@ function InterviewWorkspace({
                 disabled={!noteText.trim()}
                 onClick={() => void addNote()}
               >
-                {!savingNote && <MessageSquare className="h-3.5 w-3.5" />}
-                Ajouter la note
-              </Button>
+                {!savingNote && <MessageSquare className="h-3.5 w-3.5" />}{tt("Ajouter la note")}</Button>
             </div>
           </div>
         )}
       </Panel>
 
       <Panel
-        title="Synthèse de l’entretien"
-        subtitle="Aide à la décision IA"
+        title={tt("Synthèse de l’entretien")}
+        subtitle={tt("Aide à la décision IA")}
         action={
           !isClosed && !synthesis ? (
             <Button
@@ -873,8 +837,8 @@ function InterviewWorkspace({
                 <Sparkles className="h-3.5 w-3.5" />
               )}
               {synthesisTaskId
-                ? "Analyse IA en cours…"
-                : "Terminer et générer la synthèse"}
+                ? tt("Analyse IA en cours…")
+                : tt("Terminer et générer la synthèse")}
             </Button>
           ) : undefined
         }
@@ -882,9 +846,7 @@ function InterviewWorkspace({
         {synthesis ? (
           <div className="space-y-4">
             <div className="rounded-md border border-accent-300 bg-accent-50 p-4">
-              <div className="label-micro text-accent-800">
-                Recommandation IA
-              </div>
+              <div className="label-micro text-accent-800">{tt("Recommandation IA")}</div>
               <p className="mt-2 text-sm font-semibold capitalize text-ink-900">
                 {synthesis.recommandation?.replaceAll("_", " ")}
               </p>
@@ -895,12 +857,12 @@ function InterviewWorkspace({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <SynthesisList
-                title="Points forts"
+                title={tt("Points forts")}
                 items={synthesis.points_forts}
                 tone="success"
               />
               <SynthesisList
-                title="Points de vigilance"
+                title={tt("Points de vigilance")}
                 items={synthesis.points_vigilance}
                 tone="warning"
               />
@@ -908,7 +870,7 @@ function InterviewWorkspace({
 
             {synthesis.coherence_cv_entretien && (
               <div className="rounded-md border border-ink-200 bg-ink-50 p-4">
-                <div className="label-micro">Cohérence CV / entretien</div>
+                <div className="label-micro">{tt("Cohérence CV / entretien")}</div>
                 <p className="mt-2 text-sm leading-relaxed text-ink-700">
                   {synthesis.coherence_cv_entretien}
                 </p>
@@ -916,42 +878,39 @@ function InterviewWorkspace({
             )}
           </div>
         ) : (
-          <p className="text-sm leading-relaxed text-ink-500">
-            Terminez l’entretien pour générer une synthèse qui croise le CV,
-            le scoring, la grille et vos notes.
-          </p>
+          <p className="text-sm leading-relaxed text-ink-500">{tt("Terminez l’entretien pour générer une synthèse qui croise le CV, le scoring, la grille et vos notes.")}</p>
         )}
       </Panel>
 
       <Panel
-        title="Décision finale"
-        subtitle="La recommandation IA est une aide. La décision finale appartient toujours au RH."
+        title={tt("Décision finale")}
+        subtitle={tt("La recommandation IA est une aide. La décision finale appartient toujours au RH.")}
       >
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <DecisionButton
             value="recrute"
-            label="Recruter"
+            label={tt("Recruter")}
             active={decision === "recrute"}
             disabled={isClosed}
             onClick={() => setDecision("recrute")}
           />
           <DecisionButton
             value="a_revoir"
-            label="À revoir"
+            label={tt("À revoir")}
             active={decision === "a_revoir"}
             disabled={isClosed}
             onClick={() => setDecision("a_revoir")}
           />
           <DecisionButton
             value="en_attente"
-            label="En attente"
+            label={tt("En attente")}
             active={decision === "en_attente"}
             disabled={isClosed}
             onClick={() => setDecision("en_attente")}
           />
           <DecisionButton
             value="refuse"
-            label="Refuser"
+            label={tt("Refuser")}
             active={decision === "refuse"}
             disabled={isClosed}
             onClick={() => setDecision("refuse")}
@@ -962,7 +921,7 @@ function InterviewWorkspace({
           value={decisionNotes}
           disabled={isClosed}
           onChange={(event) => setDecisionNotes(event.target.value)}
-          placeholder="Motif ou commentaire de décision (optionnel)"
+          placeholder={tt("Motif ou commentaire de décision (optionnel)")}
           className="mt-4 min-h-[96px]"
         />
 
@@ -974,9 +933,7 @@ function InterviewWorkspace({
               disabled={!decision}
               onClick={() => void saveDecision()}
             >
-              {!savingDecision && <Check className="h-4 w-4" strokeWidth={3} />}
-              Enregistrer la décision
-            </Button>
+              {!savingDecision && <Check className="h-4 w-4" strokeWidth={3} />}{tt("Enregistrer la décision")}</Button>
           </div>
         )}
       </Panel>
@@ -984,9 +941,7 @@ function InterviewWorkspace({
       {dossier.candidat?.cv_text && (
         <details className="panel overflow-hidden">
           <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 text-sm font-semibold text-ink-800">
-            <FileText className="h-4 w-4 text-accent-700" />
-            Consulter le texte extrait du CV
-          </summary>
+            <FileText className="h-4 w-4 text-accent-700" />{tt("Consulter le texte extrait du CV")}</summary>
           <div className="border-t border-ink-200 bg-ink-50/50 px-5 py-4">
             <p className="max-h-72 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-ink-600">
               {dossier.candidat.cv_text}
@@ -1064,9 +1019,7 @@ function InterviewCriterion({
                 ? "border-emerald-400 bg-emerald-50 text-emerald-800"
                 : "border-ink-300 bg-white text-ink-600 hover:border-emerald-300"
             }`}
-          >
-            Oui
-          </button>
+          >{tt("Oui")}</button>
 
           <button
             type="button"
@@ -1077,9 +1030,7 @@ function InterviewCriterion({
                 ? "border-rose-400 bg-rose-50 text-rose-800"
                 : "border-ink-300 bg-white text-ink-600 hover:border-rose-300"
             }`}
-          >
-            Non
-          </button>
+          >{tt("Non")}</button>
         </div>
       )}
 
@@ -1089,7 +1040,7 @@ function InterviewCriterion({
           disabled={disabled}
           onBlur={(event) => onChange({ valeur: event.target.value })}
           onChange={() => undefined}
-          placeholder="Réponse libre…"
+          placeholder={tt("Réponse libre…")}
           className="mt-4 min-h-[96px]"
         />
       )}
@@ -1103,7 +1054,7 @@ function InterviewCriterion({
             commentaire: event.target.value,
           })
         }
-        placeholder="Commentaire facultatif…"
+        placeholder={tt("Commentaire facultatif…")}
         className="mt-3 bg-ink-50 text-xs"
       />
     </section>
@@ -1138,7 +1089,7 @@ function SynthesisList({
           ))}
         </ul>
       ) : (
-        <p className="mt-3 text-xs opacity-70">Aucun élément renseigné.</p>
+        <p className="mt-3 text-xs opacity-70">{tt("Aucun élément renseigné.")}</p>
       )}
     </section>
   );
@@ -1194,14 +1145,14 @@ function PlanifierEntretienCard({
 
   const submit = async () => {
     if (!creneau) {
-      toast.error("Renseignez un créneau.");
+      toast.error(tt("Renseignez un créneau."));
       return;
     }
 
     const parsedDate = new Date(creneau);
 
     if (Number.isNaN(parsedDate.getTime())) {
-      toast.error("Le créneau est invalide.");
+      toast.error(tt("Le créneau est invalide."));
       return;
     }
 
@@ -1216,12 +1167,12 @@ function PlanifierEntretienCard({
         ...(lieuOuLien ? { lieu_ou_lien: lieuOuLien } : {}),
       });
 
-      toast.success(result.message || "Convocation envoyée.");
+      toast.success(result.message || tt("Convocation envoyée."));
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de planifier l’entretien.",
+          : tt("Impossible de planifier l’entretien."),
       );
     } finally {
       setSaving(false);
@@ -1232,14 +1183,12 @@ function PlanifierEntretienCard({
     <Panel
       title={
         <div className="flex items-center gap-2">
-          <CalendarPlus className="h-4 w-4 text-accent-700" />
-          Convocation
-        </div>
+          <CalendarPlus className="h-4 w-4 text-accent-700" />{tt("Convocation")}</div>
       }
-      subtitle="Enregistrement du creneau, génère l’invitation ICS et envoie la convocation au candidat."
+      subtitle={tt("Enregistrement du creneau, génère l’invitation ICS et envoie la convocation au candidat.")}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Créneau">
+        <Field label={tt("Créneau")}>
           <Input
             type="datetime-local"
             value={creneau}
@@ -1249,8 +1198,8 @@ function PlanifierEntretienCard({
         </Field>
 
         <Field
-          label="Durée en minutes"
-          hint="Valeur définie  si vide."
+          label={tt("Durée en minutes")}
+          hint={tt("Valeur définie  si vide.")}
         >
           <Input
             type="number"
@@ -1260,7 +1209,7 @@ function PlanifierEntretienCard({
           />
         </Field>
 
-        <Field label="Lieu ou lien" className="sm:col-span-2">
+        <Field label={tt("Lieu ou lien")} className="sm:col-span-2">
           <Input
             value={lieuOuLien}
             disabled={disabled}
@@ -1276,9 +1225,7 @@ function PlanifierEntretienCard({
           disabled={disabled}
           onClick={() => void submit()}
         >
-          {!saving && <CalendarPlus className="h-4 w-4" />}
-          Planifier et envoyer
-        </Button>
+          {!saving && <CalendarPlus className="h-4 w-4" />}{tt("Planifier et envoyer")}</Button>
       </div>
     </Panel>
   );

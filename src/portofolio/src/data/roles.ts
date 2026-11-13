@@ -49,6 +49,7 @@ import {
   WrenchIcon } from
 'lucide-react';
 import type { RoleCategory } from '../types/portfolio';
+import { tt } from '@/i18n/translate';
 
 // portofolio/src/data/roles.ts
 const ILLUSTRATIONS = {
@@ -69,24 +70,24 @@ const ILLUSTRATIONS = {
 export const roleCategories: RoleCategory[] = [
 {
   id: 'pilotage',
-  label: 'Direction produit & pilotage',
-  short: 'Pilotage',
+  label: tt("Direction produit & pilotage"),
+  short: tt("Pilotage"),
   color: '#F5C518',
   illustration: ILLUSTRATIONS.pilotage,
   icon: CompassIcon,
   roles: [
   {
-    title: 'Product Owner / Product Manager',
+    title: tt("Product Owner / Product Manager"),
     detail: 'Priorise la roadmap, arbitre entre modules (paie, recrutement, extensions...)',
     icon: TargetIcon
   },
   {
-    title: 'Chef de projet technique (Tech Lead / CTO)',
+    title: tt("Chef de projet technique (Tech Lead / CTO)"),
     detail: 'Architecture globale, cohérence entre les services (FastAPI, Celery, extensions)',
     icon: NetworkIcon
   },
   {
-    title: 'Scrum Master',
+    title: tt("Scrum Master"),
     detail: 'Si méthode agile en équipe — facultatif si équipe réduite',
     icon: RepeatIcon,
     optional: true
@@ -95,29 +96,29 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'backend',
-  label: 'Ingénierie backend',
-  short: 'Backend',
+  label: tt("Ingénierie backend"),
+  short: tt("Backend"),
   color: '#2F7A4A',
   illustration: ILLUSTRATIONS.backend,
   icon: ServerIcon,
   roles: [
   {
-    title: 'Développeur Backend Python/FastAPI (Senior)',
+    title: tt("Développeur Backend Python/FastAPI (Senior)"),
     detail: 'Cœur métier : services, modèles SQLModel, endpoints',
     icon: CodeIcon
   },
   {
-    title: 'Développeur Backend Python (confirmé/junior)',
+    title: tt("Développeur Backend Python (confirmé/junior)"),
     detail: 'Modules secondaires, corrections, tâches Celery',
     icon: TerminalIcon
   },
   {
-    title: 'Ingénieur base de données / DBA',
+    title: tt("Ingénieur base de données / DBA"),
     detail: 'PostgreSQL, migrations Alembic, performance des requêtes multi-tenant',
     icon: DatabaseIcon
   },
   {
-    title: 'Ingénieur spécialisé sécurité applicative (AppSec)',
+    title: tt("Ingénieur spécialisé sécurité applicative (AppSec)"),
     detail:
     'Chiffrement Fernet, JWT, isolation entreprise_id, audit des endpoints — des failles déjà corrigées manuellement, ce rôle les aurait anticipées',
     icon: ShieldIcon
@@ -126,24 +127,24 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'frontend',
-  label: 'Ingénierie frontend',
-  short: 'Frontend',
+  label: tt("Ingénierie frontend"),
+  short: tt("Frontend"),
   color: '#2E7DA8',
   illustration: ILLUSTRATIONS.frontend,
   icon: LayoutDashboardIcon,
   roles: [
   {
-    title: 'Développeur Frontend React/TypeScript (Senior)',
+    title: tt("Développeur Frontend React/TypeScript (Senior)"),
     detail: 'SPA principale, contexte auth, state management',
     icon: MonitorIcon
   },
   {
-    title: 'Développeur Frontend (confirmé/junior)',
+    title: tt("Développeur Frontend (confirmé/junior)"),
     detail: 'Composants, formulaires, intégration API',
     icon: LayersIcon
   },
   {
-    title: 'Intégrateur UI / Frontend créatif',
+    title: tt("Intégrateur UI / Frontend créatif"),
     detail: 'Design system (branding.yml), animations, responsive',
     icon: SparklesIcon
   }]
@@ -151,29 +152,29 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'infra',
-  label: 'Infrastructure & DevOps',
-  short: 'Infra & DevOps',
+  label: tt("Infrastructure & DevOps"),
+  short: tt("Infra & DevOps"),
   color: '#4C8C7A',
   illustration: ILLUSTRATIONS.infra,
   icon: CloudIcon,
   roles: [
   {
-    title: 'Ingénieur DevOps / SRE',
+    title: tt("Ingénieur DevOps / SRE"),
     detail: 'Docker Compose, Nginx, déploiement, CI/CD, gestion VPS',
     icon: ContainerIcon
   },
   {
-    title: 'Ingénieur Monitoring & Observabilité',
+    title: tt("Ingénieur Monitoring & Observabilité"),
     detail: 'Prometheus, Grafana, alerting, logs',
     icon: ActivityIcon
   },
   {
-    title: 'Administrateur systèmes / Mailcow & messagerie',
+    title: tt("Administrateur systèmes / Mailcow & messagerie"),
     detail: 'Gestion domaines mail, SMTP/IMAP, DNS/MX',
     icon: MailIcon
   },
   {
-    title: 'Ingénieur sécurité infrastructure',
+    title: tt("Ingénieur sécurité infrastructure"),
     detail: 'Pare-feu, secrets, rotation de clés, conformité serveur',
     icon: LockIcon
   }]
@@ -181,25 +182,25 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'data-ia',
-  label: 'Data, IA & automatisation',
-  short: 'Data & IA',
+  label: tt("Data, IA & automatisation"),
+  short: tt("Data & IA"),
   color: '#7C4DBE',
   illustration: ILLUSTRATIONS.dataia,
   icon: BrainIcon,
   roles: [
   {
-    title: 'Data Scientist / Ingénieur ML',
+    title: tt("Data Scientist / Ingénieur ML"),
     detail: 'Scoring CV, moteur de matching candidats',
     icon: BrainIcon
   },
   {
-    title: 'Ingénieur IA / LLM (Prompt & intégration)',
+    title: tt("Ingénieur IA / LLM (Prompt & intégration)"),
     detail:
     'Extraction de critères, OCR/Docling, édition de documents par IA, classification OHADA',
     icon: BotIcon
   },
   {
-    title: 'Ingénieur Data / ETL',
+    title: tt("Ingénieur Data / ETL"),
     detail: 'Imports Excel/CSV/DB externes, connecteurs SSH/Mongo',
     icon: WorkflowIcon
   }]
@@ -207,20 +208,20 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'qa',
-  label: 'Qualité & tests',
-  short: 'Qualité',
+  label: tt("Qualité & tests"),
+  short: tt("Qualité"),
   color: '#C2557A',
   illustration: ILLUSTRATIONS.qa,
   icon: FlaskConicalIcon,
   roles: [
   {
-    title: 'Ingénieur QA / Test automation',
+    title: tt("Ingénieur QA / Test automation"),
     detail:
     'Tests end-to-end, non-régression sur la paie et la facturation (zones à haut risque d’erreur financière)',
     icon: FlaskConicalIcon
   },
   {
-    title: 'Testeur fonctionnel métier',
+    title: tt("Testeur fonctionnel métier"),
     detail: 'Validation des règles de paie sénégalaises, congés, sanctions',
     icon: ClipboardCheckIcon
   }]
@@ -228,29 +229,29 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'metier',
-  label: 'Domaine métier',
-  short: 'Métier',
+  label: tt("Domaine métier"),
+  short: tt("Métier"),
   color: '#A8323F',
   illustration: ILLUSTRATIONS.metier,
   icon: ScaleIcon,
   roles: [
   {
-    title: 'Expert paie / droit du travail sénégalais',
+    title: tt("Expert paie / droit du travail sénégalais"),
     detail: 'Valide les barèmes IPRES, CSS, TRIMF, IR, conventions collectives',
     icon: CalculatorIcon
   },
   {
-    title: 'Expert comptable OHADA',
+    title: tt("Expert comptable OHADA"),
     detail: 'Valide la structuration des factures, plan comptable SYSOHADA',
     icon: BookOpenIcon
   },
   {
-    title: 'Juriste spécialisé RGPD / droit des données (Sénégal + international)',
+    title: tt("Juriste spécialisé RGPD / droit des données (Sénégal + international)"),
     detail: 'Chiffrement, conservation, droits d’accès/suppression',
     icon: GavelIcon
   },
   {
-    title: 'Consultant RH fonctionnel',
+    title: tt("Consultant RH fonctionnel"),
     detail: 'Valide les workflows (sanctions, demandes, entretiens, organigramme PRODAC-like)',
     icon: UsersIcon
   }]
@@ -258,20 +259,20 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'design',
-  label: 'Design',
-  short: 'Design',
+  label: tt("Design"),
+  short: tt("Design"),
   color: '#E0603A',
   illustration: ILLUSTRATIONS.design,
   icon: PaletteIcon,
   roles: [
   {
-    title: 'UI/UX Designer',
+    title: tt("UI/UX Designer"),
     detail:
     'Parcours utilisateur, wireframes, ergonomie des modules complexes (paie, organigramme)',
     icon: PenToolIcon
   },
   {
-    title: 'Designer graphique / Brand designer',
+    title: tt("Designer graphique / Brand designer"),
     detail: 'Logos des extensions, charte RH Manager, illustrations Lottie',
     icon: ImageIcon
   }]
@@ -279,44 +280,44 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'marketing',
-  label: 'Marketing',
-  short: 'Marketing',
+  label: tt("Marketing"),
+  short: tt("Marketing"),
   color: '#E08A00',
   illustration: ILLUSTRATIONS.marketing,
   icon: MegaphoneIcon,
   roles: [
   {
-    title: 'Responsable Marketing / CMO',
+    title: tt("Responsable Marketing / CMO"),
     detail: 'Stratégie globale d’acquisition',
     icon: MegaphoneIcon
   },
   {
-    title: 'Content Manager / Rédacteur SEO',
+    title: tt("Content Manager / Rédacteur SEO"),
     detail: 'Articles du blog /actualites, fiches produit, storytelling des extensions',
     icon: FileTextIcon
   },
   {
-    title: 'Spécialiste SEO / SEO Technique',
+    title: tt("Spécialiste SEO / SEO Technique"),
     detail: 'Sitemap, prerendering, indexation, netlinking',
     icon: SearchIcon
   },
   {
-    title: 'Growth Marketer',
+    title: tt("Growth Marketer"),
     detail: 'Campagnes d’acquisition, funnel d’inscription/essai/conversion',
     icon: RocketIcon
   },
   {
-    title: 'Community Manager',
+    title: tt("Community Manager"),
     detail: 'Réseaux sociaux, présence en ligne',
     icon: Share2Icon
   },
   {
-    title: 'Motion Designer / Vidéaste',
+    title: tt("Motion Designer / Vidéaste"),
     detail: 'Vidéos de démonstration (comme celles servies par extension_media_service)',
     icon: VideoIcon
   },
   {
-    title: 'Traducteur / Localisateur',
+    title: tt("Traducteur / Localisateur"),
     detail: 'Si expansion hors zone francophone',
     icon: LanguagesIcon,
     optional: true
@@ -325,24 +326,24 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'vente',
-  label: 'Vente & partenariats',
-  short: 'Vente',
+  label: tt("Vente & partenariats"),
+  short: tt("Vente"),
   color: '#57813A',
   illustration: ILLUSTRATIONS.vente,
   icon: HandshakeIcon,
   roles: [
   {
-    title: 'Commercial B2B / Business Developer',
+    title: tt("Commercial B2B / Business Developer"),
     detail: 'Démarchage entreprises, démonstrations',
     icon: BriefcaseIcon
   },
   {
-    title: 'Responsable Partenariats',
+    title: tt("Responsable Partenariats"),
     detail: 'Intégrations avec les extensions tierces (Collabo, Koodo, Fleet Car, Interfacio)',
     icon: LinkIcon
   },
   {
-    title: 'Account Manager / Customer Success Manager',
+    title: tt("Account Manager / Customer Success Manager"),
     detail: 'Accompagnement post-vente, upsell abonnement',
     icon: HeartHandshakeIcon
   }]
@@ -350,30 +351,30 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'support',
-  label: 'Support & assistance',
-  short: 'Support',
+  label: tt("Support & assistance"),
+  short: tt("Support"),
   color: '#2A8F9E',
   illustration: ILLUSTRATIONS.support,
   icon: LifeBuoyIcon,
   roles: [
   {
-    title: 'Agent Support Niveau 1',
+    title: tt("Agent Support Niveau 1"),
     detail: 'Réponses via la boîte support@, tickets simples',
     icon: HeadphonesIcon
   },
   {
-    title: 'Agent Support Niveau 2 / Technique',
+    title: tt("Agent Support Niveau 2 / Technique"),
     detail: 'Bugs, erreurs de sync extensions, incidents paie',
     icon: WrenchIcon
   },
   {
-    title: 'Responsable Assistance / Onboarding',
+    title: tt("Responsable Assistance / Onboarding"),
     detail:
     'Accompagne les nouvelles entreprises dans la prise en main (guide utilisateur, guide.yaml)',
     icon: GraduationCapIcon
   },
   {
-    title: 'Rédacteur documentation technique / Knowledge Base',
+    title: tt("Rédacteur documentation technique / Knowledge Base"),
     detail: 'FAQ, guides d’utilisation, tutoriels',
     icon: BookOpenIcon
   }]
@@ -381,24 +382,24 @@ export const roleCategories: RoleCategory[] = [
 },
 {
   id: 'operations',
-  label: 'Opérations & administratif',
-  short: 'Opérations',
+  label: tt("Opérations & administratif"),
+  short: tt("Opérations"),
   color: '#6A6657',
   illustration: ILLUSTRATIONS.operations,
   icon: BriefcaseIcon,
   roles: [
   {
-    title: 'Responsable Facturation / Finance',
+    title: tt("Responsable Facturation / Finance"),
     detail: 'Suivi des paiements manuels, relances, conformité fiscale',
     icon: ReceiptIcon
   },
   {
-    title: 'Office Manager / Administratif',
+    title: tt("Office Manager / Administratif"),
     detail: 'Gestion courante, contrats fournisseurs (Mailcow, hébergement)',
     icon: BriefcaseIcon
   },
   {
-    title: 'Data Protection Officer (DPO)',
+    title: tt("Data Protection Officer (DPO)"),
     detail: 'Point de contact RGPD obligatoire selon la taille et la juridiction',
     icon: ShieldCheckIcon
   }]

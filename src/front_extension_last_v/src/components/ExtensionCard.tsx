@@ -4,6 +4,7 @@ import { ArrowUpRightIcon, StarIcon, DownloadIcon } from 'lucide-react';
 import type { Extension } from '../types/extension';
 import { BrandMark } from './BrandMark';
 import { extPath } from '../routes';
+import { tt } from '@/i18n/translate';
 
 interface ExtensionCardProps {
   extension: Extension;
@@ -66,9 +67,7 @@ export function ExtensionCard({ extension, featured = false }: ExtensionCardProp
                 <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" /> {extension.installs}
               </span>
             }
-            <span className="ml-auto inline-flex items-center gap-1 font-semibold text-ash-900">
-              Voir la fiche
-              <ArrowUpRightIcon
+            <span className="ms-auto inline-flex items-center gap-1 font-semibold text-ash-900">{tt("Voir la fiche")}<ArrowUpRightIcon
                 className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true" />
               
@@ -108,10 +107,8 @@ export function ExtensionCard({ extension, featured = false }: ExtensionCardProp
             </span>
           }
           <span
-            className="ml-auto inline-flex items-center gap-1 font-semibold opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100"
-            style={{ color: extension.signature }}>
-            Ouvrir
-            <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            className="ms-auto inline-flex items-center gap-1 font-semibold opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100"
+            style={{ color: extension.signature }}>{tt("Ouvrir")}<ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
         </div>
       </div>

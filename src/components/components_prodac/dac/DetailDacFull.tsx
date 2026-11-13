@@ -57,6 +57,7 @@ import {
   saveBlob,
   type EntiteMediaDTO,
 } from '@/lib/api/media_api'
+import { tt } from '@/i18n/translate';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Types locaux légers
@@ -200,7 +201,7 @@ export default function DetailDac({
         onClick={onClose}
       />
       <aside
-        className={`fixed top-0 right-0 h-full bg-paper border-l border-ink-200 shadow-raise-lg z-40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed top-0 end-0 h-full bg-paper border-s border-ink-200 shadow-raise-lg z-40 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col ${open ? 'translate-x-0' : 'translate-x-full'}`}
         style={{ width: 'min(520px, 92vw)' }}
         aria-hidden={!open}
       >
@@ -217,13 +218,11 @@ export default function DetailDac({
           )}
           <div className="relative flex items-start justify-between gap-3 px-5 py-4">
             <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-[.16em] text-ink-500 font-semibold mb-1">
-                Détail du DAC
-              </div>
+              <div className="text-[11px] uppercase tracking-[.16em] text-ink-500 font-semibold mb-1">{tt("Détail du DAC")}</div>
               <div className="flex items-center gap-2 min-w-0">
                 <Sprout size={18} className="text-accent-600 shrink-0" />
                 <div className="font-display text-xl text-ink-900 truncate">
-                  {dac?.intitule ?? (loading ? 'Chargement…' : '—')}
+                  {dac?.intitule ?? (loading ? tt("Chargement…") : '—')}
                 </div>
               </div>
               {dac && (
@@ -235,7 +234,7 @@ export default function DetailDac({
             <button
               onClick={onClose}
               className="shrink-0 h-8 w-8 inline-flex items-center justify-center rounded-md border border-ink-200 bg-paper hover:bg-ink-50 text-ink-600"
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
             >
               <X size={16} />
             </button>
@@ -245,7 +244,7 @@ export default function DetailDac({
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${dac.actif ? 'bg-accent-50 border-accent-300 text-accent-700' : 'bg-ink-100 border-ink-300 text-ink-500'}`}
               >
-                {dac.actif ? 'Actif' : 'Inactif'}
+                {dac.actif ? tt("Actif") : tt("Inactif")}
               </span>
               {dac.type_centre && (
                 <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded border bg-ink-50 border-ink-200 text-ink-600">
@@ -265,22 +264,22 @@ export default function DetailDac({
         {/* ── KPI rapides ── */}
         {dac && (
           <div className="grid grid-cols-4 gap-px bg-ink-200 border-b border-ink-200">
-            <MiniStat icon={Layers} label="Structures" value={structures.length} />
+            <MiniStat icon={Layers} label={tt("Structures")} value={structures.length} />
             <MiniStat
               icon={Users}
-              label="Agents"
+              label={tt("Agents")}
               value={dac.nb_agents ?? agents.length}
               accent
             />
             <MiniStat
               icon={Ruler}
-              label="Surface"
+              label={tt("Surface")}
               value={dac.superficie_ha != null ? `${dac.superficie_ha}` : '—'}
               suffix="ha"
             />
             <MiniStat
               icon={Tractor}
-              label="GEA"
+              label={tt("GEA")}
               value={dac.nb_gea != null ? dac.nb_gea : '—'}
             />
           </div>
@@ -303,12 +302,12 @@ export default function DetailDac({
         {/* ── Body ── */}
         <div className="flex-1 overflow-y-auto mp-scroll p-5">
           {loading ? (
-            <LoadingBlock label="Chargement du détail…" />
+            <LoadingBlock label={tt("Chargement du détail…")} />
           ) : !dac ? (
             <EmptyState
               icon={Building2}
-              title="Indisponible"
-              description="Détail introuvable."
+              title={tt("Indisponible")}
+              description={tt("Détail introuvable.")}
             />
           ) : tab === 'infos' ? (
             <DetailInfos dac={dac} medias={medias} onEdit={() => onEdit(dac)} />
@@ -361,7 +360,7 @@ function MiniStat({
       <div className="font-display text-lg text-ink-900 leading-none">
         {value}
         {suffix && (
-          <span className="text-[11px] text-ink-400 font-sans ml-0.5">
+          <span className="text-[11px] text-ink-400 font-sans ms-0.5">
             {suffix}
           </span>
         )}
@@ -399,10 +398,9 @@ function DetailInfos({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="label-micro">Fiche du centre</div>
+        <div className="label-micro">{tt("Fiche du centre")}</div>
         <Button variant="outline" size="sm" onClick={onEdit}>
-          <Pencil size={14} /> Modifier
-        </Button>
+          <Pencil size={14} />{" "}{tt("Modifier")}</Button>
       </div>
 
       {/* Aperçu médias (strip horizontal) */}
@@ -426,7 +424,7 @@ function DetailInfos({
             className="flex items-start justify-between gap-4 px-4 py-2.5"
           >
             <span className="text-[13px] text-ink-600">{k}</span>
-            <span className="text-[13px] font-semibold text-ink-900 text-right">
+            <span className="text-[13px] font-semibold text-ink-900 text-end">
               {v}
             </span>
           </div>
@@ -513,7 +511,7 @@ function DetailStructures({
       setOpen(false)
       onReload()
     } catch (err: any) {
-      window.alert(err?.message || 'Création de structure impossible.')
+      window.alert(err?.message || tt("Création de structure impossible."))
     } finally {
       setSaving(false)
     }
@@ -528,23 +526,22 @@ function DetailStructures({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="label-micro">{structures.length} structure(s)</div>
+        <div className="label-micro">{tt("{{length}} structure(s)", { length: structures.length })}</div>
         <Button variant="accent" size="sm" onClick={() => setOpen((o) => !o)}>
-          <Plus size={14} /> Ajouter
-        </Button>
+          <Plus size={14} />{" "}{tt("Ajouter")}</Button>
       </div>
 
       {open && (
         <form onSubmit={submit} className="panel p-4 space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Code" required>
+            <Field label={tt("Code")} required>
               <Input
                 value={form.code}
                 required
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
               />
             </Field>
-            <Field label="Ordre" hint="Position d'affichage">
+            <Field label={tt("Ordre")} hint={tt("Position d'affichage")}>
               <Input
                 type="number"
                 value={form.ordre ?? ''}
@@ -558,7 +555,7 @@ function DetailStructures({
             </Field>
           </div>
 
-          <Field label="Intitulé" required>
+          <Field label={tt("Intitulé")} required>
             <Input
               value={form.intitule}
               required
@@ -568,9 +565,9 @@ function DetailStructures({
 
           {/* ═══════════ Type de structure — SELECT ═══════════ */}
           <Field
-            label="Type de structure"
+            label={tt("Type de structure")}
             required
-            hint={loadingTypes ? 'Chargement…' : 'Référentiel de l’organigramme'}
+            hint={loadingTypes ? tt("Chargement…") : tt("Référentiel de l’organigramme")}
           >
             <Select
               value={defaultTypeId}
@@ -582,10 +579,10 @@ function DetailStructures({
             >
               <option value="">
                 {loadingTypes
-                  ? '— Chargement —'
+                  ? tt("— Chargement —")
                   : types.length === 0
-                    ? '— Aucun type disponible —'
-                    : '— Choisir un type —'}
+                    ? tt("— Aucun type disponible —")
+                    : tt("— Choisir un type —")}
               </option>
               {types.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -597,14 +594,14 @@ function DetailStructures({
           </Field>
 
           {/* ═══════════ Structure parente — déjà OK ═══════════ */}
-          <Field label="Structure parente">
+          <Field label={tt("Structure parente")}>
             <Select
               value={form.parent_id ?? ''}
               onChange={(e) =>
                 setForm({ ...form, parent_id: e.target.value || undefined })
               }
             >
-              <option value="">Aucune (racine du DAC)</option>
+              <option value="">{tt("Aucune (racine du DAC)")}</option>
               {structures.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.intitule} ({s.code})
@@ -614,14 +611,14 @@ function DetailStructures({
           </Field>
 
           {/* ═══════════ Responsable — SELECT employés ═══════════ */}
-          <Field label="Responsable" hint="Employés actifs">
+          <Field label={tt("Responsable")} hint={tt("Employés actifs")}>
             <Select
               value={form.responsable_id ?? ''}
               onChange={(e) =>
                 setForm({ ...form, responsable_id: e.target.value || undefined })
               }
             >
-              <option value="">— Aucun —</option>
+              <option value="">{tt("— Aucun —")}</option>
               {employes.map((emp) => (
                 <option key={String(emp.id)} value={String(emp.id)}>
                   {empLabel(emp)} (#{emp.matricule})
@@ -636,12 +633,8 @@ function DetailStructures({
               variant="ghost"
               size="sm"
               onClick={() => setOpen(false)}
-            >
-              Annuler
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={saving}>
-              Créer
-            </Button>
+            >{tt("Annuler")}</Button>
+            <Button type="submit" variant="accent" size="sm" loading={saving}>{tt("Créer")}</Button>
           </div>
         </form>
       )}
@@ -650,8 +643,8 @@ function DetailStructures({
       {structures.length === 0 ? (
         <EmptyState
           icon={Layers}
-          title="Aucune structure"
-          description="Ajoutez la première structure de ce DAC."
+          title={tt("Aucune structure")}
+          description={tt("Ajoutez la première structure de ce DAC.")}
         />
       ) : (
         <div className="space-y-2">
@@ -661,7 +654,7 @@ function DetailStructures({
               <div key={s.id} className="panel overflow-hidden">
                 <button
                   onClick={() => setExpanded(isOpen ? null : s.id)}
-                  className="w-full flex items-center gap-3 p-3 text-left hover:bg-ink-50/60 transition-colors"
+                  className="w-full flex items-center gap-3 p-3 text-start hover:bg-ink-50/60 transition-colors"
                 >
                   <div className="h-8 w-8 rounded-md bg-accent-100 border border-accent-300 flex items-center justify-center shrink-0">
                     <Layers size={14} className="text-accent-700" />
@@ -681,8 +674,7 @@ function DetailStructures({
                 {isOpen && (
                   <div className="border-t border-ink-100 px-3 py-3 bg-ink-50/40 space-y-1.5 text-[13px]">
                     <div className="flex items-center gap-1.5 label-micro mb-1">
-                      <Briefcase size={12} /> Détails
-                    </div>
+                      <Briefcase size={12} />{" "}{tt("Détails")}</div>
                     {Object.entries(s)
                       .filter(
                         ([k]) =>
@@ -694,7 +686,7 @@ function DetailStructures({
                           className="flex items-start justify-between gap-3"
                         >
                           <span className="text-ink-500">{k}</span>
-                          <span className="font-medium text-ink-900 text-right truncate max-w-[60%]">
+                          <span className="font-medium text-ink-900 text-end truncate max-w-[60%]">
                             {v == null || v === '' ? '—' : String(v)}
                           </span>
                         </div>
@@ -756,40 +748,39 @@ function DetailAffectations({
       setOpen(false)
       onReload()
     } catch (err: any) {
-      window.alert(err?.message || 'Affectation impossible.')
+      window.alert(err?.message || tt("Affectation impossible."))
     } finally {
       setSaving(false)
     }
   }
 
   const retirer = async (agentId: string) => {
-    if (!window.confirm('Retirer cet agent du DAC ?')) return
+    if (!window.confirm(tt("Retirer cet agent du DAC ?"))) return
     try {
       await dacRetirerAgent(dacId, agentId)
       onReload()
     } catch (err: any) {
-      window.alert(err?.message || 'Retrait impossible.')
+      window.alert(err?.message || tt("Retrait impossible."))
     }
   }
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="label-micro">{agents.length} agent(s) affecté(s)</div>
+        <div className="label-micro">{tt("{{length}} agent(s) affecté(s)", { length: agents.length })}</div>
         <Button variant="accent" size="sm" onClick={() => setOpen((o) => !o)}>
-          <UserPlus size={14} /> Affecter
-        </Button>
+          <UserPlus size={14} />{" "}{tt("Affecter")}</Button>
       </div>
 
       {open && (
         <form onSubmit={submit} className="panel p-4 space-y-3">
-          <Field label="Agent" required hint="Employés actifs">
+          <Field label={tt("Agent")} required hint={tt("Employés actifs")}>
             <Select
               value={form.employe_id}
               required
               onChange={(e) => setForm({ ...form, employe_id: e.target.value })}
             >
-              <option value="">— Choisir un employé —</option>
+              <option value="">{tt("— Choisir un employé —")}</option>
               {employes.map((e) => (
                 <option key={String(e.id)} value={String(e.id)}>
                   {empLabel(e)} (#{e.matricule})
@@ -797,18 +788,18 @@ function DetailAffectations({
               ))}
             </Select>
           </Field>
-          <Field label="Rôle" required>
+          <Field label={tt("Rôle")} required>
             <Select
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
             >
-              <option value="agent">Agent</option>
-              <option value="chef">Chef de centre</option>
-              <option value="adjoint">Chef adjoint</option>
+              <option value="agent">{tt("Agent")}</option>
+              <option value="chef">{tt("Chef de centre")}</option>
+              <option value="adjoint">{tt("Chef adjoint")}</option>
             </Select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Date de début" required>
+            <Field label={tt("Date de début")} required>
               <Input
                 type="date"
                 required
@@ -818,7 +809,7 @@ function DetailAffectations({
                 }
               />
             </Field>
-            <Field label="Date de fin" required>
+            <Field label={tt("Date de fin")} required>
               <Input
                 type="date"
                 required
@@ -829,7 +820,7 @@ function DetailAffectations({
               />
             </Field>
           </div>
-          <Field label="Référence d'acte">
+          <Field label={tt("Référence d'acte")}>
             <Input
               value={form.reference_acte ?? ''}
               onChange={(e) =>
@@ -843,12 +834,8 @@ function DetailAffectations({
               variant="ghost"
               size="sm"
               onClick={() => setOpen(false)}
-            >
-              Annuler
-            </Button>
-            <Button type="submit" variant="accent" size="sm" loading={saving}>
-              Affecter
-            </Button>
+            >{tt("Annuler")}</Button>
+            <Button type="submit" variant="accent" size="sm" loading={saving}>{tt("Affecter")}</Button>
           </div>
         </form>
       )}
@@ -856,8 +843,8 @@ function DetailAffectations({
       {agents.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Aucune affectation"
-          description="Affectez un agent à ce DAC."
+          title={tt("Aucune affectation")}
+          description={tt("Affectez un agent à ce DAC.")}
         />
       ) : (
         <div className="space-y-2">
@@ -880,10 +867,10 @@ function DetailAffectations({
                   </div>
                   <div className="text-xs text-ink-500 truncate">
                     {a.est_chef
-                      ? 'Chef de centre'
+                      ? tt("Chef de centre")
                       : a.est_adjoint
-                        ? 'Chef adjoint'
-                        : a.fonction || 'Agent'}{' '}
+                        ? tt("Chef adjoint")
+                        : a.fonction || tt("Agent")}{' '}
                     · #{a.matricule}
                   </div>
                 </div>
@@ -966,27 +953,27 @@ function DetailPresence({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="label-micro">Présence du jour (temps réel)</div>
+        <div className="label-micro">{tt("Présence du jour (temps réel)")}</div>
         <Button variant="outline" size="sm" onClick={load}>
           <RefreshCw size={14} />
         </Button>
       </div>
 
       {loading ? (
-        <LoadingBlock label="Chargement de la présence…" />
+        <LoadingBlock label={tt("Chargement de la présence…")} />
       ) : rows.length === 0 ? (
         <EmptyState
           icon={CalendarClock}
-          title="Indisponible"
-          description="Aucun agent à suivre pour ce DAC."
+          title={tt("Indisponible")}
+          description={tt("Aucun agent à suivre pour ce DAC.")}
         />
       ) : (
         <>
           <div className="grid grid-cols-4 gap-2">
-            <PresenceTile label="Total" value={total} />
-            <PresenceTile label="Présents" value={presents} accent />
-            <PresenceTile label="Absents" value={absents} />
-            <PresenceTile label="Taux" value={`${taux}%`} />
+            <PresenceTile label={tt("Total")} value={total} />
+            <PresenceTile label={tt("Présents")} value={presents} accent />
+            <PresenceTile label={tt("Absents")} value={absents} />
+            <PresenceTile label={tt("Taux")} value={`${taux}%`} />
           </div>
 
           <div className="space-y-1.5">
@@ -1084,7 +1071,7 @@ function DetailMedias({
       })
       onReload()
     } catch (err: any) {
-      window.alert(err?.message || 'Upload impossible.')
+      window.alert(err?.message || tt("Upload impossible."))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -1097,7 +1084,7 @@ function DetailMedias({
       const payload = await downloadMediaEntite(ENTITE_TYPE, dacId, m.id)
       saveBlob(payload)
     } catch (err: any) {
-      window.alert(err?.message || 'Téléchargement impossible.')
+      window.alert(err?.message || tt("Téléchargement impossible."))
     } finally {
       setBusyId(null)
     }
@@ -1110,7 +1097,7 @@ function DetailMedias({
       await deleteMediaEntite(ENTITE_TYPE, dacId, m.id)
       onReload()
     } catch (err: any) {
-      window.alert(err?.message || 'Suppression impossible.')
+      window.alert(err?.message || tt("Suppression impossible."))
     } finally {
       setBusyId(null)
     }
@@ -1124,15 +1111,14 @@ function DetailMedias({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div className="label-micro">{medias.length} média(s)</div>
+        <div className="label-micro">{tt("{{length}} média(s)", { length: medias.length })}</div>
         <Button
           variant="accent"
           size="sm"
           onClick={onPickFile}
           loading={uploading}
         >
-          <Upload size={14} /> Ajouter
-        </Button>
+          <Upload size={14} />{" "}{tt("Ajouter")}</Button>
         <input
           ref={fileRef}
           type="file"
@@ -1144,8 +1130,8 @@ function DetailMedias({
       {medias.length === 0 ? (
         <EmptyState
           icon={ImageIcon}
-          title="Aucun média"
-          description="Ce DAC n'a aucun média. Ajoutez une photo ou un document."
+          title={tt("Aucun média")}
+          description={tt("Ce DAC n'a aucun média. Ajoutez une photo ou un document.")}
         />
       ) : (
         <div className="grid grid-cols-2 gap-3">
@@ -1157,7 +1143,7 @@ function DetailMedias({
                 {image && src ? (
                   <img
                     src={src}
-                    alt={m.nom || 'média'}
+                    alt={m.nom || tt("média")}
                     className="h-32 w-full object-cover"
                   />
                 ) : (
@@ -1167,7 +1153,7 @@ function DetailMedias({
                 )}
                 <div className="p-2.5">
                   <div className="text-[13px] font-semibold text-ink-900 truncate">
-                    {m.nom || 'Sans nom'}
+                    {m.nom || tt("Sans nom")}
                   </div>
                   {m.description && (
                     <div className="text-[11px] text-ink-500 line-clamp-2">
@@ -1196,8 +1182,7 @@ function DetailMedias({
                       onClick={() => onDownload(m)}
                       loading={busyId === m.id}
                     >
-                      <Download size={13} /> Télécharger
-                    </Button>
+                      <Download size={13} />{" "}{tt("Télécharger")}</Button>
                     <Button
                       variant="danger"
                       size="sm"

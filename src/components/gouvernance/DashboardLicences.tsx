@@ -28,6 +28,8 @@ import {
 } from '@/lib/api/gouvernance_and_bank'
 import { formatFcfa } from './catalogue_outils'
 import { API_BASE } from '@/lib/api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 
 /* Backend seul — aucun statut recalculé côté front :
@@ -112,7 +114,7 @@ function dateLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -159,7 +161,7 @@ export function DashboardLicencesSection() {
     try {
       setData(await getDashboardLicences())
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du tableau de bord')
+      toast.error(e?.message || tt("Erreur de chargement du tableau de bord"))
     } finally {
       setLoading(false)
     }
@@ -222,7 +224,7 @@ export function DashboardLicencesSection() {
 
   const confirmerRenouvellement = async (licenceId: string) => {
     if (!nouvelleDate) {
-      toast.error('Choisissez une nouvelle date de renouvellement')
+      toast.error(tt("Choisissez une nouvelle date de renouvellement"))
       return
     }
     setBusyRenouvellement(licenceId)
@@ -233,7 +235,7 @@ export function DashboardLicencesSection() {
       await load()
       if (historiqueId === licenceId) await ouvrirHistorique(licenceId, true)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors du renouvellement')
+      toast.error(e?.message || tt("Erreur lors du renouvellement"))
     } finally {
       setBusyRenouvellement('')
     }
@@ -251,7 +253,7 @@ export function DashboardLicencesSection() {
       const data = await getHistoriqueRenouvellements(licenceId)
       setHistorique(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || "Erreur de chargement de l'historique")
+      toast.error(e?.message || tt("Erreur de chargement de l'historique"))
     } finally {
       setLoadingHistorique(false)
     }
@@ -260,27 +262,25 @@ export function DashboardLicencesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Pilotage"
-        title="Tableau de bord des licences"
+        eyebrow={tt("Gouvernance IT · Pilotage")}
+        title={tt("Tableau de bord des licences")}
         highlight=""
-        subtitle="Coût, échéances et alertes recalculés à chaque ouverture — le statut bascule le jour même de l'expiration."
+        subtitle={tt("Coût, échéances et alertes recalculés à chaque ouverture — le statut bascule le jour même de l'expiration.")}
         glow="rgba(245,197,24,0.4)"
         icon={Gauge}
         actions={
           <Button variant="outline" size="md" onClick={load} disabled={loading}>
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Rafraîchir
-          </Button>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />{tt("Rafraîchir")}</Button>
         }
       />
 
       {loading ? (
-        <LoadingBlock label="Chargement du tableau de bord…" />
+        <LoadingBlock label={tt("Chargement du tableau de bord…")} />
       ) : !data ? (
         <EmptyState
           icon={Gauge}
-          title="Tableau de bord indisponible"
-          text="Aucune donnée disponible."
+          title={tt("Tableau de bord indisponible")}
+          text={tt("Aucune donnée disponible.")}
         />
       ) : (
         <>
@@ -327,13 +327,13 @@ export function DashboardLicencesSection() {
           <section className="animate-slide-up">
             <div className="mb-3 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">Alertes ({data.alertes.length})</span>
+              <span className="label-micro">{tt("Alertes ({{length}})", { length: data.alertes.length })}</span>
             </div>
             {data.alertes.length === 0 ? (
               <EmptyState
                 icon={CheckCircle2}
-                title="Aucune alerte"
-                text="Aucune licence expirée ou proche de l'échéance."
+                title={tt("Aucune alerte")}
+                text={tt("Aucune licence expirée ou proche de l'échéance.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -367,7 +367,7 @@ export function DashboardLicencesSection() {
                     </div>
                     <dl className="mt-4 text-[12px]">
                       <div className="flex items-baseline justify-between gap-3">
-                        <dt className="text-ink-500">Renouvellement</dt>
+                        <dt className="text-ink-500">{tt("Renouvellement")}</dt>
                         <dd className="font-semibold text-ink-800">
                           {dateLisible(a.date_renouvellement)}
                         </dd>
@@ -383,16 +383,13 @@ export function DashboardLicencesSection() {
           <section className="animate-slide-up">
             <div className="mb-3 flex items-center gap-2">
               <CalendarClock className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Échéances des 90 prochains jours (
-                {data.echeances_prochains_90_jours.length})
-              </span>
+              <span className="label-micro">{tt("Échéances des 90 prochains jours ({{length}})", { length: data.echeances_prochains_90_jours.length })}</span>
             </div>
             {data.echeances_prochains_90_jours.length === 0 ? (
               <EmptyState
                 icon={CalendarClock}
-                title="Aucune échéance"
-                text="Aucune licence n'arrive à échéance dans les 90 prochains jours."
+                title={tt("Aucune échéance")}
+                text={tt("Aucune licence n'arrive à échéance dans les 90 prochains jours.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -416,7 +413,7 @@ export function DashboardLicencesSection() {
                     </div>
                     <div className="mt-3 font-mono text-[13px] font-bold tabular-nums text-ink-900">
                       {formatFcfa(e.cout_mensuel_fcfa)}
-                      <span className="ml-1 font-sans text-[11px] font-semibold text-ink-500">
+                      <span className="ms-1 font-sans text-[11px] font-semibold text-ink-500">
                         /mois
                       </span>
                     </div>
@@ -450,27 +447,25 @@ export function DashboardLicencesSection() {
           <section className="animate-slide-up">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Coins className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Licences ({licencesAffichees.length}
-                {licencesAffichees.length !== licences.length
+              <span className="label-micro">{tt("Licences ({{length}}", { length: licencesAffichees.length })}{licencesAffichees.length !== licences.length
                   ? ` / ${licences.length}`
                   : ''}
                 )
               </span>
-              <div className="relative ml-auto">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+              <div className="relative ms-auto">
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
                 <Input
                   value={recherche}
                   onChange={(event) => setRecherche(event.target.value)}
-                  placeholder="Filtrer les licences…"
-                  className="w-full pl-8 sm:w-56"
+                  placeholder={tt("Filtrer les licences…")}
+                  className="w-full ps-8 sm:w-56"
                 />
               </div>
             </div>
 
             <div
               role="tablist"
-              aria-label="Statut de la licence"
+              aria-label={tt("Statut de la licence")}
               className="mb-3 flex flex-wrap items-center gap-1.5"
             >
               {FILTRES_STATUT.map((f) => (
@@ -501,14 +496,14 @@ export function DashboardLicencesSection() {
             {licences.length === 0 ? (
               <EmptyState
                 icon={Coins}
-                title="Aucune licence"
-                text="Aucune licence pour cette entreprise."
+                title={tt("Aucune licence")}
+                text={tt("Aucune licence pour cette entreprise.")}
               />
             ) : licencesAffichees.length === 0 ? (
               <EmptyState
                 icon={Search}
-                title="Aucun résultat"
-                text="Aucune licence ne correspond à ce filtre."
+                title={tt("Aucun résultat")}
+                text={tt("Aucune licence ne correspond à ce filtre.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -544,7 +539,7 @@ export function DashboardLicencesSection() {
                           <span className="tag">{l.libelle_tarification}</span>
                         )}
                         {l.nb_licences_payees != null && (
-                          <span className="tag">{l.nb_licences_payees} sièges</span>
+                          <span className="tag">{tt("{{nb_licences_payees}} sièges", { nb_licences_payees: l.nb_licences_payees })}</span>
                         )}
                         {l.jours_restants != null && (
                           <span className="tag font-mono tabular-nums">
@@ -555,19 +550,19 @@ export function DashboardLicencesSection() {
 
                       <dl className="mt-4 space-y-1.5 text-[12px]">
                         <div className="flex items-baseline justify-between gap-3">
-                          <dt className="text-ink-500">Coût mensuel</dt>
+                          <dt className="text-ink-500">{tt("Coût mensuel")}</dt>
                           <dd className="font-mono font-bold tabular-nums text-ink-900">
                             {formatFcfa(l.cout_mensuel_fcfa)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-3">
-                          <dt className="text-ink-500">Début du contrat</dt>
+                          <dt className="text-ink-500">{tt("Début du contrat")}</dt>
                           <dd className="font-semibold text-ink-800">
                             {dateLisible(l.date_debut_contrat)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-3">
-                          <dt className="text-ink-500">Renouvellement</dt>
+                          <dt className="text-ink-500">{tt("Renouvellement")}</dt>
                           <dd className="font-semibold text-ink-800">
                             {dateLisible(l.date_renouvellement)}
                           </dd>
@@ -577,7 +572,7 @@ export function DashboardLicencesSection() {
                       {/* Renouvellement */}
                       {enRenouvellement && (
                         <div className="mt-4 border-t border-ink-150 pt-3">
-                          <Field label="Nouvelle date de renouvellement">
+                          <Field label={tt("Nouvelle date de renouvellement")}>
                             <Select
                               value=""
                               onChange={(event) => {
@@ -591,7 +586,7 @@ export function DashboardLicencesSection() {
                                 )
                               }}
                             >
-                              <option value="">Prolonger de…</option>
+                              <option value="">{tt("Prolonger de…")}</option>
                               {DUREES_RENOUVELLEMENT.map((d) => (
                                 <option key={d.valeur} value={d.valeur}>
                                   {d.libelle}
@@ -613,9 +608,7 @@ export function DashboardLicencesSection() {
                               onClick={() => setRenouvelleId('')}
                               className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 hover:text-ink-900"
                             >
-                              <X className="h-3.5 w-3.5" />
-                              Annuler
-                            </button>
+                              <X className="h-3.5 w-3.5" />{tt("Annuler")}</button>
                             <Button
                               variant="accent"
                               size="md"
@@ -623,9 +616,7 @@ export function DashboardLicencesSection() {
                               disabled={busyRenouvellement === l.id}
                               onClick={() => confirmerRenouvellement(l.id)}
                             >
-                              <RotateCw className="h-3.5 w-3.5" />
-                              Confirmer
-                            </Button>
+                              <RotateCw className="h-3.5 w-3.5" />{tt("Confirmer")}</Button>
                           </div>
                         </div>
                       )}
@@ -633,17 +624,13 @@ export function DashboardLicencesSection() {
                       {/* Historique */}
                       {enHistorique && (
                         <div className="mt-4 border-t border-ink-150 pt-3">
-                          <span className="label-micro">
-                            Historique des renouvellements
-                          </span>
+                          <span className="label-micro">{tt("Historique des renouvellements")}</span>
                           {loadingHistorique ? (
                             <div className="flex items-center justify-center py-4">
                               <Spinner />
                             </div>
                           ) : historique.length === 0 ? (
-                            <p className="mt-2 text-[12px] text-ink-500">
-                              Aucun renouvellement enregistré.
-                            </p>
+                            <p className="mt-2 text-[12px] text-ink-500">{tt("Aucun renouvellement enregistré.")}</p>
                           ) : (
                             <ul className="mt-2 space-y-2">
                               {historique.map((h, i) => (
@@ -680,16 +667,14 @@ export function DashboardLicencesSection() {
                           onClick={() => ouvrirRenouvellement(l)}
                         >
                           <RotateCw className="h-3.5 w-3.5" />
-                          {enRenouvellement ? 'Fermer' : 'Renouveler'}
+                          {enRenouvellement ? tt("Fermer") : tt("Renouveler")}
                         </Button>
                         <Button
                           variant="outline"
                           size="md"
                           onClick={() => ouvrirHistorique(l.id)}
                         >
-                          <History className="h-3.5 w-3.5" />
-                          Historique
-                        </Button>
+                          <History className="h-3.5 w-3.5" />{tt("Historique")}</Button>
                       </div>
                     </article>
                   )
@@ -746,7 +731,7 @@ function Repartition({
         <span className="label-micro">{titre}</span>
       </div>
       {lignes.length === 0 ? (
-        <p className="text-[12px] text-ink-500">Aucune donnée renvoyée.</p>
+        <p className="text-[12px] text-ink-500">{tt("Aucune donnée renvoyée.")}</p>
       ) : (
         <ul className="space-y-2.5">
           {lignes.map((l) => (

@@ -18,12 +18,13 @@ import { STATUT_ELEVE } from "../../data/enums";
 import type { Column } from "../../types/ui";
 import { fromEnum } from "../../utils/options";
 import { fullName, initials, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#0F7B6C";
 
 const nameColumn: Column = {
   key: "nom",
-  label: "Élève",
+  label: tt("Élève"),
   render: (r) =>
   <span className="flex items-center gap-3">
       <span
@@ -47,14 +48,14 @@ export function Eleves() {
 
   return (
     <div className="space-y-6">
-      <ModuleHero icon={GraduationCapIcon} color={COLOR} title="Élèves" subtitle="Dossiers, inscriptions, scolarité et suivi" />
+      <ModuleHero icon={GraduationCapIcon} color={COLOR} title={tt("Élèves")} subtitle={tt("Dossiers, inscriptions, scolarité et suivi")} />
 
       <PivotTabs
         layoutKey="eleves"
-        label="Rubriques des élèves"
+        label={tt("Rubriques des élèves")}
         tabs={[
-        { id: "tous", label: "Tous les élèves", icon: UsersIcon },
-        { id: "sans-classe", label: "Sans classe", icon: UserXIcon }]
+        { id: "tous", label: tt("Tous les élèves"), icon: UsersIcon },
+        { id: "sans-classe", label: tt("Sans classe"), icon: UserXIcon }]
         }
         value={tab}
         onChange={(t) => setParams({ tab: t })} />
@@ -69,16 +70,16 @@ export function Eleves() {
             columns={[{ key: "matricule" }, nameColumn, { key: "sexe" }, { key: "date_naissance" }, { key: "statut" }]}
             toolbar={
             <>
-                    <SearchInput value={q} onChange={setQ} placeholder="Nom, prénom ou matricule" />
-                    <LoadPicker label="Statut" value={statut} onChange={setStatut} options={fromEnum(STATUT_ELEVE)} placeholder="Tous" clearable width="sm:w-52" />
+                    <SearchInput value={q} onChange={setQ} placeholder={tt("Nom, prénom ou matricule")} />
+                    <LoadPicker label={tt("Statut")} value={statut} onChange={setStatut} options={fromEnum(STATUT_ELEVE)} placeholder={tt("Tous")} clearable width="sm:w-52" />
                   </>
             }
             actions={(reload) =>
             <FormAction
-              label="Nouvel élève"
+              label={tt("Nouvel élève")}
               icon={UserPlusIcon}
               variant="primary"
-              description="L'élève est créé et inscrit directement dans sa classe."
+              description={tt("L'élève est créé et inscrit directement dans sa classe.")}
               fields={eleveCreateFields(anneeId)}
               modalSize="lg"
               onSubmit={creerEleve}

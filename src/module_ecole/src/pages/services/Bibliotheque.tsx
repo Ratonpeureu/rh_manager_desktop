@@ -16,6 +16,7 @@ import { empruntFields, ouvrageFields } from "../../data/fields/services";
 import { STATUT_EMPRUNT } from "../../data/enums";
 import { fromEnum } from "../../utils/options";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#8E562E";
 
@@ -29,14 +30,14 @@ export function Bibliotheque() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={LibraryIcon} color={COLOR} title="Bibliothèque" subtitle="Ouvrages et emprunts" />
+        <PageHeader icon={LibraryIcon} color={COLOR} title={tt("Bibliothèque")} subtitle={tt("Ouvrages et emprunts")} />
       </Reveal>
 
       <Reveal>
         <Tabs
           tabs={[
-          { id: "ouvrages", label: "Ouvrages", icon: BookOpenIcon },
-          { id: "emprunts", label: "Emprunts", icon: ArrowRightLeftIcon }]
+          { id: "ouvrages", label: tt("Ouvrages"), icon: BookOpenIcon },
+          { id: "emprunts", label: tt("Emprunts"), icon: ArrowRightLeftIcon }]
           }
           value={tab}
           onChange={(t) => setParams({ tab: t })} />
@@ -46,8 +47,8 @@ export function Bibliotheque() {
         <TabStage id={tab}>
           {tab === "ouvrages" ?
           <>
-              <ContextBar icon={BookOpenIcon} color={COLOR} title="Fonds documentaire" text="Recherchez par titre, auteur ou ISBN. Prêtez un ouvrage directement depuis sa ligne.">
-                <SearchInput value={q} onChange={setQ} placeholder="Titre, auteur, ISBN" />
+              <ContextBar icon={BookOpenIcon} color={COLOR} title={tt("Fonds documentaire")} text={tt("Recherchez par titre, auteur ou ISBN. Prêtez un ouvrage directement depuis sa ligne.")}>
+                <SearchInput value={q} onChange={setQ} placeholder={tt("Titre, auteur, ISBN")} />
               </ContextBar>
               <ResourceView
               load={() => listerOuvrages(dq || undefined)}
@@ -67,11 +68,11 @@ export function Bibliotheque() {
               },
               { key: "auteur" },
               { key: "categorie" },
-              { key: "nb_exemplaires_total", label: "Exemplaires" },
-              { key: "nb_exemplaires_disponibles", label: "Disponibles" }]
+              { key: "nb_exemplaires_total", label: tt("Exemplaires") },
+              { key: "nb_exemplaires_disponibles", label: tt("Disponibles") }]
               }
               actions={(reload) =>
-              <FormAction label="Nouvel ouvrage" icon={BookPlusIcon} variant="primary" fields={ouvrageFields} onSubmit={creerOuvrage} successMessage="Ouvrage ajouté" onDone={reload} />
+              <FormAction label={tt("Nouvel ouvrage")} icon={BookPlusIcon} variant="primary" fields={ouvrageFields} onSubmit={creerOuvrage} successMessage="Ouvrage ajouté" onDone={reload} />
               }
               emptyTitle="Aucun ouvrage"
               detailTitle={(r) => str(r.titre)}
@@ -79,7 +80,7 @@ export function Bibliotheque() {
               rowActions={(r, reload) =>
               <>
                     <FormAction
-                  label="Prêter"
+                  label={tt("Prêter")}
                   icon={BookUpIcon}
                   iconOnly
                   size="sm"
@@ -89,7 +90,7 @@ export function Bibliotheque() {
                   successMessage="Prêt enregistré"
                   onDone={reload} />
                     <ConfirmAction
-                  label="Supprimer"
+                  label={tt("Supprimer")}
                   icon={Trash2Icon}
                   iconOnly
                   size="sm"
@@ -105,21 +106,21 @@ export function Bibliotheque() {
             </> :
 
           <>
-              <ContextBar icon={ArrowRightLeftIcon} color={COLOR} title="Prêts en cours et historique" text="Enregistrez le retour d'un ouvrage depuis sa ligne.">
-                <LoadPicker label="Statut" value={statut} onChange={setStatut} options={fromEnum(STATUT_EMPRUNT)} placeholder="Tous" clearable />
+              <ContextBar icon={ArrowRightLeftIcon} color={COLOR} title={tt("Prêts en cours et historique")} text={tt("Enregistrez le retour d'un ouvrage depuis sa ligne.")}>
+                <LoadPicker label={tt("Statut")} value={statut} onChange={setStatut} options={fromEnum(STATUT_EMPRUNT)} placeholder={tt("Tous")} clearable />
               </ContextBar>
               <ResourceView
               load={() => listerEmprunts({ statut: statut || undefined })}
               deps={[statut]}
               actions={(reload) =>
-              <FormAction label="Nouveau prêt" icon={BookUpIcon} variant="primary" fields={empruntFields()} onSubmit={emprunterOuvrage} successMessage="Prêt enregistré" onDone={reload} />
+              <FormAction label={tt("Nouveau prêt")} icon={BookUpIcon} variant="primary" fields={empruntFields()} onSubmit={emprunterOuvrage} successMessage="Prêt enregistré" onDone={reload} />
               }
               emptyTitle="Aucun emprunt"
               detailTitle={() => "Emprunt"}
               rowActions={(r, reload) =>
               str(r.statut) !== "rendu" ?
               <ConfirmAction
-                label="Retour"
+                label={tt("Retour")}
                 icon={RotateCcwIcon}
                 iconOnly
                 size="sm"

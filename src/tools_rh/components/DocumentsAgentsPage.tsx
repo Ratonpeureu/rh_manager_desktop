@@ -8,6 +8,7 @@ import {
 
 import EmployeeDocumentsTabs from './DocumentEmps'
 import { getEmployes } from '@/lib/api_routes/emp_api'
+import { tt } from '@/i18n/translate';
 
 type EmployeeSummary = {
   id: string
@@ -73,9 +74,7 @@ export default function DocumentsAgentsPage() {
   if (loading) {
     return (
       <div className="panel flex min-h-[320px] items-center justify-center">
-        <div className="text-sm font-semibold text-ink-500">
-          Chargement des employés…
-        </div>
+        <div className="text-sm font-semibold text-ink-500">{tt("Chargement des employés…")}</div>
       </div>
     )
   }
@@ -86,58 +85,43 @@ export default function DocumentsAgentsPage() {
         <div className="flex flex-col gap-4 p-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="label-micro mb-2 flex items-center gap-2">
-              <Users className="h-3.5 w-3.5 text-accent-600" />
-              Dossiers collaborateurs
-            </div>
+              <Users className="h-3.5 w-3.5 text-accent-600" />{tt("Dossiers collaborateurs")}</div>
 
-            <h1 className="font-display text-3xl text-ink-900">
-              Documents des agents
-            </h1>
+            <h1 className="font-display text-3xl text-ink-900">{tt("Documents des agents")}</h1>
 
-            <p className="mt-2 max-w-2xl text-sm text-ink-600">
-              Consulte les photos, documents ajoutés à la fiche employé et
-              documents RH générés pour chaque collaborateur.
-            </p>
+            <p className="mt-2 max-w-2xl text-sm text-ink-600">{tt("Consulte les photos, documents ajoutés à la fiche employé et documents RH générés pour chaque collaborateur.")}</p>
           </div>
 
           <div className="tag-accent">
-            <Users className="h-3 w-3" />
-            {employees.length} employé{employees.length > 1 ? 's' : ''}
-          </div>
+            <Users className="h-3 w-3" />{tt("{{count}} employé(s)", { count: employees.length })}</div>
         </div>
       </header>
 
       {employees.length === 0 ? (
         <div className="panel px-6 py-16 text-center">
           <Users className="mx-auto h-8 w-8 text-ink-400" />
-          <h2 className="mt-3 text-lg font-semibold text-ink-900">
-            Aucun employé actif
-          </h2>
-          <p className="mt-1 text-sm text-ink-500">
-            Créez un employé pour consulter son dossier documentaire.
-          </p>
+          <h2 className="mt-3 text-lg font-semibold text-ink-900">{tt("Aucun employé actif")}</h2>
+          <p className="mt-1 text-sm text-ink-500">{tt("Créez un employé pour consulter son dossier documentaire.")}</p>
         </div>
       ) : (
         <div className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="panel h-fit overflow-hidden">
             <div className="border-b border-ink-200 p-4">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
 
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Rechercher un agent…"
-                  className="h-10 w-full rounded-md border border-ink-200 bg-white pl-9 pr-3 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-accent-500"
+                  placeholder={tt("Rechercher un agent…")}
+                  className="h-10 w-full rounded-md border border-ink-200 bg-white ps-9 pe-3 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400 focus:border-accent-500"
                 />
               </div>
             </div>
 
             <div className="max-h-[650px] overflow-y-auto p-2">
               {filteredEmployees.length === 0 ? (
-                <div className="px-4 py-10 text-center text-sm text-ink-500">
-                  Aucun agent trouvé.
-                </div>
+                <div className="px-4 py-10 text-center text-sm text-ink-500">{tt("Aucun agent trouvé.")}</div>
               ) : (
                 filteredEmployees.map((employee) => {
                   const isSelected = employee.id === selectedEmployeeId
@@ -152,7 +136,7 @@ export default function DocumentsAgentsPage() {
                       type="button"
                       onClick={() => setSelectedEmployeeId(employee.id)}
                       className={[
-                        'flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors',
+                        'flex w-full items-center gap-3 rounded-md p-3 text-start transition-colors',
                         isSelected
                           ? 'bg-accent-50 ring-1 ring-accent-400'
                           : 'hover:bg-ink-50',
@@ -175,7 +159,7 @@ export default function DocumentsAgentsPage() {
                         </p>
 
                         <p className="truncate text-[11px] text-ink-500">
-                          {employee.poste || employee.departement || 'Employé'}
+                          {employee.poste || employee.departement || tt("Employé")}
                         </p>
                       </div>
 
@@ -201,9 +185,7 @@ export default function DocumentsAgentsPage() {
             ) : (
               <div className="panel px-6 py-16 text-center">
                 <User className="mx-auto h-8 w-8 text-ink-400" />
-                <p className="mt-3 text-sm text-ink-500">
-                  Sélectionne un employé pour consulter son dossier.
-                </p>
+                <p className="mt-3 text-sm text-ink-500">{tt("Sélectionne un employé pour consulter son dossier.")}</p>
               </div>
             )}
           </main>

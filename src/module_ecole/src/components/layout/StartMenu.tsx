@@ -5,6 +5,7 @@ import { SearchIcon } from "lucide-react";
 import { modules } from "../../data/modules";
 import { useSchool } from "../../contexts/SchoolContext";
 import { initials } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function StartMenu({ open, onClose }: {open: boolean;onClose: () => void;}) {
   const [q, setQ] = useState("");
@@ -32,7 +33,7 @@ export function StartMenu({ open, onClose }: {open: boolean;onClose: () => void;
           <div className="pointer-events-none fixed inset-x-0 bottom-[64px] z-[46] flex justify-center px-3">
             <motion.div
             role="dialog"
-            aria-label="Menu Démarrer"
+            aria-label={tt("Menu Démarrer")}
             className="ecole_m-mica pointer-events-auto w-full max-w-[700px] overflow-hidden rounded-xl"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -41,7 +42,7 @@ export function StartMenu({ open, onClose }: {open: boolean;onClose: () => void;
             
               <div className="px-6 pb-4 pt-6">
                 <div className="relative">
-                  <SearchIcon className="ecole_m-faint pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" />
+                  <SearchIcon className="ecole_m-faint pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2" />
                   <input
                   autoFocus
                   value={q}
@@ -52,14 +53,14 @@ export function StartMenu({ open, onClose }: {open: boolean;onClose: () => void;
                       onClose();
                     }
                   }}
-                  placeholder="Rechercher un module"
-                  aria-label="Rechercher un module"
-                  className="ecole_m-input !h-10 !rounded-full pl-10" />
+                  placeholder={tt("Rechercher un module")}
+                  aria-label={tt("Rechercher un module")}
+                  className="ecole_m-input !h-10 !rounded-full ps-10" />
                 
                 </div>
               </div>
               <div className="px-6">
-                <h2 className="mb-2 text-[13.5px] font-semibold">Tous les modules</h2>
+                <h2 className="mb-2 text-[13.5px] font-semibold">{tt("Tous les modules")}</h2>
                 <div className="ecole_m-scroll grid max-h-[52vh] grid-cols-3 gap-1 overflow-y-auto pb-2 sm:grid-cols-4 md:grid-cols-5">
                   {list.map((m) => {
                   const Icon = m.icon;
@@ -78,7 +79,7 @@ export function StartMenu({ open, onClose }: {open: boolean;onClose: () => void;
                       </Link>);
 
                 })}
-                  {list.length === 0 && <p className="ecole_m-muted col-span-full py-6 text-center text-[13.5px]">Aucun module trouvé</p>}
+                  {list.length === 0 && <p className="ecole_m-muted col-span-full py-6 text-center text-[13.5px]">{tt("Aucun module trouvé")}</p>}
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 border-t border-black/5 bg-black/[0.03] px-6 py-3">

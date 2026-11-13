@@ -5,6 +5,8 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 export type DocType =
   | 'facture'
@@ -49,37 +51,37 @@ export const CREATABLE_TYPES: DocType[] = [
 
 export const TYPE_META: Record<DocType, DocumentTypeMeta> = {
   facture: {
-    label: 'Facture',
+    label: tt("Facture"),
     icon: Receipt,
     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
     solid: '#10B981',
   },
   cv: {
-    label: 'CV',
+    label: tt("CV"),
     icon: UserSquare2,
     gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)',
     solid: '#3B82F6',
   },
   paye: {
-    label: 'Fiche de paie',
+    label: tt("Fiche de paie"),
     icon: Wallet,
     gradient: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
     solid: '#8B5CF6',
   },
   document: {
-    label: 'Document RH',
+    label: tt("Document RH"),
     icon: FileText,
     gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
     solid: '#F59E0B',
   },
   formulaire: {
-    label: 'Formulaire',
+    label: tt("Formulaire"),
     icon: FileText,
     gradient: 'linear-gradient(135deg, #F472B6 0%, #DB2777 100%)',
     solid: '#EC4899',
   },
   rapport: {
-    label: 'Rapport',
+    label: tt("Rapport"),
     icon: FileText,
     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
     solid: '#64748B',
@@ -88,15 +90,15 @@ export const TYPE_META: Record<DocType, DocumentTypeMeta> = {
 
 export const STATUS_META: Record<DocumentStatus, DocumentStatusMeta> = {
   draft: {
-    label: 'Brouillon',
+    label: tt("Brouillon"),
     class: 'tag',
   },
   validated: {
-    label: 'Validé',
+    label: tt("Validé"),
     class: 'tag-success',
   },
   archived: {
-    label: 'Archivé',
+    label: tt("Archivé"),
     class: 'tag',
   },
 }
@@ -144,7 +146,7 @@ export function formatDate(dateValue: string | Date | null | undefined): string 
     return '—'
   }
 
-  return date.toLocaleDateString('fr-FR', {
+  return date.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

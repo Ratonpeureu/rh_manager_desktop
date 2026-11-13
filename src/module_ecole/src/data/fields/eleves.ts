@@ -3,6 +3,7 @@ import { anneeField, classeField, eleveField, enumField, F, req } from "../../ut
 import { fromEnum, optClasses } from "../../utils/options";
 import { todayISO } from "../../utils/format";
 import { DECISION_CONSEIL, SEXE, STATUT_SORTIE, SUITE_VISITE, TYPE_DOCUMENT_ELEVE, TYPE_SANCTION } from "../enums";
+import { tt } from '@/i18n/translate';
 
 const withEleve = (on: boolean, fields: FieldDef[], labelTo?: string): FieldDef[] =>
 on ? [eleveField({ full: true, labelTo }), ...fields] : fields;
@@ -67,7 +68,7 @@ F.file("fichier", "Fichier", req)];
 export const paiementFields = (): FieldDef[] => [
 F.number("montant_fcfa", "Montant (FCFA)", { ...req, min: 1 }),
 F.date("date_paiement", "Date du paiement", { ...req, defaultValue: todayISO() }),
-F.text("mode_paiement", "Mode de paiement", { ...req, full: true, placeholder: "Espèces, virement, mobile money…" })];
+F.text("mode_paiement", "Mode de paiement", { ...req, full: true, placeholder: tt("Espèces, virement, mobile money…") })];
 
 
 export const visiteFields = (withE: boolean): FieldDef[] =>
@@ -105,7 +106,7 @@ F.area("motif", "Motif", req)]
 );
 
 export const urgenceFields = (withE: boolean): FieldDef[] =>
-withEleve(withE, [F.area("motif", "Motif de l'alerte", { ...req, placeholder: "Ex. : malaise en classe, l'élève a été pris en charge" })], "eleve_nom");
+withEleve(withE, [F.area("motif", "Motif de l'alerte", { ...req, placeholder: tt("Ex. : malaise en classe, l'élève a été pris en charge") })], "eleve_nom");
 
 export const absenceFields = (withE: boolean): FieldDef[] =>
 withEleve(

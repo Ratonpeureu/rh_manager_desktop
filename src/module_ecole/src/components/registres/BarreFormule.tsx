@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { SigmaIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 interface BarreFormuleProps {
   adresse: string;
@@ -17,7 +18,7 @@ export function BarreFormule({ adresse, entete, texte, actif, onValider }: Barre
   return (
     <div className="flex items-center gap-2 border-b border-[var(--em-border)] px-3 py-1.5">
       <span
-        aria-label="Cellule sélectionnée"
+        aria-label={tt("Cellule sélectionnée")}
         className="w-[72px] shrink-0 rounded-md border border-[var(--em-border)] bg-black/[0.02] px-2 py-1 text-center font-mono text-[12px] font-medium tabular-nums">
         
         {adresse || "—"}
@@ -39,8 +40,8 @@ export function BarreFormule({ adresse, entete, texte, actif, onValider }: Barre
         onBlur={() => {
           if (actif && valeur !== texte) onValider(valeur);
         }}
-        placeholder={actif ? "" : "Sélectionnez une cellule"}
-        aria-label={entete ? `Contenu — ${entete}` : "Contenu de la cellule"}
+        placeholder={actif ? "" : tt("Sélectionnez une cellule")}
+        aria-label={entete ? tt("Contenu — {{entete}}", { entete }) : tt("Contenu de la cellule")}
         className="h-8 min-w-0 flex-1 rounded-md border border-[var(--em-border)] bg-transparent px-2.5 font-mono text-[12.5px] outline-none transition-[box-shadow,border-color] duration-150 focus:border-[var(--em-accent)] focus:ring-2 focus:ring-[var(--em-accent)]/20 disabled:opacity-50" />
       
       {entete &&

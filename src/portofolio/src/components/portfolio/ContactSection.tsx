@@ -5,6 +5,7 @@ import { LinkedinIcon, Mail, Phone, Send, Copy, Check } from 'lucide-react';
 import { profile } from '../../data/profile';
 import { roleCategories, totalRoles } from '../../data/roles';
 import { useState } from 'react';
+import { tt } from '@/i18n/translate';
 
 export function ContactSection() {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -26,11 +27,11 @@ export function ContactSection() {
     <section id="contact" className="relative overflow-hidden bg-accent-400 py-24">
       {/* Décoration de fond */}
       <div
-        className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full border-2 border-ink-800/20"
+        className="pointer-events-none absolute -start-20 -top-20 h-72 w-72 rounded-full border-2 border-ink-800/20"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full border-2 border-ink-800/20"
+        className="pointer-events-none absolute -end-20 -bottom-20 h-72 w-72 rounded-full border-2 border-ink-800/20"
         aria-hidden="true"
       />
 
@@ -42,14 +43,10 @@ export function ContactSection() {
         className="relative mx-auto max-w-4xl px-6 text-center"
       >
         {/* Badge */}
-        <p className="font-mono text-micro uppercase text-ink-700">
-          {totalRoles} métiers · {roleCategories.length} pôles · 1 personne
-        </p>
+        <p className="font-mono text-micro uppercase text-ink-700">{tt("{{totalRoles}} métiers · {{length}} pôles · 1 personne", { totalRoles, length: roleCategories.length })}</p>
 
         {/* Titre */}
-        <h2 className="mt-5 font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[0.95] text-ink-900">
-          Un seul interlocuteur pour tout {profile.project}.
-        </h2>
+        <h2 className="mt-5 font-display text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[0.95] text-ink-900">{tt("Un seul interlocuteur pour tout {{project}}.", { project: profile.project })}</h2>
 
         {/* ✅ Contact Cards - Grille 2 colonnes */}
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
@@ -59,16 +56,14 @@ export function ContactSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="bg-white/80 backdrop-blur-sm border border-ink-200 rounded-xl p-5 text-left shadow-flat hover:shadow-raise transition-shadow group"
+            className="bg-white/80 backdrop-blur-sm border border-ink-200 rounded-xl p-5 text-start shadow-flat hover:shadow-raise transition-shadow group"
           >
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-lg bg-accent-100 border border-accent-200 flex items-center justify-center shrink-0">
                 <Mail className="h-5 w-5 text-ink-700" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-mono uppercase tracking-wider text-ink-500">
-                  Email
-                </p>
+                <p className="text-xs font-mono uppercase tracking-wider text-ink-500">{tt("Email")}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <a
                     href="mailto:gorasow026@gmail.com"
@@ -79,7 +74,7 @@ export function ContactSection() {
                   <button
                     onClick={handleCopyEmail}
                     className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors shrink-0"
-                    aria-label="Copier l'email"
+                    aria-label={tt("Copier l'email")}
                   >
                     {copiedEmail ? (
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -92,9 +87,7 @@ export function ContactSection() {
                   href="mailto:gorasow026@gmail.com"
                   className="inline-flex items-center gap-1 mt-1.5 text-xs text-accent-600 hover:text-accent-700 font-medium transition-colors"
                 >
-                  <Send className="h-3 w-3" />
-                  Envoyer un email
-                </a>
+                  <Send className="h-3 w-3" />{tt("Envoyer un email")}</a>
               </div>
             </div>
           </motion.div>
@@ -105,16 +98,14 @@ export function ContactSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.15 }}
-            className="bg-white/80 backdrop-blur-sm border border-ink-200 rounded-xl p-5 text-left shadow-flat hover:shadow-raise transition-shadow group"
+            className="bg-white/80 backdrop-blur-sm border border-ink-200 rounded-xl p-5 text-start shadow-flat hover:shadow-raise transition-shadow group"
           >
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-lg bg-accent-100 border border-accent-200 flex items-center justify-center shrink-0">
                 <Phone className="h-5 w-5 text-ink-700" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-mono uppercase tracking-wider text-ink-500">
-                  Téléphone
-                </p>
+                <p className="text-xs font-mono uppercase tracking-wider text-ink-500">{tt("Téléphone")}</p>
                 <div className="flex items-center gap-2 mt-1">
                   <a
                     href="tel:+221776062886"
@@ -125,7 +116,7 @@ export function ContactSection() {
                   <button
                     onClick={handleCopyPhone}
                     className="p-1.5 rounded-lg hover:bg-ink-100 transition-colors shrink-0"
-                    aria-label="Copier le téléphone"
+                    aria-label={tt("Copier le téléphone")}
                   >
                     {copiedPhone ? (
                       <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -138,9 +129,7 @@ export function ContactSection() {
                   href="tel:+221776062886"
                   className="inline-flex items-center gap-1 mt-1.5 text-xs text-accent-600 hover:text-accent-700 font-medium transition-colors"
                 >
-                  <Phone className="h-3 w-3" />
-                  Appeler
-                </a>
+                  <Phone className="h-3 w-3" />{tt("Appeler")}</a>
               </div>
             </div>
           </motion.div>
@@ -160,9 +149,7 @@ export function ContactSection() {
             rel="noreferrer noopener"
             className="inline-flex items-center gap-2 rounded-full border-2 border-ink-800 bg-ink-900 px-7 py-3.5 text-sm font-semibold text-paper transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-800"
           >
-            <LinkedinIcon className="h-4 w-4" aria-hidden="true" />
-            Me contacter sur LinkedIn
-          </a>
+            <LinkedinIcon className="h-4 w-4" aria-hidden="true" />{tt("Me contacter sur LinkedIn")}</a>
         </motion.div>
 
         {/* ✅ Informations complémentaires */}
@@ -174,17 +161,11 @@ export function ContactSection() {
           className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-ink-600"
         >
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-            Disponible immédiatement
-          </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />{tt("Disponible immédiatement")}</span>
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-            Remote / Sénégal
-          </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />{tt("Remote / Sénégal")}</span>
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-            Freelance / CDI
-          </span>
+            <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />{tt("Freelance / CDI")}</span>
         </motion.div>
       </motion.div>
     </section>

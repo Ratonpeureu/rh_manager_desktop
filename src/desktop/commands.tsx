@@ -17,6 +17,7 @@ import { resolveNav } from './nav'
 import {
   toggleAssistant, toggleAssistantDock, requestClearAssistant, askAssistant, cycleMascot,
 } from './assistantStore'
+import { tt } from '@/i18n/translate';
 
 export interface Command {
   id: string
@@ -40,7 +41,7 @@ interface CommandsApi {
   openWindow: (path: string) => void
 }
 const Ctx = createContext<CommandsApi | null>(null)
-export const useCommands = () => { const v = useContext(Ctx); if (!v) throw new Error('useCommands hors provider'); return v }
+export const useCommands = () => { const v = useContext(Ctx); if (!v) throw new Error(tt("useCommands hors provider")); return v }
 
 const ZOOMS = [0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]
 const stepZoom = (dir: 1 | -1) => {
@@ -103,7 +104,7 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
     add('page.print', 'Imprimer la page…', 'Page', () => window.print(), { icon: Printer, shortcut: 'Mod+Alt+P' })
     add('export.csv', 'Exporter le tableau en CSV…', 'Page', () => exportTableCsv(null, resolveNav(tabs.active.path).label), { icon: FileSpreadsheet, shortcut: 'Mod+Shift+E', when: () => !!findBestTable() })
     add('page.favorite', 'Ajouter / retirer des favoris', 'Page', () => toggleFavorite(tabs.active.path.split('?')[0]), { icon: Star, shortcut: 'Mod+D' })
-    add('page.copyPath', 'Copier le chemin de la page', 'Page', () => { copyText(tabs.active.path); toast.success('Chemin copié') }, { icon: Copy })
+    add('page.copyPath', 'Copier le chemin de la page', 'Page', () => { copyText(tabs.active.path); toast.success(tt("Chemin copié")) }, { icon: Copy })
 
     // Édition
     add('edit.undo', 'Annuler', 'Édition', () => { document.execCommand('undo') }, { icon: Undo2 })
@@ -135,7 +136,7 @@ export function CommandsProvider({ children }: { children: ReactNode }) {
     add('assistant.page', 'Demander à Rubi : résumer la page', 'Assistant', () => askAssistant('Résume le contenu de cette page en points clés.', { send: true, withPage: true }), { icon: Sparkles, keywords: 'résumé page ia' })
     add('assistant.dock', 'Assistant : ancrer à droite / flottant', 'Assistant', () => toggleAssistantDock(), { icon: PanelLeft })
     add('assistant.clear', "Assistant : effacer la conversation", 'Assistant', () => requestClearAssistant(), { icon: RotateCcw })
-    add('assistant.mascot', 'Mascotte Rubi : changer de mode', 'Assistant', () => { toast.success(`Mascotte : ${cycleMascot()}`) }, { icon: Sparkles, keywords: 'libre perché masqué' })
+    add('assistant.mascot', 'Mascotte Rubi : changer de mode', 'Assistant', () => { toast.success(tt("Mascotte : {{cycleMascot}}", { cycleMascot: cycleMascot() })) }, { icon: Sparkles, keywords: 'libre perché masqué' })
 
     // Application
     add('settings.open', 'Préférences du logiciel', 'Application', () => uiStore.set({ settings: true }), { icon: Settings, shortcut: 'Mod+,' })

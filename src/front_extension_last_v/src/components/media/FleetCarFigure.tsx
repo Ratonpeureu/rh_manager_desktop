@@ -21,12 +21,12 @@ const kindTag: Record<MediaItem['kind'], string> = {
 export function FleetCarFigure({ item, live = false }: FleetCarFigureProps) {
   return (
     <figure
-      className="overflow-hidden rounded-card border-l-4 bg-paper shadow-soft"
+      className="overflow-hidden rounded-card border-s-4 bg-paper shadow-soft"
       style={{ borderLeftColor: live ? '#7338e0' : '#ded5ff' }}>
       <div className="relative overflow-hidden bg-fleet-ink50">
         <MediaAsset item={item} className="w-full" />
         {live &&
-        <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-blob bg-paper/90 px-2.5 py-1 font-plex text-[11px] text-fleet-900">
+        <span className="absolute end-3 top-3 inline-flex items-center gap-2 rounded-blob bg-paper/90 px-2.5 py-1 font-plex text-[11px] text-fleet-900">
             <span className="relative flex h-2.5 w-2.5 items-center justify-center">
               <span className="absolute h-2.5 w-2.5 rounded-full bg-fleet-600 animate-breathe" aria-hidden="true" />
               <span className="relative h-1.5 w-1.5 rounded-full bg-fleet-600" aria-hidden="true" />

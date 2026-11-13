@@ -40,6 +40,8 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { EmptyState, Panel } from "@/components/ui/Panel";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type AutomationTab = "templates" | "regles" | "journal";
 
@@ -76,96 +78,96 @@ type RegleForm = {
 const TEMPLATE_TRIGGERS = [
   {
     value: "accuse_reception",
-    label: "Accusé de réception",
-    description: "Après la réception d’une candidature.",
+    label: tt("Accusé de réception"),
+    description: tt("Après la réception d’une candidature."),
   },
   {
     value: "refus_auto",
-    label: "Refus automatique",
-    description: "Quand une candidature ne poursuit pas le parcours.",
+    label: tt("Refus automatique"),
+    description: tt("Quand une candidature ne poursuit pas le parcours."),
   },
   {
     value: "convocation_entretien",
-    label: "Convocation à un entretien",
-    description: "Pour inviter un candidat à un créneau d’entretien.",
+    label: tt("Convocation à un entretien"),
+    description: tt("Pour inviter un candidat à un créneau d’entretien."),
   },
   {
     value: "decision_positive",
-    label: "Décision positive",
-    description: "Après une décision RH favorable.",
+    label: tt("Décision positive"),
+    description: tt("Après une décision RH favorable."),
   },
   {
     value: "decision_negative",
-    label: "Décision négative",
-    description: "Après une décision RH défavorable.",
+    label: tt("Décision négative"),
+    description: tt("Après une décision RH défavorable."),
   },
   {
     value: "relance_interne_stagnation",
-    label: "Relance interne",
-    description: "Quand une session d’entretien reste en attente.",
+    label: tt("Relance interne"),
+    description: tt("Quand une session d’entretien reste en attente."),
   },
   {
     value: "message_suivi_ia",
-    label: "Réponse à un message de suivi",
-    description: "Après la classification d’un message candidat.",
+    label: tt("Réponse à un message de suivi"),
+    description: tt("Après la classification d’un message candidat."),
   },
   {
     value: "custom",
-    label: "Autre automatisation",
-    description: "Pour un déclencheur spécifique géré .",
+    label: tt("Autre automatisation"),
+    description: tt("Pour un déclencheur spécifique géré ."),
   },
 ] as const;
 
 const RULE_TRIGGERS = [
   {
     value: "accuse_reception",
-    label: "Candidature reçue",
+    label: tt("Candidature reçue"),
   },
   {
     value: "refus_auto",
-    label: "Refus automatique",
+    label: tt("Refus automatique"),
   },
   {
     value: "convocation_entretien",
-    label: "Convocation à un entretien",
+    label: tt("Convocation à un entretien"),
   },
   {
     value: "decision_positive",
-    label: "Décision RH positive",
+    label: tt("Décision RH positive"),
   },
   {
     value: "decision_negative",
-    label: "Décision RH négative",
+    label: tt("Décision RH négative"),
   },
   {
     value: "relance_interne_stagnation",
-    label: "Relance interne pour entretien en attente",
+    label: tt("Relance interne pour entretien en attente"),
   },
   {
     value: "message_suivi_ia",
-    label: "Réponse après message de suivi",
+    label: tt("Réponse après message de suivi"),
   },
 ] as const;
 
 const VERDICT_OPTIONS = [
-  { value: "faible", label: "Faible" },
-  { value: "inadequat", label: "Inadéquat" },
+  { value: "faible", label: tt("Faible") },
+  { value: "inadequat", label: tt("Inadéquat") },
 ] as const;
 
 const DECISION_OPTIONS = [
-  { value: "recrute", label: "Recruter" },
-  { value: "a_revoir", label: "À revoir" },
-  { value: "en_attente", label: "En attente" },
-  { value: "refuse", label: "Refuser" },
+  { value: "recrute", label: tt("Recruter") },
+  { value: "a_revoir", label: tt("À revoir") },
+  { value: "en_attente", label: tt("En attente") },
+  { value: "refuse", label: tt("Refuser") },
 ] as const;
 
 const CATEGORY_IA_OPTIONS = [
-  { value: "desistement", label: "Désistement" },
-  { value: "question_delai", label: "Question sur les délais" },
-  { value: "confirmation_creneau", label: "Confirmation de créneau" },
-  { value: "demande_information", label: "Demande d’information" },
-  { value: "reclamation", label: "Réclamation" },
-  { value: "autre", label: "Autre message" },
+  { value: "desistement", label: tt("Désistement") },
+  { value: "question_delai", label: tt("Question sur les délais") },
+  { value: "confirmation_creneau", label: tt("Confirmation de créneau") },
+  { value: "demande_information", label: tt("Demande d’information") },
+  { value: "reclamation", label: tt("Réclamation") },
+  { value: "autre", label: tt("Autre message") },
 ] as const;
 
 const emptyTemplateForm: TemplateForm = {
@@ -196,7 +198,7 @@ function formatDateTime(value?: string | null): string {
 
   if (Number.isNaN(date.getTime())) return value;
 
-  return date.toLocaleString("fr-FR", {
+  return date.toLocaleString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -371,7 +373,7 @@ export function AutomationPanel({ campagneId }: AutomationPanelProps) {
         toast.error(
           error instanceof Error
             ? error.message
-            : "Impossible de charger les automatisations.",
+            : tt("Impossible de charger les automatisations."),
         );
       } finally {
         setLoading(false);
@@ -391,15 +393,11 @@ export function AutomationPanel({ campagneId }: AutomationPanelProps) {
         title={
           <div>
             <div className="label-micro flex items-center gap-2">
-              <BellRing className="h-3.5 w-3.5 text-accent-700" />
-              Communication candidats
-            </div>
-            <h3 className="mt-2 font-display text-2xl text-ink-900">
-              Automatisations de recrutement
-            </h3>
+              <BellRing className="h-3.5 w-3.5 text-accent-700" />{tt("Communication candidats")}</div>
+            <h3 className="mt-2 font-display text-2xl text-ink-900">{tt("Automatisations de recrutement")}</h3>
           </div>
         }
-        subtitle="Les règles, délais et envois sont exécutés exclusivement ."
+        subtitle={tt("Les règles, délais et envois sont exécutés exclusivement .")}
         action={
           <Button
             variant="outline"
@@ -408,32 +406,30 @@ export function AutomationPanel({ campagneId }: AutomationPanelProps) {
             disabled={loading}
             onClick={() => void load(true)}
           >
-            {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}
-            Actualiser
-          </Button>
+            {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
         }
       >
         <div
           className="flex flex-wrap gap-1 rounded-md border border-ink-200 bg-ink-50 p-1"
           role="tablist"
-          aria-label="Automatisations recrutement"
+          aria-label={tt("Automatisations recrutement")}
         >
           <AutomationTabButton
             active={tab === "templates"}
             icon={<FileText className="h-4 w-4" />}
-            label={`Messages · ${templates.length}`}
+            label={tt("Messages · {{length}}", { length: templates.length })}
             onClick={() => setTab("templates")}
           />
           <AutomationTabButton
             active={tab === "regles"}
             icon={<BellRing className="h-4 w-4" />}
-            label={`Règles · ${regles.length}`}
+            label={tt("Règles · {{length}}", { length: regles.length })}
             onClick={() => setTab("regles")}
           />
           <AutomationTabButton
             active={tab === "journal"}
             icon={<Clock3 className="h-4 w-4" />}
-            label={`Journal · ${logs.length}`}
+            label={tt("Journal · {{length}}", { length: logs.length })}
             onClick={() => setTab("journal")}
           />
         </div>
@@ -442,9 +438,7 @@ export function AutomationPanel({ campagneId }: AutomationPanelProps) {
       {loading ? (
         <Panel>
           <div className="flex items-center justify-center py-16 text-sm text-ink-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-            Chargement des automatisations…
-          </div>
+            <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement des automatisations…")}</div>
         </Panel>
       ) : tab === "templates" ? (
         <TemplatesWorkspace
@@ -559,7 +553,7 @@ function TemplatesWorkspace({
         : await creerAutomationTemplate(payload);
 
       toast.success(
-        selectedTemplate ? "Message mis à jour." : "Message créé.",
+        selectedTemplate ? tt("Message mis à jour.") : tt("Message créé."),
       );
 
       setSelectedId(result.id);
@@ -568,7 +562,7 @@ function TemplatesWorkspace({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’enregistrer le message.",
+          : tt("Impossible d’enregistrer le message."),
       );
     } finally {
       setSaving(false);
@@ -578,20 +572,20 @@ function TemplatesWorkspace({
   const remove = async () => {
     if (!selectedTemplate) return;
 
-    if (!window.confirm("Supprimer ce message automatique ?")) return;
+    if (!window.confirm(tt("Supprimer ce message automatique ?"))) return;
 
     setDeleting(true);
 
     try {
       const result = await supprimerAutomationTemplate(selectedTemplate.id);
-      toast.success(result.message || "Message supprimé.");
+      toast.success(result.message || tt("Message supprimé."));
       setSelectedId(null);
       await onChanged();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de supprimer le message.",
+          : tt("Impossible de supprimer le message."),
       );
     } finally {
       setDeleting(false);
@@ -603,16 +597,12 @@ function TemplatesWorkspace({
       <aside className="panel overflow-hidden">
         <header className="flex items-center justify-between gap-3 border-b border-ink-200 bg-gradient-to-b from-ink-50 to-white px-4 py-4">
           <div>
-            <div className="label-micro">Bibliothèque de messages</div>
-            <p className="mt-1 text-xs text-ink-500">
-              Les modèles ont ete transmis.
-            </p>
+            <div className="label-micro">{tt("Bibliothèque de messages")}</div>
+            <p className="mt-1 text-xs text-ink-500">{tt("Les modèles ont ete transmis.")}</p>
           </div>
 
           <Button variant="accent" size="sm" onClick={newTemplate}>
-            <Plus className="h-3.5 w-3.5" />
-            Nouveau
-          </Button>
+            <Plus className="h-3.5 w-3.5" />{tt("Nouveau")}</Button>
         </header>
 
         <div className="max-h-[670px] overflow-y-auto p-2">
@@ -625,7 +615,7 @@ function TemplatesWorkspace({
                   key={template.id}
                   type="button"
                   onClick={() => setSelectedId(template.id)}
-                  className={`mb-1 w-full rounded-md border p-3 text-left transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
+                  className={`mb-1 w-full rounded-md border p-3 text-start transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
                     active
                       ? "border-accent-400 bg-accent-50 shadow-flat"
                       : "border-transparent hover:border-ink-200 hover:bg-ink-50"
@@ -634,7 +624,7 @@ function TemplatesWorkspace({
                   <div className="flex items-start justify-between gap-2">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-ink-900">
-                        {template.nom || "Message sans nom"}
+                        {template.nom || tt("Message sans nom")}
                       </span>
                       <span className="mt-1 block truncate text-xs text-ink-500">
                         {getTemplateTriggerLabel(template.trigger_type)}
@@ -642,14 +632,12 @@ function TemplatesWorkspace({
                     </span>
 
                     <span className={template.actif ? "tag-success" : "tag"}>
-                      {template.actif ? "Actif" : "Inactif"}
+                      {template.actif ? tt("Actif") : tt("Inactif")}
                     </span>
                   </div>
 
                   {template.is_default && (
-                    <span className="mt-3 inline-flex tag-accent">
-                      Message par défaut
-                    </span>
+                    <span className="mt-3 inline-flex tag-accent">{tt("Message par défaut")}</span>
                   )}
                 </button>
               );
@@ -657,13 +645,11 @@ function TemplatesWorkspace({
           ) : (
             <EmptyState
               icon={Mail}
-              title="Aucun message"
-              description="Créez un message à utiliser dans vos automatisations."
+              title={tt("Aucun message")}
+              description={tt("Créez un message à utiliser dans vos automatisations.")}
               action={
                 <Button variant="accent" size="sm" onClick={newTemplate}>
-                  <Plus className="h-3.5 w-3.5" />
-                  Créer un message
-                </Button>
+                  <Plus className="h-3.5 w-3.5" />{tt("Créer un message")}</Button>
               }
             />
           )}
@@ -674,40 +660,36 @@ function TemplatesWorkspace({
         title={
           <div>
             <div className="label-micro">
-              {selectedTemplate ? "Modifier le message" : "Nouveau message"}
+              {selectedTemplate ? tt("Modifier le message") : tt("Nouveau message")}
             </div>
             <h4 className="mt-2 text-2xl">
-              {selectedTemplate?.nom || "Créer un message automatique"}
+              {selectedTemplate?.nom || tt("Créer un message automatique")}
             </h4>
           </div>
         }
-        subtitle="Le contenu est rendu et envoyé  selon l’automatisation choisie."
+        subtitle={tt("Le contenu est rendu et envoyé  selon l’automatisation choisie.")}
         action={
           selectedTemplate ? (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={newTemplate}>
-                <Plus className="h-3.5 w-3.5" />
-                Nouveau
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tt("Nouveau")}</Button>
               <Button
                 variant="danger"
                 size="sm"
                 loading={deleting}
                 onClick={() => void remove()}
               >
-                {!deleting && <Trash2 className="h-3.5 w-3.5" />}
-                Supprimer
-              </Button>
+                {!deleting && <Trash2 className="h-3.5 w-3.5" />}{tt("Supprimer")}</Button>
             </div>
           ) : undefined
         }
       >
         <div className="grid gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nom du message">
+            <Field label={tt("Nom du message")}>
               <Input
                 value={form.nom}
-                placeholder="Ex. Confirmation de réception"
+                placeholder={tt("Ex. Confirmation de réception")}
                 onChange={(event) =>
                   setForm((current) => ({
                     ...current,
@@ -717,7 +699,7 @@ function TemplatesWorkspace({
               />
             </Field>
 
-            <Field label="Quand envoyer ce message">
+            <Field label={tt("Quand envoyer ce message")}>
               <Select
                 value={form.trigger_type}
                 onChange={(event) =>
@@ -746,10 +728,10 @@ function TemplatesWorkspace({
             </p>
           </div>
 
-          <Field label="Objet de l’email">
+          <Field label={tt("Objet de l’email")}>
             <Input
               value={form.sujet}
-              placeholder="Ex. Votre candidature au poste de {{poste}}"
+              placeholder={tt("Ex. Votre candidature au poste de {{poste}}")}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
@@ -760,12 +742,12 @@ function TemplatesWorkspace({
           </Field>
 
           <Field
-            label="Message envoyé au candidat"
-            hint="Vous pouvez utiliser les variables fournies  : {{candidat_prenom}}, {{poste}}, {{entreprise_nom}}, {{date_entretien}}, {{heure_entretien}}, {{lieu_ou_lien}}."
+            label={tt("Message envoyé au candidat")}
+            hint={tt("Vous pouvez utiliser les variables fournies  : {{candidat_prenom}}, {{poste}}, {{entreprise_nom}}, {{date_entretien}}, {{heure_entretien}}, {{lieu_ou_lien}}.")}
           >
             <Textarea
               value={form.corps_html}
-              placeholder="Bonjour {{candidat_prenom}},"
+              placeholder={tt("Bonjour {{candidat_prenom}},")}
               onChange={(event) =>
                 setForm((current) => ({
                   ...current,
@@ -787,9 +769,7 @@ function TemplatesWorkspace({
                 }))
               }
               className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500"
-            />
-            Utiliser ce message dans les automatisations
-          </label>
+            />{tt("Utiliser ce message dans les automatisations")}</label>
 
           <div className="flex justify-end border-t border-ink-200 pt-5">
             <Button
@@ -797,9 +777,7 @@ function TemplatesWorkspace({
               loading={saving}
               onClick={() => void save()}
             >
-              {!saving && <Save className="h-4 w-4" />}
-              Enregistrer le message
-            </Button>
+              {!saving && <Save className="h-4 w-4" />}{tt("Enregistrer le message")}</Button>
           </div>
         </div>
       </Panel>
@@ -899,14 +877,14 @@ function ReglesWorkspace({
         ? await editerAutomationRegle(selectedRegle.id, payload)
         : await creerAutomationRegle(payload);
 
-      toast.success(selectedRegle ? "Règle mise à jour." : "Règle créée.");
+      toast.success(selectedRegle ? tt("Règle mise à jour.") : tt("Règle créée."));
       setSelectedId(result.id);
       await onChanged();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’enregistrer la règle.",
+          : tt("Impossible d’enregistrer la règle."),
       );
     } finally {
       setSaving(false);
@@ -916,20 +894,20 @@ function ReglesWorkspace({
   const remove = async () => {
     if (!selectedRegle) return;
 
-    if (!window.confirm("Supprimer cette règle automatique ?")) return;
+    if (!window.confirm(tt("Supprimer cette règle automatique ?"))) return;
 
     setDeleting(true);
 
     try {
       const result = await supprimerAutomationRegle(selectedRegle.id);
-      toast.success(result.message || "Règle supprimée.");
+      toast.success(result.message || tt("Règle supprimée."));
       setSelectedId(null);
       await onChanged();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible de supprimer la règle.",
+          : tt("Impossible de supprimer la règle."),
       );
     } finally {
       setDeleting(false);
@@ -941,16 +919,12 @@ function ReglesWorkspace({
       <aside className="panel overflow-hidden">
         <header className="flex items-center justify-between gap-3 border-b border-ink-200 bg-gradient-to-b from-ink-50 to-white px-4 py-4">
           <div>
-            <div className="label-micro">Règles automatiques</div>
-            <p className="mt-1 text-xs text-ink-500">
-              Pour cette campagne et l’entreprise.
-            </p>
+            <div className="label-micro">{tt("Règles automatiques")}</div>
+            <p className="mt-1 text-xs text-ink-500">{tt("Pour cette campagne et l’entreprise.")}</p>
           </div>
 
           <Button variant="accent" size="sm" onClick={newRegle}>
-            <Plus className="h-3.5 w-3.5" />
-            Nouvelle
-          </Button>
+            <Plus className="h-3.5 w-3.5" />{tt("Nouvelle")}</Button>
         </header>
 
         <div className="max-h-[670px] overflow-y-auto p-2">
@@ -966,7 +940,7 @@ function ReglesWorkspace({
                   key={regle.id}
                   type="button"
                   onClick={() => setSelectedId(regle.id)}
-                  className={`mb-1 w-full rounded-md border p-3 text-left transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
+                  className={`mb-1 w-full rounded-md border p-3 text-start transition-all last:mb-0 focus-visible:outline-none focus-visible:shadow-focus ${
                     active
                       ? "border-accent-400 bg-accent-50 shadow-flat"
                       : "border-transparent hover:border-ink-200 hover:bg-ink-50"
@@ -978,12 +952,12 @@ function ReglesWorkspace({
                         {getRuleTriggerLabel(regle.trigger)}
                       </span>
                       <span className="mt-1 block truncate text-xs text-ink-500">
-                        {template?.nom || "Message non disponible"}
+                        {template?.nom || tt("Message non disponible")}
                       </span>
                     </span>
 
                     <span className={regle.actif ? "tag-success" : "tag"}>
-                      {regle.actif ? "Active" : "Inactive"}
+                      {regle.actif ? tt("Active") : tt("Inactive")}
                     </span>
                   </div>
 
@@ -991,23 +965,18 @@ function ReglesWorkspace({
                     {getCampaignName(regle.campagne_id, campagnes)}
                   </span>
 
-                  <span className="mt-1 block text-[11px] text-ink-500">
-                    Délai : {regle.delai_minutes ?? 0} minute
-                    {(regle.delai_minutes ?? 0) > 1 ? "s" : ""}
-                  </span>
+                  <span className="mt-1 block text-[11px] text-ink-500">{tt("Délai :")}{" "}{regle.delai_minutes ?? 0}{" "}{tt("minute(s)", { count: regle.delai_minutes ?? 0 })}</span>
                 </button>
               );
             })
           ) : (
             <EmptyState
               icon={BellRing}
-              title="Aucune règle"
-              description="Créez une règle pour automatiser vos communications."
+              title={tt("Aucune règle")}
+              description={tt("Créez une règle pour automatiser vos communications.")}
               action={
                 <Button variant="accent" size="sm" onClick={newRegle}>
-                  <Plus className="h-3.5 w-3.5" />
-                  Créer une règle
-                </Button>
+                  <Plus className="h-3.5 w-3.5" />{tt("Créer une règle")}</Button>
               }
             />
           )}
@@ -1018,39 +987,35 @@ function ReglesWorkspace({
         title={
           <div>
             <div className="label-micro">
-              {selectedRegle ? "Modifier la règle" : "Nouvelle règle"}
+              {selectedRegle ? tt("Modifier la règle") : tt("Nouvelle règle")}
             </div>
             <h4 className="mt-2 text-2xl">
               {selectedRegle
                 ? getRuleTriggerLabel(selectedRegle.trigger)
-                : "Créer une automatisation"}
+                : tt("Créer une automatisation")}
             </h4>
           </div>
         }
-        subtitle="Choisissez l’action RH, le message associé et le délai d’envoi."
+        subtitle={tt("Choisissez l’action RH, le message associé et le délai d’envoi.")}
         action={
           selectedRegle ? (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={newRegle}>
-                <Plus className="h-3.5 w-3.5" />
-                Nouvelle
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tt("Nouvelle")}</Button>
               <Button
                 variant="danger"
                 size="sm"
                 loading={deleting}
                 onClick={() => void remove()}
               >
-                {!deleting && <Trash2 className="h-3.5 w-3.5" />}
-                Supprimer
-              </Button>
+                {!deleting && <Trash2 className="h-3.5 w-3.5" />}{tt("Supprimer")}</Button>
             </div>
           ) : undefined
         }
       >
         <div className="space-y-6">
           <section className="grid gap-4 sm:grid-cols-2">
-            <Field label="Action qui déclenche l’envoi">
+            <Field label={tt("Action qui déclenche l’envoi")}>
               <Select
                 value={form.trigger}
                 onChange={(event) =>
@@ -1069,8 +1034,8 @@ function ReglesWorkspace({
             </Field>
 
             <Field
-              label="Délai avant envoi"
-              hint="0 minute signifie un envoi immédiat ."
+              label={tt("Délai avant envoi")}
+              hint={tt("0 minute signifie un envoi immédiat .")}
             >
               <Input
                 type="number"
@@ -1086,11 +1051,11 @@ function ReglesWorkspace({
             </Field>
 
             <Field
-              label="Campagne concernée"
+              label={tt("Campagne concernée")}
               hint={
                 form.campagne_id
-                  ? "La règle est spécifique à cette campagne."
-                  : "La règle est disponible pour l’ensemble de l’entreprise."
+                  ? tt("La règle est spécifique à cette campagne.")
+                  : tt("La règle est disponible pour l’ensemble de l’entreprise.")
               }
               className="sm:col-span-2"
             >
@@ -1103,7 +1068,7 @@ function ReglesWorkspace({
                   }))
                 }
               >
-                <option value="">Toutes les campagnes · règle globale</option>
+                <option value="">{tt("Toutes les campagnes · règle globale")}</option>
                 {campagnes.map((campagne) => (
                   <option key={campagne.id} value={campagne.id}>
                     {getCampaignLabel(campagne)}
@@ -1113,8 +1078,8 @@ function ReglesWorkspace({
             </Field>
 
             <Field
-              label="Message envoyé"
-              hint="Les messages disponibles sont gérés dans l’onglet « Messages »."
+              label={tt("Message envoyé")}
+              hint={tt("Les messages disponibles sont gérés dans l’onglet « Messages ».")}
               className="sm:col-span-2"
             >
               <Select
@@ -1126,7 +1091,7 @@ function ReglesWorkspace({
                   }))
                 }
               >
-                <option value="">Sélectionner un message</option>
+                <option value="">{tt("Sélectionner un message")}</option>
                 {templates.map((template) => (
                   <option key={template.id} value={template.id}>
                     {template.nom} · {getTemplateTriggerLabel(template.trigger_type)}
@@ -1138,67 +1103,55 @@ function ReglesWorkspace({
 
           <section className="rounded-lg border border-ink-200 bg-ink-50/70 p-4">
             <div>
-              <div className="label-micro">Conditions d’envoi</div>
-              <h5 className="mt-2 text-lg font-semibold text-ink-900">
-                Dans quel cas envoyer ce message ?
-              </h5>
-              <p className="mt-1 text-sm text-ink-600">
-                Ces choix sont transmis avec la règle.
-              </p>
+              <div className="label-micro">{tt("Conditions d’envoi")}</div>
+              <h5 className="mt-2 text-lg font-semibold text-ink-900">{tt("Dans quel cas envoyer ce message ?")}</h5>
+              <p className="mt-1 text-sm text-ink-600">{tt("Ces choix sont transmis avec la règle.")}</p>
             </div>
 
             {form.conditionMode === "backend" ? (
               <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3">
-                <p className="text-sm font-semibold text-amber-900">
-                  Conditions déjà définies 
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                  Cette règle contient des conditions dont la structure n’est
-                  pas documentée par l’API. Elles sont conservées exactement
-                  telles quelles tant que vous n’en choisissez pas une autre.
-                </p>
+                <p className="text-sm font-semibold text-amber-900">{tt("Conditions déjà définies")}</p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-800">{tt("Cette règle contient des conditions dont la structure n’est pas documentée par l’API. Elles sont conservées exactement telles quelles tant que vous n’en choisissez pas une autre.")}</p>
 
                 <Button
                   variant="outline"
                   size="sm"
                   className="mt-3"
                   onClick={() => setConditionMode("aucune")}
-                >
-                  Retirer les conditions
-                </Button>
+                >{tt("Retirer les conditions")}</Button>
               </div>
             ) : (
               <>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <ConditionChoice
                     active={form.conditionMode === "aucune"}
-                    title="Toujours"
-                    description="Envoie du message à chaque déclenchement."
+                    title={tt("Toujours")}
+                    description={tt("Envoie du message à chaque déclenchement.")}
                     onClick={() => setConditionMode("aucune")}
                   />
                   <ConditionChoice
                     active={form.conditionMode === "verdict"}
-                    title="Selon le score du candidat"
-                    description="Ex. profil faible ou inadéquat."
+                    title={tt("Selon le score du candidat")}
+                    description={tt("Ex. profil faible ou inadéquat.")}
                     onClick={() => setConditionMode("verdict")}
                   />
                   <ConditionChoice
                     active={form.conditionMode === "decision_rh"}
-                    title="Selon la décision RH"
-                    description="Ex. recruter ou refuser."
+                    title={tt("Selon la décision RH")}
+                    description={tt("Ex. recruter ou refuser.")}
                     onClick={() => setConditionMode("decision_rh")}
                   />
                   <ConditionChoice
                     active={form.conditionMode === "categorie_ia"}
-                    title="Selon le message candidat"
-                    description="Après la classification d’un message de suivi."
+                    title={tt("Selon le message candidat")}
+                    description={tt("Après la classification d’un message de suivi.")}
                     onClick={() => setConditionMode("categorie_ia")}
                   />
                 </div>
 
                 {form.conditionMode === "verdict" && (
                   <ConditionSelector
-                    title="Profils concernés"
+                    title={tt("Profils concernés")}
                     options={VERDICT_OPTIONS}
                     values={form.conditionValues}
                     onToggle={toggleConditionValue}
@@ -1207,7 +1160,7 @@ function ReglesWorkspace({
 
                 {form.conditionMode === "decision_rh" && (
                   <div className="mt-4">
-                    <Field label="Décision RH concernée">
+                    <Field label={tt("Décision RH concernée")}>
                       <Select
                         value={form.conditionValues[0] ?? ""}
                         onChange={(event) =>
@@ -1219,7 +1172,7 @@ function ReglesWorkspace({
                           }))
                         }
                       >
-                        <option value="">Sélectionner une décision</option>
+                        <option value="">{tt("Sélectionner une décision")}</option>
                         {DECISION_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>
                             {option.label}
@@ -1232,7 +1185,7 @@ function ReglesWorkspace({
 
                 {form.conditionMode === "categorie_ia" && (
                   <ConditionSelector
-                    title="Types de messages concernés"
+                    title={tt("Types de messages concernés")}
                     options={CATEGORY_IA_OPTIONS}
                     values={form.conditionValues}
                     onToggle={toggleConditionValue}
@@ -1253,9 +1206,7 @@ function ReglesWorkspace({
                 }))
               }
               className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500"
-            />
-            Activer cette règle
-          </label>
+            />{tt("Activer cette règle")}</label>
 
           <div className="flex justify-end border-t border-ink-200 pt-5">
             <Button
@@ -1264,9 +1215,7 @@ function ReglesWorkspace({
               disabled={!form.template_id}
               onClick={() => void save()}
             >
-              {!saving && <Save className="h-4 w-4" />}
-              Enregistrer la règle
-            </Button>
+              {!saving && <Save className="h-4 w-4" />}{tt("Enregistrer la règle")}</Button>
           </div>
         </div>
       </Panel>
@@ -1289,7 +1238,7 @@ function ConditionChoice({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-md border p-3 text-left transition-all focus-visible:outline-none focus-visible:shadow-focus ${
+      className={`rounded-md border p-3 text-start transition-all focus-visible:outline-none focus-visible:shadow-focus ${
         active
           ? "border-accent-500 bg-accent-50 shadow-flat"
           : "border-ink-200 bg-white hover:border-ink-300 hover:bg-ink-50"
@@ -1364,13 +1313,13 @@ function LogsWorkspace({
 
     try {
       const result = await annulerAutomationLog(log.id);
-      toast.success(result.message || "Automatisation annulée.");
+      toast.success(result.message || tt("Automatisation annulée."));
       await onChanged();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Impossible d’annuler cette automatisation.",
+          : tt("Impossible d’annuler cette automatisation."),
       );
     } finally {
       setCancellingId(null);
@@ -1379,8 +1328,8 @@ function LogsWorkspace({
 
   return (
     <Panel
-      title="Journal des envois"
-      subtitle="Historique d’audit renvoyé  pour cette campagne."
+      title={tt("Journal des envois")}
+      subtitle={tt("Historique d’audit renvoyé  pour cette campagne.")}
     >
       {logs.length ? (
         <div className="overflow-hidden rounded-lg border border-ink-200">
@@ -1400,9 +1349,9 @@ function LogsWorkspace({
                 </div>
 
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
-                  <span>Créé : {formatDateTime(log.created_at)}</span>
-                  <span>Programmé : {formatDateTime(log.scheduled_at)}</span>
-                  <span>Envoyé : {formatDateTime(log.sent_at)}</span>
+                  <span>{tt("Créé : {{formatDateTime}}", { formatDateTime: formatDateTime(log.created_at) })}</span>
+                  <span>{tt("Programmé : {{formatDateTime}}", { formatDateTime: formatDateTime(log.scheduled_at) })}</span>
+                  <span>{tt("Envoyé : {{formatDateTime}}", { formatDateTime: formatDateTime(log.sent_at) })}</span>
                 </div>
 
                 {log.erreur && (
@@ -1418,17 +1367,15 @@ function LogsWorkspace({
                 loading={cancellingId === log.id}
                 onClick={() => void cancel(log)}
               >
-                {cancellingId !== log.id && <X className="h-3.5 w-3.5" />}
-                Annuler
-              </Button>
+                {cancellingId !== log.id && <X className="h-3.5 w-3.5" />}{tt("Annuler")}</Button>
             </article>
           ))}
         </div>
       ) : (
         <EmptyState
           icon={Clock3}
-          title="Aucune automatisation"
-          description="Aucun journal n’a été renvoyé  pour cette campagne."
+          title={tt("Aucune automatisation")}
+          description={tt("Aucun journal n’a été renvoyé  pour cette campagne.")}
         />
       )}
     </Panel>

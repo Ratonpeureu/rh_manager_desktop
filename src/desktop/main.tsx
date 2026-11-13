@@ -35,6 +35,7 @@ import {
 import { installTauriFetch, installNativeLinks } from './platform'
 import { GuestTitleBar } from './TitleBar'
 import { appReady, splashStatus } from './splashBridge'
+import { tt } from '@/i18n/translate';
 
 /* ── Boot ─────────────────────────────────────────────────────────────── */
 installTauriFetch()
@@ -61,7 +62,7 @@ const SignupPage = lazy(() => import('@/pages/SignupPage'))
 const ForgotPage = lazy(() => import('@/pages/ForgetPassword'))
 
 function Splash() {
-  return <div className="h-screen flex items-center justify-center text-ink-400 text-sm">Chargement…</div>
+  return <div className="h-screen flex items-center justify-center text-ink-400 text-sm">{tt("Chargement…")}</div>
 }
 
 /* ── Écrans invités (routeur mémoire isolé) ───────────────────────────── */

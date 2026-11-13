@@ -4,6 +4,7 @@ import { useApi } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { Skeleton } from '../components/Skeleton';
+import { tt } from '@/i18n/translate';
 type Props = {
   assignment: any;
   onBack: () => void;
@@ -84,9 +85,8 @@ export function FormFill({ assignment, onBack, onComplete }: Props) {
   };
   return (
     <div className="max-w-3xl mx-auto">
-      <button onClick={onBack} className="btn-ghost mb-5 -ml-2">
-        <ArrowLeft className="w-4 h-4" /> Retour aux formulaires
-      </button>
+      <button onClick={onBack} className="btn-ghost mb-5 -ms-2">
+        <ArrowLeft className="w-4 h-4" />{" "}{tt("Retour aux formulaires")}</button>
 
       {/* Progress */}
       {form && !submitted &&
@@ -118,15 +118,9 @@ export function FormFill({ assignment, onBack, onComplete }: Props) {
           
             <Check className="w-7 h-7 text-white" strokeWidth={3} />
           </div>
-          <h2 className="font-display text-2xl text-ink-900">
-            Réponse enregistrée
-          </h2>
-          <p className="text-sm text-ink-500 mt-2">
-            Merci pour votre participation.
-          </p>
-          <button onClick={onBack} className="btn-outline mt-5">
-            Retour aux formulaires
-          </button>
+          <h2 className="font-display text-2xl text-ink-900">{tt("Réponse enregistrée")}</h2>
+          <p className="text-sm text-ink-500 mt-2">{tt("Merci pour votre participation.")}</p>
+          <button onClick={onBack} className="btn-outline mt-5">{tt("Retour aux formulaires")}</button>
         </div> :
 
       <div className="panel p-7 animate-fade-in">
@@ -163,7 +157,7 @@ export function FormFill({ assignment, onBack, onComplete }: Props) {
 
             <Send className="w-4 h-4" />
             }
-              {submitting ? 'Envoi…' : 'Envoyer'}
+              {submitting ? tt("Envoi…") : tt("Envoyer")}
             </button>
           </div>
         </div>
@@ -363,23 +357,23 @@ function defaultMoodOptions() {
   return [
   {
     value: 'tres_bien',
-    label: 'Très bien'
+    label: tt("Très bien")
   },
   {
     value: 'bien',
-    label: 'Bien'
+    label: tt("Bien")
   },
   {
     value: 'neutre',
-    label: 'Neutre'
+    label: tt("Neutre")
   },
   {
     value: 'difficile',
-    label: 'Difficile'
+    label: tt("Difficile")
   },
   {
     value: 'tres_difficile',
-    label: 'Très difficile'
+    label: tt("Très difficile")
   }];
 
 }
@@ -441,7 +435,7 @@ function RadioControl({
             key={i}
             type="button"
             onClick={() => onChange(v)}
-            className={`flex items-center gap-3 h-11 px-3 w-full text-left transition-colors ${sel ? 'bg-accent-50' : 'hover:bg-ink-50'} ${i < options.length - 1 ? 'border-b border-ink-150' : ''}`}>
+            className={`flex items-center gap-3 h-11 px-3 w-full text-start transition-colors ${sel ? 'bg-accent-50' : 'hover:bg-ink-50'} ${i < options.length - 1 ? 'border-b border-ink-150' : ''}`}>
             
             <span
               className={`w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center ${sel ? 'border-2 border-accent-600' : 'border border-ink-300 bg-white'}`}>
@@ -483,7 +477,7 @@ function CheckboxControl({
             key={i}
             type="button"
             onClick={() => toggle(v)}
-            className={`flex items-center gap-3 h-11 px-3 w-full text-left transition-colors ${sel ? 'bg-accent-50' : 'hover:bg-ink-50'} ${i < options.length - 1 ? 'border-b border-ink-150' : ''}`}>
+            className={`flex items-center gap-3 h-11 px-3 w-full text-start transition-colors ${sel ? 'bg-accent-50' : 'hover:bg-ink-50'} ${i < options.length - 1 ? 'border-b border-ink-150' : ''}`}>
             
             <span
               className="w-4 h-4 rounded-sm border flex-shrink-0 flex items-center justify-center transition-all"
@@ -524,7 +518,7 @@ function SelectControl({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="input-base appearance-none pr-10"
+      className="input-base appearance-none pe-10"
       style={{
         backgroundImage:
         "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M3 4.5l3 3 3-3' stroke='%236A6657' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>\")",

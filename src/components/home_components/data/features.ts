@@ -14,6 +14,7 @@ import {
   UsersIcon } from
 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { tt } from '@/i18n/translate';
 
 export interface FeatureEntry {
   title: string;
@@ -26,106 +27,106 @@ export interface FeatureEntry {
 
 export const features: FeatureEntry[] = [
 {
-  title: 'Configuration de Paie',
+  title: tt("Configuration de Paie"),
   icon: CalculatorIcon,
   color: 'text-violet-600',
   bg: 'bg-violet-50',
-  desc: 'Paramétrez les taux légaux sénégalais : IPRES (tranches A & B), CSS maladie + AT/PF, barèmes TRIMF & IR, heures normales et majorations HS — modifiable à tout moment.',
-  tags: ['IPRES & CSS', 'Barèmes TRIMF/IR', 'Régime par défaut']
+  desc: tt("Paramétrez les taux légaux sénégalais : IPRES (tranches A & B), CSS maladie + AT/PF, barèmes TRIMF & IR, heures normales et majorations HS — modifiable à tout moment."),
+  tags: [tt("IPRES & CSS"), tt("Barèmes TRIMF/IR"), tt("Régime par défaut")]
 },
 {
-  title: 'Masse Salariale',
+  title: tt("Masse Salariale"),
   icon: ReceiptIcon,
   color: 'text-rose-600',
   bg: 'bg-rose-50',
-  desc: 'Vue comptable agrégée par période (brut, net versé, cotisations, coût total entreprise) et saisie d’avances, acomptes, rappels ou retenues exceptionnelles par employé.',
-  tags: ['Coût employeur', 'Avances & rappels', 'Workflow par statut']
+  desc: tt("Vue comptable agrégée par période (brut, net versé, cotisations, coût total entreprise) et saisie d’avances, acomptes, rappels ou retenues exceptionnelles par employé."),
+  tags: [tt("Coût employeur"), tt("Avances & rappels"), tt("Workflow par statut")]
 },
 {
-  title: 'Pointage & Présence',
+  title: tt("Pointage & Présence"),
   icon: ClockIcon,
   color: 'text-emerald-600',
   bg: 'bg-emerald-50',
-  desc: 'Station de badgeage temps réel, pointage rapide ou manuel, statistiques et calendrier de présence consolidé.',
-  tags: ['Arrivée/Départ', 'Pauses', 'Vue journalière']
+  desc: tt("Station de badgeage temps réel, pointage rapide ou manuel, statistiques et calendrier de présence consolidé."),
+  tags: [tt("Arrivée/Départ"), tt("Pauses"), tt("Vue journalière")]
 },
 {
-  title: 'Gestion des Congés',
+  title: tt("Gestion des Congés"),
   icon: CalendarCheckIcon,
   color: 'text-teal-600',
   bg: 'bg-teal-50',
-  desc: 'Demandes de congés, RTT et absences avec workflow d’approbation. Les soldes alimentent automatiquement le moteur de paie.',
-  tags: ['Soldes & compteurs', 'Validation RH', 'Impact paie auto']
+  desc: tt("Demandes de congés, RTT et absences avec workflow d’approbation. Les soldes alimentent automatiquement le moteur de paie."),
+  tags: [tt("Soldes & compteurs"), tt("Validation RH"), tt("Impact paie auto")]
 },
 {
-  title: 'Contrats de Travail',
+  title: tt("Contrats de Travail"),
   icon: FileSignatureIcon,
   color: 'text-sky-600',
   bg: 'bg-sky-50',
-  desc: 'Cycle de vie complet : CDI, CDD, période d’essai, avenants et fin de contrat, avec conditionnement des règles de paie.',
-  tags: ['CDI / CDD', 'Période d’essai', 'Alertes d’échéance']
+  desc: tt("Cycle de vie complet : CDI, CDD, période d’essai, avenants et fin de contrat, avec conditionnement des règles de paie."),
+  tags: [tt("CDI / CDD"), tt("Période d’essai"), tt("Alertes d’échéance")]
 },
 {
-  title: 'Suivi & Planning',
+  title: tt("Suivi & Planning"),
   icon: CalendarDaysIcon,
   color: 'text-blue-600',
   bg: 'bg-blue-50',
-  desc: 'Plannings mensuels et hebdomadaires, avec comparaison automatique présence réelle contre planning prévu.',
-  tags: ['Taux de présence', 'Retards cumulés', 'Heures sup']
+  desc: tt("Plannings mensuels et hebdomadaires, avec comparaison automatique présence réelle contre planning prévu."),
+  tags: [tt("Taux de présence"), tt("Retards cumulés"), tt("Heures sup")]
 },
 {
-  title: 'Répertoire Employés',
+  title: tt("Répertoire Employés"),
   icon: UsersIcon,
   color: 'text-accent-600',
   bg: 'bg-accent-50',
-  desc: 'Fiches complètes, gestion des régimes de paie et moyens de paiement chiffrés avant stockage.',
-  tags: ['Score d’évaluation', 'KPI mensuel', 'Export Excel']
+  desc: tt("Fiches complètes, gestion des régimes de paie et moyens de paiement chiffrés avant stockage."),
+  tags: [tt("Score d’évaluation"), tt("KPI mensuel"), tt("Export Excel")]
 },
 {
-  title: 'Documents & Formulaires',
+  title: tt("Documents & Formulaires"),
   icon: FileTextIcon,
   color: 'text-amber-600',
   bg: 'bg-amber-50',
-  desc: 'Coffre-fort chiffré et formulaires (NPS, humeur) avec rapports et graphiques générés automatiquement.',
-  tags: ['Sondages anonymes', 'Upload sécurisé']
+  desc: tt("Coffre-fort chiffré et formulaires (NPS, humeur) avec rapports et graphiques générés automatiquement."),
+  tags: [tt("Sondages anonymes"), tt("Upload sécurisé")]
 },
 {
-  title: 'Discipline RH',
+  title: tt("Discipline RH"),
   icon: ScaleIcon,
   color: 'text-rose-600',
   bg: 'bg-rose-50',
-  desc: 'Demandes d’explication, sanctions avec effet sur la paie, jours de mise à pied et gestion des recours.',
-  tags: ['Avertissements', 'Retenues', 'Tableau de bord']
+  desc: tt("Demandes d’explication, sanctions avec effet sur la paie, jours de mise à pied et gestion des recours."),
+  tags: [tt("Avertissements"), tt("Retenues"), tt("Tableau de bord")]
 },
 {
-  title: 'Communication',
+  title: tt("Communication"),
   icon: MessageSquareIcon,
   color: 'text-cyan-600',
   bg: 'bg-cyan-50',
-  desc: 'Messagerie interne chiffrée, visioconférence intégrée et assistant conversationnel pour les questions RH.',
-  tags: ['Emails RH', 'Entretiens vidéo', 'Chat IA']
+  desc: tt("Messagerie interne chiffrée, visioconférence intégrée et assistant conversationnel pour les questions RH."),
+  tags: [tt("Emails RH"), tt("Entretiens vidéo"), tt("Chat IA")]
 },
 {
-  title: 'Notifications',
+  title: tt("Notifications"),
   icon: BellIcon,
   color: 'text-orange-600',
   bg: 'bg-orange-50',
-  desc: 'Règles automatiques : absences consécutives, anniversaires, retards répétés, fin de contrat imminente.',
-  tags: ['Évaluation planifiée', 'Centre de notifs']
+  desc: tt("Règles automatiques : absences consécutives, anniversaires, retards répétés, fin de contrat imminente."),
+  tags: [tt("Évaluation planifiée"), tt("Centre de notifs")]
 },
 {
-  title: 'Génération de Badges',
+  title: tt("Génération de Badges"),
   icon: BadgeIcon,
   color: 'text-purple-600',
   bg: 'bg-purple-50',
-  desc: 'Générez et exportez les badges employés (PDF/PNG) avec le logo et les couleurs de votre entreprise.',
-  tags: ['Aperçu temps réel', 'Configuration']
+  desc: tt("Générez et exportez les badges employés (PDF/PNG) avec le logo et les couleurs de votre entreprise."),
+  tags: [tt("Aperçu temps réel"), tt("Configuration")]
 },
 {
-  title: 'Import & Migration',
+  title: tt("Import & Migration"),
   icon: DatabaseIcon,
   color: 'text-slate-600',
   bg: 'bg-slate-100',
-  desc: 'Connectez vos sources externes : SQL, MongoDB, SSH ou import de fichiers chiffrés, avec journal réversible.',
-  tags: ['Migration fluide', 'Import chiffré']
+  desc: tt("Connectez vos sources externes : SQL, MongoDB, SSH ou import de fichiers chiffrés, avec journal réversible."),
+  tags: [tt("Migration fluide"), tt("Import chiffré")]
 }];

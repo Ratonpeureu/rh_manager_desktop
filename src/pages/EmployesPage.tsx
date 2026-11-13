@@ -16,6 +16,7 @@ import { SuiviTravailSection } from '@/components/SuiviTravailSection'
 import { BackLink } from '@/components/Helper'
 import { EmployesSection } from '@/components/EmployeSection'
 import { PlanningSection } from '@/components/PlanningSect'
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════════════
    PAGE PRINCIPALE — 5 onglets (Employés + 4 disciplinaire)
    ════════════════════════════════════════════════════════════════════════ */
@@ -29,31 +30,31 @@ export default function DisciplinairePage() {
           active={tab === 'employes'}
           onClick={() => setTab('employes')}
           icon={Users}
-          label="Employés"
+          label={tt("Employés")}
         />
         <TabBtn
           active={tab === 'planning'}
           onClick={() => setTab('planning')}
           icon={FileWarning}
-          label="Planning"
+          label={tt("Planning")}
         />
         <TabBtn
           active={tab === 'sanctions'}
           onClick={() => setTab('sanctions')}
           icon={Gavel}
-          label="Sanctions"
+          label={tt("Sanctions")}
         />
         <TabBtn
           active={tab === 'suivi'}
           onClick={() => setTab('suivi')}
           icon={Activity}
-          label="Suivi travail"
+          label={tt("Suivi travail")}
         />
         <TabBtn
           active={tab === 'notes-service'}
           onClick={() => setTab('notes-service')}
           icon={Megaphone}
-          label="Notes de service"
+          label={tt("Notes de service")}
         />
       </div>
 

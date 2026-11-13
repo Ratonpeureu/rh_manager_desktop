@@ -48,6 +48,7 @@ import { dacList, dacDelete } from '@/lib/api/dac_api'
 import { listMediasEntite, downloadMediaEntite } from '@/lib/api/media_api'
 import { getEmployes } from '@/lib/api_routes/emp_api'
 import { DecAgricole, Employe } from '@/lib/type'
+import { tt } from '@/i18n/translate';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Marqueur Leaflet (icône SVG accent, sans dépendance image externe)
@@ -91,7 +92,7 @@ function KpiCard({
       }}
     >
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
         style={{
           background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`,
         }}
@@ -117,7 +118,7 @@ function KpiCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
+        className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
         style={{
           background: gradient,
         }}
@@ -278,7 +279,7 @@ export default function GestionDacPage() {
       })
       setDacs(toArray<DecAgricole>(res))
     } catch (e: any) {
-      setError(e?.message || 'Erreur lors du chargement des DR.')
+      setError(e?.message || tt("Erreur lors du chargement des DR."))
       setDacs([])
     } finally {
       setLoading(false)
@@ -358,13 +359,13 @@ export default function GestionDacPage() {
   }
 
   const handleDelete = async (d: DecAgricole) => {
-    if (!window.confirm(`Supprimer le DR « ${d.intitule} » ?`)) return
+    if (!window.confirm(tt("Supprimer le DR « {{intitule}} » ?", { intitule: d.intitule }))) return
     try {
       await dacDelete(d.id)
       if (selectedId === d.id) setSelectedId(null)
       await loadDacs()
     } catch (e: any) {
-      window.alert(e?.message || 'Suppression impossible.')
+      window.alert(e?.message || tt("Suppression impossible."))
     }
   }
 
@@ -380,27 +381,19 @@ export default function GestionDacPage() {
             <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-                  Services & Directions
-                </div>
-                <h1 className="font-display text-3xl sm:text-4xl text-ink-900 leading-tight">
-                  Gestion des Directions & Services
-                </h1>
-                <p className="mt-2 text-sm text-ink-500">
-                  Direction,Administration, — création, structures,
-                  affectations &amp;.
-                </p>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Services & Directions")}</div>
+                <h1 className="font-display text-3xl sm:text-4xl text-ink-900 leading-tight">{tt("Gestion des Directions & Services")}</h1>
+                <p className="mt-2 text-sm text-ink-500">{tt("Direction,Administration, — création, structures, affectations &.")}</p>
               </div>
               <Button variant="accent" size="lg" onClick={openCreate}>
-                <Plus size={16} /> Nouveau Service
-              </Button>
+                <Plus size={16} />{" "}{tt("Nouveau Service")}</Button>
             </div>
           </div>
 
           {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard
-              label="Services affichés"
+              label={tt("Services affichés")}
               value={filtered.length}
               sub="selon les filtres"
               Icon={Building2}
@@ -409,7 +402,7 @@ export default function GestionDacPage() {
               delay={0}
             />
             <KpiCard
-              label="Régions"
+              label={tt("Régions")}
               value={regionOptions.length}
               sub="couvertes"
               Icon={MapPin}
@@ -418,7 +411,7 @@ export default function GestionDacPage() {
               delay={80}
             />
             <KpiCard
-              label="Géolocalisés"
+              label={tt("Géolocalisés")}
               value={withGps.length}
               sub="sur la carte"
               Icon={Maximize2}
@@ -427,7 +420,7 @@ export default function GestionDacPage() {
               delay={160}
             />
             <KpiCard
-              label="Superficie cumulée"
+              label={tt("Superficie cumulée")}
               value={`${Math.round(filtered.reduce((s, d) => s + (superficieOf(d) ?? 0), 0) * 100) / 100} ha`}
               sub="surface totale"
               Icon={Ruler}
@@ -440,14 +433,13 @@ export default function GestionDacPage() {
           {/* CARTE OSM + COUCHES */}
           <DacSection
             icon={MapPin}
-            title="Cartographie des Directions"
-            subtitle="OpenStreetMap · marqueurs issus de coordonnees_gps de localisation du Diretion"
+            title={tt("Cartographie des Directions")}
+            subtitle={tt("OpenStreetMap · marqueurs issus de coordonnees_gps de localisation du Diretion")}
             gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)"
             solid="#10B981"
             action={
               <Button variant="outline" size="sm" onClick={loadDacs}>
-                <RefreshCw size={14} /> Rafraîchir
-              </Button>
+                <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
             }
           >
             <div
@@ -500,8 +492,7 @@ export default function GestionDacPage() {
                           >
                             <Tooltip sticky direction="top">
                               <span className="font-sans text-xs">
-                                <strong>{d.intitule}</strong> · {ha} ha
-                              </span>
+                                <strong>{d.intitule}</strong>{" "}{tt("· {{ha}} ha", { ha })}</span>
                             </Tooltip>
                           </Rectangle>
                         )
@@ -534,8 +525,7 @@ export default function GestionDacPage() {
                                 <button
                                   className="mt-2 text-xs font-semibold text-accent-700 hover:text-accent-600 inline-flex items-center gap-1"
                                   onClick={() => setSelectedId(d.id)}
-                                >
-                                  Ouvrir le détail <ChevronRight size={12} />
+                                >{tt("Ouvrir le détail")}{" "}<ChevronRight size={12} />
                                 </button>
                               </div>
                             </Popup>
@@ -548,43 +538,40 @@ export default function GestionDacPage() {
               </MapContainer>
             </div>
             {withGps.length > 0 && surfaces.length < withGps.length && (
-              <p className="mt-3 text-xs text-ink-500">
-                {withGps.length - surfaces.length} DR/SV géolocalisé(s) sans superficie — seul le
-                marqueur est affiché.
-              </p>
+              <p className="mt-3 text-xs text-ink-500">{tt("{{v}} DR/SV géolocalisé(s) sans superficie — seul le marqueur est affiché.", { v: withGps.length - surfaces.length })}</p>
             )}
           </DacSection>
 
           {/* FILTRES + LISTE */}
           <DacSection
             icon={Layers}
-            title="Liste des Directions"
-            subtitle={`${filtered.length} centre(s)`}
+            title={tt("Liste des Directions")}
+            subtitle={tt("{{length}} centre(s)", { length: filtered.length })}
             gradient="linear-gradient(135deg, #F5C518 0%, #D9A60D 100%)"
             solid="#F5C518"
             action={
               <div className="relative">
                 <Search
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+                  className="absolute start-3 top-1/2 -translate-y-1/2 text-ink-400"
                 />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Rechercher…"
-                  className="pl-9 h-9 w-48"
+                  placeholder={tt("Rechercher…")}
+                  className="ps-9 h-9 w-48"
                 />
               </div>
             }
           >
             {/* Filtres = paramètres backend (region, type_centre, actif_only) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-              <Field label="Région">
+              <Field label={tt("Région")}>
                 <Select
                   value={fRegion}
                   onChange={(e) => setFRegion(e.target.value)}
                 >
-                  <option value="">Toutes les régions</option>
+                  <option value="">{tt("Toutes les régions")}</option>
                   {regionOptions.map((r) => (
                     <option key={r} value={r}>
                       {r}
@@ -592,12 +579,12 @@ export default function GestionDacPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Type de centre">
+              <Field label={tt("Type de centre")}>
                 <Select
                   value={fType}
                   onChange={(e) => setFType(e.target.value)}
                 >
-                  <option value="">Tous les types</option>
+                  <option value="">{tt("Tous les types")}</option>
                   {typeOptions.map((t) => (
                     <option key={t} value={t}>
                       {t}
@@ -605,13 +592,13 @@ export default function GestionDacPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Statut">
+              <Field label={tt("Statut")}>
                 <Select
                   value={fActif ? '1' : '0'}
                   onChange={(e) => setFActif(e.target.value === '1')}
                 >
-                  <option value="1">Actifs uniquement</option>
-                  <option value="0">Tous</option>
+                  <option value="1">{tt("Actifs uniquement")}</option>
+                  <option value="0">{tt("Tous")}</option>
                 </Select>
               </Field>
             </div>
@@ -619,27 +606,25 @@ export default function GestionDacPage() {
             {/* Conteneur scrollable */}
             <div className="p-1 max-h-[640px] overflow-y-auto">
               {loading ? (
-                <LoadingBlock label="Chargement des DR/SV…" />
+                <LoadingBlock label={tt("Chargement des DR/SV…")} />
               ) : error ? (
                 <EmptyState
                   icon={X}
-                  title="Erreur"
+                  title={tt("Erreur")}
                   description={error}
                   action={
                     <Button variant="outline" onClick={loadDacs}>
-                      <RefreshCw size={14} /> Réessayer
-                    </Button>
+                      <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
                   }
                 />
               ) : filtered.length === 0 ? (
                 <EmptyState
                   icon={Building2}
-                  title="Aucun Direction"
-                  description="Aucun centre ne correspond aux filtres."
+                  title={tt("Aucun Direction")}
+                  description={tt("Aucun centre ne correspond aux filtres.")}
                   action={
                     <Button variant="accent" onClick={openCreate}>
-                      <Plus size={16} /> Créer une Structure
-                    </Button>
+                      <Plus size={16} />{" "}{tt("Créer une Structure")}</Button>
                   }
                 />
               ) : (
@@ -780,7 +765,7 @@ function DacCard({
           <span
             className={`shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${dac.actif ? 'bg-accent-50 border-accent-300 text-accent-700' : 'bg-ink-100 border-ink-300 text-ink-500'}`}
           >
-            {dac.actif ? 'Actif' : 'Inactif'}
+            {dac.actif ? tt("Actif") : tt("Inactif")}
           </span>
         </CardHeader>
 
@@ -822,15 +807,13 @@ function DacCard({
 
         <CardFooter className="gap-2">
           <Button variant="outline" size="sm" onClick={onOpen}>
-            <Layers size={14} /> Détail
-          </Button>
+            <Layers size={14} />{" "}{tt("Détail")}</Button>
           <Button variant="ghost" size="sm" onClick={onEdit}>
-            <Pencil size={14} /> Modifier
-          </Button>
+            <Pencil size={14} />{" "}{tt("Modifier")}</Button>
           <Button
             variant="danger"
             size="sm"
-            className="ml-auto"
+            className="ms-auto"
             onClick={onDelete}
           >
             <Trash2 size={14} />

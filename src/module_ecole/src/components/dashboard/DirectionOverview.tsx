@@ -6,6 +6,7 @@ import { getDashboardDirection } from "../../lib/api_ecole";
 import { AsyncBlock } from "../data/AsyncBlock";
 import { buttonClasses } from "../ui/Button";
 import { formatMoney, formatNumber, formatPct, num, obj } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const SURFACE =
   "rounded-[12px] border border-black/[0.06] bg-white/80 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)] backdrop-blur-xl";
@@ -21,9 +22,9 @@ export function DirectionOverview({ anneeId }: { anneeId: string }) {
         const taux = num(fin.taux_recouvrement_pct) ?? 0;
         const retard = num(fin.nb_familles_en_retard) ?? 0;
         const people = [
-          { label: "Élèves", value: eff.total_eleves, to: "/app/ecole/eleves", icon: GraduationCapIcon, color: "#0F7B6C" },
-          { label: "Enseignants", value: eff.nb_enseignants, to: "/app/ecole/enseignants", icon: PresentationIcon, color: "#8764B8" },
-          { label: "Bulletins publiés", value: ped.nb_bulletins_publies, to: "/app/ecole/bulletins", icon: ScrollTextIcon, color: "#E3008C" }
+          { label: tt("Élèves"), value: eff.total_eleves, to: "/app/ecole/eleves", icon: GraduationCapIcon, color: "#0F7B6C" },
+          { label: tt("Enseignants"), value: eff.nb_enseignants, to: "/app/ecole/enseignants", icon: PresentationIcon, color: "#8764B8" },
+          { label: tt("Bulletins publiés"), value: ped.nb_bulletins_publies, to: "/app/ecole/bulletins", icon: ScrollTextIcon, color: "#E3008C" }
         ];
 
         return (
@@ -35,15 +36,11 @@ export function DirectionOverview({ anneeId }: { anneeId: string }) {
                     <WalletIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 id="recouvrement-title" className="text-[15px] font-semibold text-[#1A1A1A]">
-                      Recouvrement des frais scolaires
-                    </h2>
-                    <p className="text-[13px] text-[#5D5D5D]">Part des sommes dues déjà encaissée</p>
+                    <h2 id="recouvrement-title" className="text-[15px] font-semibold text-[#1A1A1A]">{tt("Recouvrement des frais scolaires")}</h2>
+                    <p className="text-[13px] text-[#5D5D5D]">{tt("Part des sommes dues déjà encaissée")}</p>
                   </div>
                 </div>
-                <Link to="/app/ecole/finance" className={buttonClasses({ variant: "subtle", size: "sm", className: "group shrink-0" })}>
-                  Finance
-                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" aria-hidden="true" />
+                <Link to="/app/ecole/finance" className={buttonClasses({ variant: "subtle", size: "sm", className: "group shrink-0" })}>{tt("Finance")}<ArrowRightIcon className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -56,7 +53,7 @@ export function DirectionOverview({ anneeId }: { anneeId: string }) {
                 </p>
               </div>
 
-              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-black/[0.06]" role="progressbar" aria-valuenow={taux} aria-valuemin={0} aria-valuemax={100} aria-label="Taux de recouvrement">
+              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-black/[0.06]" role="progressbar" aria-valuenow={taux} aria-valuemin={0} aria-valuemax={100} aria-label={tt("Taux de recouvrement")}>
                 <motion.span
                   className="block h-full rounded-full bg-[var(--em-accent,#0067C0)]"
                   initial={{ width: 0 }}
@@ -67,15 +64,15 @@ export function DirectionOverview({ anneeId }: { anneeId: string }) {
 
               <dl className="mt-6 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-[10px] bg-[#F9F9F9] px-4 py-3">
-                  <dt className="text-[12.5px] text-[#5D5D5D]">Total dû</dt>
+                  <dt className="text-[12.5px] text-[#5D5D5D]">{tt("Total dû")}</dt>
                   <dd className="mt-0.5 text-[17px] font-semibold tabular-nums text-[#1A1A1A]">{formatMoney(fin.total_du_fcfa)}</dd>
                 </div>
                 <div className="rounded-[10px] bg-[#0F7B0F]/[0.07] px-4 py-3">
-                  <dt className="text-[12.5px] text-[#5D5D5D]">Encaissé</dt>
+                  <dt className="text-[12.5px] text-[#5D5D5D]">{tt("Encaissé")}</dt>
                   <dd className="mt-0.5 text-[17px] font-semibold tabular-nums text-[var(--em-success,#0F7B0F)]">{formatMoney(fin.total_encaisse_fcfa)}</dd>
                 </div>
                 <div className={`rounded-[10px] px-4 py-3 ${retard > 0 ? "bg-[#C42B1C]/[0.07]" : "bg-[#F9F9F9]"}`}>
-                  <dt className="text-[12.5px] text-[#5D5D5D]">Familles en retard</dt>
+                  <dt className="text-[12.5px] text-[#5D5D5D]">{tt("Familles en retard")}</dt>
                   <dd className={`mt-0.5 text-[17px] font-semibold tabular-nums ${retard > 0 ? "text-[var(--em-danger,#C42B1C)]" : "text-[#1A1A1A]"}`}>
                     {formatNumber(retard)}
                   </dd>
@@ -83,7 +80,7 @@ export function DirectionOverview({ anneeId }: { anneeId: string }) {
               </dl>
             </section>
 
-            <section className={`${SURFACE} flex flex-col overflow-hidden p-1.5`} aria-label="Effectifs">
+            <section className={`${SURFACE} flex flex-col overflow-hidden p-1.5`} aria-label={tt("Effectifs")}>
               {people.map((p, i) => {
                 const Icon = p.icon;
                 return (

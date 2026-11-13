@@ -15,6 +15,7 @@ import {
   type ScannedElementDTO,
 } from './signaturesApi'
 import { deplacer, redimensionner, resumeRapport, tailleNaturelle } from './signaturesVm'
+import { tt } from '@/i18n/translate';
 
 interface Item {
   uid: string
@@ -129,11 +130,11 @@ function PageCanvas({
     >
       <img
         src={`data:image/png;base64,${imageB64}`}
-        alt={`Page ${numero}`}
+        alt={tt("Page {{numero}}", { numero })}
         draggable={false}
         className="pointer-events-none block w-full select-none"
       />
-      <span className="absolute left-2 top-2 rounded bg-ink-900/60 px-1.5 py-0.5 text-[10px] text-white">Page {numero}</span>
+      <span className="absolute start-2 top-2 rounded bg-ink-900/60 px-1.5 py-0.5 text-[10px] text-white">{tt("Page {{numero}}", { numero })}</span>
 
       {items.map((it) => {
         const actif = it.uid === selectedUid
@@ -143,7 +144,7 @@ function PageCanvas({
             key={it.uid}
             role="button"
             tabIndex={0}
-            aria-label={`${libelleRole(it.role)} — déplacer (flèches), retirer (Suppr)`}
+            aria-label={tt("{{libelleRole}} — déplacer (flèches), retirer (Suppr)", { libelleRole: libelleRole(it.role) })}
             className={`absolute cursor-move touch-none ${actif ? 'ring-2 ring-accent-500' : 'ring-1 ring-ink-300'}`}
             style={{
               left: `${it.pos.x_pct}%`,
@@ -169,15 +170,15 @@ function PageCanvas({
             )}
             {actif && (
               <>
-                <span className="absolute -top-5 left-0 whitespace-nowrap rounded bg-accent-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                <span className="absolute -top-5 start-0 whitespace-nowrap rounded bg-accent-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                   {libelleRole(it.role)}
                 </span>
                 <button
                   type="button"
-                  aria-label="Retirer"
+                  aria-label={tt("Retirer")}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => onRemove(it.uid)}
-                  className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white"
+                  className="absolute -end-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -187,7 +188,7 @@ function PageCanvas({
                   onPointerMove={bouger}
                   onPointerUp={fin}
                   onPointerCancel={fin}
-                  className="absolute -bottom-1.5 -right-1.5 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border border-white bg-accent-600"
+                  className="absolute -bottom-1.5 -end-1.5 h-3.5 w-3.5 cursor-nwse-resize rounded-sm border border-white bg-accent-600"
                 />
               </>
             )}
@@ -325,7 +326,7 @@ export function SignaturePlacementModal({
     setErreur(null)
     try {
       await apposerSurDocument(documentId, items.map((i) => i.pos))
-      toast.success('Signatures apposées sur le PDF')
+      toast.success(tt("Signatures apposées sur le PDF"))
       onApplied()
       onClose()
     } catch (e: unknown) {
@@ -348,15 +349,13 @@ export function SignaturePlacementModal({
       >
         <div className="flex items-start justify-between gap-3 border-b border-ink-200 px-6 py-4">
           <div>
-            <div className="label-micro mb-1">Document</div>
-            <h2 id="placement-titre" className="font-serif text-xl text-ink-900">
-              Placer les signatures sur le PDF
-            </h2>
+            <div className="label-micro mb-1">{tt("Document")}</div>
+            <h2 id="placement-titre" className="font-serif text-xl text-ink-900">{tt("Placer les signatures sur le PDF")}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
             className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
           >
             <X className="h-4 w-4" />
@@ -365,11 +364,8 @@ export function SignaturePlacementModal({
 
         {/* Étape 1 — choix (reste monté pour conserver sélection et images au « Retour ») */}
         <div className={etape === 'choix' ? 'space-y-5 overflow-y-auto p-6' : 'hidden'}>
-          <p className="text-sm text-ink-600">
-            Choisissez les signatures à apposer. L&apos;IA propose l&apos;emplacement de chacune ; vous pourrez ensuite les
-            déplacer ou les redimensionner. Les signatures déjà présentes sur le PDF ne sont pas retirées.
-          </p>
-          {signataires.length === 0 && <p className="text-sm text-amber-700">Aucun signataire disponible.</p>}
+          <p className="text-sm text-ink-600">{tt("Choisissez les signatures à apposer. L'IA propose l'emplacement de chacune ; vous pourrez ensuite les déplacer ou les redimensionner. Les signatures déjà présentes sur le PDF ne sont pas retirées.")}</p>
+          {signataires.length === 0 && <p className="text-sm text-amber-700">{tt("Aucun signataire disponible.")}</p>}
           <SelectionSignatures
             value={selection}
             onChange={setSelection}
@@ -381,25 +377,20 @@ export function SignaturePlacementModal({
             <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erreur}</div>
           )}
           <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-4">
-            <Button variant="ghost" onClick={onClose}>
-              Annuler
-            </Button>
+            <Button variant="ghost" onClick={onClose}>{tt("Annuler")}</Button>
             <Button
               variant="outline"
               onClick={() => void placerAMain()}
               loading={occupe === 'manuel'}
               disabled={nbChoisis === 0 || occupe !== null}
-            >
-              Placer à la main
-            </Button>
+            >{tt("Placer à la main")}</Button>
             <Button
               variant="accent"
               onClick={() => void proposer()}
               loading={occupe === 'suggestion'}
               disabled={nbChoisis === 0 || occupe !== null}
             >
-              <Sparkles className="h-4 w-4" /> Proposer les emplacements
-            </Button>
+              <Sparkles className="h-4 w-4" />{" "}{tt("Proposer les emplacements")}</Button>
           </div>
         </div>
 
@@ -411,7 +402,7 @@ export function SignaturePlacementModal({
               : 'hidden'
           }
         >
-          <section className="min-h-0 bg-ink-50 p-4 lg:overflow-y-auto" aria-label="Pages du document">
+          <section className="min-h-0 bg-ink-50 p-4 lg:overflow-y-auto" aria-label={tt("Pages du document")}>
             {!pages ? (
               <div className="flex h-[60vh] items-center justify-center">
                 <Loader2 className="h-6 w-6 animate-spin text-ink-400" />
@@ -433,7 +424,7 @@ export function SignaturePlacementModal({
             )}
           </section>
 
-          <aside className="space-y-5 border-t border-ink-200 p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+          <aside className="space-y-5 border-t border-ink-200 p-5 lg:overflow-y-auto lg:border-s lg:border-t-0">
             {resume && (
               <div className="space-y-2 text-xs">
                 {resume.placees.length > 0 && (
@@ -456,20 +447,16 @@ export function SignaturePlacementModal({
                   </p>
                 ))}
                 {resume.aVerifier && (
-                  <p className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-amber-800">
-                    Vérifiez l&apos;emplacement avant de valider.
-                  </p>
+                  <p className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-amber-800">{tt("Vérifiez l'emplacement avant de valider.")}</p>
                 )}
-                {resume.nonPlacees.length > 0 && <p className="text-ink-500">Ajoutez les éléments manquants avec « Ajouter » ci-dessous.</p>}
+                {resume.nonPlacees.length > 0 && <p className="text-ink-500">{tt("Ajoutez les éléments manquants avec « Ajouter » ci-dessous.")}</p>}
               </div>
             )}
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold text-ink-900">Ajouter un élément</h3>
+              <h3 className="text-sm font-semibold text-ink-900">{tt("Ajouter un élément")}</h3>
               {pages && pages.nb_pages > 1 && (
-                <label className="flex items-center justify-between gap-2 text-xs text-ink-600">
-                  Sur la page
-                  <select
+                <label className="flex items-center justify-between gap-2 text-xs text-ink-600">{tt("Sur la page")}<select
                     className="rounded border border-ink-200 bg-white px-2 py-1 text-sm"
                     value={pageCible}
                     onChange={(e) => setPageCible(Number(e.target.value))}
@@ -497,17 +484,13 @@ export function SignaturePlacementModal({
                           {libelleRole(role)} · {type}
                         </span>
                       </div>
-                      <Button variant="ghost" size="sm" onClick={() => ajouter(id)} aria-label={`Ajouter ${type} ${libelleRole(role)}`}>
-                        <Plus className="h-4 w-4" /> Ajouter
-                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => ajouter(id)} aria-label={tt("Ajouter {{type}} {{libelleRole}}", { type, libelleRole: libelleRole(role) })}>
+                        <Plus className="h-4 w-4" />{" "}{tt("Ajouter")}</Button>
                     </div>
                   )
                 })}
               </div>
-              <p className="text-[11px] text-ink-500">
-                Glissez un élément pour le déplacer ; la poignée en bas à droite le redimensionne en gardant ses proportions.
-                Au clavier : flèches (Maj = pas plus grand), Suppr pour retirer.
-              </p>
+              <p className="text-[11px] text-ink-500">{tt("Glissez un élément pour le déplacer ; la poignée en bas à droite le redimensionne en gardant ses proportions. Au clavier : flèches (Maj = pas plus grand), Suppr pour retirer.")}</p>
             </div>
 
             {erreur && etape === 'placement' && (
@@ -515,18 +498,14 @@ export function SignaturePlacementModal({
             )}
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 pt-4">
-              <Button variant="ghost" size="sm" onClick={() => setEtape('choix')} disabled={occupe !== null}>
-                Retour
-              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setEtape('choix')} disabled={occupe !== null}>{tt("Retour")}</Button>
               <Button
                 variant="accent"
                 size="sm"
                 onClick={() => void appliquer()}
                 loading={occupe === 'application'}
                 disabled={items.length === 0 || occupe !== null}
-              >
-                Appliquer au PDF
-              </Button>
+              >{tt("Appliquer au PDF")}</Button>
             </div>
           </aside>
         </div>

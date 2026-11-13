@@ -7,6 +7,7 @@ import { ObjectView } from "../data/ObjectView";
 import { FormAction } from "../form/FormAction";
 import { EASE_OUT } from "./EleveMotion";
 import { obj, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 /** Résultat d'une inscription : permet de corriger immédiatement la classe attribuée. */
 export function InscriptionResult({ result, anneeId }: { result: unknown; anneeId: string }) {
@@ -27,11 +28,9 @@ export function InscriptionResult({ result, anneeId }: { result: unknown; anneeI
       {inscriptionId && (
         <div className="flex flex-col gap-3 rounded-lg border border-[var(--em-border)] bg-[var(--em-accent-soft)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-[13px]">
-            <CircleCheckIcon className="h-4 w-4 shrink-0 text-[var(--em-accent)]" aria-hidden />
-            La classe attribuée peut encore être corrigée.
-          </p>
+            <CircleCheckIcon className="h-4 w-4 shrink-0 text-[var(--em-accent)]" aria-hidden />{tt("La classe attribuée peut encore être corrigée.")}</p>
           <FormAction
-            label="Changer de classe"
+            label={tt("Changer de classe")}
             icon={ArrowLeftRightIcon}
             size="sm"
             fields={changerClasseFields(anneeId)}

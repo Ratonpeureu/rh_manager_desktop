@@ -1,6 +1,7 @@
 import React from 'react';
 import { extensionKeyBySlug } from '../data/media';
 import { extensionLogoUrl, getExtension } from '../data/extensions';
+import { tt } from '@/i18n/translate';
 
 interface BrandMarkProps {
   slug: string;
@@ -29,7 +30,7 @@ export function BrandMark({ slug, className = 'h-12 w-12', animated = false }: B
         
         <img
           src={src}
-          alt={`Logo ${name}`}
+          alt={tt("Logo {{name}}", { name })}
           className="relative h-full w-full object-contain"
           loading="lazy"
           decoding="async" />
@@ -41,7 +42,7 @@ export function BrandMark({ slug, className = 'h-12 w-12', animated = false }: B
   return (
     <img
       src={src}
-      alt={`Logo ${name}`}
+      alt={tt("Logo {{name}}", { name })}
       className={`${className} object-contain`}
       loading="lazy"
       decoding="async" />);

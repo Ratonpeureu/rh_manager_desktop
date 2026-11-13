@@ -19,6 +19,7 @@ import { LicencesSection } from '@/components/gouvernance/LicencesSection'
 import { MaterielSection } from '@/components/gouvernance/MaterielSection'
 import { CoffreFortSection } from '@/components/gouvernance/CoffreFortSection'
 import { ConnecteursSection } from '@/components/gouvernance/ConnecteursSection'
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════════════
    GOUVERNANCE IT & COFFRE-FORT — 8 onglets
    Backend seul : /api/gouvernance/* et /api/coffre-fort/*
@@ -38,55 +39,55 @@ export default function GouvernancePage() {
           active={tab === 'dashboard'}
           onClick={() => setTab('dashboard')}
           icon={Gauge}
-          label="Tableau de bord"
+          label={tt("Tableau de bord")}
         />
         <TabBtn
           active={tab === 'outils'}
           onClick={() => setTab('outils')}
           icon={Boxes}
-          label="Outils"
+          label={tt("Outils")}
         />
         <TabBtn
           active={tab === 'templates'}
           onClick={() => setTab('templates')}
           icon={UserCog}
-          label="Templates de rôle"
+          label={tt("Templates de rôle")}
         />
         <TabBtn
           active={tab === 'acces'}
           onClick={() => setTab('acces')}
           icon={ShieldAlert}
-          label="Accès"
+          label={tt("Accès")}
         />
         <TabBtn
           active={tab === 'connecteurs'}
           onClick={() => setTab('connecteurs')}
           icon={Plug}
-          label="Connecteurs"
+          label={tt("Connecteurs")}
         />
         <TabBtn
           active={tab === 'offboarding'}
           onClick={() => setTab('offboarding')}
           icon={LogOut}
-          label="Offboarding"
+          label={tt("Offboarding")}
         />
         <TabBtn
           active={tab === 'licences'}
           onClick={() => setTab('licences')}
           icon={ReceiptText}
-          label="Licences"
+          label={tt("Licences")}
         />
         <TabBtn
           active={tab === 'materiel'}
           onClick={() => setTab('materiel')}
           icon={Laptop}
-          label="Matériel"
+          label={tt("Matériel")}
         />
         <TabBtn
           active={tab === 'coffre'}
           onClick={() => setTab('coffre')}
           icon={Lock}
-          label="Coffre-fort"
+          label={tt("Coffre-fort")}
         />
       </div>
 

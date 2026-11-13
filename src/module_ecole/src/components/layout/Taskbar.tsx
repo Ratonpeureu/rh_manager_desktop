@@ -8,6 +8,8 @@ import { useSchool } from "../../contexts/SchoolContext";
 import { str } from "../../utils/format";
 import { Select } from "../ui/Select";
 import { StartMenu } from "./StartMenu";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function isActive(m: ModuleDef, path: string) {
   if (m.path === "/app/ecole") {
@@ -36,10 +38,10 @@ function Clock() {
   }, []);
   return (
     <div
-      className="hidden rounded-[6px] px-2.5 py-1 text-right leading-tight text-[#1A1A1A] transition-colors duration-150 hover:bg-white/70 md:block"
-      aria-label="Date et heure">
-      <p className="text-[12px] font-semibold tabular-nums">{now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</p>
-      <p className="text-[11.5px] tabular-nums text-[#5D5D5D]">{now.toLocaleDateString("fr-FR")}</p>
+      className="hidden rounded-[6px] px-2.5 py-1 text-end leading-tight text-[#1A1A1A] transition-colors duration-150 hover:bg-white/70 md:block"
+      aria-label={tt("Date et heure")}>
+      <p className="text-[12px] font-semibold tabular-nums">{now.toLocaleTimeString(appLocale(), { hour: "2-digit", minute: "2-digit" })}</p>
+      <p className="text-[11.5px] tabular-nums text-[#5D5D5D]">{now.toLocaleDateString(appLocale())}</p>
     </div>
   );
 }
@@ -63,7 +65,7 @@ function ActivePill() {
     <motion.span
       layoutId="ecole-taskbar-pill"
       aria-hidden="true"
-      className="absolute bottom-[3px] left-[calc(50%-8px)] h-[3px] w-4 rounded-full bg-[var(--em-accent,#0067C0)]"
+      className="absolute bottom-[3px] start-[calc(50%-8px)] h-[3px] w-4 rounded-full bg-[var(--em-accent,#0067C0)]"
       transition={{ type: "spring", stiffness: 520, damping: 38 }}
     />
   );
@@ -87,14 +89,14 @@ export function Taskbar() {
       <StartMenu open={startOpen} onClose={() => setStartOpen(false)} />
       <nav
         className="fixed inset-x-0 bottom-0 z-40 h-14 border-t border-black/[0.07] bg-[#F3F3F3]/80 shadow-[0_-8px_32px_rgba(0,0,0,0.06)] backdrop-blur-2xl backdrop-saturate-150"
-        aria-label="Barre des tâches">
+        aria-label={tt("Barre des tâches")}>
         <div className="flex h-full items-center gap-3 px-3">
           <div className="hidden min-w-0 flex-1 items-center gap-2.5 xl:flex">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-[var(--em-accent,#0067C0)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_6px_rgba(0,0,0,0.12)]">
               <Building2Icon className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-[13px] font-semibold text-[#1A1A1A]">{entreprise?.nom || "Mon établissement"}</p>
+              <p className="truncate text-[13px] font-semibold text-[#1A1A1A]">{entreprise?.nom || tt("Mon établissement")}</p>
               {current && <p className="truncate text-[11.5px] text-[#5D5D5D]">{current.label}</p>}
             </div>
           </div>
@@ -104,11 +106,11 @@ export function Taskbar() {
               type="button"
               className={TASK_BTN}
               data-active={startOpen}
-              aria-label="Démarrer"
+              aria-label={tt("Démarrer")}
               aria-expanded={startOpen}
               onClick={() => setStartOpen((o) => !o)}>
               <StartGlyph open={startOpen} />
-              <span className={TIP}>Démarrer</span>
+              <span className={TIP}>{tt("Démarrer")}</span>
             </button>
 
             <span className="mx-1 h-6 w-px shrink-0 bg-black/[0.08]" aria-hidden="true" />
@@ -144,7 +146,7 @@ export function Taskbar() {
                   ariaLabel="Année scolaire"
                   value={anneeId}
                   onChange={(v) => setAnneeId(String(v))}
-                  options={annees.map((a) => ({ value: str(a.id), label: str(a.libelle), hint: a.est_active ? "Active" : undefined }))}
+                  options={annees.map((a) => ({ value: str(a.id), label: str(a.libelle), hint: a.est_active ? tt("Active") : undefined }))}
                   searchable={false}
                 />
               </div>

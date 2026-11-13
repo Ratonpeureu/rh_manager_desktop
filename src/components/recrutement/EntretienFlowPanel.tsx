@@ -14,6 +14,7 @@ import { InterviewQueue } from "./InterviewQueue";
 import { InterviewWorkspace } from "./InterviewWorkspace";
 import { StartInterviewDialog } from "./StartInterviewDialog";
 import { errorMessage } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 type EntretienFlowPanelProps = {
   campagneId: string;
@@ -66,23 +67,19 @@ export function EntretienFlowPanel({ campagneId, candidats }: EntretienFlowPanel
     <section className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 className="font-display text-2xl text-ink-900">Entretiens</h3>
+          <h3 className="font-display text-2xl text-ink-900">{tt("Entretiens")}</h3>
           <p className="mt-1 text-sm text-ink-500">
             {sessions.length ?
-            `${sessions.length} candidat${sessions.length > 1 ? "s" : ""} dans la file · ${closedCount} décision${closedCount > 1 ? "s" : ""} enregistrée${closedCount > 1 ? "s" : ""}` :
-            "Convoquer, évaluer, obtenir la synthèse IA, puis décider."}
+            tt("{{count}} candidat(s) dans la file · {{closedCount}} décision(s) enregistrée(s)", { count: sessions.length, closedCount }) :
+            tt("Convoquer, évaluer, obtenir la synthèse IA, puis décider.")}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" loading={loading} onClick={() => void load()}>
-            {!loading && <RefreshCw className="h-3.5 w-3.5" />}
-            Actualiser
-          </Button>
+            {!loading && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
           {sessions.length > 0 &&
           <Button variant="accent" size="sm" onClick={() => setStartOpen(true)}>
-              <UserPlus className="h-3.5 w-3.5" />
-              Ajouter des candidats
-            </Button>
+              <UserPlus className="h-3.5 w-3.5" />{tt("Ajouter des candidats")}</Button>
           }
         </div>
       </div>
@@ -90,21 +87,17 @@ export function EntretienFlowPanel({ campagneId, candidats }: EntretienFlowPanel
       {loading && !sessions.length ?
       <Panel>
           <div className="flex items-center justify-center py-16 text-sm text-ink-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-            Chargement de la file d’entretiens…
-          </div>
+            <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement de la file d’entretiens…")}</div>
         </Panel> :
       !sessions.length ?
       <Panel>
           <EmptyState
           icon={Users}
-          title="Aucun entretien planifié"
-          description="Sélectionnez les candidats retenus pour créer la file d’entretiens. Chaque candidat suivra ensuite les étapes : convocation, évaluation, synthèse IA, décision."
+          title={tt("Aucun entretien planifié")}
+          description={tt("Sélectionnez les candidats retenus pour créer la file d’entretiens. Chaque candidat suivra ensuite les étapes : convocation, évaluation, synthèse IA, décision.")}
           action={
           <Button variant="accent" onClick={() => setStartOpen(true)}>
-                <Play className="h-4 w-4" fill="currentColor" />
-                Créer la file d’entretiens
-              </Button>
+                <Play className="h-4 w-4" fill="currentColor" />{tt("Créer la file d’entretiens")}</Button>
           } />
         
         </Panel> :

@@ -16,6 +16,7 @@ import { candidatureFields, convertirFields, statuerFields } from "../../data/fi
 import { STATUT_CANDIDATURE } from "../../data/enums";
 import { fromEnum } from "../../utils/options";
 import { initials, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#DA3B01";
 
@@ -28,14 +29,14 @@ export function Admissions() {
 
   return (
     <div className="space-y-6">
-      <ModuleHero icon={UserPlusIcon} color={COLOR} title="Admissions" subtitle="Candidatures et places disponibles" />
+      <ModuleHero icon={UserPlusIcon} color={COLOR} title={tt("Admissions")} subtitle={tt("Candidatures et places disponibles")} />
 
       <PivotTabs
         layoutKey="admissions"
-        label="Rubriques des admissions"
+        label={tt("Rubriques des admissions")}
         tabs={[
-        { id: "candidatures", label: "Candidatures", icon: InboxIcon },
-        { id: "places", label: "Places disponibles", icon: GaugeIcon }]
+        { id: "candidatures", label: tt("Candidatures"), icon: InboxIcon },
+        { id: "places", label: tt("Places disponibles"), icon: GaugeIcon }]
         }
         value={tab}
         onChange={(t) => setParams({ tab: t })} />
@@ -50,7 +51,7 @@ export function Admissions() {
             columns={[
             {
               key: "nom_candidat",
-              label: "Candidat",
+              label: tt("Candidat"),
               render: (r) =>
               <span className="flex items-center gap-3">
                       <span
@@ -62,22 +63,22 @@ export function Admissions() {
                     </span>
             },
             { key: "date_naissance" },
-            { key: "nom_parent", label: "Parent" },
-            { key: "telephone_parent", label: "Téléphone" },
+            { key: "nom_parent", label: tt("Parent") },
+            { key: "telephone_parent", label: tt("Téléphone") },
             { key: "statut" }]
             }
-            toolbar={<LoadPicker label="Statut" value={statut} onChange={setStatut} options={fromEnum(STATUT_CANDIDATURE)} placeholder="Tous" clearable />}
+            toolbar={<LoadPicker label={tt("Statut")} value={statut} onChange={setStatut} options={fromEnum(STATUT_CANDIDATURE)} placeholder={tt("Tous")} clearable />}
             actions={(reload) =>
-            <FormAction label="Nouvelle candidature" icon={UserPlusIcon} variant="primary" fields={candidatureFields(anneeId)} modalSize="lg" onSubmit={creerCandidature} successMessage="Candidature enregistrée" onDone={reload} />
+            <FormAction label={tt("Nouvelle candidature")} icon={UserPlusIcon} variant="primary" fields={candidatureFields(anneeId)} modalSize="lg" onSubmit={creerCandidature} successMessage="Candidature enregistrée" onDone={reload} />
             }
             emptyTitle="Aucune candidature"
             detailTitle={nom}
             renderDetail={(r, ctx) =>
             <div className="space-y-5">
                     <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--em-border)] bg-[color-mix(in_srgb,var(--em-accent)_4%,transparent)] p-3">
-                      <FormAction label="Changer le statut" icon={ClipboardCheckIcon} size="sm" fields={statuerFields} onSubmit={(b) => statuerCandidature(str(r.id), b)} successMessage="Statut mis à jour" onDone={ctx.reload} />
+                      <FormAction label={tt("Changer le statut")} icon={ClipboardCheckIcon} size="sm" fields={statuerFields} onSubmit={(b) => statuerCandidature(str(r.id), b)} successMessage="Statut mis à jour" onDone={ctx.reload} />
                       <FormAction
-                  label="Inscrire comme élève"
+                  label={tt("Inscrire comme élève")}
                   icon={UserCheckIcon}
                   size="sm"
                   variant="primary"
@@ -101,8 +102,8 @@ export function Admissions() {
                     <GaugeIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 id="places-title" className="text-[15px] font-semibold leading-tight">Places disponibles</h2>
-                    <p className="ecole_m-muted text-[13px]">Effectifs inscrits par rapport à la capacité de chaque classe</p>
+                    <h2 id="places-title" className="text-[15px] font-semibold leading-tight">{tt("Places disponibles")}</h2>
+                    <p className="ecole_m-muted text-[13px]">{tt("Effectifs inscrits par rapport à la capacité de chaque classe")}</p>
                   </div>
                 </div>
                 <RemplissageList anneeId={anneeId} />

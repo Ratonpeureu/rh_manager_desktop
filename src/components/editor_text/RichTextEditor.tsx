@@ -17,6 +17,8 @@ import {
   type EditorCommand,
   type EditorTab,
 } from './OfficeToolbar'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const DRAFT_KEY = 'prodac-office-editor-draft-v2'
 
@@ -76,7 +78,7 @@ export function RichTextEditor({
     useState<PendingComment | null>(null)
   const [commentText, setCommentText] = useState('')
   const [toast, setToast] = useState<ToastState>({
-    message: 'Prêt · brouillon enregistré uniquement dans ce navigateur.',
+    message: tt("Prêt · brouillon enregistré uniquement dans ce navigateur."),
     kind: 'info',
   })
   const [stats, setStats] = useState({
@@ -334,7 +336,7 @@ export function RichTextEditor({
   }
 
   function insertDate() {
-    const date = new Intl.DateTimeFormat('fr-FR', {
+    const date = new Intl.DateTimeFormat(appLocale(), {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
@@ -391,7 +393,7 @@ export function RichTextEditor({
   }
 
   function newDocument() {
-    if (!window.confirm('Remplacer le document actuel par une page vierge ?')) {
+    if (!window.confirm(tt("Remplacer le document actuel par une page vierge ?"))) {
       return
     }
 
@@ -409,7 +411,7 @@ export function RichTextEditor({
       orientation,
       margins,
       zoom,
-      savedAt: new Date().toLocaleString('fr-FR'),
+      savedAt: new Date().toLocaleString(appLocale()),
     }
 
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
@@ -683,7 +685,7 @@ export function RichTextEditor({
         id,
         quote: pendingComment.quote,
         text: commentText.trim(),
-        createdAt: new Date().toLocaleString('fr-FR'),
+        createdAt: new Date().toLocaleString(appLocale()),
       },
       ...current,
     ])
@@ -805,7 +807,7 @@ export function RichTextEditor({
         {toast.message && (
           <div
             role="status"
-            className={`absolute bottom-4 left-4 z-30 flex max-w-[min(34rem,calc(100%-2rem))] items-center gap-2 rounded-md border px-3 py-2 text-xs shadow-lg ${toastColor}`}
+            className={`absolute bottom-4 start-4 z-30 flex max-w-[min(34rem,calc(100%-2rem))] items-center gap-2 rounded-md border px-3 py-2 text-xs shadow-lg ${toastColor}`}
           >
             {toast.kind === 'warning' ? (
               <FileWarningIcon size={15} />
@@ -817,14 +819,14 @@ export function RichTextEditor({
 
             <button
               type="button"
-              aria-label="Fermer la notification"
+              aria-label={tt("Fermer la notification")}
               onClick={() =>
                 setToast({
                   message: '',
                   kind: 'info',
                 })
               }
-              className="ml-1 rounded p-0.5 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              className="ms-1 rounded p-0.5 hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
             >
               <XIcon size={14} />
             </button>
@@ -858,9 +860,7 @@ export function RichTextEditor({
             <h2
               id="comment-title"
               className="text-base font-semibold text-slate-900"
-            >
-              Ajouter un commentaire
-            </h2>
+            >{tt("Ajouter un commentaire")}</h2>
 
             <p className="mt-2 rounded bg-slate-50 p-2 text-xs italic text-slate-600">
               “{pendingComment.quote}”
@@ -869,9 +869,7 @@ export function RichTextEditor({
             <label
               htmlFor="comment-text"
               className="mt-4 block text-sm font-medium text-slate-700"
-            >
-              Commentaire
-            </label>
+            >{tt("Commentaire")}</label>
 
             <textarea
               id="comment-text"
@@ -879,7 +877,7 @@ export function RichTextEditor({
               value={commentText}
               onChange={(event) => setCommentText(event.target.value)}
               className="mt-1 h-24 w-full resize-y rounded border border-slate-300 p-2 text-sm outline-none focus:ring-2 focus:ring-[#2b6ea6]"
-              placeholder="Saisissez votre commentaire…"
+              placeholder={tt("Saisissez votre commentaire…")}
             />
 
             <div className="mt-4 flex justify-end gap-2">
@@ -887,17 +885,13 @@ export function RichTextEditor({
                 type="button"
                 onClick={() => setPendingComment(null)}
                 className="rounded border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b6ea6]"
-              >
-                Annuler
-              </button>
+              >{tt("Annuler")}</button>
 
               <button
                 type="submit"
                 disabled={!commentText.trim()}
                 className="rounded bg-[#24618f] px-3 py-2 text-sm font-medium text-white hover:bg-[#174d76] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b6ea6] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Ajouter
-              </button>
+              >{tt("Ajouter")}</button>
             </div>
           </form>
         </div>

@@ -9,6 +9,8 @@ import { Badge } from '../components/Badge';
 import { PageHeader } from '../components/PageHeader';
 import { SkeletonList } from '../components/Skeleton';
 import { Panel, EmptyState } from '../components/Panel';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 type Props = {
   assignments: any[];
   loading: boolean;
@@ -26,11 +28,11 @@ export function Formulaires({ assignments, loading, onOpen }: Props) {
   return (
     <div>
       <PageHeader
-        title="Formulaires"
+        title={tt("Formulaires")}
         subtitle={
         loading ?
         '' :
-        `${assignments.length} formulaire${assignments.length > 1 ? 's' : ''} à remplir`
+        tt("{{count}} formulaire(s) à remplir", { count: assignments.length })
         } />
       
 
@@ -40,17 +42,17 @@ export function Formulaires({ assignments, loading, onOpen }: Props) {
         [
         {
           key: 'all',
-          label: 'Tous',
+          label: tt("Tous"),
           count: assignments.length
         },
         {
           key: 'anonymous',
-          label: 'Anonymes',
+          label: tt("Anonymes"),
           count: assignments.filter((a) => a.is_anonymous).length
         },
         {
           key: 'nominative',
-          label: 'Nominatifs',
+          label: tt("Nominatifs"),
           count: assignments.filter((a) => !a.is_anonymous && !a.is_public).
           length
         }] as
@@ -67,7 +69,7 @@ export function Formulaires({ assignments, loading, onOpen }: Props) {
           
             {t.label}
             <span
-            className={`ml-1 ${filter === t.key ? 'text-ink-900' : 'text-ink-500'} tabular-nums`}>
+            className={`ms-1 ${filter === t.key ? 'text-ink-900' : 'text-ink-500'} tabular-nums`}>
             
               {t.count}
             </span>
@@ -81,12 +83,12 @@ export function Formulaires({ assignments, loading, onOpen }: Props) {
       <Panel>
           <EmptyState
           title={
-          assignments.length === 0 ? 'Tout est à jour' : 'Aucun résultat'
+          assignments.length === 0 ? tt("Tout est à jour") : tt("Aucun résultat")
           }
           description={
           assignments.length === 0 ?
-          'Vous avez répondu à tous les formulaires qui vous sont assignés.' :
-          'Aucun formulaire ne correspond à ce filtre.'
+          tt("Vous avez répondu à tous les formulaires qui vous sont assignés.") :
+          tt("Aucun formulaire ne correspond à ce filtre.")
           }
           icon={<CheckCircle2 className="w-8 h-8" />} />
         
@@ -138,11 +140,11 @@ function Card({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap mb-1">
             {a.is_anonymous ?
-            <Badge label="Anonyme" tone="accent" /> :
+            <Badge label={tt("Anonyme")} tone="accent" /> :
             a.is_public ?
-            <Badge label="Public" tone="success" /> :
+            <Badge label={tt("Public")} tone="success" /> :
 
-            <Badge label="Nominatif" />
+            <Badge label={tt("Nominatif")} />
             }
             <span className="text-[10px] text-ink-500 uppercase tracking-wider font-semibold">
               {a.form_type || 'standard'}
@@ -152,9 +154,7 @@ function Card({
             {a.form_name}
           </h3>
           <div className="mt-1 flex items-center gap-1 text-[11px] text-ink-500">
-            <Calendar className="w-3 h-3" />
-            Assigné {fmtDate(a.assigned_at)}
-          </div>
+            <Calendar className="w-3 h-3" />{tt("Assigné {{fmtDate}}", { fmtDate: fmtDate(a.assigned_at) })}</div>
         </div>
       </header>
       <button
@@ -162,10 +162,7 @@ function Card({
           e.stopPropagation();
           onOpen();
         }}
-        className="btn-accent w-full mt-2">
-        
-        Remplir
-        <ArrowRight className="w-4 h-4" />
+        className="btn-accent w-full mt-2">{tt("Remplir")}<ArrowRight className="w-4 h-4" />
       </button>
     </article>);
 
@@ -177,7 +174,7 @@ function fmtDate(iso?: string): string {
   if (diff < 86400) return "aujourd'hui";
   if (diff < 86400 * 2) return 'hier';
   if (diff < 86400 * 7) return `il y a ${Math.floor(diff / 86400)} j`;
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short'
   });

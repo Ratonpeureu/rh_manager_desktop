@@ -14,6 +14,7 @@ import {
   Procedure,
   Messages } from
 './DocBlocks';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 32 — CONSOLE PAIE (Configuration · Masse · Éléments)
@@ -25,9 +26,9 @@ export function Chapter32ConsolePaie() {
       <ChapterShell id="ch-32">
         <SectionTitle
           step="32"
-          eyebrow="Module paie · Interface"
-          title="La console paie, onglet par onglet"
-          description="Le mode d'emploi écran par écran des trois onglets de la console paie. Les principes (taux légaux, masse salariale, éléments manuels) sont expliqués aux chapitres 03, 10 et 11 ; ici, vous trouvez chaque champ et chaque bouton."
+          eyebrow={tt("Module paie · Interface")}
+          title={tt("La console paie, onglet par onglet")}
+          description={tt("Le mode d'emploi écran par écran des trois onglets de la console paie. Les principes (taux légaux, masse salariale, éléments manuels) sont expliqués aux chapitres 03, 10 et 11 ; ici, vous trouvez chaque champ et chaque bouton.")}
           Icon={Wallet}
           gradient={GRAD.gold} />
         
@@ -36,56 +37,53 @@ export function Chapter32ConsolePaie() {
 
         <TabsOverview
           tabs={[
-          { name: 'Configuration', Icon: SlidersHorizontal, desc: 'Régime par défaut, IPRES, CSS, barèmes TRIMF et IR, heures et majorations.' },
-          { name: 'Masse salariale', Icon: PiggyBank, desc: 'Vue agrégée en lecture seule d’une période.' },
-          { name: 'Éléments manuels', Icon: FileText, desc: 'Avances, acomptes, rappels et retenues ponctuels par employé.' }]
+          { name: 'Configuration', Icon: SlidersHorizontal, desc: tt("Régime par défaut, IPRES, CSS, barèmes TRIMF et IR, heures et majorations.") },
+          { name: 'Masse salariale', Icon: PiggyBank, desc: tt("Vue agrégée en lecture seule d’une période.") },
+          { name: 'Éléments manuels', Icon: FileText, desc: tt("Avances, acomptes, rappels et retenues ponctuels par employé.") }]
           } />
         
 
-        <DocSection letter="1" Icon={SlidersHorizontal} eyebrow="Onglet Configuration" title="Les blocs A à F" gradient={GRAD.violet} intro={<>Un bouton <Ui>Enregistrer la configuration</Ui> en haut et en bas de page enregistre tous les blocs.</>}>
+        <DocSection letter="1" Icon={SlidersHorizontal} eyebrow={tt("Onglet Configuration")} title={tt("Les blocs A à F")} gradient={GRAD.violet} intro={<>{tt("Un bouton")}{" "}<Ui>{tt("Enregistrer la configuration")}</Ui>{" "}{tt("en haut et en bas de page enregistre tous les blocs.")}</>}>
           <FieldTable
             rows={[
-            { field: 'A. Régime de paiement par défaut', type: 'Liste + Définir', detail: <>Régime appliqué quand l'employé n'a pas de régime spécifique. Bouton <Ui>Définir</Ui> (enregistrement immédiat).</> },
+            { field: 'A. Régime de paiement par défaut', type: 'Liste + Définir', detail: <>{tt("Régime appliqué quand l'employé n'a pas de régime spécifique. Bouton")}{" "}<Ui>{tt("Définir")}</Ui>{" "}{tt("(enregistrement immédiat).")}</> },
             { field: 'B. IPRES', type: 'Pourcentages + plafonds', detail: 'Tranche A et B : Salarié %, Patronal %, Plafond (FCFA).' },
             { field: 'C. CSS', type: 'Pourcentages + plafond', detail: 'Maladie (salarié, patronal, plafond), Patronal AT/PF %.' },
-            { field: 'D. TRIMF — Barème mensuel', type: 'Tableau de tranches', detail: <>Colonnes De (FCFA), À (FCFA — vide = illimité), Taux %. <Ui>Ajouter une tranche</Ui>, corbeille pour supprimer une ligne.</> },
+            { field: 'D. TRIMF — Barème mensuel', type: 'Tableau de tranches', detail: <>{tt("Colonnes De (FCFA), À (FCFA — vide = illimité), Taux %.")}{" "}<Ui>{tt("Ajouter une tranche")}</Ui>{tt(", corbeille pour supprimer une ligne.")}</> },
             { field: 'E. IR — Impôt mensuel', type: 'Tableau de tranches', detail: 'Même éditeur que le TRIMF.' },
             { field: 'F. Heures normales & majorations', type: 'Nombres', detail: 'Heures normales / semaine, Majoration HS niveau 1 (%), niveau 2 (%).' }]
             } />
           
         </DocSection>
 
-        <DocSection letter="2" Icon={PiggyBank} eyebrow="Onglet Masse salariale" title="Consulter une période" gradient={GRAD.red}>
-          <p className="text-[13px] text-ink-700">Saisissez la <strong>Période</strong> (AAAA-MM), cliquez <Ui>Actualiser</Ui>.</p>
+        <DocSection letter="2" Icon={PiggyBank} eyebrow={tt("Onglet Masse salariale")} title={tt("Consulter une période")} gradient={GRAD.red}>
+          <p className="text-[13px] text-ink-700">{tt("Saisissez la")}{" "}<strong>{tt("Période")}</strong>{" "}{tt("(AAAA-MM), cliquez")}{" "}<Ui>{tt("Actualiser")}</Ui>.</p>
           <KpiDoc
             items={[
-            { label: 'Brut total', desc: 'Somme des bruts.' },
-            { label: 'Net total versé', desc: 'Somme des nets.' },
-            { label: 'Cotis. patronales', desc: 'Part employeur.' },
-            { label: 'Coût employeur', desc: 'Indicateur principal mis en avant.' }]
+            { label: tt("Brut total"), desc: tt("Somme des bruts.") },
+            { label: tt("Net total versé"), desc: tt("Somme des nets.") },
+            { label: tt("Cotis. patronales"), desc: tt("Part employeur.") },
+            { label: tt("Coût employeur"), desc: tt("Indicateur principal mis en avant.") }]
             } />
           
           <EnumList
-            title="Détails & ventilations"
+            title={tt("Détails & ventilations")}
             columns={3}
             items={[
-            { label: 'Compteurs', desc: 'Bulletins de la période, Employés concernés, Total cotisations sal., Total avances déduites.' },
-            { label: 'Composantes brutes', desc: 'Primes imposables, indemnités exonérées, brut total.' },
-            { label: 'Impôts retenus', desc: 'TRIMF, IR, cotisations salariales.' },
-            { label: 'Par catégorie de règle', desc: 'Répartition des montants.' },
-            { label: 'Par département', desc: 'Répartition par service.' },
-            { label: 'Statuts du workflow', desc: <><Pill tone="success">payé</Pill> <Pill tone="accent">validé</Pill> <Pill tone="danger">rejeté</Pill></> }]
+            { label: tt("Compteurs"), desc: tt("Bulletins de la période, Employés concernés, Total cotisations sal., Total avances déduites.") },
+            { label: tt("Composantes brutes"), desc: tt("Primes imposables, indemnités exonérées, brut total.") },
+            { label: tt("Impôts retenus"), desc: tt("TRIMF, IR, cotisations salariales.") },
+            { label: tt("Par catégorie de règle"), desc: tt("Répartition des montants.") },
+            { label: tt("Par département"), desc: tt("Répartition par service.") },
+            { label: tt("Statuts du workflow"), desc: <><Pill tone="success">{tt("payé")}</Pill> <Pill tone="accent">{tt("validé")}</Pill> <Pill tone="danger">{tt("rejeté")}</Pill></> }]
             } />
           
         </DocSection>
 
-        <DocSection letter="3" Icon={FileText} eyebrow="Onglet Éléments manuels" title="Avances & rappels" gradient={GRAD.green}>
-          <p className="text-[13px] text-ink-700">
-            À gauche, recherchez l'employé (« Nom, prénom, matricule… », 50 résultats max). À droite, choisissez la{' '}
-            <strong>Période</strong> : compteurs Ajouts (rappels), Retenues / avances, Solde net, et tableau Type · Libellé · Montant · Nature · Créé le.
-          </p>
+        <DocSection letter="3" Icon={FileText} eyebrow={tt("Onglet Éléments manuels")} title={tt("Avances & rappels")} gradient={GRAD.green}>
+          <p className="text-[13px] text-ink-700">{tt("À gauche, recherchez l'employé (« Nom, prénom, matricule… », 50 résultats max). À droite, choisissez la")}{" "}<strong>{tt("Période")}</strong>{" "}{tt(": compteurs Ajouts (rappels), Retenues / avances, Solde net, et tableau Type · Libellé · Montant · Nature · Créé le.")}</p>
           <FieldTable
-            title="Fenêtre « Nouvel élément manuel »"
+            title={tt("Fenêtre « Nouvel élément manuel »")}
             rows={[
             { field: 'Type', type: 'Liste', required: true, detail: 'Avance, Acompte, Rappel, Retenue exceptionnelle, Autre.' },
             { field: 'Libellé', type: 'Texte', required: true, detail: 'Ex. « Avance de janvier » (« Libellé obligatoire »).' },
@@ -98,26 +96,26 @@ export function Chapter32ConsolePaie() {
         </DocSection>
 
         <Procedure
-          title="Exemple : accorder une avance de 50 000 FCFA"
+          title={tt("Exemple : accorder une avance de 50 000 FCFA")}
           steps={[
-          <>Onglet <Ui>Éléments manuels</Ui>, recherchez l'employé, période du mois courant.</>,
-          <><Ui>Ajouter un élément</Ui> : Type <strong>Avance</strong>, Libellé « Avance de mars », Montant 50000, cochez « Est une retenue ».</>,
-          <>Cliquez <Ui>Ajouter</Ui>.</>]
+          <>{tt("Onglet")}{" "}<Ui>{tt("Éléments manuels")}</Ui>{tt(", recherchez l'employé, période du mois courant.")}</>,
+          <><Ui>{tt("Ajouter un élément")}</Ui>{" "}{tt(": Type")}{" "}<strong>{tt("Avance")}</strong>{tt(", Libellé « Avance de mars », Montant 50000, cochez « Est une retenue ».")}</>,
+          <>{tt("Cliquez")}{" "}<Ui>{tt("Ajouter")}</Ui>.</>]
           }
           result="« Élément ajouté » ; la somme sera déduite du net au prochain calcul du bulletin." />
         
 
         <Messages
           items={[
-          { tone: 'success', text: 'Configuration enregistrée', when: 'Blocs B à F sauvegardés.' },
-          { tone: 'success', text: 'Régime par défaut enregistré', when: 'Bloc A.' },
-          { tone: 'error', text: 'Choisis un régime', when: '« Définir » sans sélection.' },
-          { tone: 'success', text: 'Élément ajouté', when: 'Aussi « Élément supprimé ».' }]
+          { tone: 'success', text: tt("Configuration enregistrée"), when: 'Blocs B à F sauvegardés.' },
+          { tone: 'success', text: tt("Régime par défaut enregistré"), when: 'Bloc A.' },
+          { tone: 'error', text: tt("Choisis un régime"), when: '« Définir » sans sélection.' },
+          { tone: 'success', text: tt("Élément ajouté"), when: 'Aussi « Élément supprimé ».' }]
           } />
         
 
-        <Callout variant="warning" title="Modifier un barème en cours de mois">
-          <p>Les nouveaux taux s'appliquent aux bulletins calculés après l'enregistrement. Recalculez les brouillons du mois si nécessaire ; les bulletins validés restent verrouillés.</p>
+        <Callout variant="warning" title={tt("Modifier un barème en cours de mois")}>
+          <p>{tt("Les nouveaux taux s'appliquent aux bulletins calculés après l'enregistrement. Recalculez les brouillons du mois si nécessaire ; les bulletins validés restent verrouillés.")}</p>
         </Callout>
       </ChapterShell>
     </div>);

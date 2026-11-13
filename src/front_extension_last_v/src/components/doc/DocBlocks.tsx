@@ -84,7 +84,7 @@ export function DocBlocks({ blocks, accent }: DocBlocksProps) {
 
         return (
           <div key={key} className="max-w-3xl overflow-x-auto rounded-xl border border-ash-200">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="bg-ash-50">
                 <tr>
                   {block.head?.map((cell, cellIndex) =>

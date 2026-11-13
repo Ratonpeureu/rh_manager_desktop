@@ -18,6 +18,8 @@ import {
   FileSignature 
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type NavItem = {
   to: string;
@@ -32,14 +34,14 @@ type NavSection = {
 
 const NAV_SECTIONS: NavSection[] = [
   {
-    title: 'Pilotage',
+    title: tt("Pilotage"),
     items: [
-      { to: '/', label: 'Tableau de bord', icon: LayoutDashboard },
-      { to: '/agents', label: 'Repertoire Agents', icon: Users},
-      { to: '/dac', label: 'Manage DAC', icon:Users},
-      { to: '/organigramme', label: 'Organigramme', icon:Users},
-      { to: '/digitaliser', label: 'Digitaliser', icon:LayoutDashboard},
-      { to: '/terminaux', label: 'Terminaux', icon:LayoutDashboard},
+      { to: '/', label: tt("Tableau de bord"), icon: LayoutDashboard },
+      { to: '/agents', label: tt("Repertoire Agents"), icon: Users},
+      { to: '/dac', label: tt("Manage DAC"), icon:Users},
+      { to: '/organigramme', label: tt("Organigramme"), icon:Users},
+      { to: '/digitaliser', label: tt("Digitaliser"), icon:LayoutDashboard},
+      { to: '/terminaux', label: tt("Terminaux"), icon:LayoutDashboard},
     ]
   },
   
@@ -74,7 +76,7 @@ function SidebarLink({ to, label, icon: Icon, end }: NavItem & { end?: boolean }
           )}
           {isActive && (
             <span
-              className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent-700"
+              className="absolute -start-2 top-1.5 bottom-1.5 w-[3px] rounded-e bg-accent-700"
               aria-hidden
             />
           )}
@@ -96,7 +98,7 @@ function SidebarLink({ to, label, icon: Icon, end }: NavItem & { end?: boolean }
           <span className="relative z-10 truncate flex-1">{label}</span>
           {isActive && (
             <ChevronRight
-              className="relative z-10 ml-auto h-3.5 w-3.5 text-white"
+              className="relative z-10 ms-auto h-3.5 w-3.5 text-white"
               strokeWidth={2.4}
             />
           )}
@@ -129,13 +131,13 @@ export default function AppShell({ children }: { children?: ReactNode }) {
     NAV_SECTIONS.find((s) => s.items.some((i) => i.to === currentItem?.to))?.title ||
     'Pilotage';
 
-  const dateLabel = now.toLocaleDateString('fr-FR', {
+  const dateLabel = now.toLocaleDateString(appLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long'
   });
 
-  const timeLabel = now.toLocaleTimeString('fr-FR', {
+  const timeLabel = now.toLocaleTimeString(appLocale(), {
     hour: '2-digit',
     minute: '2-digit'
   });
@@ -145,22 +147,18 @@ export default function AppShell({ children }: { children?: ReactNode }) {
       {/* SIDEBAR */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-white border-r border-ink-200 shadow-raise transition-transform duration-200 lg:relative lg:translate-x-0',
+          'fixed inset-y-0 start-0 z-40 w-64 flex flex-col bg-white border-e border-ink-200 shadow-raise transition-transform duration-200 lg:relative lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}>
         <div className="relative h-16 flex items-center gap-3 px-4 border-b border-ink-200 shrink-0">
           <div className="absolute inset-x-0 bottom-0 h-[2px] bg-accent-500" />
           <Link to="/" className="flex items-center gap-3 min-w-0 flex-1 group">
             <div className="h-9 w-9 rounded-md flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform bg-white border border-ink-200 shadow-flat overflow-hidden p-1">
-              <img src="/prodac.png" alt="Prodac" className="w-full h-full object-contain" />
+              <img src="/prodac.png" alt={tt("Prodac")} className="w-full h-full object-contain" />
             </div>
             <div className="leading-tight min-w-0">
-              <div className="text-sm font-bold text-ink-900 tracking-tight truncate">
-                Prodac RH
-              </div>
-              <div className="text-[10px] text-ink-500 uppercase tracking-[0.18em] font-semibold">
-                Administration
-              </div>
+              <div className="text-sm font-bold text-ink-900 tracking-tight truncate">{tt("Prodac RH")}</div>
+              <div className="text-[10px] text-ink-500 uppercase tracking-[0.18em] font-semibold">{tt("Administration")}</div>
             </div>
           </Link>
           <button
@@ -190,12 +188,10 @@ export default function AppShell({ children }: { children?: ReactNode }) {
 
         <div className="border-t border-ink-200 p-4 bg-ink-50/50 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-accent-500 flex items-center justify-center text-white font-bold shadow-flat">
-              PR
-            </div>
+            <div className="h-10 w-10 rounded-full bg-accent-500 flex items-center justify-center text-white font-bold shadow-flat">{tt("PR")}</div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-ink-900 truncate">Admin PRODAC</div>
-              <div className="text-[10px] text-ink-500 truncate font-mono">Système Central</div>
+              <div className="text-xs font-bold text-ink-900 truncate">{tt("Admin PRODAC")}</div>
+              <div className="text-[10px] text-ink-500 truncate font-mono">{tt("Système Central")}</div>
             </div>
           </div>
         </div>
@@ -213,7 +209,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         <header className="h-16 flex items-center px-4 lg:px-8 border-b border-ink-200 bg-white/85 backdrop-blur-md sticky top-0 z-20 shadow-flat shrink-0">
           <button
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden h-9 w-9 rounded-md flex items-center justify-center text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors mr-2">
+            className="lg:hidden h-9 w-9 rounded-md flex items-center justify-center text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors me-2">
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2.5 min-w-0">
@@ -227,12 +223,12 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                 {currentSection}
               </div>
               <div className="font-display text-lg text-ink-900 leading-none truncate">
-                {currentItem?.label || 'Tableau de bord'}
+                {currentItem?.label || tt("Tableau de bord")}
               </div>
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ms-auto flex items-center gap-3">
             <div className="hidden md:flex items-center gap-2 px-3 h-9 rounded-md bg-white border border-ink-200 shadow-flat">
               <Sparkles className="h-3 w-3 text-accent-600" />
               <span className="text-[11px] font-mono font-semibold text-ink-700 capitalize">
@@ -247,9 +243,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-60" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-success" />
-              </span>
-              En ligne
-            </div>
+              </span>{tt("En ligne")}</div>
           </div>
         </header>
 

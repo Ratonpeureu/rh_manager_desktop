@@ -35,6 +35,7 @@ import { InitialisationPanel } from "../components/parametres/InitialisationPane
 import { ReferentielPanel } from "../components/parametres/ReferentielPanel";
 import { anneeFields, baremeFields, matiereFields, typeEvaluationFields } from "../data/fields/parametres";
 import { str } from "../utils/format";
+import { tt } from '@/i18n/translate';
 
 interface TabDef {
   id: string;
@@ -44,12 +45,12 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-{ id: "annees", label: "Années scolaires", icon: CalendarIcon, description: "Années, périodes et passage en classe supérieure" },
-{ id: "matieres", label: "Matières", icon: BookMarkedIcon, description: "Disciplines enseignées dans l'établissement" },
-{ id: "baremes", label: "Barèmes", icon: RulerIcon, description: "Règles de notation et seuils de réussite" },
-{ id: "types", label: "Types d'évaluation", icon: ListChecksIcon, description: "Devoirs, compositions et leur poids" },
-{ id: "referentiel", label: "Référentiel", icon: NetworkIcon, description: "Cycles, niveaux et séries" },
-{ id: "initialisation", label: "Initialisation", icon: SparklesIcon, description: "Mise en place et maintenance des données" }];
+{ id: "annees", label: tt("Années scolaires"), icon: CalendarIcon, description: tt("Années, périodes et passage en classe supérieure") },
+{ id: "matieres", label: tt("Matières"), icon: BookMarkedIcon, description: tt("Disciplines enseignées dans l'établissement") },
+{ id: "baremes", label: tt("Barèmes"), icon: RulerIcon, description: tt("Règles de notation et seuils de réussite") },
+{ id: "types", label: tt("Types d'évaluation"), icon: ListChecksIcon, description: tt("Devoirs, compositions et leur poids") },
+{ id: "referentiel", label: tt("Référentiel"), icon: NetworkIcon, description: tt("Cycles, niveaux et séries") },
+{ id: "initialisation", label: tt("Initialisation"), icon: SparklesIcon, description: tt("Mise en place et maintenance des données") }];
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -72,14 +73,14 @@ export function Parametres() {
           <SettingsIcon className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-[24px] font-semibold leading-tight tracking-tight">Paramètres</h1>
-          <p className="ecole_m-muted text-[14px]">Organisation de l'année, matières et règles de notation</p>
+          <h1 className="text-[24px] font-semibold leading-tight tracking-tight">{tt("Paramètres")}</h1>
+          <p className="ecole_m-muted text-[14px]">{tt("Organisation de l'année, matières et règles de notation")}</p>
         </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* ── Navigation latérale (Paramètres Windows 11) ─────────────── */}
-        <nav aria-label="Rubriques des paramètres" className="lg:sticky lg:top-4 lg:self-start">
+        <nav aria-label={tt("Rubriques des paramètres")} className="lg:sticky lg:top-4 lg:self-start">
           <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
             {TABS.map((t) => {
               const Icon = t.icon;
@@ -90,7 +91,7 @@ export function Parametres() {
                     type="button"
                     onClick={() => setParams({ tab: t.id })}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-left text-[14px] outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[var(--em-accent)] ${
+                    className={`relative flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-start text-[14px] outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-[var(--em-accent)] ${
                     active ?
                     "font-semibold" :
                     "ecole_m-muted hover:bg-[color-mix(in_srgb,var(--em-accent)_6%,transparent)]"}`
@@ -105,7 +106,7 @@ export function Parametres() {
                     {active &&
                     <motion.span
                       layoutId="parametres-nav-bar"
-                      className="absolute left-0 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 rounded-full lg:block"
+                      className="absolute start-0 top-1/2 hidden h-4 w-[3px] -translate-y-1/2 rounded-full lg:block"
                       style={{ background: "var(--em-accent)" }}
                       transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 40 }} />
                     }
@@ -146,13 +147,13 @@ export function Parametres() {
               <ResourceView
                 load={listerAnnees}
                 deps={[]}
-                columns={[{ key: "libelle" }, { key: "date_debut", label: "Rentrée" }, { key: "date_fin", label: "Fin" }, { key: "statut" }, { key: "est_active", label: "Active" }]}
+                columns={[{ key: "libelle" }, { key: "date_debut", label: tt("Rentrée") }, { key: "date_fin", label: tt("Fin") }, { key: "statut" }, { key: "est_active", label: tt("Active") }]}
                 emptyTitle="Aucune année scolaire"
-                emptyText="Créez votre première année scolaire pour commencer."
+                emptyText={tt("Créez votre première année scolaire pour commencer.")}
                 emptyIcon={CalendarPlusIcon}
                 actions={(reload) =>
                 <FormAction
-                  label="Nouvelle année"
+                  label={tt("Nouvelle année")}
                   icon={PlusIcon}
                   variant="primary"
                   fields={anneeFields}
@@ -188,12 +189,12 @@ export function Parametres() {
                 }
                 emptyTitle="Aucune matière"
                 actions={(reload) =>
-                <FormAction label="Nouvelle matière" icon={PlusIcon} variant="primary" fields={matiereFields} onSubmit={creerMatiere} successMessage="Matière créée" onDone={reload} />
+                <FormAction label={tt("Nouvelle matière")} icon={PlusIcon} variant="primary" fields={matiereFields} onSubmit={creerMatiere} successMessage="Matière créée" onDone={reload} />
                 }
                 detailTitle={(r) => str(r.libelle)}
                 rowActions={(r, reload) =>
                 <ConfirmAction
-                  label="Supprimer"
+                  label={tt("Supprimer")}
                   icon={Trash2Icon}
                   iconOnly
                   size="sm"
@@ -211,10 +212,10 @@ export function Parametres() {
               <ResourceView
                 load={listerBaremes}
                 deps={[]}
-                columns={[{ key: "libelle" }, { key: "type_bareme", label: "Type" }, { key: "note_max" }, { key: "seuil_reussite" }]}
+                columns={[{ key: "libelle" }, { key: "type_bareme", label: tt("Type") }, { key: "note_max" }, { key: "seuil_reussite" }]}
                 emptyTitle="Aucun barème"
                 actions={(reload) =>
-                <FormAction label="Nouveau barème" icon={PlusIcon} variant="primary" fields={baremeFields} modalSize="lg" onSubmit={creerBareme} successMessage="Barème créé" onDone={reload} />
+                <FormAction label={tt("Nouveau barème")} icon={PlusIcon} variant="primary" fields={baremeFields} modalSize="lg" onSubmit={creerBareme} successMessage="Barème créé" onDone={reload} />
                 }
                 detailTitle={(r) => str(r.libelle)} />
               }
@@ -227,7 +228,7 @@ export function Parametres() {
                 emptyTitle="Aucun type d'évaluation"
                 actions={(reload) =>
                 <FormAction
-                  label="Nouveau type"
+                  label={tt("Nouveau type")}
                   icon={PlusIcon}
                   variant="primary"
                   fields={typeEvaluationFields}

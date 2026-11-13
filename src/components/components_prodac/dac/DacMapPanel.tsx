@@ -8,6 +8,7 @@ import { Panel, EmptyState } from '../ui/Panel'
 import { DacDetail } from './DetailDacSimple'
 
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 const MARKER_ICON = L.divIcon({
   className: '',
@@ -85,8 +86,8 @@ export function DacMapPanel() {
 
   return createPortal(
     <Panel
-      title="Vue terrain · Domaines (DAC)"
-      subtitle={loading ? '…' : `${dacs.length} domaine(s)`}
+      title={tt("Vue terrain · Domaines (DAC)")}
+      subtitle={loading ? '…' : tt("{{length}} domaine(s)", { length: dacs.length })}
       icon={<MapPin className="w-4 h-4" />}
     >
       <div
@@ -131,13 +132,12 @@ export function DacMapPanel() {
           <div className="rounded-2xl border border-ink-200 bg-white shadow-raise p-3">
             {loading ? (
               <div className="flex items-center justify-center gap-2 p-8 text-sm text-ink-400">
-                <Loader2 className="h-4 w-4 animate-spin" /> Chargement des domaines…
-              </div>
+                <Loader2 className="h-4 w-4 animate-spin" />{" "}{tt("Chargement des domaines…")}</div>
             ) : dacs.length === 0 ? (
               <div className="p-6">
                 <EmptyState
-                  title="Aucun DR/SV enregistré"
-                  description="Les Directions(DR) et Services(SV) DR/SV apparaîtront ici une fois créés."
+                  title={tt("Aucun DR/SV enregistré")}
+                  description={tt("Les Directions(DR) et Services(SV) DR/SV apparaîtront ici une fois créés.")}
                 />
               </div>
             ) : (
@@ -149,7 +149,7 @@ export function DacMapPanel() {
                       key={dac.id}
                       onClick={() => setSelected(dac)}
                       className={
-                        'group relative flex flex-col overflow-hidden rounded-xl border text-left transition-all ' +
+                        'group relative flex flex-col overflow-hidden rounded-xl border text-start transition-all ' +
                         (active
                           ? 'border-accent-400 ring-2 ring-accent-200 shadow-raise'
                           : 'border-ink-200 hover:border-ink-300 hover:shadow-raise')
@@ -162,7 +162,7 @@ export function DacMapPanel() {
                           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                         {dac.type_centre && (
-                          <span className="absolute left-2 top-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-ink-700 backdrop-blur">
+                          <span className="absolute start-2 top-2 rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-ink-700 backdrop-blur">
                             {dac.type_centre}
                           </span>
                         )}

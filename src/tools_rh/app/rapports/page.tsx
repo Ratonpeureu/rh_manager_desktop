@@ -16,12 +16,14 @@ import { Button } from '@/tools_rh/components/ui/custom-button'
 import { Input } from '@/tools_rh/components/ui/form-elements'
 import { cn } from '@/tools_rh/lib/utils'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const ACCEPTED = '.csv,.xls,.xlsx'
 const PAGE_SIZE = 50
 
 function formatDate(d: string | Date) {
-  return new Date(d).toLocaleDateString('fr-FR', {
+  return new Date(d).toLocaleDateString(appLocale(), {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
 }
@@ -133,18 +135,16 @@ function ExcelGrid({ reportId, headers, totalRows }: {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
         <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
           <Input
-            placeholder="Rechercher dans le tableau…"
+            placeholder={tt("Rechercher dans le tableau…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="ps-9"
           />
         </div>
         <div className="text-xs text-ink-500 tabular-nums flex items-center gap-2">
-          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {total.toLocaleString('fr-FR')} ligne{total > 1 ? 's' : ''}
-          {debouncedSearch && data && ` (sur ${data.total_unfiltered.toLocaleString('fr-FR')})`}
+          {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{tt("{{toLocaleString}} ligne(s)", { count: total, toLocaleString: total.toLocaleString(appLocale()) })}{debouncedSearch && data && tt("(sur {{toLocaleString}})", { toLocaleString: data.total_unfiltered.toLocaleString(appLocale()) })}
         </div>
       </div>
 
@@ -159,7 +159,7 @@ function ExcelGrid({ reportId, headers, totalRows }: {
           <thead>
             <tr className="bg-ink-100 sticky top-0 z-20">
               <th
-                className="border border-ink-200 text-ink-500 font-normal text-center sticky left-0 bg-ink-100 z-30"
+                className="border border-ink-200 text-ink-500 font-normal text-center sticky start-0 bg-ink-100 z-30"
                 style={{ minWidth: 56, width: 56, height: 22 }}
               />
               {headers.map((_, i) => (
@@ -174,7 +174,7 @@ function ExcelGrid({ reportId, headers, totalRows }: {
             </tr>
             <tr className="bg-ink-50 sticky z-20" style={{ top: 22 }}>
               <th
-                className="border border-ink-200 text-ink-500 font-medium text-center sticky left-0 bg-ink-50 z-30"
+                className="border border-ink-200 text-ink-500 font-medium text-center sticky start-0 bg-ink-50 z-30"
                 style={{ minWidth: 56, width: 56, height: 32 }}
               >
                 #
@@ -183,9 +183,9 @@ function ExcelGrid({ reportId, headers, totalRows }: {
                 <th
                   key={i}
                   onClick={() => toggleSort(h)}
-                  className="border border-ink-200 px-3 py-1.5 text-left font-semibold text-ink-900 cursor-pointer hover:bg-ink-100 select-none"
+                  className="border border-ink-200 px-3 py-1.5 text-start font-semibold text-ink-900 cursor-pointer hover:bg-ink-100 select-none"
                   style={{ minWidth: 140 }}
-                  title="Cliquer pour trier"
+                  title={tt("Cliquer pour trier")}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate">{h}</span>
@@ -201,7 +201,7 @@ function ExcelGrid({ reportId, headers, totalRows }: {
             {rows.map((row, ri) => (
               <tr key={ri} className="hover:bg-amber-50/40">
                 <td
-                  className="border border-ink-200 bg-ink-50 text-ink-500 text-center font-medium sticky left-0 z-10 tabular-nums"
+                  className="border border-ink-200 bg-ink-50 text-ink-500 text-center font-medium sticky start-0 z-10 tabular-nums"
                   style={{ minWidth: 56, width: 56 }}
                 >
                   {startIdx + ri + 2}
@@ -214,7 +214,7 @@ function ExcelGrid({ reportId, headers, totalRows }: {
                       key={ci}
                       className={cn(
                         "border border-ink-200 px-3 py-1.5",
-                        num ? "text-right tabular-nums text-ink-900" : "text-left text-ink-700",
+                        num ? "text-end tabular-nums text-ink-900" : "text-start text-ink-700",
                         (v === null || v === undefined || v === '') && "bg-ink-50/40"
                       )}
                       style={{ minWidth: 140 }}
@@ -230,9 +230,7 @@ function ExcelGrid({ reportId, headers, totalRows }: {
             ))}
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={headers.length + 1} className="text-center py-8 text-ink-500">
-                  Aucune ligne ne correspond.
-                </td>
+                <td colSpan={headers.length + 1} className="text-center py-8 text-ink-500">{tt("Aucune ligne ne correspond.")}</td>
               </tr>
             )}
           </tbody>
@@ -241,18 +239,12 @@ function ExcelGrid({ reportId, headers, totalRows }: {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-3 px-4 pb-4">
-          <span className="text-xs text-ink-500 tabular-nums">
-            Page {page + 1} / {totalPages}
-          </span>
+          <span className="text-xs text-ink-500 tabular-nums">{tt("Page {{v}} / {{totalPages}}", { v: page + 1, totalPages })}</span>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setPage(0)} disabled={page === 0 || loading}>«</Button>
             <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0 || loading}>
-              <ChevronLeft className="h-4 w-4" />
-              Précédent
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1 || loading}>
-              Suivant
-              <ChevronRight className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />{tt("Précédent")}</Button>
+            <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1 || loading}>{tt("Suivant")}<ChevronRight className="h-4 w-4" />
             </Button>
             <Button variant="outline" size="sm" onClick={() => setPage(totalPages - 1)} disabled={page >= totalPages - 1 || loading}>»</Button>
           </div>
@@ -295,16 +287,12 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
               <FileSpreadsheet className="h-5 w-5 text-emerald-600 shrink-0" />
               {report.name}
             </h2>
-            <p className="text-sm text-ink-500 mt-1 truncate">
-              {report.filename} • {report.total_rows.toLocaleString('fr-FR')} lignes • {headers.length} colonnes
-            </p>
+            <p className="text-sm text-ink-500 mt-1 truncate">{tt("{{filename}} • {{toLocaleString}} lignes • {{length}} colonnes", { filename: report.filename, toLocaleString: report.total_rows.toLocaleString(appLocale()), length: headers.length })}</p>
           </div>
           <div className="flex items-center gap-2">
             <a href={getExcelReportDownloadUrl(report.id)} target="_blank" rel="noreferrer">
               <Button variant="outline" size="sm">
-                <Download className="h-4 w-4" />
-                Télécharger
-              </Button>
+                <Download className="h-4 w-4" />{tt("Télécharger")}</Button>
             </a>
             <button
               onClick={onClose}
@@ -318,8 +306,8 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
         <div className="sticky bg-white border-b border-ink-200 px-6 z-20" style={{ top: 73 }}>
           <div className="flex gap-1">
             {([
-              { id: 'data', label: 'Tableau', icon: FileSpreadsheet },
-              { id: 'analysis', label: 'Analyse', icon: Sparkles },
+              { id: 'data', label: tt("Tableau"), icon: FileSpreadsheet },
+              { id: 'analysis', label: tt("Analyse"), icon: Sparkles },
             ] as const).map(t => (
               <button
                 key={t.id}
@@ -350,15 +338,15 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="panel p-4 text-center">
                   <div className="text-3xl font-bold text-ink-900">{report.total_rows}</div>
-                  <div className="text-xs text-ink-500 mt-1">Lignes</div>
+                  <div className="text-xs text-ink-500 mt-1">{tt("Lignes")}</div>
                 </div>
                 <div className="panel p-4 text-center">
                   <div className="text-3xl font-bold text-blue-600">{numeric_columns.length}</div>
-                  <div className="text-xs text-ink-500 mt-1">Colonnes numériques</div>
+                  <div className="text-xs text-ink-500 mt-1">{tt("Colonnes numériques")}</div>
                 </div>
                 <div className="panel p-4 text-center">
                   <div className="text-3xl font-bold text-purple-600">{all_pairs.length}</div>
-                  <div className="text-xs text-ink-500 mt-1">Paires analysées</div>
+                  <div className="text-xs text-ink-500 mt-1">{tt("Paires analysées")}</div>
                 </div>
                 <div className="panel p-4 text-center">
                   <div className={cn(
@@ -367,12 +355,12 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
                   )}>
                     {best_pair ? best_pair.correlation.toFixed(2) : '—'}
                   </div>
-                  <div className="text-xs text-ink-500 mt-1">Meilleure corrélation</div>
+                  <div className="text-xs text-ink-500 mt-1">{tt("Meilleure corrélation")}</div>
                 </div>
               </div>
 
               {best_pair ? (
-                <Panel title={`Meilleure relation : ${best_pair.x} ↔ ${best_pair.y}`} className="overflow-hidden">
+                <Panel title={tt("Meilleure relation : {{x}} ↔ {{y}}", { x: best_pair.x, y: best_pair.y })} className="overflow-hidden">
                   <div className="flex items-center gap-3 mb-4 text-sm">
                     <span
                       className="px-2 py-0.5 rounded text-xs font-medium"
@@ -380,12 +368,8 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
                         background: corrColor(best_pair.correlation),
                         color: Math.abs(best_pair.correlation) > 0.5 ? 'white' : '#1f1d16'
                       }}
-                    >
-                      r = {best_pair.correlation.toFixed(4)}
-                    </span>
-                    <span className="text-ink-500">
-                      Corrélation {corrLabel(best_pair.correlation).toLowerCase()}
-                      {best_pair.correlation >= 0 ? ' positive' : ' négative'}
+                    >{tt("r = {{toFixed}}", { toFixed: best_pair.correlation.toFixed(4) })}</span>
+                    <span className="text-ink-500">{tt("Corrélation {{toLowerCase}}", { toLowerCase: corrLabel(best_pair.correlation).toLowerCase() })}{best_pair.correlation >= 0 ? ' positive' : tt(" négative")}
                     </span>
                   </div>
                   <div className="h-[360px]">
@@ -414,15 +398,15 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
                 <Panel>
                   <EmptyState
                     icon={AlertCircle}
-                    title="Pas assez de données numériques"
-                    description="Ce fichier ne contient pas au moins deux colonnes numériques exploitables."
+                    title={tt("Pas assez de données numériques")}
+                    description={tt("Ce fichier ne contient pas au moins deux colonnes numériques exploitables.")}
                   />
                 </Panel>
               )}
 
               {pairsRanked.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Panel title="Top corrélations" className="overflow-hidden">
+                  <Panel title={tt("Top corrélations")} className="overflow-hidden">
                     <div className="h-[340px]">
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={barData} layout="vertical" margin={{ left: 20, right: 20 }}>
@@ -438,12 +422,12 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
                     </div>
                   </Panel>
 
-                  <Panel title="Matrice de corrélation" className="overflow-hidden">
+                  <Panel title={tt("Matrice de corrélation")} className="overflow-hidden">
                     <div className="overflow-auto max-h-[340px]">
                       <table className="text-xs border-collapse">
                         <thead>
                           <tr>
-                            <th className="p-2 sticky top-0 left-0 bg-white z-10"></th>
+                            <th className="p-2 sticky top-0 start-0 bg-white z-10"></th>
                             {numeric_columns.map(c => (
                               <th key={c} className="p-2 font-medium text-ink-700 sticky top-0 bg-white" style={{ minWidth: 64 }}>
                                 <div className="rotate-[-30deg] origin-left whitespace-nowrap">{c}</div>
@@ -454,7 +438,7 @@ function ReportViewer({ report, onClose }: { report: ExcelReportMeta; onClose: (
                         <tbody>
                           {numeric_columns.map((row, i) => (
                             <tr key={row}>
-                              <th className="p-2 text-left font-medium text-ink-700 sticky left-0 bg-white">{row}</th>
+                              <th className="p-2 text-start font-medium text-ink-700 sticky start-0 bg-white">{row}</th>
                               {numeric_columns.map((col, j) => {
                                 const v = correlation_matrix[i]?.[j] ?? 0
                                 return (
@@ -523,7 +507,7 @@ export default function RapportsPage() {
         setCurrent(meta || created)
       }
     } catch (e: any) {
-      setError(e?.message || "Impossible d'importer le fichier")
+      setError(e?.message || tt("Impossible d'importer le fichier"))
     } finally {
       setUploading(false)
     }
@@ -546,7 +530,7 @@ export default function RapportsPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Supprimer ce rapport ?')) return
+    if (!confirm(tt("Supprimer ce rapport ?"))) return
     await deleteExcelReportAction(id)
   }
 
@@ -565,28 +549,24 @@ export default function RapportsPage() {
             <Link
               to="/app/outils"
               relative="path"
-              title="Retour au tableau de bord"
+              title={tt("Retour au tableau de bord")}
               className="mt-1 h-10 w-10 rounded-lg flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 border border-ink-200 bg-white transition-colors"
             >
               <LayoutDashboard className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="font-serif text-3xl text-ink-900">Rapports</h1>
-              <p className="mt-1 text-sm text-ink-500">
-                Importez un fichier Excel ou CSV — affichage du tableau complet et analyse automatique.
-              </p>
+              <h1 className="font-serif text-3xl text-ink-900">{tt("Rapports")}</h1>
+              <p className="mt-1 text-sm text-ink-500">{tt("Importez un fichier Excel ou CSV — affichage du tableau complet et analyse automatique.")}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Button variant="outline" onClick={handleRefresh} disabled={refreshing}>
-              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-              Rafraîchir
-            </Button>
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />{tt("Rafraîchir")}</Button>
             <Button variant="accent" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
               {uploading
-                ? <><Loader2 className="h-4 w-4 animate-spin" />Import en cours…</>
-                : <><Upload className="h-4 w-4" />Importer un fichier</>}
+                ? <><Loader2 className="h-4 w-4 animate-spin" />{tt("Import en cours…")}</>
+                : <><Upload className="h-4 w-4" />{tt("Importer un fichier")}</>}
             </Button>
             <input ref={fileInputRef} type="file" accept={ACCEPTED} className="hidden" onChange={onPick} />
           </div>
@@ -598,7 +578,7 @@ export default function RapportsPage() {
           <div className="rounded-lg border border-red-200 bg-red-50 p-4 flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-red-900">Échec de l'import</p>
+              <p className="font-medium text-red-900">{tt("Échec de l'import")}</p>
               <p className="text-sm text-red-700 mt-0.5">{error}</p>
             </div>
           </div>
@@ -608,13 +588,11 @@ export default function RapportsPage() {
           <Panel>
             <EmptyState
               icon={BarChart3}
-              title="Aucun rapport"
-              description="Importez votre premier fichier Excel pour le visualiser et l'analyser."
+              title={tt("Aucun rapport")}
+              description={tt("Importez votre premier fichier Excel pour le visualiser et l'analyser.")}
               action={
                 <Button variant="accent" onClick={() => fileInputRef.current?.click()}>
-                  <Upload className="h-4 w-4" />
-                  Importer un fichier
-                </Button>
+                  <Upload className="h-4 w-4" />{tt("Importer un fichier")}</Button>
               }
             />
           </Panel>
@@ -630,7 +608,7 @@ export default function RapportsPage() {
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   {r.analysis_summary.best_pair && (
-                    <span className="tag">r = {r.analysis_summary.best_pair.correlation.toFixed(2)}</span>
+                    <span className="tag">{tt("r = {{toFixed}}", { toFixed: r.analysis_summary.best_pair.correlation.toFixed(2) })}</span>
                   )}
                 </div>
 
@@ -640,7 +618,7 @@ export default function RapportsPage() {
                 <div className="flex items-center gap-4 text-xs text-ink-500 mb-4">
                   <div className="flex items-center gap-1">
                     <FileSpreadsheet className="h-3.5 w-3.5" />
-                    <span>{r.total_rows.toLocaleString('fr-FR')} lignes</span>
+                    <span>{r.total_rows.toLocaleString(appLocale())} lignes</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5" />
@@ -652,13 +630,11 @@ export default function RapportsPage() {
                   <Button variant="ghost" size="sm" onClick={() => openReport(r.id)} disabled={loadingId === r.id}>
                     {loadingId === r.id
                       ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      : <TrendingUp className="h-3.5 w-3.5" />}
-                    Voir
-                  </Button>
+                      : <TrendingUp className="h-3.5 w-3.5" />}{tt("Voir")}</Button>
                   <button
                     onClick={() => handleDelete(r.id)}
                     className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-danger hover:bg-red-50"
-                    title="Supprimer"
+                    title={tt("Supprimer")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

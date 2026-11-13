@@ -4,6 +4,7 @@ import {
   MessageSquareTextIcon,
   Trash2Icon,
 } from 'lucide-react'
+import { tt } from '@/i18n/translate';
 
 export interface DocumentComment {
   id: string
@@ -27,8 +28,8 @@ export function CommentsPanel({
 }: CommentsPanelProps) {
   return (
     <aside
-      aria-label="Commentaires du document"
-      className="editor-comments-panel w-full shrink-0 border-l border-ink-200/70 bg-paper lg:w-80"
+      aria-label={tt("Commentaires du document")}
+      className="editor-comments-panel w-full shrink-0 border-s border-ink-200/70 bg-paper lg:w-80"
     >
       <div className="flex items-center justify-between border-b border-ink-200/70 px-4 py-3.5">
         <div className="flex items-center gap-2">
@@ -37,12 +38,8 @@ export function CommentsPanel({
           </div>
 
           <div>
-            <h2 className="text-sm font-bold text-ink-900">
-              Commentaires
-            </h2>
-            <p className="text-[10px] text-ink-500">
-              Révision du document
-            </p>
+            <h2 className="text-sm font-bold text-ink-900">{tt("Commentaires")}</h2>
+            <p className="text-[10px] text-ink-500">{tt("Révision du document")}</p>
           </div>
         </div>
 
@@ -58,13 +55,8 @@ export function CommentsPanel({
               size={20}
               className="mx-auto mb-2 text-ink-400"
             />
-            <p className="text-xs font-semibold text-ink-700">
-              Aucun commentaire
-            </p>
-            <p className="mt-1 text-xs leading-5 text-ink-500">
-              Sélectionnez du texte puis utilisez « Ajouter un commentaire »
-              dans l’onglet Révision.
-            </p>
+            <p className="text-xs font-semibold text-ink-700">{tt("Aucun commentaire")}</p>
+            <p className="mt-1 text-xs leading-5 text-ink-500">{tt("Sélectionnez du texte puis utilisez « Ajouter un commentaire » dans l’onglet Révision.")}</p>
           </div>
         ) : (
           comments.map((comment) => (
@@ -75,9 +67,9 @@ export function CommentsPanel({
               <button
                 type="button"
                 onClick={() => onFocusComment(comment.id)}
-                className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+                className="w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
               >
-                <p className="line-clamp-2 border-l-2 border-accent-500 pl-2 text-xs italic leading-5 text-ink-500">
+                <p className="line-clamp-2 border-s-2 border-accent-500 ps-2 text-xs italic leading-5 text-ink-500">
                   “{comment.quote}”
                 </p>
 
@@ -96,18 +88,14 @@ export function CommentsPanel({
                   onClick={() => onResolveComment(comment.id)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  <CheckIcon size={13} strokeWidth={2.5} />
-                  Résoudre
-                </button>
+                  <CheckIcon size={13} strokeWidth={2.5} />{tt("Résoudre")}</button>
 
                 <button
                   type="button"
                   onClick={() => onDeleteComment(comment.id)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-paper px-2.5 py-1.5 text-xs font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-400"
                 >
-                  <Trash2Icon size={13} />
-                  Supprimer
-                </button>
+                  <Trash2Icon size={13} />{tt("Supprimer")}</button>
               </div>
             </article>
           ))

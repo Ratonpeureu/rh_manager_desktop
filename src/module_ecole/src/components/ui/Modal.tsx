@@ -75,7 +75,7 @@ export function Modal({
                 </h2>
                 {description && <p className="ecole_m-muted mt-1 text-[13.5px]">{description}</p>}
               </div>
-              <button type="button" onClick={onClose} aria-label="Fermer" className="ecole_m-btn ecole_m-btn--subtle ecole_m-btn--icon -mr-2 -mt-1">
+              <button type="button" onClick={onClose} aria-label="Fermer" className="ecole_m-btn ecole_m-btn--subtle ecole_m-btn--icon -me-2 -mt-1">
                 <XIcon className="h-4 w-4" />
               </button>
             </div>

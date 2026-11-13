@@ -8,6 +8,7 @@ import {
   formatTaille,
   messageErreur,
 } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface Props {
   ouvert: boolean;
@@ -96,7 +97,7 @@ export function DialogueProposer({
       className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-900/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Proposer un document"
+      aria-label={tt("Proposer un document")}
       onClick={(e) => {
         if (e.target === e.currentTarget) onFermer();
       }}
@@ -104,11 +105,8 @@ export function DialogueProposer({
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-ink-200 bg-white p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-display text-xl text-ink-900">
-              Proposer un document
-            </h2>
-            <p className="mt-1 text-sm text-ink-500">
-              Catégorie : <span className="font-semibold">{categorieLibelle}</span>
+            <h2 className="font-display text-xl text-ink-900">{tt("Proposer un document")}</h2>
+            <p className="mt-1 text-sm text-ink-500">{tt("Catégorie :")}{" "}<span className="font-semibold">{categorieLibelle}</span>
             </p>
           </div>
           <button
@@ -117,7 +115,7 @@ export function DialogueProposer({
               reinitialiser();
               onFermer();
             }}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-50 hover:text-ink-700"
           >
             <XIcon className="h-4 w-4" aria-hidden="true" />
@@ -126,9 +124,7 @@ export function DialogueProposer({
 
         {typesSuggeres && typesSuggeres.length > 0 && (
           <div className="mt-4">
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-400">
-              Types attendus
-            </div>
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-400">{tt("Types attendus")}</div>
             <div className="flex flex-wrap gap-1.5">
               {typesSuggeres.map((t) => (
                 <button
@@ -155,9 +151,7 @@ export function DialogueProposer({
               type="button"
               onClick={() => setSucces(null)}
               className="mt-3 text-sm font-semibold text-accent-700 hover:text-accent-600"
-            >
-              Proposer un autre document
-            </button>
+            >{tt("Proposer un autre document")}</button>
           </div>
         ) : (
           <form className="mt-5 space-y-4" onSubmit={soumettre}>
@@ -165,9 +159,7 @@ export function DialogueProposer({
               <label
                 htmlFor="prop-titre"
                 className="mb-1 block text-xs font-semibold text-ink-700"
-              >
-                Titre
-              </label>
+              >{tt("Titre")}</label>
               <input
                 id="prop-titre"
                 type="text"
@@ -182,8 +174,7 @@ export function DialogueProposer({
               <label
                 htmlFor="prop-description"
                 className="mb-1 block text-xs font-semibold text-ink-700"
-              >
-                Description <span className="font-normal text-ink-400">(optionnel)</span>
+              >{tt("Description")}{" "}<span className="font-normal text-ink-400">{tt("(optionnel)")}</span>
               </label>
               <textarea
                 id="prop-description"
@@ -199,9 +190,7 @@ export function DialogueProposer({
                 <label
                   htmlFor="prop-email"
                   className="mb-1 block text-xs font-semibold text-ink-700"
-                >
-                  Email
-                </label>
+                >{tt("Email")}</label>
                 <input
                   id="prop-email"
                   type="email"
@@ -210,15 +199,11 @@ export function DialogueProposer({
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm focus:border-accent-500 focus:outline-none"
                 />
-                <p className="mt-1.5 text-xs text-ink-500">
-                  Un seul dépôt sans compte est autorisé.{" "}
-                  <button
+                <p className="mt-1.5 text-xs text-ink-500">{tt("Un seul dépôt sans compte est autorisé.")}{" "}<button
                     type="button"
                     onClick={onDemanderConnexion}
                     className="font-semibold text-accent-600 hover:text-accent-700"
-                  >
-                    Créer un compte
-                  </button>
+                  >{tt("Créer un compte")}</button>
                 </p>
               </div>
             )}
@@ -227,9 +212,7 @@ export function DialogueProposer({
               <label
                 htmlFor="prop-fichier"
                 className="mb-1 block text-xs font-semibold text-ink-700"
-              >
-                Fichier
-              </label>
+              >{tt("Fichier")}</label>
               <input
                 id="prop-fichier"
                 ref={inputFichier}
@@ -237,11 +220,9 @@ export function DialogueProposer({
                 required
                 accept={EXTENSIONS_ACCEPTEES.join(",")}
                 onChange={(e) => setFichier(e.target.files?.[0] ?? null)}
-                className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink-700 focus:border-accent-500 focus:outline-none"
+                className="w-full rounded-lg border border-ink-200 px-3 py-2 text-sm file:me-3 file:rounded-md file:border-0 file:bg-ink-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink-700 focus:border-accent-500 focus:outline-none"
               />
-              <p className="mt-1.5 text-xs text-ink-500">
-                PDF, Word, Excel, PowerPoint, OpenDocument — 5 Mo maximum.
-                {fichier && ` Sélectionné : ${formatTaille(fichier.size)}.`}
+              <p className="mt-1.5 text-xs text-ink-500">{tt("PDF, Word, Excel, PowerPoint, OpenDocument — 5 Mo maximum.")}{fichier && tt("Sélectionné : {{formatTaille}}.", { formatTaille: formatTaille(fichier.size) })}
               </p>
             </div>
 
@@ -263,12 +244,8 @@ export function DialogueProposer({
                 <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
                 <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />
-              )}
-              Envoyer la proposition
-            </button>
-            <p className="text-center text-xs text-ink-500">
-              Le document est publié après validation par un administrateur.
-            </p>
+              )}{tt("Envoyer la proposition")}</button>
+            <p className="text-center text-xs text-ink-500">{tt("Le document est publié après validation par un administrateur.")}</p>
           </form>
         )}
       </div>

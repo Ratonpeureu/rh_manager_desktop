@@ -5,6 +5,7 @@ import type {
   ReponseCritereEntretien } from
 "@/lib/scoring_rank_api";
 import { Input, Textarea } from "@/components/ui/Field";
+import { tt } from '@/i18n/translate';
 
 export function InterviewCriterion({
   critere,
@@ -37,7 +38,7 @@ export function InterviewCriterion({
           <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">
             {critere.libelle}
             {answered &&
-            <Check className="h-3.5 w-3.5 text-emerald-600" strokeWidth={3} aria-label="Répondu" />
+            <Check className="h-3.5 w-3.5 text-emerald-600" strokeWidth={3} aria-label={tt("Répondu")} />
             }
           </p>
           {critere.description &&
@@ -75,8 +76,8 @@ export function InterviewCriterion({
       {critere.type === "oui_non" &&
       <div className="mt-3 flex gap-2" role="radiogroup" aria-label={critere.libelle}>
           {[
-        { value: true, label: "Oui", activeClass: "border-emerald-400 bg-emerald-50 text-emerald-800" },
-        { value: false, label: "Non", activeClass: "border-rose-400 bg-rose-50 text-rose-800" }].
+        { value: true, label: tt("Oui"), activeClass: "border-emerald-400 bg-emerald-50 text-emerald-800" },
+        { value: false, label: tt("Non"), activeClass: "border-rose-400 bg-rose-50 text-rose-800" }].
         map((option) => {
           const active = answer?.valeur === option.value;
           return (
@@ -106,7 +107,7 @@ export function InterviewCriterion({
         onBlur={() => {
           if (textDraft !== storedText) onChange({ valeur: textDraft });
         }}
-        placeholder="Réponse libre… (enregistrée en quittant le champ)"
+        placeholder={tt("Réponse libre… (enregistrée en quittant le champ)")}
         className="mt-3 min-h-[90px]" />
 
       }
@@ -120,7 +121,7 @@ export function InterviewCriterion({
             onChange({ ...answer, commentaire: commentDraft });
           }
         }}
-        placeholder="Commentaire facultatif…"
+        placeholder={tt("Commentaire facultatif…")}
         className="mt-3 bg-ink-50 text-xs" />
       
     </section>);

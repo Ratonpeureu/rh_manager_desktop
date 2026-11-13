@@ -1,6 +1,7 @@
 import React, { useId } from "react";
 import { AlertTriangle } from "lucide-react";
 import type { ChampOption } from "@/lib/calculator_api";
+import { tt } from '@/i18n/translate';
 
 interface OptionSelectProps {
   label: string;
@@ -51,7 +52,7 @@ export function OptionSelect({
         
         {(placeholder || !value) &&
         <option value="">
-            {chargement ? "Chargement…" : placeholder || "Sélectionner"}
+            {chargement ? tt("Chargement…") : placeholder || tt("Sélectionner")}
           </option>
         }
         {options.map((o) =>

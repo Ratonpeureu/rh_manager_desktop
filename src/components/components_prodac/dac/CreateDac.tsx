@@ -17,6 +17,7 @@ import {
 import { uploadMediaEntite } from '@/lib/api/media_api'
 import { Employe } from '@/lib/type'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 /* ═══════════════════════════════════════════════════════════════════
    RÉFÉRENTIEL GÉOGRAPHIQUE — SÉNÉGAL (régions → départements → communes)
@@ -582,11 +583,11 @@ export default function ModuleCreateDac({
         aria-hidden="true"
       />
       <aside
-        className="fixed top-0 right-0 h-full bg-paper border-l border-ink-200 shadow-raise-lg z-[9999] flex flex-col animate-slide-in-l"
+        className="fixed top-0 end-0 h-full bg-paper border-s border-ink-200 shadow-raise-lg z-[9999] flex flex-col animate-slide-in-l"
         style={{ width: 'min(560px, 94vw)' }}
         role="dialog"
         aria-modal="true"
-        aria-label={isEdit ? 'Modifier le DR/SV' : 'Nouveau DR/SV'}
+        aria-label={isEdit ? tt("Modifier le DR/SV") : tt("Nouveau DR/SV")}
       >
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
           <div className="flex items-start gap-3 min-w-0">
@@ -595,14 +596,14 @@ export default function ModuleCreateDac({
             </div>
             <div className="min-w-0">
               <div className="label-micro mb-1">
-                {isEdit ? 'Édition DR/SV' : 'Création DR/SV'}
+                {isEdit ? tt("Édition DR/SV") : tt("Création DR/SV")}
               </div>
               <div className="font-display text-xl text-ink-900 leading-tight truncate">
-                {isEdit ? editing?.intitule || 'Modifier le DR/SV' : 'Nouveau DR/SV'}
+                {isEdit ? editing?.intitule || tt("Modifier le DR/SV") : tt("Nouveau DR/SV")}
               </div>
             </div>
           </div>
-          <button onClick={onClose} className="btn-outline h-8 w-8 p-0" aria-label="Fermer">
+          <button onClick={onClose} className="btn-outline h-8 w-8 p-0" aria-label={tt("Fermer")}>
             <X size={16} />
           </button>
         </div>
@@ -619,10 +620,10 @@ export default function ModuleCreateDac({
             <section className="space-y-3">
               <div className="flex items-center gap-2">
                 <Building2 size={14} className="text-accent-600" />
-                <span className="label-micro">Identification</span>
+                <span className="label-micro">{tt("Identification")}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Code" required>
+                <Field label={tt("Code")} required>
                   <Input
                     value={f.code}
                     required
@@ -630,11 +631,11 @@ export default function ModuleCreateDac({
                     onChange={(e) => set('code', e.target.value)}
                   />
                 </Field>
-                <Field label="Sigle">
+                <Field label={tt("Sigle")}>
                   <Input value={f.sigle} onChange={(e) => set('sigle', e.target.value)} />
                 </Field>
               </div>
-              <Field label="Intitulé" required>
+              <Field label={tt("Intitulé")} required>
                 <Input
                   value={f.intitule}
                   required
@@ -642,7 +643,7 @@ export default function ModuleCreateDac({
                 />
               </Field>
               {!isEdit && (
-                <Field label="Type de centre">
+                <Field label={tt("Type de centre")}>
                   <Input
                     value={f.type_centre}
                     onChange={(e) => set('type_centre', e.target.value)}
@@ -655,7 +656,7 @@ export default function ModuleCreateDac({
             <section className="space-y-3">
               <div className="flex items-center gap-2">
                 <MapPin size={14} className="text-accent-600" />
-                <span className="label-micro">Localisation</span>
+                <span className="label-micro">{tt("Localisation")}</span>
               </div>
               <div className="space-y-1.5">
                 <div
@@ -663,15 +664,12 @@ export default function ModuleCreateDac({
                   className="h-[260px] w-full rounded-md border border-ink-200 overflow-hidden shadow-flat z-0"
                 />
                 <div className="flex items-center gap-1.5 text-[11px] text-ink-500">
-                  <Crosshair size={12} className="text-accent-600" />
-                  Cliquez ou déplacez le marqueur pour poser les coordonnées — la
-                  commune la plus proche se renseigne automatiquement.
-                </div>
+                  <Crosshair size={12} className="text-accent-600" />{tt("Cliquez ou déplacez le marqueur pour poser les coordonnées — la commune la plus proche se renseigne automatiquement.")}</div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Région">
+                <Field label={tt("Région")}>
                   <Select value={f.region} onChange={(e) => pickRegion(e.target.value)}>
-                    <option value="">— Sélectionner —</option>
+                    <option value="">{tt("— Sélectionner —")}</option>
                     {regionUnknown && <option value={f.region}>{f.region}</option>}
                     {SENEGAL_GEO.map((r) => (
                       <option key={r.region} value={r.region}>
@@ -680,13 +678,13 @@ export default function ModuleCreateDac({
                     ))}
                   </Select>
                 </Field>
-                <Field label="Département">
+                <Field label={tt("Département")}>
                   <Select
                     value={f.departement}
                     onChange={(e) => pickDepartement(e.target.value)}
                     disabled={!regionObj && !regionUnknown}
                   >
-                    <option value="">— Sélectionner —</option>
+                    <option value="">{tt("— Sélectionner —")}</option>
                     {departementUnknown && (
                       <option value={f.departement}>{f.departement}</option>
                     )}
@@ -699,13 +697,13 @@ export default function ModuleCreateDac({
                 </Field>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Commune">
+                <Field label={tt("Commune")}>
                   <Select
                     value={f.commune}
                     onChange={(e) => pickCommune(e.target.value)}
                     disabled={!departementObj && !departementUnknown}
                   >
-                    <option value="">— Sélectionner —</option>
+                    <option value="">{tt("— Sélectionner —")}</option>
                     {communeUnknown && <option value={f.commune}>{f.commune}</option>}
                     {departementObj?.communes.map((c) => (
                       <option key={c.nom} value={c.nom}>
@@ -715,11 +713,11 @@ export default function ModuleCreateDac({
                   </Select>
                 </Field>
               </div>
-              <Field label="Adresse">
+              <Field label={tt("Adresse")}>
                 <Textarea value={f.adresse} onChange={(e) => set('adresse', e.target.value)} />
               </Field>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Latitude" hint="coordonnees_gps.lat">
+                <Field label={tt("Latitude")} hint="coordonnees_gps.lat">
                   <Input
                     type="number"
                     step="any"
@@ -727,7 +725,7 @@ export default function ModuleCreateDac({
                     onChange={(e) => onLatLngInput('lat', e.target.value)}
                   />
                 </Field>
-                <Field label="Longitude" hint="coordonnees_gps.lng">
+                <Field label={tt("Longitude")} hint="coordonnees_gps.lng">
                   <Input
                     type="number"
                     step="any"
@@ -742,10 +740,10 @@ export default function ModuleCreateDac({
             <section className="space-y-3">
               <div className="flex items-center gap-2">
                 <Ruler size={14} className="text-accent-600" />
-                <span className="label-micro">Caractéristiques</span>
+                <span className="label-micro">{tt("Caractéristiques")}</span>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Superficie (ha)">
+                <Field label={tt("Superficie (ha)")}>
                   <Input
                     type="number"
                     step="any"
@@ -753,7 +751,7 @@ export default function ModuleCreateDac({
                     onChange={(e) => set('superficie_ha', e.target.value)}
                   />
                 </Field>
-                <Field label="Nb GEA">
+                <Field label={tt("Nb GEA")}>
                   <Input
                     type="number"
                     value={f.nb_gea}
@@ -768,7 +766,7 @@ export default function ModuleCreateDac({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Paperclip size={14} className="text-accent-600" />
-                  <span className="label-micro">Médias du DR/SV</span>
+                  <span className="label-micro">{tt("Médias du DR/SV")}</span>
                 </div>
                 <Button
                   type="button"
@@ -776,8 +774,7 @@ export default function ModuleCreateDac({
                   size="sm"
                   onClick={() => mediaRef.current?.click()}
                 >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter des médias
-                </Button>
+                  <Plus className="h-3.5 w-3.5" />{" "}{tt("Ajouter des médias")}</Button>
               </div>
               <input
                 ref={mediaRef}
@@ -791,9 +788,7 @@ export default function ModuleCreateDac({
               />
               <div className="space-y-3">
                 {medias.length === 0 && (
-                  <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-3 text-[12px] text-ink-500 text-center">
-                    Aucun média. Les fichiers seront chargés après enregistrement du DR/SV.
-                  </div>
+                  <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-3 text-[12px] text-ink-500 text-center">{tt("Aucun média. Les fichiers seront chargés après enregistrement du DR/SV.")}</div>
                 )}
                 {medias.map((m, i) => (
                   <div
@@ -808,28 +803,28 @@ export default function ModuleCreateDac({
                       )}
                     </div>
                     <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
-                      <Field label="Nom">
+                      <Field label={tt("Nom")}>
                         <Input value={m.nom} onChange={(e) => updMedia(i, 'nom', e.target.value)} />
                       </Field>
-                      <Field label="Type">
+                      <Field label={tt("Type")}>
                         <Input
                           value={m.media_type}
                           onChange={(e) => updMedia(i, 'media_type', e.target.value)}
-                          placeholder="photo / document"
+                          placeholder={tt("photo / document")}
                         />
                       </Field>
-                      <Field label="Tags">
+                      <Field label={tt("Tags")}>
                         <Input
                           value={m.tags}
                           onChange={(e) => updMedia(i, 'tags', e.target.value)}
-                          placeholder="séparés par des virgules"
+                          placeholder={tt("séparés par des virgules")}
                         />
                       </Field>
-                      <Field label="Description" className="sm:col-span-3">
+                      <Field label={tt("Description")} className="sm:col-span-3">
                         <Input
                           value={m.description}
                           onChange={(e) => updMedia(i, 'description', e.target.value)}
-                          placeholder="Description"
+                          placeholder={tt("Description")}
                         />
                       </Field>
                     </div>
@@ -839,7 +834,7 @@ export default function ModuleCreateDac({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => moveMedia(i, -1)}
-                        title="Monter"
+                        title={tt("Monter")}
                         disabled={i === 0}
                       >
                         <ArrowUp className="h-4 w-4" />
@@ -849,7 +844,7 @@ export default function ModuleCreateDac({
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => moveMedia(i, 1)}
-                        title="Descendre"
+                        title={tt("Descendre")}
                         disabled={i === medias.length - 1}
                       >
                         <ArrowDown className="h-4 w-4" />
@@ -860,18 +855,14 @@ export default function ModuleCreateDac({
                         size="icon-sm"
                         onClick={() => rmMedia(i)}
                         className="text-danger"
-                        title="Supprimer"
+                        title={tt("Supprimer")}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ))}
-                <p className="text-[11px] text-ink-500">
-                  Les médias seront sauvegarder{' '}
-                  <code>uploadMediaEntite('dac', id, …)</code> dans l'ordre affiché,
-                  après l'enregistrement du DR/SV.
-                </p>
+                <p className="text-[11px] text-ink-500">{tt("Les médias seront sauvegarder")}{" "}<code>uploadMediaEntite('dac', id, …)</code>{" "}{tt("dans l'ordre affiché, après l'enregistrement du DR/SV.")}</p>
               </div>
             </section>
 
@@ -880,15 +871,15 @@ export default function ModuleCreateDac({
               <section className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Crown size={14} className="text-accent-600" />
-                  <span className="label-micro">Encadrement &amp; statut</span>
+                  <span className="label-micro">{tt("Encadrement & statut")}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Field label="Chef de centre" hint="Employé sélectionnable">
+                  <Field label={tt("Chef de centre")} hint={tt("Employé sélectionnable")}>
                     <Select
                       value={f.chef_centre_id}
                       onChange={(e) => set('chef_centre_id', e.target.value)}
                     >
-                      <option value="">— Aucun —</option>
+                      <option value="">{tt("— Aucun —")}</option>
                       {employes.map((e) => (
                         <option key={e.id} value={String(e.id)}>
                           {empLabel(e)} (#{e.id})
@@ -896,12 +887,12 @@ export default function ModuleCreateDac({
                       ))}
                     </Select>
                   </Field>
-                  <Field label="Chef adjoint" hint="Employé sélectionnable">
+                  <Field label={tt("Chef adjoint")} hint={tt("Employé sélectionnable")}>
                     <Select
                       value={f.chef_adjoint_id}
                       onChange={(e) => set('chef_adjoint_id', e.target.value)}
                     >
-                      <option value="">— Aucun —</option>
+                      <option value="">{tt("— Aucun —")}</option>
                       {employes.map((e) => (
                         <option key={e.id} value={String(e.id)}>
                           {empLabel(e)} (#{e.id})
@@ -910,13 +901,13 @@ export default function ModuleCreateDac({
                     </Select>
                   </Field>
                 </div>
-                <Field label="Statut">
+                <Field label={tt("Statut")}>
                   <Select
                     value={f.actif ? '1' : '0'}
                     onChange={(e) => set('actif', e.target.value === '1')}
                   >
-                    <option value="1">Actif</option>
-                    <option value="0">Inactif</option>
+                    <option value="1">{tt("Actif")}</option>
+                    <option value="0">{tt("Inactif")}</option>
                   </Select>
                 </Field>
               </section>
@@ -924,11 +915,9 @@ export default function ModuleCreateDac({
           </div>
 
           <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-ink-200 bg-ink-50/60">
-            <Button type="button" variant="ghost" onClick={onClose}>
-              Annuler
-            </Button>
+            <Button type="button" variant="ghost" onClick={onClose}>{tt("Annuler")}</Button>
             <Button type="submit" variant="accent" loading={saving}>
-              {isEdit ? 'Enregistrer' : 'Créer le DR/SV'}
+              {isEdit ? tt("Enregistrer") : tt("Créer le DR/SV")}
             </Button>
           </div>
         </form>

@@ -16,6 +16,7 @@ import {
   Wand2,
 } from 'lucide-react'
 import { NEW_TOC_ENTRIES, NEW_CHAPTERS } from '@/docs/docs-modules/index.ts';
+import { tt } from '@/i18n/translate';
 
 
 
@@ -23,85 +24,85 @@ const ENTRIES = [
   {
     id: 'ch-01',
     n: '01',
-    title: 'Bienvenue',
+    title: tt("Bienvenue"),
     Icon: Sparkles,
   },
   {
     id: 'ch-02',
     n: '02',
-    title: 'Initialiser le module',
+    title: tt("Initialiser le module"),
     Icon: Play,
   },
   {
     id: 'ch-03',
     n: '03',
-    title: 'Configuration légale',
+    title: tt("Configuration légale"),
     Icon: SlidersHorizontal,
   },
   {
     id: 'ch-04',
     n: '04',
-    title: 'Règles de paie',
+    title: tt("Règles de paie"),
     Icon: Scale,
   },
   {
     id: 'ch-05',
     n: '05',
-    title: 'Régimes',
+    title: tt("Régimes"),
     Icon: Users2,
   },
   {
     id: 'ch-06',
     n: '06',
-    title: 'Moyens de paiement',
+    title: tt("Moyens de paiement"),
     Icon: CreditCard,
   },
   {
     id: 'ch-07',
     n: '07',
-    title: 'Heures supplémentaires',
+    title: tt("Heures supplémentaires"),
     Icon: Clock,
   },
   {
     id: 'ch-08',
     n: '08',
-    title: 'Calculer les bulletins',
+    title: tt("Calculer les bulletins"),
     Icon: Receipt,
   },
   {
     id: 'ch-09',
     n: '09',
-    title: 'Workflow de validation',
+    title: tt("Workflow de validation"),
     Icon: GitBranch,
   },
   {
     id: 'ch-10',
     n: '10',
-    title: 'Éléments manuels',
+    title: tt("Éléments manuels"),
     Icon: FileText,
   },
   {
     id: 'ch-11',
     n: '11',
-    title: 'Masse salariale',
+    title: tt("Masse salariale"),
     Icon: PiggyBank,
   },
   {
     id: 'ch-12',
     n: '12',
-    title: 'Automatisations',
+    title: tt("Automatisations"),
     Icon: Zap,
   },
   {
     id: 'ch-13',
     n: '13',
-    title: 'Sécurité & chiffrement',
+    title: tt("Sécurité & chiffrement"),
     Icon: ShieldCheck,
   },
   {
     id: 'ch-14',
     n: '14',
-    title: "Cas d'usage avancés",
+    title: tt("Cas d'usage avancés"),
     Icon: Wand2,
   },
   ...NEW_TOC_ENTRIES,
@@ -132,12 +133,10 @@ export function TableOfContents() {
   return (
     <nav
       className="panel p-4 sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto"
-      aria-label="Sommaire"
+      aria-label={tt("Sommaire")}
     >
       <div className="label-micro mb-3 flex items-center gap-1.5">
-        <BookSpine />
-        Sommaire
-      </div>
+        <BookSpine />{tt("Sommaire")}</div>
       <ul className="space-y-0.5">
         {ENTRIES.map(({ id, n, title, Icon }) => {
           const isActive = active === id
@@ -187,11 +186,8 @@ export function TableOfContents() {
       </ul>
 
       <div className="mt-5 pt-4 border-t border-ink-150">
-        <div className="label-micro mb-2">Astuce</div>
-        <p className="text-[11.5px] text-ink-600 leading-relaxed">
-          Cliquez sur un chapitre pour y accéder. Le sommaire vous suit pendant
-          la lecture.
-        </p>
+        <div className="label-micro mb-2">{tt("Astuce")}</div>
+        <p className="text-[11.5px] text-ink-600 leading-relaxed">{tt("Cliquez sur un chapitre pour y accéder. Le sommaire vous suit pendant la lecture.")}</p>
       </div>
     </nav>
   )

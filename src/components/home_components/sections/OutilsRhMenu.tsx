@@ -8,6 +8,7 @@ import {
   ScanLineIcon,
 } from 'lucide-react';
 import { useFermetureExterieure } from './useFermetureExterieure';
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -84,9 +85,7 @@ export function OutilsRhMenu() {
         className={`inline-flex items-center gap-1 rounded-md py-1 transition-colors duration-150 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 ${
           actif || ouvert ? 'text-ink-900' : ''
         }`}
-      >
-        Outils gratuits
-        <ChevronDownIcon
+      >{tt("Outils gratuits")}<ChevronDownIcon
           className={`h-4 w-4 transition-transform duration-200 ${
             ouvert ? 'rotate-180' : ''
           }`}
@@ -136,16 +135,12 @@ export function OutilsRhMenu() {
                 })}
               </ul>
               <div className="flex items-center justify-between gap-4 border-t border-ink-200 bg-ink-50 px-4 py-3">
-                <p className="text-xs font-normal text-ink-500">
-                  Gratuit, sans compte, sans stockage de vos documents.
-                </p>
+                <p className="text-xs font-normal text-ink-500">{tt("Gratuit, sans compte, sans stockage de vos documents.")}</p>
                 <Link
                   to="/outils/scanner-facture-gratuit"
                   onClick={fermer}
                   className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-ink-900 hover:text-accent-600"
-                >
-                  Scanner une facture
-                  <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                >{tt("Scanner une facture")}<ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

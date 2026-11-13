@@ -4,22 +4,15 @@ import { ArrowRightIcon, ClockIcon, ImageIcon, FilmIcon, PlayIcon } from 'lucide
 import { extensions } from '../data/extensions';
 import { BrandMark } from '../components/BrandMark';
 import { extPath } from '../routes';
+import { tt } from '@/i18n/translate';
 
 export function DocumentationHub() {
   return (
     <main className="mx-auto max-w-shell px-5 py-16 lg:px-8">
       <div className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-ash-500">
-          Documentation utilisateur
-        </p>
-        <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.08] tracking-tight text-ash-900">
-          Les guides complets des extensions
-        </h1>
-        <p className="mt-5 text-[17px] leading-8 text-ash-600">
-          Ce que fait chaque fonctionnalité, comment l’utiliser au quotidien et les bonnes pratiques.
-          Écrit pour les utilisateurs finaux, sans jargon technique, et illustré par les captures,
-          animations et vidéos de chaque produit.
-        </p>
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-ash-500">{tt("Documentation utilisateur")}</p>
+        <h1 className="mt-4 font-display text-[40px] font-bold leading-[1.08] tracking-tight text-ash-900">{tt("Les guides complets des extensions")}</h1>
+        <p className="mt-5 text-[17px] leading-8 text-ash-600">{tt("Ce que fait chaque fonctionnalité, comment l’utiliser au quotidien et les bonnes pratiques. Écrit pour les utilisateurs finaux, sans jargon technique, et illustré par les captures, animations et vidéos de chaque produit.")}</p>
       </div>
 
       <div className="mt-12 space-y-5">
@@ -51,7 +44,7 @@ export function DocumentationHub() {
                 </div>
 
                 <p className="mt-5 text-[15px] leading-7 text-ash-600">
-                  {guide?.intro ?? 'Aucun guide renvoyé par rh_manager pour cette extension.'}
+                  {guide?.intro ?? tt("Aucun guide renvoyé par rh_manager pour cette extension.")}
                 </p>
 
                 {guide &&
@@ -63,7 +56,7 @@ export function DocumentationHub() {
                       </span>
                   }
                     <span>{guide.sections.length} sections</span>
-                    <span>{guide.faq.length} questions fréquentes</span>
+                    <span>{tt("{{length}} questions fréquentes", { length: guide.faq.length })}</span>
                   </div>
                 }
 
@@ -75,16 +68,13 @@ export function DocumentationHub() {
                     <FilmIcon className="h-3.5 w-3.5" aria-hidden="true" /> {gifs} animations
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <PlayIcon className="h-3.5 w-3.5" aria-hidden="true" /> {videos} vidéos
-                  </span>
+                    <PlayIcon className="h-3.5 w-3.5" aria-hidden="true" />{" "}{tt("{{videos}} vidéos", { videos })}</span>
                 </div>
 
                 <Link
                   to={extPath(extension.slug, 'documentation')}
                   className="mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-opacity duration-150 ease-out hover:opacity-90"
-                  style={{ backgroundColor: extension.signature, color: extension.onSignature }}>
-                  Ouvrir le guide
-                  <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                  style={{ backgroundColor: extension.signature, color: extension.onSignature }}>{tt("Ouvrir le guide")}<ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
 
@@ -101,7 +91,7 @@ export function DocumentationHub() {
                         {illustrated &&
                         <ImageIcon
                           className="mt-1 h-3.5 w-3.5 shrink-0 text-ash-400"
-                          aria-label="Section illustrée" />
+                          aria-label={tt("Section illustrée")} />
 
                         }
                       </Link>

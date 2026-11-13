@@ -5,12 +5,14 @@ import {
   getBlogArticleSuggestions,
   type BlogArticleListItem,
 } from "@/lib/api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -78,20 +80,16 @@ export function ArticleSuggestions({ slug }: { slug: string }) {
     >
       <div className="flex items-end justify-between gap-4 mb-8">
         <div>
-          <div className="label-micro">À lire ensuite</div>
+          <div className="label-micro">{tt("À lire ensuite")}</div>
           <h2
             id="suggestions-titre"
             className="font-display text-2xl md:text-3xl text-ink-900 tracking-tight"
-          >
-            Dans la même lignée
-          </h2>
+          >{tt("Dans la même lignée")}</h2>
         </div>
         <Link
           to="/actualites"
           className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 hover:text-accent-600 transition-colors duration-150 shrink-0"
-        >
-          Tous les articles
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+        >{tt("Tous les articles")}<ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
@@ -137,7 +135,7 @@ export function ArticleSuggestions({ slug }: { slug: string }) {
                     <div className="h-full w-full bg-ink-100" />
                   )}
                   {a.categorie && (
-                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-700">
+                    <span className="absolute start-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-700">
                       {a.categorie}
                     </span>
                   )}
@@ -159,7 +157,7 @@ export function ArticleSuggestions({ slug }: { slug: string }) {
                     </>
                   )}
                   <ArrowUpRight
-                    className="ml-auto h-4 w-4 text-ink-400 transition-[transform,color] duration-150 group-hover:text-accent-600 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="ms-auto h-4 w-4 text-ink-400 transition-[transform,color] duration-150 group-hover:text-accent-600 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     aria-hidden="true"
                   />
                 </div>

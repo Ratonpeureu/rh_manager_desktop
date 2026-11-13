@@ -73,6 +73,8 @@ import {
   getRapportAgent3DerniersJours,
   getRapportSemaine,
 } from '@/lib/api_routes/temp_report'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /* ════════════════════════════════════════════════════════════════════════
    SUIVI TRAVAIL — temps de travail & heures supplémentaires (Jour / Semaine)
    Backend seul : suiviJour · suiviSemaineEmploye · getEmployeeWorkTimeNow · getEmployes
@@ -123,10 +125,10 @@ export function SuiviTravailSection() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Suivi · Temps de travail"
-        title="Temps de"
+        eyebrow={tt("Suivi · Temps de travail")}
+        title={tt("Temps de")}
         highlight="travail"
-        subtitle="Temps de travail en temps réel, heures supplémentaires, retards et absences des employés — par jour ou par semaine."
+        subtitle={tt("Temps de travail en temps réel, heures supplémentaires, retards et absences des employés — par jour ou par semaine.")}
         glow="rgba(96,165,250,0.4)"
         icon={Activity}
         actions={
@@ -159,7 +161,7 @@ export function SuiviTravailSection() {
                   ) : (
                     <CalendarClock className="h-3.5 w-3.5" strokeWidth={2.4} />
                   )}
-                  {m === 'jour' ? 'Jour' : 'Semaine'}
+                  {m === 'jour' ? tt("Jour") : tt("Semaine")}
                 </button>
               )
             })}
@@ -199,7 +201,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
       const r = await suiviJour(dateStr)
       setData(r)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
       setData(null)
     } finally {
       setLoading(false)
@@ -316,7 +318,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
     <div className="space-y-8">
       {/* Barre de sélection de jour — pilule de navigation moderne */}
       <section className="panel animate-slide-up flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-end sm:justify-between">
-        <Field label="Jour" className="sm:w-[220px]">
+        <Field label={tt("Jour")} className="sm:w-[220px]">
           <Input
             type="date"
             value={dateStr}
@@ -332,9 +334,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                 setDateStr(isoDate(shiftDay(new Date(dateStr), -1)))
               }
               className="flex h-9 items-center gap-1 px-3 text-[12px] font-semibold text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900"
-            >
-              ‹ Préc.
-            </button>
+            >{tt("‹ Préc.")}</button>
             <button
               onClick={() => setDateStr(todayIso)}
               disabled={isToday}
@@ -345,18 +345,14 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                   : 'text-ink-700 hover:bg-ink-50',
               ].join(' ')}
             >
-              <CalendarDays className="h-3.5 w-3.5" strokeWidth={2.6} />
-              Aujourd'hui
-            </button>
+              <CalendarDays className="h-3.5 w-3.5" strokeWidth={2.6} />{tt("Aujourd'hui")}</button>
             <button
               onClick={() =>
                 setDateStr(isoDate(shiftDay(new Date(dateStr), 1)))
               }
               disabled={isToday}
               className="flex h-9 items-center gap-1 px-3 text-[12px] font-semibold text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Suiv. ›
-            </button>
+            >{tt("Suiv. ›")}</button>
           </div>
           <ReportingTempsReelDropdown
             employes={employes}
@@ -371,9 +367,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
               <Spinner className="h-4 w-4" />
             ) : (
               <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-            )}
-            Actualiser
-          </Button>
+            )}{tt("Actualiser")}</Button>
         </div>
       </section>
 
@@ -383,19 +377,19 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
       />
 
       {loading ? (
-        <LoadingBlock label="Chargement du suivi…" />
+        <LoadingBlock label={tt("Chargement du suivi…")} />
       ) : !data ? (
         <EmptyState
           icon={Activity}
-          title="Aucune donnée"
-          text="Aucun suivi pour ce jour."
+          title={tt("Aucune donnée")}
+          text={tt("Aucun suivi pour ce jour.")}
         />
       ) : (
         <>
           {/* ─── Rangée de cartes KPI : retards & absences distincts ─── */}
           <section className="grid animate-slide-up grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <KpiCard
-              label="Temps de travail cumulé"
+              label={tt("Temps de travail cumulé")}
               value={workLoading ? '…' : fmtMinutes(cumulMin)}
               sub={isToday ? 'en direct · tous employés' : 'arrivée → départ'}
               spark={workSpark}
@@ -403,7 +397,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
               icon={Hourglass}
             />
             <KpiCard
-              label="Heures supplémentaires"
+              label={tt("Heures supplémentaires")}
               value={workLoading ? '…' : isToday ? fmtHeures(cumulSupH) : '—'}
               sub={
                 isToday ? 'cumul du jour · en direct' : 'indispo. (jour passé)'
@@ -419,7 +413,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
               icon={TrendingUp}
             />
             <KpiCard
-              label="En retard"
+              label={tt("En retard")}
               value={String(enRetard)}
               sub={`${fmtMinutes(totalRetardMin)} cumulées`}
               spark={rankedByWork.map((e) => e.retard_min || 0)}
@@ -427,7 +421,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
               icon={Clock}
             />
             <KpiCard
-              label="Absences"
+              label={tt("Absences")}
               value={String(enAbsence)}
               sub="journée planifiée sans pointage"
               spark={rankedByWork.map((e) => (e.statut === 'absent' ? 1 : 0))}
@@ -440,7 +434,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
           <div className="grid animate-slide-up gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <AreaCard
-                title={`Temps de travail par employé · ${dateStr}`}
+                title={tt("Temps de travail par employé · {{dateStr}}", { dateStr })}
                 points={rankedByWork.map((e) => ({
                   id: e.employe_id,
                   label: `${e.prenom} ${e.nom}`,
@@ -464,7 +458,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
 
           {/* ─── Classement « Top Temps de Travail » redessiné ─── */}
           <TopEmployeesBoard
-            title="Top temps de travail"
+            title={tt("Top temps de travail")}
             rows={rankedByWork.slice(0, 5).map((e) => ({
               emp: e,
               value: workMap[e.employe_id]?.worked || 0,
@@ -484,22 +478,18 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                   <div className="flex items-center gap-2 font-semibold text-ink-900">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-50 text-accent-700">
                       <UsersRound className="h-4 w-4" />
-                    </span>
-                    Liste des employés
-                  </div>
-                  <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-600">
-                    {employes.length} employé(s)
-                  </span>
+                    </span>{tt("Liste des employés")}</div>
+                  <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-semibold text-ink-600">{tt("{{length}} employé(s)", { length: employes.length })}</span>
                 </div>
                 <div className="max-h-[520px] overflow-x-auto overflow-y-auto">
                   <table className="table-base w-full">
                     <thead className="sticky top-0 z-10 bg-white shadow-sm">
                       <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                        <th className="text-left">Employé</th>
-                        <th className="text-left">Statut</th>
-                        <th className="text-right">Travaillé</th>
-                        <th className="text-right">H. Sup</th>
-                        <th className="text-right">Retard</th>
+                        <th className="text-start">{tt("Employé")}</th>
+                        <th className="text-start">{tt("Statut")}</th>
+                        <th className="text-end">{tt("Travaillé")}</th>
+                        <th className="text-end">{tt("H. Sup")}</th>
+                        <th className="text-end">{tt("Retard")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -508,9 +498,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                           <td
                             colSpan={5}
                             className="py-10 text-center text-ink-500"
-                          >
-                            Aucun employé prévu ce jour
-                          </td>
+                          >{tt("Aucun employé prévu ce jour")}</td>
                         </tr>
                       ) : (
                         rankedByWork.map((e, idx) => {
@@ -534,7 +522,7 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                             >
                               <td>
                                 <div className="flex items-center gap-3">
-                                  <span className="hidden w-5 text-right font-mono text-[11px] font-semibold text-ink-400 sm:inline">
+                                  <span className="hidden w-5 text-end font-mono text-[11px] font-semibold text-ink-400 sm:inline">
                                     {idx + 1}
                                   </span>
                                   <Avatar emp={e} />
@@ -551,33 +539,29 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                               <td>
                                 <StatusBadge s={e.statut} actif />
                               </td>
-                              <td className="text-right font-mono text-sm font-semibold text-ink-900">
+                              <td className="text-end font-mono text-sm font-semibold text-ink-900">
                                 {absent ? (
                                   <span className="text-ink-300">—</span>
                                 ) : (
                                   fmtMinutes(row?.worked || 0)
                                 )}
                               </td>
-                              <td className="text-right font-mono text-xs">
+                              <td className="text-end font-mono text-xs">
                                 {row?.sup && row.sup > 0 ? (
-                                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                                    +{row.sup}h
-                                  </span>
+                                  <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">{tt("+{{sup}}h", { sup: row.sup })}</span>
                                 ) : (
                                   <span className="text-ink-300">—</span>
                                 )}
                               </td>
-                              <td className="text-right font-mono text-xs">
+                              <td className="text-end font-mono text-xs">
                                 {absent ? (
                                   <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
                                     <UserX className="h-3 w-3" /> absent
                                   </span>
                                 ) : late ? (
-                                  <span className="tag-danger">
-                                    −{e.retard_min} min
-                                  </span>
+                                  <span className="tag-danger">{tt("−{{retard_min}} min", { retard_min: e.retard_min })}</span>
                                 ) : (
-                                  <span className="text-ink-400">0 min</span>
+                                  <span className="text-ink-400">{tt("0 min")}</span>
                                 )}
                               </td>
                             </tr>
@@ -597,14 +581,10 @@ function SuiviJourView({ todayIso }: { todayIso: string }) {
                     <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-dashed border-ink-200 bg-white shadow-raise">
                       <Timer className="h-6 w-6 text-ink-400" />
                     </div>
-                    <div className="font-display text-lg text-ink-900">
-                      Sélectionnez un employé
-                    </div>
-                    <p className="mt-1 px-6 text-xs text-ink-500">
-                      Cliquez sur une ligne du tableau pour voir le détail
-                      {isToday
-                        ? ' et le temps de travail en direct.'
-                        : ' du jour.'}
+                    <div className="font-display text-lg text-ink-900">{tt("Sélectionnez un employé")}</div>
+                    <p className="mt-1 px-6 text-xs text-ink-500">{tt("Cliquez sur une ligne du tableau pour voir le détail")}{isToday
+                        ? tt(" et le temps de travail en direct.")
+                        : tt(" du jour.")}
                     </p>
                   </div>
                 ) : isToday ? (
@@ -802,7 +782,7 @@ function ReportingTempsReelDropdown({
 
       if (action === 'agent_3_jours') {
         if (!selectedEmployeId) {
-          toast.error('Sélectionnez un employé dans la liste avant de lancer ce rapport.')
+          toast.error(tt("Sélectionnez un employé dans la liste avant de lancer ce rapport."))
           return
         }
 
@@ -823,7 +803,7 @@ function ReportingTempsReelDropdown({
 
       if (action === 'analyse_agent') {
         if (!selectedEmployeId) {
-          toast.error('Sélectionnez un employé dans la liste avant de lancer cette analyse.')
+          toast.error(tt("Sélectionnez un employé dans la liste avant de lancer cette analyse."))
           return
         }
 
@@ -833,7 +813,7 @@ function ReportingTempsReelDropdown({
 
       if (action === 'generer_plan') {
         if (!selectedEmployeId) {
-          toast.error('Sélectionnez un employé dans la liste avant de générer un plan.')
+          toast.error(tt("Sélectionnez un employé dans la liste avant de générer un plan."))
           return
         }
 
@@ -848,7 +828,7 @@ function ReportingTempsReelDropdown({
 
       setOpen(false)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement du rapport')
+      toast.error(e?.message ?? tt("Erreur de chargement du rapport"))
     } finally {
       setLoadingAction(null)
     }
@@ -859,10 +839,10 @@ function ReportingTempsReelDropdown({
 
     try {
       await exportJourneeExcel()
-      toast.success('Export Excel demandé.')
+      toast.success(tt("Export Excel demandé."))
       setOpen(false)
     } catch (e: any) {
-      toast.error(e?.message ?? "Erreur lors de l'export Excel")
+      toast.error(e?.message ?? tt("Erreur lors de l'export Excel"))
     } finally {
       setLoadingAction(null)
     }
@@ -884,17 +864,14 @@ function ReportingTempsReelDropdown({
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
           <BarChart3 className="h-3.5 w-3.5 text-accent-700" strokeWidth={2.5} />
-        )}
-
-        Rapports & actions RH
-      </button>
+        )}{tt("Rapports & actions RH")}</button>
 
       {open &&
         createPortal(
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6">
             <button
               type="button"
-              aria-label="Fermer les rapports et actions RH"
+              aria-label={tt("Fermer les rapports et actions RH")}
               onClick={() => setOpen(false)}
               className="absolute inset-0 cursor-default bg-ink-900/35 backdrop-blur-[1px]"
             />
@@ -902,36 +879,30 @@ function ReportingTempsReelDropdown({
             <section
               role="dialog"
               aria-modal="true"
-              aria-label="Rapports et actions RH"
+              aria-label={tt("Rapports et actions RH")}
               className="panel relative z-10 flex max-h-[calc(100vh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl shadow-raise sm:max-h-[calc(100vh-3rem)]"
             >
               <header className="flex items-center justify-between border-b border-ink-200 bg-ink-50 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-ink-900">
-                    Rapports & actions RH
-                  </h2>
-                  <p className="mt-0.5 text-[11px] text-ink-500">
-                    Choisissez l’employé concerné avant une action individuelle.
-                  </p>
+                  <h2 className="text-sm font-semibold text-ink-900">{tt("Rapports & actions RH")}</h2>
+                  <p className="mt-0.5 text-[11px] text-ink-500">{tt("Choisissez l’employé concerné avant une action individuelle.")}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   className="rounded-md px-2 py-1 text-[12px] font-semibold text-ink-500 transition-colors hover:bg-white hover:text-ink-900"
-                >
-                  Fermer
-                </button>
+                >{tt("Fermer")}</button>
               </header>
 
               <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
-                <Field label="Employé concerné">
+                <Field label={tt("Employé concerné")}>
                   <select
                     value={selectedEmployeId}
                     onChange={(event) => onSelectEmploye(event.target.value)}
                     className="h-10 w-full rounded-lg border border-ink-200 bg-white px-3 text-sm font-medium text-ink-900 outline-none focus:border-accent-500"
                   >
-                    <option value="">Sélectionner un employé</option>
+                    <option value="">{tt("Sélectionner un employé")}</option>
 
                     {employes.map((employe) => (
                       <option
@@ -945,15 +916,10 @@ function ReportingTempsReelDropdown({
                   </select>
                 </Field>
 
-                <p className="text-[11px] text-ink-500">
-                  L’employé choisi sera utilisé pour son historique, son analyse IA,
-                  la génération de son plan d’action et l’affichage de ses plans.
-                </p>
+                <p className="text-[11px] text-ink-500">{tt("L’employé choisi sera utilisé pour son historique, son analyse IA, la génération de son plan d’action et l’affichage de ses plans.")}</p>
 
                 <section>
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wide text-ink-400">
-                    Rapports
-                  </div>
+                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wide text-ink-400">{tt("Rapports")}</div>
 
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Button
@@ -961,52 +927,40 @@ function ReportingTempsReelDropdown({
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <Activity className="h-4 w-4 text-accent-700" />
-                      Rapport de la journée
-                    </Button>
+                      <Activity className="h-4 w-4 text-accent-700" />{tt("Rapport de la journée")}</Button>
 
                     <Button
                       onClick={() => execute('previsionnel')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <Hourglass className="h-4 w-4 text-emerald-700" />
-                      Projection fin de journée
-                    </Button>
+                      <Hourglass className="h-4 w-4 text-emerald-700" />{tt("Projection fin de journée")}</Button>
 
                     <Button
                       onClick={() => execute('agent_3_jours')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <UsersRound className="h-4 w-4 text-amber-700" />
-                      Historique — 3 derniers jours
-                    </Button>
+                      <UsersRound className="h-4 w-4 text-amber-700" />{tt("Historique — 3 derniers jours")}</Button>
 
                     <Button
                       onClick={() => execute('semaine')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <CalendarClock className="h-4 w-4 text-ink-700" />
-                      Rapport global de la semaine
-                    </Button>
+                      <CalendarClock className="h-4 w-4 text-ink-700" />{tt("Rapport global de la semaine")}</Button>
 
                     <Button
                       onClick={exportExcel}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <Download className="h-4 w-4 text-ink-700" />
-                      Export Excel — journée
-                    </Button>
+                      <Download className="h-4 w-4 text-ink-700" />{tt("Export Excel — journée")}</Button>
                   </div>
                 </section>
 
                 <section className="border-t border-ink-100 pt-5">
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wide text-ink-400">
-                    Analyse & plans RH
-                  </div>
+                  <div className="mb-2 text-[10px] font-bold uppercase tracking-wide text-ink-400">{tt("Analyse & plans RH")}</div>
 
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Button
@@ -1014,36 +968,28 @@ function ReportingTempsReelDropdown({
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <AlertCircle className="h-4 w-4 text-rose-700" />
-                      Analyser l’ensemble
-                    </Button>
+                      <AlertCircle className="h-4 w-4 text-rose-700" />{tt("Analyser l’ensemble")}</Button>
 
                     <Button
                       onClick={() => execute('analyse_agent')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <UsersRound className="h-4 w-4 text-amber-700" />
-                      Analyser l’employé choisi
-                    </Button>
+                      <UsersRound className="h-4 w-4 text-amber-700" />{tt("Analyser l’employé choisi")}</Button>
 
                     <Button
                       onClick={() => execute('generer_plan')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <CalendarClock className="h-4 w-4 text-accent-700" />
-                      Générer un plan d’action
-                    </Button>
+                      <CalendarClock className="h-4 w-4 text-accent-700" />{tt("Générer un plan d’action")}</Button>
 
                     <Button
                       onClick={() => execute('plans')}
                       disabled={isLoading}
                       className="justify-start border border-ink-200 bg-white text-ink-800 shadow-flat hover:bg-ink-50"
                     >
-                      <CalendarDays className="h-4 w-4 text-ink-700" />
-                      Consulter les plans d’action
-                    </Button>
+                      <CalendarDays className="h-4 w-4 text-ink-700" />{tt("Consulter les plans d’action")}</Button>
                   </div>
                 </section>
               </div>
@@ -1070,14 +1016,14 @@ function ReportingResultPanel({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Fermer le rapport"
+        aria-label={tt("Fermer le rapport")}
         className="absolute inset-0 cursor-default bg-ink-900/35 backdrop-blur-[1px]"
       />
 
       <section
         role="dialog"
         aria-modal="true"
-        aria-label="Résultat du rapport"
+        aria-label={tt("Résultat du rapport")}
         className="panel relative z-10 flex max-h-[calc(100vh-2rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl shadow-raise sm:max-h-[calc(100vh-3rem)]"
       >
       <div className="flex items-center justify-between border-b border-ink-200 bg-ink-50 px-5 py-4">
@@ -1088,18 +1034,16 @@ function ReportingResultPanel({
 
           <div>
             <div className="text-sm font-semibold text-ink-900">
-              {result.type === 'journee' && 'Rapport journée en cours'}
-              {result.type === 'previsionnel' && 'Projection de fin de journée'}
-              {result.type === 'agent_3_jours' && 'Rapport individuel — 3 derniers jours'}
-              {result.type === 'semaine' && 'Rapport global de la semaine'}
-              {result.type === 'analyse_ensemble' && 'Analyse IA — ensemble des employés'}
-              {result.type === 'analyse_agent' && 'Analyse IA — employé sélectionné'}
-              {result.type === 'plan_genere' && 'Plan d’action RH généré'}
-              {result.type === 'plans' && 'Plans d’action RH'}
+              {result.type === 'journee' && tt("Rapport journée en cours")}
+              {result.type === 'previsionnel' && tt("Projection de fin de journée")}
+              {result.type === 'agent_3_jours' && tt("Rapport individuel — 3 derniers jours")}
+              {result.type === 'semaine' && tt("Rapport global de la semaine")}
+              {result.type === 'analyse_ensemble' && tt("Analyse IA — ensemble des employés")}
+              {result.type === 'analyse_agent' && tt("Analyse IA — employé sélectionné")}
+              {result.type === 'plan_genere' && tt("Plan d’action RH généré")}
+              {result.type === 'plans' && tt("Plans d’action RH")}
             </div>
-            <div className="text-[11px] text-ink-500">
-              Données retournées directement.
-            </div>
+            <div className="text-[11px] text-ink-500">{tt("Données retournées directement.")}</div>
           </div>
         </div>
 
@@ -1107,9 +1051,7 @@ function ReportingResultPanel({
           type="button"
           onClick={onClose}
           className="rounded-md px-2 py-1 text-[12px] font-semibold text-ink-500 transition-colors hover:bg-white hover:text-ink-900"
-        >
-          Fermer
-        </button>
+        >{tt("Fermer")}</button>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -1117,27 +1059,27 @@ function ReportingResultPanel({
       {result.type === 'journee' && (
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ReportingValue label="Date" value={result.data.date} />
-            <ReportingValue label="Calculé à" value={result.data.heure_calcul} />
-            <ReportingValue label="Employés" value={String(result.data.total_agents)} />
+            <ReportingValue label={tt("Date")} value={result.data.date} />
+            <ReportingValue label={tt("Calculé à")} value={result.data.heure_calcul} />
+            <ReportingValue label={tt("Employés")} value={String(result.data.total_agents)} />
             <ReportingValue
-              label="Avancement"
+              label={tt("Avancement")}
               value={`${result.data.taux_avancement_pct}%`}
             />
             <ReportingValue
-              label="Minutes travaillées"
+              label={tt("Minutes travaillées")}
               value={String(result.data.total_minutes_travaillees)}
             />
             <ReportingValue
-              label="Minutes prévues"
+              label={tt("Minutes prévues")}
               value={String(result.data.total_minutes_prevues_jour)}
             />
             <ReportingValue
-              label="Dernier départ"
+              label={tt("Dernier départ")}
               value={result.data.dernier_depart_prevu ?? '—'}
             />
             <ReportingValue
-              label="Employé dernier départ"
+              label={tt("Employé dernier départ")}
               value={result.data.dernier_depart_prevu_employe_id ?? '—'}
             />
           </div>
@@ -1149,18 +1091,18 @@ function ReportingResultPanel({
       {result.type === 'previsionnel' && (
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ReportingValue label="Date" value={result.data.date} />
-            <ReportingValue label="Calculé à" value={result.data.heure_calcul} />
+            <ReportingValue label={tt("Date")} value={result.data.date} />
+            <ReportingValue label={tt("Calculé à")} value={result.data.heure_calcul} />
             <ReportingValue
-              label="Horizon fin de journée"
+              label={tt("Horizon fin de journée")}
               value={result.data.horizon_fin_journee ?? '—'}
             />
             <ReportingValue
-              label="Minutes actuelles"
+              label={tt("Minutes actuelles")}
               value={String(result.data.total_minutes_travaillees_actuel)}
             />
             <ReportingValue
-              label="Minutes projetées"
+              label={tt("Minutes projetées")}
               value={String(result.data.total_minutes_projetees_fin_journee)}
             />
           </div>
@@ -1169,12 +1111,12 @@ function ReportingResultPanel({
             <table className="table-base w-full">
               <thead>
                 <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                  <th className="text-left">Employé</th>
-                  <th className="text-left">Statut</th>
-                  <th className="text-center">Planning</th>
-                  <th className="text-right">Travaillé</th>
-                  <th className="text-right">Restant prévu</th>
-                  <th className="text-right">Projeté</th>
+                  <th className="text-start">{tt("Employé")}</th>
+                  <th className="text-start">{tt("Statut")}</th>
+                  <th className="text-center">{tt("Planning")}</th>
+                  <th className="text-end">{tt("Travaillé")}</th>
+                  <th className="text-end">{tt("Restant prévu")}</th>
+                  <th className="text-end">{tt("Projeté")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1190,13 +1132,13 @@ function ReportingResultPanel({
                     <td className="text-center font-mono text-[12px]">
                       {agent.planning.debut} → {agent.planning.fin}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.minutes_travaillees}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.minutes_restantes_prevues}
                     </td>
-                    <td className="text-right font-mono text-[12px] font-semibold text-ink-900">
+                    <td className="text-end font-mono text-[12px] font-semibold text-ink-900">
                       {agent.minutes_projetees_fin_journee}
                     </td>
                   </tr>
@@ -1210,23 +1152,23 @@ function ReportingResultPanel({
       {result.type === 'agent_3_jours' && (
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ReportingValue label="Employé" value={result.data.nom} />
-            <ReportingValue label="Poste" value={result.data.poste || '—'} />
-            <ReportingValue label="Référence" value={result.data.reference} />
+            <ReportingValue label={tt("Employé")} value={result.data.nom} />
+            <ReportingValue label={tt("Poste")} value={result.data.poste || '—'} />
+            <ReportingValue label={tt("Référence")} value={result.data.reference} />
             <ReportingValue
-              label="Jours trouvés"
+              label={tt("Jours trouvés")}
               value={String(result.data.nb_jours_trouves)}
             />
             <ReportingValue
-              label="Heures travaillées"
+              label={tt("Heures travaillées")}
               value={String(result.data.total_heures_travaillees)}
             />
             <ReportingValue
-              label="Heures supplémentaires"
+              label={tt("Heures supplémentaires")}
               value={String(result.data.total_heures_sup)}
             />
             <ReportingValue
-              label="Moyenne / jour"
+              label={tt("Moyenne / jour")}
               value={String(result.data.moyenne_heures_par_jour)}
             />
           </div>
@@ -1235,13 +1177,13 @@ function ReportingResultPanel({
             <table className="table-base w-full">
               <thead>
                 <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                  <th className="text-left">Date</th>
-                  <th className="text-left">Statut</th>
-                  <th className="text-center">Arrivée</th>
-                  <th className="text-center">Départ</th>
-                  <th className="text-right">Heures travaillées</th>
-                  <th className="text-right">Heures sup.</th>
-                  <th className="text-right">Retard</th>
+                  <th className="text-start">{tt("Date")}</th>
+                  <th className="text-start">{tt("Statut")}</th>
+                  <th className="text-center">{tt("Arrivée")}</th>
+                  <th className="text-center">{tt("Départ")}</th>
+                  <th className="text-end">{tt("Heures travaillées")}</th>
+                  <th className="text-end">{tt("Heures sup.")}</th>
+                  <th className="text-end">{tt("Retard")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1257,13 +1199,13 @@ function ReportingResultPanel({
                     <td className="text-center font-mono text-[12px]">
                       {jour.heure_depart ?? '—'}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {jour.heures_travaillees}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {jour.heures_sup}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {jour.retard_min}
                     </td>
                   </tr>
@@ -1277,23 +1219,23 @@ function ReportingResultPanel({
       {result.type === 'semaine' && (
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ReportingValue label="Du" value={result.data.semaine_du ?? '—'} />
-            <ReportingValue label="Au" value={result.data.semaine_au ?? '—'} />
-            <ReportingValue label="Employés" value={String(result.data.total_agents)} />
+            <ReportingValue label={tt("Du")} value={result.data.semaine_du ?? '—'} />
+            <ReportingValue label={tt("Au")} value={result.data.semaine_au ?? '—'} />
+            <ReportingValue label={tt("Employés")} value={String(result.data.total_agents)} />
             <ReportingValue
-              label="Minutes travaillées"
+              label={tt("Minutes travaillées")}
               value={String(result.data.total_minutes_travaillees)}
             />
             <ReportingValue
-              label="Heures supplémentaires"
+              label={tt("Heures supplémentaires")}
               value={String(result.data.total_heures_sup)}
             />
             <ReportingValue
-              label="Retards"
+              label={tt("Retards")}
               value={String(result.data.total_retard_min)}
             />
             <ReportingValue
-              label="Absences"
+              label={tt("Absences")}
               value={String(result.data.total_absences)}
             />
           </div>
@@ -1302,11 +1244,11 @@ function ReportingResultPanel({
             <table className="table-base w-full">
               <thead>
                 <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                  <th className="text-left">Employé</th>
-                  <th className="text-right">Minutes travaillées</th>
-                  <th className="text-right">Heures sup.</th>
-                  <th className="text-right">Retard</th>
-                  <th className="text-right">Absences</th>
+                  <th className="text-start">{tt("Employé")}</th>
+                  <th className="text-end">{tt("Minutes travaillées")}</th>
+                  <th className="text-end">{tt("Heures sup.")}</th>
+                  <th className="text-end">{tt("Retard")}</th>
+                  <th className="text-end">{tt("Absences")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1316,16 +1258,16 @@ function ReportingResultPanel({
                       <div className="font-semibold text-ink-900">{agent.nom}</div>
                       <div className="text-[11px] text-ink-500">{agent.poste || '—'}</div>
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.minutes_travaillees}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.heures_sup}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.retard_min}
                     </td>
-                    <td className="text-right font-mono text-[12px]">
+                    <td className="text-end font-mono text-[12px]">
                       {agent.absences}
                     </td>
                   </tr>
@@ -1339,24 +1281,22 @@ function ReportingResultPanel({
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ReportingValue
-              label="Agents à risque"
+              label={tt("Agents à risque")}
               value={String(result.data.total_agents_a_risque)}
             />
           </div>
 
           <div className="panel overflow-hidden rounded-xl">
-            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">
-              Employés détectés par l’analyse IA
-            </div>
+            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Employés détectés par l’analyse IA")}</div>
 
             <div className="overflow-x-auto">
               <table className="table-base w-full">
                 <thead>
                   <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                    <th className="text-left">Employé</th>
-                    <th className="text-right">Score de risque</th>
-                    <th className="text-right">Signaux</th>
-                    <th className="text-left">Diagnostic</th>
+                    <th className="text-start">{tt("Employé")}</th>
+                    <th className="text-end">{tt("Score de risque")}</th>
+                    <th className="text-end">{tt("Signaux")}</th>
+                    <th className="text-start">{tt("Diagnostic")}</th>
                   </tr>
                 </thead>
 
@@ -1365,11 +1305,11 @@ function ReportingResultPanel({
                     <tr key={agent.employe_id}>
                       <td className="font-semibold text-ink-900">{agent.nom}</td>
 
-                      <td className="text-right font-mono text-[12px]">
+                      <td className="text-end font-mono text-[12px]">
                         {agent.score_risque}
                       </td>
 
-                      <td className="text-right font-mono text-[12px]">
+                      <td className="text-end font-mono text-[12px]">
                         {agent.nb_signaux}
                       </td>
 
@@ -1388,43 +1328,41 @@ function ReportingResultPanel({
       {result.type === 'analyse_agent' && (
         <div className="space-y-4 p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <ReportingValue label="Employé" value={result.data.employe_id} />
+            <ReportingValue label={tt("Employé")} value={result.data.employe_id} />
 
             <ReportingValue
-              label="Période du"
+              label={tt("Période du")}
               value={result.data.periode_analyse_debut}
             />
 
             <ReportingValue
-              label="Période au"
+              label={tt("Période au")}
               value={result.data.periode_analyse_fin}
             />
 
             <ReportingValue
-              label="Score de risque"
+              label={tt("Score de risque")}
               value={String(result.data.score_risque)}
             />
           </div>
 
           <div className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-4">
-            <div className="label-micro mb-2">Diagnostic</div>
+            <div className="label-micro mb-2">{tt("Diagnostic")}</div>
             <p className="whitespace-pre-wrap text-sm leading-6 text-ink-800">
               {result.data.diagnostic}
             </p>
           </div>
 
           <div className="panel overflow-hidden rounded-xl">
-            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">
-              Signaux détectés
-            </div>
+            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Signaux détectés")}</div>
 
             <div className="overflow-x-auto">
               <table className="table-base w-full">
                 <thead>
                   <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                    <th className="text-left">Code</th>
-                    <th className="text-left">Gravité</th>
-                    <th className="text-left">Détail</th>
+                    <th className="text-start">{tt("Code")}</th>
+                    <th className="text-start">{tt("Gravité")}</th>
+                    <th className="text-start">{tt("Détail")}</th>
                   </tr>
                 </thead>
 
@@ -1450,19 +1388,17 @@ function ReportingResultPanel({
           </div>
 
           <div className="panel overflow-hidden rounded-xl">
-            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">
-              Actions recommandées
-            </div>
+            <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Actions recommandées")}</div>
 
             <div className="overflow-x-auto">
               <table className="table-base w-full">
                 <thead>
                   <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                    <th className="text-left">Action</th>
-                    <th className="text-left">Titre</th>
-                    <th className="text-right">Délai</th>
-                    <th className="text-left">Condition</th>
-                    <th className="text-left">Justification</th>
+                    <th className="text-start">{tt("Action")}</th>
+                    <th className="text-start">{tt("Titre")}</th>
+                    <th className="text-end">{tt("Délai")}</th>
+                    <th className="text-start">{tt("Condition")}</th>
+                    <th className="text-start">{tt("Justification")}</th>
                   </tr>
                 </thead>
 
@@ -1477,7 +1413,7 @@ function ReportingResultPanel({
                         {action.titre}
                       </td>
 
-                      <td className="text-right font-mono text-[12px]">
+                      <td className="text-end font-mono text-[12px]">
                         {action.delai_jours}
                       </td>
 
@@ -1541,14 +1477,14 @@ function ReportingAgentsTable({
       <table className="table-base w-full">
         <thead>
           <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-            <th className="text-left">Employé</th>
-            <th className="text-left">Statut</th>
-            <th className="text-center">Planning</th>
-            <th className="text-center">Arrivée</th>
-            <th className="text-center">Départ</th>
-            <th className="text-right">Minutes travaillées</th>
-            <th className="text-right">Retard</th>
-            <th className="text-left">Performance</th>
+            <th className="text-start">{tt("Employé")}</th>
+            <th className="text-start">{tt("Statut")}</th>
+            <th className="text-center">{tt("Planning")}</th>
+            <th className="text-center">{tt("Arrivée")}</th>
+            <th className="text-center">{tt("Départ")}</th>
+            <th className="text-end">{tt("Minutes travaillées")}</th>
+            <th className="text-end">{tt("Retard")}</th>
+            <th className="text-start">{tt("Performance")}</th>
           </tr>
         </thead>
 
@@ -1576,11 +1512,11 @@ function ReportingAgentsTable({
                 {agent.heure_depart ?? '—'}
               </td>
 
-              <td className="text-right font-mono text-[12px]">
+              <td className="text-end font-mono text-[12px]">
                 {agent.minutes_travaillees}
               </td>
 
-              <td className="text-right font-mono text-[12px]">
+              <td className="text-end font-mono text-[12px]">
                 {agent.retard_min}
               </td>
 
@@ -1626,7 +1562,7 @@ function PlansActionPanel({
     const planId = asString(plan.id)
 
     if (!planId) {
-      toast.error('Aucun identifiant de plan retourné. Ressayez si cela persiste, contactez votre le support')
+      toast.error(tt("Aucun identifiant de plan retourné. Ressayez si cela persiste, contactez votre le support"))
       return
     }
 
@@ -1636,7 +1572,7 @@ function PlansActionPanel({
       const detail: PlanActionResult = await getPlanDetail(planId)
       setSelectedPlan(detail)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement du plan')
+      toast.error(e?.message ?? tt("Erreur de chargement du plan"))
     } finally {
       setLoadingPlanId(null)
     }
@@ -1656,14 +1592,12 @@ function PlansActionPanel({
       {plans.length === 0 ? (
         <EmptyState
           icon={CalendarClock}
-          title="Aucun plan d’action"
-          text="Aucun plan pour ce périmète retourne aucun plan .Ressayez si cela persiste Contactez votre le support."
+          title={tt("Aucun plan d’action")}
+          text={tt("Aucun plan pour ce périmète retourne aucun plan .Ressayez si cela persiste Contactez votre le support.")}
         />
       ) : (
         <div className="panel overflow-hidden rounded-xl">
-          <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">
-            Plans retournés
-          </div>
+          <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Plans retournés")}</div>
 
           <div className="divide-y divide-ink-100">
             {plans.map((plan, index) => {
@@ -1678,11 +1612,10 @@ function PlansActionPanel({
                   type="button"
                   onClick={() => openPlan(plan)}
                   disabled={loadingPlanId === planId}
-                  className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-ink-50 disabled:opacity-60"
+                  className="flex w-full items-center justify-between gap-4 px-4 py-4 text-start transition-colors hover:bg-ink-50 disabled:opacity-60"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-ink-900">
-                      Plan {planId || 'sans identifiant'}
+                    <div className="text-sm font-semibold text-ink-900">{tt("Plan")}{" "}{planId || tt("sans identifiant")}
                     </div>
 
                     {diagnostic && (
@@ -1692,7 +1625,7 @@ function PlansActionPanel({
                     )}
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 text-end">
                     {statut && (
                       <div className="font-mono text-[11px] font-semibold text-ink-700">
                         {statut}
@@ -1706,7 +1639,7 @@ function PlansActionPanel({
                     )}
 
                     {loadingPlanId === planId && (
-                      <Loader2 className="ml-auto mt-1 h-3.5 w-3.5 animate-spin text-accent-700" />
+                      <Loader2 className="ms-auto mt-1 h-3.5 w-3.5 animate-spin text-accent-700" />
                     )}
                   </div>
                 </button>
@@ -1764,9 +1697,9 @@ function PlanActionDetailPanel({
         await reloadPlan()
       }
 
-      toast.success('Action réalisée.')
+      toast.success(tt("Action réalisée."))
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur lors de l’action')
+      toast.error(e?.message ?? tt("Erreur lors de l’action"))
     } finally {
       setLoadingAction(null)
     }
@@ -1781,13 +1714,13 @@ function PlanActionDetailPanel({
       const parsed: unknown = JSON.parse(raw)
 
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        toast.error('Les modifications doivent être un objet JSON.')
+        toast.error(tt("Les modifications doivent être un objet JSON."))
         return
       }
 
       updates = parsed as Record<string, unknown>
     } catch {
-      toast.error('JSON de modification invalide.')
+      toast.error(tt("JSON de modification invalide."))
       return
     }
 
@@ -1804,21 +1737,19 @@ function PlanActionDetailPanel({
           type="button"
           onClick={onBack}
           className="text-[12px] font-semibold text-accent-700 hover:text-accent-800"
-        >
-          ← Retour aux plans
-        </button>
+        >{tt("← Retour aux plans")}</button>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <ReportingValue label="Plan" value={planId || '—'} />
+        <ReportingValue label={tt("Plan")} value={planId || '—'} />
 
         <ReportingValue
-          label="Statut"
+          label={tt("Statut")}
           value={asString(plan.statut) || '—'}
         />
 
         <ReportingValue
-          label="Score de risque"
+          label={tt("Score de risque")}
           value={
             typeof plan.score_risque === 'number'
               ? String(plan.score_risque)
@@ -1827,14 +1758,14 @@ function PlanActionDetailPanel({
         />
 
         <ReportingValue
-          label="Déclencheur"
+          label={tt("Déclencheur")}
           value={asString(plan.declencheur) || '—'}
         />
       </div>
 
       {asString(plan.diagnostic) && (
         <div className="rounded-xl border border-ink-200 bg-ink-50 px-4 py-4">
-          <div className="label-micro mb-2">Diagnostic</div>
+          <div className="label-micro mb-2">{tt("Diagnostic")}</div>
           <p className="whitespace-pre-wrap text-sm leading-6 text-ink-800">
             {asString(plan.diagnostic)}
           </p>
@@ -1843,9 +1774,7 @@ function PlanActionDetailPanel({
 
       {planId && (
         <div className="panel space-y-3 rounded-xl p-4">
-          <div className="text-sm font-semibold text-ink-900">
-            Décision sur le plan
-          </div>
+          <div className="text-sm font-semibold text-ink-900">{tt("Décision sur le plan")}</div>
 
           <div className="flex flex-wrap gap-2">
             <Button
@@ -1860,9 +1789,7 @@ function PlanActionDetailPanel({
             >
               {loadingAction === 'accepter-plan' && (
                 <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Accepter
-            </Button>
+              )}{tt("Accepter")}</Button>
 
             <Button
               onClick={() =>
@@ -1876,28 +1803,22 @@ function PlanActionDetailPanel({
             >
               {loadingAction === 'refuser-plan' && (
                 <Loader2 className="h-4 w-4 animate-spin" />
-              )}
-              Refuser
-            </Button>
+              )}{tt("Refuser")}</Button>
           </div>
 
           <Input
             value={noteRefus}
             onChange={(event) => setNoteRefus(event.target.value)}
-            placeholder="Note de refus"
+            placeholder={tt("Note de refus")}
           />
         </div>
       )}
 
       <div className="panel overflow-hidden rounded-xl">
-        <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">
-          Étapes du plan
-        </div>
+        <div className="border-b border-ink-200 bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-900">{tt("Étapes du plan")}</div>
 
         {etapes.length === 0 ? (
-          <div className="px-4 py-8 text-center text-sm text-ink-500">
-            Aucune étape retournée.
-          </div>
+          <div className="px-4 py-8 text-center text-sm text-ink-500">{tt("Aucune étape retournée.")}</div>
         ) : (
           <div className="divide-y divide-ink-100">
             {etapes.map((etape, index) => {
@@ -1916,7 +1837,7 @@ function PlanActionDetailPanel({
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="text-sm font-semibold text-ink-900">
-                        {titre || `Étape ${index + 1}`}
+                        {titre || tt("Étape {{v}}", { v: index + 1 })}
                       </div>
 
                       <div className="mt-1 font-mono text-[11px] text-ink-500">
@@ -1943,17 +1864,13 @@ function PlanActionDetailPanel({
                       >
                         {loadingAction === `executer-${etapeId}` && (
                           <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        Exécuter
-                      </Button>
+                        )}{tt("Exécuter")}</Button>
                     )}
                   </div>
 
                   {etapeId && (
                     <div className="space-y-2 rounded-lg border border-ink-200 bg-ink-50 p-3">
-                      <div className="label-micro">
-                        Modifier l’étape —
-                      </div>
+                      <div className="label-micro">{tt("Modifier l’étape —")}</div>
 
                       <textarea
                         value={updatesByEtape[etapeId] ?? '{}'}
@@ -1964,7 +1881,7 @@ function PlanActionDetailPanel({
                           }))
                         }
                         className="min-h-20 w-full rounded-lg border border-ink-200 bg-white px-3 py-2 font-mono text-[11px] text-ink-800 outline-none focus:border-accent-500"
-                        aria-label={`Modifications JSON pour l’étape ${index + 1}`}
+                        aria-label={tt("Modifications JSON pour l’étape {{v}}", { v: index + 1 })}
                       />
 
                       <Button
@@ -1974,9 +1891,7 @@ function PlanActionDetailPanel({
                       >
                         {loadingAction === `modifier-${etapeId}` && (
                           <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        Enregistrer la modification
-                      </Button>
+                        )}{tt("Enregistrer la modification")}</Button>
                     </div>
                   )}
 
@@ -1984,9 +1899,7 @@ function PlanActionDetailPanel({
                     statut === 'attente_reponse' &&
                     refType === 'demande_rh' && (
                       <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                        <div className="label-micro">
-                          Évaluer la réponse de l’employé
-                        </div>
+                        <div className="label-micro">{tt("Évaluer la réponse de l’employé")}</div>
 
                         <select
                           value={decision}
@@ -2002,7 +1915,7 @@ function PlanActionDetailPanel({
                         <Input
                           value={noteRh}
                           onChange={(event) => setNoteRh(event.target.value)}
-                          placeholder="Note RH"
+                          placeholder={tt("Note RH")}
                         />
 
                         <Button
@@ -2022,9 +1935,7 @@ function PlanActionDetailPanel({
                         >
                           {loadingAction === `reponse-${etapeId}` && (
                             <Loader2 className="h-4 w-4 animate-spin" />
-                          )}
-                          Enregistrer la décision
-                        </Button>
+                          )}{tt("Enregistrer la décision")}</Button>
                       </div>
                     )}
                 </div>
@@ -2052,7 +1963,7 @@ function WorkTimeNowCard({
       const r = await getEmployeeWorkTimeNow(empId)
       setW(r)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur temps de travail')
+      toast.error(e?.message ?? tt("Erreur temps de travail"))
       setW(null)
     } finally {
       setLoading(false)
@@ -2082,13 +1993,11 @@ function WorkTimeNowCard({
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-500 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-600" />
-            </span>
-            Temps de travail · en direct
-          </div>
+            </span>{tt("Temps de travail · en direct")}</div>
           <button
             onClick={load}
             className="flex h-7 w-7 items-center justify-center rounded-md border border-ink-200 text-ink-500 shadow-flat transition-colors hover:bg-white hover:text-ink-900"
-            aria-label="Rafraîchir"
+            aria-label={tt("Rafraîchir")}
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -2107,9 +2016,7 @@ function WorkTimeNowCard({
             <Spinner />
           </div>
         ) : !w ? (
-          <div className="rounded-md border border-ink-200 bg-white px-3 py-4 text-center text-xs text-ink-500">
-            Indisponible.
-          </div>
+          <div className="rounded-md border border-ink-200 bg-white px-3 py-4 text-center text-xs text-ink-500">{tt("Indisponible.")}</div>
         ) : (
           <>
             <div className="mb-4">
@@ -2118,14 +2025,14 @@ function WorkTimeNowCard({
 
             <div className="mb-2">
               <div className="mb-1.5 flex items-center justify-between text-[12px]">
-                <span className="text-ink-600">Travaillé</span>
+                <span className="text-ink-600">{tt("Travaillé")}</span>
                 <span className="font-mono font-semibold text-ink-900">
                   {fmtMinutes(worked)} / {fmtMinutes(theo)}
                 </span>
               </div>
               <div className="relative h-3 overflow-hidden rounded-full border border-ink-200 bg-ink-100">
                 <div
-                  className="absolute inset-y-0 left-0 rounded-full transition-all"
+                  className="absolute inset-y-0 start-0 rounded-full transition-all"
                   style={{
                     width: `${basePct}%`,
                     background: depasse
@@ -2164,37 +2071,35 @@ function WorkTimeNowCard({
                 style={{
                   color: depasse ? '#065F46' : undefined,
                 }}
-              >
-                Heures supplémentaires
-              </span>
+              >{tt("Heures supplémentaires")}</span>
               <span
                 className={`font-mono text-sm font-bold ${depasse ? 'text-emerald-700' : 'text-ink-400'}`}
               >
                 {w.heures_sup_provisoires > 0
-                  ? `+${w.heures_sup_provisoires} h`
-                  : '0 h'}
+                  ? tt("+{{heures_sup_provisoires}} h", { heures_sup_provisoires: w.heures_sup_provisoires })
+                  : tt("0 h")}
               </span>
             </div>
 
             <div className="mb-4 grid grid-cols-2 gap-2">
               <MiniStat
                 icon={LogIn}
-                label="Arrivée"
+                label={tt("Arrivée")}
                 value={w.pointage?.heure_arrivee ?? '—'}
               />
               <MiniStat
                 icon={LogOut}
-                label="Départ"
+                label={tt("Départ")}
                 value={w.pointage?.heure_depart ?? '—'}
               />
               <MiniStat
                 icon={Hourglass}
-                label="Restant"
+                label={tt("Restant")}
                 value={fmtMinutes(w.minutes_theoriques_restantes)}
               />
               <MiniStat
                 icon={Clock}
-                label="Retard"
+                label={tt("Retard")}
                 value={
                   w.pointage?.retard_arrivee_min
                     ? `−${w.pointage.retard_arrivee_min} min`
@@ -2204,13 +2109,9 @@ function WorkTimeNowCard({
               />
             </div>
 
-            <div className="rounded-lg border border-ink-200/70 bg-ink-50/50 px-3 py-2 text-[11px] text-ink-500">
-              Planning :{' '}
-              <span className="font-mono text-ink-700">
+            <div className="rounded-lg border border-ink-200/70 bg-ink-50/50 px-3 py-2 text-[11px] text-ink-500">{tt("Planning :")}{" "}<span className="font-mono text-ink-700">
                 {w.planning.debut} → {w.planning.fin}
-              </span>{' '}
-              · pause {w.planning.pause} · source {w.planning.source}
-            </div>
+              </span>{" "}{tt("· pause {{pause}} · source {{source}}", { pause: w.planning.pause, source: w.planning.source })}</div>
           </>
         )}
       </div>
@@ -2224,9 +2125,7 @@ function JourRecapCard({ jour }: { jour: SuiviJourEmploye }) {
   return (
     <div className="panel animate-slide-up rounded-2xl p-5">
       <div className="label-micro mb-3 flex items-center gap-1.5">
-        <CalendarDays className="h-3 w-3 text-accent-600" /> Récapitulatif du
-        jour
-      </div>
+        <CalendarDays className="h-3 w-3 text-accent-600" />{" "}{tt("Récapitulatif du jour")}</div>
       <div className="mb-1 font-display text-xl leading-tight text-ink-900">
         {jour.prenom} <em className="not-italic text-gradient-y">{jour.nom}</em>
       </div>
@@ -2237,12 +2136,12 @@ function JourRecapCard({ jour }: { jour: SuiviJourEmploye }) {
       <div className="grid grid-cols-2 gap-2">
         <MiniStat
           icon={Hourglass}
-          label="Travaillé"
+          label={tt("Travaillé")}
           value={absent ? '—' : fmtMinutes(worked)}
         />
         <MiniStat
           icon={Clock}
-          label="Prévu"
+          label={tt("Prévu")}
           value={
             jour.prevu_debut && jour.prevu_debut !== 'OFF'
               ? `${jour.prevu_debut}→${jour.prevu_fin}`
@@ -2251,25 +2150,25 @@ function JourRecapCard({ jour }: { jour: SuiviJourEmploye }) {
         />
         <MiniStat
           icon={LogIn}
-          label="Arrivée"
+          label={tt("Arrivée")}
           value={jour.heure_arrivee ?? '—'}
         />
         <MiniStat
           icon={LogOut}
-          label="Départ"
+          label={tt("Départ")}
           value={jour.heure_depart ?? '—'}
         />
         {absent ? (
           <MiniStat
             icon={UserX}
-            label="Absence"
+            label={tt("Absence")}
             value="Aucun pointage"
             danger
           />
         ) : (
           <MiniStat
             icon={Clock}
-            label="Retard"
+            label={tt("Retard")}
             value={jour.retard_min ? `−${jour.retard_min} min` : '0 min'}
             danger={!!jour.retard_min}
           />
@@ -2292,7 +2191,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
         const e = await getEmployes(true)
         setEmployes(Array.isArray(e) ? e : [])
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur chargement employés')
+        toast.error(e?.message ?? tt("Erreur chargement employés"))
       }
     })()
   }, [])
@@ -2312,7 +2211,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
       const r = await suiviSemaineEmploye(empId, dateRef)
       setData(r)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
       setData(null)
     } finally {
       setLoading(false)
@@ -2362,7 +2261,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
       <aside className="flex animate-slide-up flex-col space-y-4 lg:col-span-1">
         <div className="panel flex max-h-[800px] flex-1 flex-col overflow-hidden rounded-2xl">
           <div className="border-b border-ink-200 bg-gradient-to-r from-ink-50 to-white p-4">
-            <Field label="Semaine de référence" className="mb-4">
+            <Field label={tt("Semaine de référence")} className="mb-4">
               <Input
                 type="date"
                 value={dateRef}
@@ -2370,21 +2269,21 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                 onChange={(e) => setDateRef(e.target.value)}
               />
             </Field>
-            <Field label="Rechercher un employé">
+            <Field label={tt("Rechercher un employé")}>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Nom, matricule…"
-                  className="pl-9"
+                  placeholder={tt("Nom, matricule…")}
+                  className="ps-9"
                 />
               </div>
             </Field>
           </div>
 
           <div className="flex items-center justify-between px-4 pt-3 pb-1">
-            <span className="label-micro">Employés</span>
+            <span className="label-micro">{tt("Employés")}</span>
             <span className="rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-semibold text-ink-600">
               {filtered.length}
             </span>
@@ -2392,9 +2291,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
 
           <div className="flex-1 space-y-1 overflow-y-auto p-2">
             {filtered.length === 0 ? (
-              <div className="py-8 text-center text-sm text-ink-500">
-                Aucun employé trouvé
-              </div>
+              <div className="py-8 text-center text-sm text-ink-500">{tt("Aucun employé trouvé")}</div>
             ) : (
               filtered.map((e: any) => {
                 const active = empId === e.id
@@ -2402,7 +2299,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                   <button
                     key={e.id}
                     onClick={() => setEmpId(e.id)}
-                    className="flex w-full items-center gap-3 rounded-lg border p-2.5 text-left transition-all hover:border-ink-200"
+                    className="flex w-full items-center gap-3 rounded-lg border p-2.5 text-start transition-all hover:border-ink-200"
                     style={{
                       borderColor: active ? '#F5C518' : 'transparent',
                       background: active
@@ -2431,12 +2328,12 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
         {!empId ? (
           <WeeklyGlobalChart dateRef={dateRef} />
         ) : loading ? (
-          <LoadingBlock label="Chargement de la semaine…" />
+          <LoadingBlock label={tt("Chargement de la semaine…")} />
         ) : !data ? (
           <EmptyState
             icon={Activity}
-            title="Aucune donnée"
-            text="Aucun suivi pour cette semaine."
+            title={tt("Aucune donnée")}
+            text={tt("Aucun suivi pour cette semaine.")}
           />
         ) : (
           <div className="space-y-6">
@@ -2454,8 +2351,8 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                     </div>
                   </div>
                 </div>
-                <div className="hidden text-right sm:block">
-                  <div className="label-micro">Semaine</div>
+                <div className="hidden text-end sm:block">
+                  <div className="label-micro">{tt("Semaine")}</div>
                   <div className="font-mono text-[12px] font-semibold text-ink-800">
                     {data.semaine_du} → {data.semaine_au}
                   </div>
@@ -2466,7 +2363,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
             {/* Cartes KPI semaine — travail · h.sup · retards · absences (4 notions) */}
             <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               <KpiCard
-                label="Temps de travail cumulé"
+                label={tt("Temps de travail cumulé")}
                 value={fmtMinutes(cumulSemaineMin)}
                 sub="sur la semaine"
                 spark={(data.details || []).map((d) =>
@@ -2478,7 +2375,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                 icon={Hourglass}
               />
               <KpiCard
-                label="Heures supplémentaires"
+                label={tt("Heures supplémentaires")}
                 value={fmtHeures(cumulSupSemaineH)}
                 sub="cumul de la semaine"
                 spark={(data.details || []).map((d) =>
@@ -2488,7 +2385,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                 icon={TrendingUp}
               />
               <KpiCard
-                label="Retards cumulés"
+                label={tt("Retards cumulés")}
                 value={fmtMinutes(totalRetardSemaine)}
                 sub={`${joursEnRetard} jour(s) en retard`}
                 spark={(data.details || []).map((d) => d.retard_min || 0)}
@@ -2496,7 +2393,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                 icon={Clock}
               />
               <KpiCard
-                label="Absences"
+                label={tt("Absences")}
                 value={String(data.jours_absents)}
                 sub={`${data.jours_presents} jour(s) présent(s)`}
                 spark={(data.details || []).map((d) =>
@@ -2509,25 +2406,23 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
 
             {/* Graphe unique : tout le suivi de la semaine de l'employé */}
             <WeeklyDynamicChart
-              title={`Suivi complet · semaine du ${data.semaine_du} au ${data.semaine_au}`}
+              title={tt("Suivi complet · semaine du {{semaine_du}} au {{semaine_au}}", { semaine_du: data.semaine_du, semaine_au: data.semaine_au })}
               data={data.details || []}
             />
 
             <div className="panel overflow-hidden rounded-2xl">
-              <div className="border-b border-ink-200 bg-gradient-to-r from-ink-50 to-white px-5 py-4 font-semibold text-ink-900">
-                Détail quotidien
-              </div>
+              <div className="border-b border-ink-200 bg-gradient-to-r from-ink-50 to-white px-5 py-4 font-semibold text-ink-900">{tt("Détail quotidien")}</div>
               <div className="overflow-x-auto">
                 <table className="table-base w-full">
                   <thead>
                     <tr className="text-[10px] uppercase tracking-wide text-ink-500">
-                      <th className="text-left">Jour</th>
-                      <th className="text-left">Statut</th>
-                      <th className="text-center">Arrivée</th>
-                      <th className="text-center">Départ</th>
-                      <th className="text-right">Travaillé</th>
-                      <th className="text-right">H. sup</th>
-                      <th className="text-right">Retard / Absence</th>
+                      <th className="text-start">{tt("Jour")}</th>
+                      <th className="text-start">{tt("Statut")}</th>
+                      <th className="text-center">{tt("Arrivée")}</th>
+                      <th className="text-center">{tt("Départ")}</th>
+                      <th className="text-end">{tt("Travaillé")}</th>
+                      <th className="text-end">{tt("H. sup")}</th>
+                      <th className="text-end">{tt("Retard / Absence")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2536,9 +2431,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                         <td
                           colSpan={7}
                           className="py-10 text-center text-ink-500"
-                        >
-                          Aucun détail pour cette semaine
-                        </td>
+                        >{tt("Aucun détail pour cette semaine")}</td>
                       </tr>
                     ) : (
                       (data.details || []).map((d) => {
@@ -2550,7 +2443,7 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                           >
                             <td className="font-medium capitalize">
                               {d.jour}{' '}
-                              <span className="ml-1 font-mono text-[10px] text-ink-500">
+                              <span className="ms-1 font-mono text-[10px] text-ink-500">
                                 {d.date}
                               </span>
                             </td>
@@ -2563,34 +2456,28 @@ function SuiviSemaineView({ todayIso }: { todayIso: string }) {
                             <td className="text-center font-mono text-[12px]">
                               {d.heure_depart ?? '—'}
                             </td>
-                            <td className="text-right font-mono text-[12px] font-semibold text-ink-900">
+                            <td className="text-end font-mono text-[12px] font-semibold text-ink-900">
                               {typeof d.heures_travaillees === 'number'
                                 ? `${d.heures_travaillees} h`
                                 : '—'}
                             </td>
-                            <td className="text-right font-mono text-[12px]">
+                            <td className="text-end font-mono text-[12px]">
                               {typeof d.heures_sup === 'number' &&
                               d.heures_sup > 0 ? (
-                                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
-                                  +{d.heures_sup} h
-                                </span>
+                                <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">{tt("+{{heures_sup}} h", { heures_sup: d.heures_sup })}</span>
                               ) : (
                                 <span className="text-ink-300">—</span>
                               )}
                             </td>
-                            <td className="text-right">
+                            <td className="text-end">
                               {absent ? (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
                                   <UserX className="h-3 w-3" /> absent
                                 </span>
                               ) : d.retard_min && d.retard_min > 0 ? (
-                                <span className="tag-danger">
-                                  −{d.retard_min} min
-                                </span>
+                                <span className="tag-danger">{tt("−{{retard_min}} min", { retard_min: d.retard_min })}</span>
                               ) : (
-                                <span className="text-[12px] text-ink-400">
-                                  à l'heure
-                                </span>
+                                <span className="text-[12px] text-ink-400">{tt("à l'heure")}</span>
                               )}
                             </td>
                           </tr>
@@ -2806,9 +2693,7 @@ function AreaCard({
       </div>
 
       {n === 0 ? (
-        <div className="py-12 text-center text-xs text-ink-500">
-          Aucune donnée sur cette période.
-        </div>
+        <div className="py-12 text-center text-xs text-ink-500">{tt("Aucune donnée sur cette période.")}</div>
       ) : (
         <div className="relative">
           <svg
@@ -2903,7 +2788,7 @@ function AreaCard({
               <span className="font-semibold capitalize">
                 {points[hover].label}
               </span>
-              <span className="ml-2 font-mono">
+              <span className="ms-2 font-mono">
                 {points[hover].value} {unit}
               </span>
             </div>
@@ -2923,7 +2808,7 @@ function AreaCard({
    ════════════════════════════════════════════════════════════════════════ */
 
 function fmtNum(n: number) {
-  return new Intl.NumberFormat('fr-FR').format(Math.round(n))
+  return new Intl.NumberFormat(appLocale()).format(Math.round(n))
 }
 
 
@@ -2942,9 +2827,9 @@ type TopRow = {
 
 /* Accents par rang (réutilise la palette accent du site) */
 const RANK = [
-  { ring: '#F5C518', soft: '#FFFBEB', icon: Trophy, label: 'Or' },
-  { ring: '#C7C2B0', soft: '#F6F5EF', icon: Medal, label: 'Argent' },
-  { ring: '#D9A066', soft: '#FBF3EA', icon: Award, label: 'Bronze' },
+  { ring: '#F5C518', soft: '#FFFBEB', icon: Trophy, label: tt("Or") },
+  { ring: '#C7C2B0', soft: '#F6F5EF', icon: Medal, label: tt("Argent") },
+  { ring: '#D9A066', soft: '#FBF3EA', icon: Award, label: tt("Bronze") },
 ]
 
 function initials(prenom: string, nom: string) {
@@ -2978,7 +2863,7 @@ function TopCard({ row, rank }: { row: TopRow; rank: number }) {
     >
       {/* Halo de rang */}
       <div
-        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl"
+        className="pointer-events-none absolute -end-8 -top-8 h-24 w-24 rounded-full blur-2xl"
         style={{ background: r.soft }}
       />
 
@@ -2992,7 +2877,7 @@ function TopCard({ row, rank }: { row: TopRow; rank: number }) {
             {initials(row.prenom, row.nom)}
           </span>
           <span
-            className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full shadow-flat"
+            className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full shadow-flat"
             style={{ background: r.ring, color: '#15140F' }}
           >
             <Icon className="h-3 w-3" strokeWidth={2.6} />
@@ -3012,9 +2897,7 @@ function TopCard({ row, rank }: { row: TopRow; rank: number }) {
       {/* Base du classement : temps de travail cumulé */}
       <div className="relative mt-4 rounded-xl border border-ink-200 bg-white px-3 py-2.5 shadow-flat">
         <div className="label-micro flex items-center gap-1">
-          <Hourglass className="h-3 w-3 text-accent-600" strokeWidth={2.4} />
-          Temps de travail
-        </div>
+          <Hourglass className="h-3 w-3 text-accent-600" strokeWidth={2.4} />{tt("Temps de travail")}</div>
         <div className="mt-0.5 font-display text-xl leading-none text-ink-900">
           {fmtMinutes(row.workMin)}
         </div>
@@ -3022,8 +2905,8 @@ function TopCard({ row, rank }: { row: TopRow; rank: number }) {
 
       {/* Détails dérivés du suivi hebdo */}
       <div className="relative mt-3 grid grid-cols-2 gap-2 border-t border-ink-200 pt-3">
-        <TopStat label="Jours présents" value={String(row.joursPresents)} />
-        <TopStat label="À l'heure" value={String(row.joursAHeure)} />
+        <TopStat label={tt("Jours présents")} value={String(row.joursPresents)} />
+        <TopStat label={tt("À l'heure")} value={String(row.joursAHeure)} />
       </div>
 
       {/* Bas de carte : retards / absences */}
@@ -3103,9 +2986,7 @@ export function TopEmployeesBoard({ dateRef }: { dateRef: string }) {
   if (loading) {
     return (
       <div className="panel flex items-center justify-center gap-2 rounded-2xl py-16 text-sm text-ink-500">
-        <Spinner className="h-4 w-4" />
-        Chargement du Top 3…
-      </div>
+        <Spinner className="h-4 w-4" />{tt("Chargement du Top 3…")}</div>
     )
   }
 
@@ -3113,8 +2994,8 @@ export function TopEmployeesBoard({ dateRef }: { dateRef: string }) {
     return (
       <EmptyState
         icon={Trophy}
-        title="Aucune donnée"
-        text="Aucun classement disponible pour cette semaine."
+        title={tt("Aucune donnée")}
+        text={tt("Aucun classement disponible pour cette semaine.")}
       />
     )
   }
@@ -3122,10 +3003,7 @@ export function TopEmployeesBoard({ dateRef }: { dateRef: string }) {
   return (
     <section className="space-y-3 animate-slide-up">
       <div className="label-micro flex items-center gap-1.5">
-        <Trophy className="h-3.5 w-3.5 text-accent-600" /> Top 3 de la semaine
-        <span className="ml-1 font-normal normal-case text-ink-400">
-          · par temps de travail cumulé
-        </span>
+        <Trophy className="h-3.5 w-3.5 text-accent-600" />{" "}{tt("Top 3 de la semaine")}<span className="ms-1 font-normal normal-case text-ink-400">{tt("· par temps de travail cumulé")}</span>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((row, i) => (
@@ -3212,24 +3090,18 @@ function WeeklyDynamicChart({
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-ink-600">
           <span className="flex items-center gap-1">
-            <span className="h-3 w-3 rounded-sm bg-[#F5C518]" /> Travaillé
-          </span>
+            <span className="h-3 w-3 rounded-sm bg-[#F5C518]" />{" "}{tt("Travaillé")}</span>
           <span className="flex items-center gap-1">
-            <span className="h-3 w-3 rounded-sm bg-[#059669]" /> H. Sup
-          </span>
+            <span className="h-3 w-3 rounded-sm bg-[#059669]" />{" "}{tt("H. Sup")}</span>
           <span className="flex items-center gap-1">
-            <span className="h-0.5 w-3 bg-[#E11D48]" /> Retard
-          </span>
+            <span className="h-0.5 w-3 bg-[#E11D48]" />{" "}{tt("Retard")}</span>
           <span className="flex items-center gap-1">
-            <UserX className="h-3 w-3 text-rose-500" /> Absent
-          </span>
+            <UserX className="h-3 w-3 text-rose-500" />{" "}{tt("Absent")}</span>
         </div>
       </div>
 
       {n === 0 ? (
-        <div className="py-12 text-center text-xs text-ink-500">
-          Aucune donnée pour cette semaine.
-        </div>
+        <div className="py-12 text-center text-xs text-ink-500">{tt("Aucune donnée pour cette semaine.")}</div>
       ) : (
         <div className="relative">
           <svg
@@ -3432,17 +3304,17 @@ function PresenceDonut({
   const aHeure = Math.max(0, presents - retard)
   const segs = [
     {
-      label: "À l'heure",
+      label: tt("À l'heure"),
       value: aHeure,
       color: '#059669',
     },
     {
-      label: 'En retard',
+      label: tt("En retard"),
       value: retard,
       color: '#F5C518',
     },
     {
-      label: 'Absents',
+      label: tt("Absents"),
       value: absents,
       color: '#E11D48',
     },
@@ -3455,8 +3327,7 @@ function PresenceDonut({
   return (
     <div className="panel flex h-full flex-col rounded-2xl p-5">
       <div className="label-micro mb-4 flex items-center gap-1.5">
-        <UsersRound className="h-3 w-3 text-accent-600" /> Présence du jour
-      </div>
+        <UsersRound className="h-3 w-3 text-accent-600" />{" "}{tt("Présence du jour")}</div>
       <div className="flex flex-1 items-center justify-center">
         <div className="relative">
           <svg
@@ -3499,7 +3370,7 @@ function PresenceDonut({
             <div className="font-display text-2xl leading-none text-ink-900">
               {tauxPresence}%
             </div>
-            <div className="mt-0.5 text-[10px] text-ink-500">présence</div>
+            <div className="mt-0.5 text-[10px] text-ink-500">{tt("présence")}</div>
           </div>
         </div>
       </div>

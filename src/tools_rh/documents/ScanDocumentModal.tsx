@@ -29,6 +29,7 @@ import {
   type ScanTaskStatus,
 } from '@/lib/manage_docs'
 import { CREATABLE_TYPES, DocType, TYPE_META } from './constants'
+import { tt } from '@/i18n/translate';
 interface ScanDocumentModalProps {
   defaultType?: DocType
   onClose: () => void
@@ -146,24 +147,24 @@ export function ScanDocumentModal({
           const payload = getTaskPayload(status)
           if (!payload) {
             throw new Error(
-              'Tâche termine sans résultat exploitable.',
+              tt("Tâche termine sans résultat exploitable."),
             )
           }
           if (payload.ok === false) {
             throw new Error(
               payload.erreur ||
                 payload.avertissement ||
-                'Le traitement n’a pas abouti.',
+                tt("Le traitement n’a pas abouti."),
             )
           }
           return payload
         }
         if (state === 'FAILURE') {
-          throw new Error(status.error || 'Le traitement  a échoué.')
+          throw new Error(status.error || tt("Le traitement  a échoué."))
         }
         await wait(TASK_POLL_INTERVAL)
       }
-      throw new Error('La fenêtre a été fermée avant la fin du traitement.')
+      throw new Error(tt("La fenêtre a été fermée avant la fin du traitement."))
     },
     [],
   )
@@ -215,7 +216,7 @@ export function ScanDocumentModal({
         setError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Erreur lors du scan du document.',
+            : tt("Erreur lors du scan du document."),
         )
       } finally {
         if (mountedRef.current) setScanning(false)
@@ -290,7 +291,7 @@ export function ScanDocumentModal({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Erreur lors de l’édition IA.',
+          : tt("Erreur lors de l’édition IA."),
       )
     } finally {
       if (mountedRef.current) setApplying(false)
@@ -330,7 +331,7 @@ export function ScanDocumentModal({
         structure_markdown: structureText || null,
       })
       if (!confirmation.ok) {
-        setError('La validation a échoué.')
+        setError(tt("La validation a échoué."))
         return
       }
       onConfirmed()
@@ -339,7 +340,7 @@ export function ScanDocumentModal({
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Erreur lors de la validation.',
+          : tt("Erreur lors de la validation."),
       )
     } finally {
       if (mountedRef.current) setConfirming(false)
@@ -363,13 +364,11 @@ export function ScanDocumentModal({
               <ScanLine className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-serif text-xl leading-tight text-ink-900">
-                Scanner un document
-              </h2>
+              <h2 className="font-serif text-xl leading-tight text-ink-900">{tt("Scanner un document")}</h2>
               <p className="truncate text-xs text-ink-500">
                 {step === 'upload'
-                  ? 'OCR, analyse et génération pilotés '
-                  : 'Aperçu, édition assistée puis validation'}
+                  ? tt("OCR, analyse et génération pilotés ")
+                  : tt("Aperçu, édition assistée puis validation")}
               </p>
             </div>
           </div>
@@ -377,7 +376,7 @@ export function ScanDocumentModal({
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -414,29 +413,27 @@ export function ScanDocumentModal({
               )}
               <p className="text-sm font-medium text-ink-700">
                 {scanning
-                  ? 'Traitement en cours…'
+                  ? tt("Traitement en cours…")
                   : isDragActive
-                    ? 'Déposez le document à scanner'
-                    : 'Glissez-déposez un document à scanner ou cliquez'}
+                    ? tt("Déposez le document à scanner")
+                    : tt("Glissez-déposez un document à scanner ou cliquez")}
               </p>
-              <p className="mt-1 text-xs text-ink-400">
-                Le fichier est traité et analysé exclusivement .
-              </p>
+              <p className="mt-1 text-xs text-ink-400">{tt("Le fichier est traité et analysé exclusivement .")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="space-y-2">
-                <Label>Aperçu (PDF)</Label>
+                <Label>{tt("Aperçu (PDF)")}</Label>
                 {pdfUrl ? (
                   <iframe
                     src={pdfUrl}
-                    title="Aperçu PDF"
+                    title={tt("Aperçu PDF")}
                     className="block h-[60vh] w-full rounded-md border border-ink-200 bg-white"
                   />
                 ) : (
                   <div className="flex h-[60vh] flex-col items-center justify-center gap-2 rounded-md border border-ink-200 bg-ink-50 text-sm text-ink-500">
                     <FileText className="h-8 w-8 text-ink-300" />
-                    <span>Aucun aperçu disponible</span>
+                    <span>{tt("Aucun aperçu disponible")}</span>
                   </div>
                 )}
               </div>
@@ -453,9 +450,7 @@ export function ScanDocumentModal({
                         : 'text-ink-500 hover:bg-ink-50',
                     )}
                   >
-                    <FileCode2 className="h-4 w-4" />
-                    Structure
-                  </button>
+                    <FileCode2 className="h-4 w-4" />{tt("Structure")}</button>
                   <button
                     type="button"
                     onClick={() => setMode('simple')}
@@ -466,16 +461,14 @@ export function ScanDocumentModal({
                         : 'text-ink-500 hover:bg-ink-50',
                     )}
                   >
-                    <Type className="h-4 w-4" />
-                    Simple
-                  </button>
+                    <Type className="h-4 w-4" />{tt("Simple")}</button>
                 </div>
 
                 <Field
                   label={
                     mode === 'structure'
-                      ? 'Source (Markdown du fichier)'
-                      : 'Texte brut'
+                      ? tt("Source (Markdown du fichier)")
+                      : tt("Texte brut")
                   }
                 >
                   <textarea
@@ -496,14 +489,14 @@ export function ScanDocumentModal({
                 </Field>
 
                 <Field
-                  label="Instruction IA"
-                  hint="Ex. : « résume », « ajoute une clause », « corrige les fautes »"
+                  label={tt("Instruction IA")}
+                  hint={tt("Ex. : « résume », « ajoute une clause », « corrige les fautes »")}
                 >
                   <div className="flex items-center gap-2">
                     <Input
                       value={instruction}
                       onChange={(event) => setInstruction(event.target.value)}
-                      placeholder="Décrivez la modification à appliquer…"
+                      placeholder={tt("Décrivez la modification à appliquer…")}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') {
                           event.preventDefault()
@@ -521,14 +514,12 @@ export function ScanDocumentModal({
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <Sparkles className="h-4 w-4" />
-                      )}
-                      Appliquer
-                    </Button>
+                      )}{tt("Appliquer")}</Button>
                   </div>
                 </Field>
 
                 {avertissements.length > 0 && (
-                  <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-ink-500">
+                  <ul className="list-disc space-y-0.5 ps-4 text-[11px] text-ink-500">
                     {avertissements.map((avertissement, index) => (
                       <li key={`${avertissement}-${index}`}>{avertissement}</li>
                     ))}
@@ -536,7 +527,7 @@ export function ScanDocumentModal({
                 )}
 
                 <div className="space-y-4 border-t border-ink-100 pt-2">
-                  <Field label="Nom du document" required>
+                  <Field label={tt("Nom du document")} required>
                     <Input
                       value={name}
                       onChange={(event) => setName(event.target.value)}
@@ -545,7 +536,7 @@ export function ScanDocumentModal({
                   </Field>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Type" required>
+                    <Field label={tt("Type")} required>
                       <Select
                         value={type}
                         onChange={(event) =>
@@ -559,7 +550,7 @@ export function ScanDocumentModal({
                         ))}
                       </Select>
                     </Field>
-                    <Field label="Catégorie">
+                    <Field label={tt("Catégorie")}>
                       <Input
                         value={category}
                         onChange={(event) => setCategory(event.target.value)}
@@ -568,13 +559,13 @@ export function ScanDocumentModal({
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Employé concerné">
+                    <Field label={tt("Employé concerné")}>
                       <Input
                         value={employee}
                         onChange={(event) => setEmployee(event.target.value)}
                       />
                     </Field>
-                    <Field label="Tags" hint="Séparés par des virgules">
+                    <Field label={tt("Tags")} hint={tt("Séparés par des virgules")}>
                       <Input
                         value={tags}
                         onChange={(event) => setTags(event.target.value)}
@@ -599,9 +590,7 @@ export function ScanDocumentModal({
                   setPdfFromB64(null)
                 }}
                 disabled={confirming || applying}
-              >
-                Recommencer
-              </Button>
+              >{tt("Recommencer")}</Button>
               <Button
                 type="button"
                 variant="accent"
@@ -612,9 +601,7 @@ export function ScanDocumentModal({
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Check className="h-4 w-4" />
-                )}
-                Valider et créer
-              </Button>
+                )}{tt("Valider et créer")}</Button>
             </>
           ) : (
             <Button
@@ -622,9 +609,7 @@ export function ScanDocumentModal({
               variant="outline"
               onClick={onClose}
               disabled={scanning}
-            >
-              Fermer
-            </Button>
+            >{tt("Fermer")}</Button>
           )}
         </div>
       </div>

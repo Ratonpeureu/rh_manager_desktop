@@ -13,6 +13,7 @@ import { EmptyState } from "../../components/data/States";
 import { FormAction } from "../../components/form/FormAction";
 import { appelFields } from "../../data/fields/pedagogie";
 import { formatDate, shiftISO, str, todayISO } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#107C10";
 
@@ -24,7 +25,7 @@ export function Presences() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={CalendarCheckIcon} color={COLOR} title="Présences" subtitle="Appels en classe et suivi des absences" />
+        <PageHeader icon={CalendarCheckIcon} color={COLOR} title={tt("Présences")} subtitle={tt("Appels en classe et suivi des absences")} />
       </Reveal>
 
       <Reveal>
@@ -34,16 +35,16 @@ export function Presences() {
               <ContextBar
               icon={ClipboardListIcon}
               color={COLOR}
-              title="Appels de la classe"
-              text="Choisissez une classe et une période pour consulter les appels effectués."
-              steps={[{ label: "Classe", done: !!classeId }]}>
+              title={tt("Appels de la classe")}
+              text={tt("Choisissez une classe et une période pour consulter les appels effectués.")}
+              steps={[{ label: tt("Classe"), done: !!classeId }]}>
                 <ClassePicker anneeId={anneeId} value={classeId} onChange={setClasseId} />
                 <label className="w-full sm:w-44">
-                  <span className="ecole_m-label">Du</span>
+                  <span className="ecole_m-label">{tt("Du")}</span>
                   <input type="date" className="ecole_m-input" value={debut} onChange={(e) => setDebut(e.target.value)} />
                 </label>
                 <label className="w-full sm:w-44">
-                  <span className="ecole_m-label">Au</span>
+                  <span className="ecole_m-label">{tt("Au")}</span>
                   <input type="date" className="ecole_m-input" value={fin} onChange={(e) => setFin(e.target.value)} />
                 </label>
               </ContextBar>
@@ -52,11 +53,11 @@ export function Presences() {
               load={() => listerAppelsClasse(classeId, { date_debut: debut || undefined, date_fin: fin || undefined })}
               deps={[classeId, debut, fin]}
               enabled={!!classeId}
-              disabledState={<EmptyState icon={ClipboardListIcon} title="Choisissez une classe" text="Les appels effectués s'afficheront ici." />}
+              disabledState={<EmptyState icon={ClipboardListIcon} title={tt("Choisissez une classe")} text={tt("Les appels effectués s'afficheront ici.")} />}
               actions={(reload) =>
               classeId ?
               <FormAction
-                label="Faire l'appel"
+                label={tt("Faire l'appel")}
                 icon={ClipboardListIcon}
                 variant="primary"
                 fields={appelFields(classeId)}

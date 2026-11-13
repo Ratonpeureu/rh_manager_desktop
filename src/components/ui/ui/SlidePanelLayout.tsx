@@ -46,7 +46,7 @@ function SlidePanelLayoutRoot({
     <aside
       role="complementary"
       aria-hidden={!open}
-      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'right-0 border-l' : 'left-0 border-r'} border-ink-200 ${className}`}
+      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'end-0 border-s' : 'start-0 border-e'} border-ink-200 ${className}`}
       style={{
         top,
         bottom,

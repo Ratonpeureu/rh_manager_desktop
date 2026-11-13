@@ -3,6 +3,7 @@ import { ArrowLeftIcon, FileDownIcon, Loader2Icon } from "lucide-react";
 import { TableauLignes } from "./TableauLignes";
 import { DEVISES_COURANTES } from "./utils";
 import type { FormulaireFacturePublique } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface FormulaireFactureProps {
   valeurs: FormulaireFacturePublique;
@@ -73,11 +74,9 @@ export function FormulaireFacture({
       className="space-y-6"
     >
       <fieldset className="rounded-2xl border border-ink-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-ink-900">
-          Votre entreprise
-        </legend>
+        <legend className="px-1 text-sm font-semibold text-ink-900">{tt("Votre entreprise")}</legend>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Champ id="entreprise_nom" label="Nom de l'entreprise *">
+          <Champ id="entreprise_nom" label={tt("Nom de l'entreprise *")}>
             <input
               id="entreprise_nom"
               required
@@ -86,7 +85,7 @@ export function FormulaireFacture({
               onChange={(e) => set("entreprise_nom", e.target.value)}
             />
           </Champ>
-          <Champ id="entreprise_telephone" label="Téléphone">
+          <Champ id="entreprise_telephone" label={tt("Téléphone")}>
             <input
               id="entreprise_telephone"
               className={CHAMP}
@@ -94,7 +93,7 @@ export function FormulaireFacture({
               onChange={(e) => set("entreprise_telephone", e.target.value)}
             />
           </Champ>
-          <Champ id="entreprise_adresse" label="Adresse">
+          <Champ id="entreprise_adresse" label={tt("Adresse")}>
             <input
               id="entreprise_adresse"
               className={CHAMP}
@@ -102,7 +101,7 @@ export function FormulaireFacture({
               onChange={(e) => set("entreprise_adresse", e.target.value)}
             />
           </Champ>
-          <Champ id="entreprise_email" label="Email de contact">
+          <Champ id="entreprise_email" label={tt("Email de contact")}>
             <input
               id="entreprise_email"
               type="email"
@@ -115,11 +114,9 @@ export function FormulaireFacture({
       </fieldset>
 
       <fieldset className="rounded-2xl border border-ink-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-ink-900">
-          Client facturé
-        </legend>
+        <legend className="px-1 text-sm font-semibold text-ink-900">{tt("Client facturé")}</legend>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Champ id="client_nom" label="Nom du client *">
+          <Champ id="client_nom" label={tt("Nom du client *")}>
             <input
               id="client_nom"
               required
@@ -128,7 +125,7 @@ export function FormulaireFacture({
               onChange={(e) => set("client_nom", e.target.value)}
             />
           </Champ>
-          <Champ id="client_raison_sociale" label="Raison sociale">
+          <Champ id="client_raison_sociale" label={tt("Raison sociale")}>
             <input
               id="client_raison_sociale"
               className={CHAMP}
@@ -136,7 +133,7 @@ export function FormulaireFacture({
               onChange={(e) => set("client_raison_sociale", e.target.value)}
             />
           </Champ>
-          <Champ id="client_adresse" label="Adresse">
+          <Champ id="client_adresse" label={tt("Adresse")}>
             <input
               id="client_adresse"
               className={CHAMP}
@@ -144,7 +141,7 @@ export function FormulaireFacture({
               onChange={(e) => set("client_adresse", e.target.value)}
             />
           </Champ>
-          <Champ id="client_ninea" label="NINEA">
+          <Champ id="client_ninea" label={tt("NINEA")}>
             <input
               id="client_ninea"
               className={CHAMP}
@@ -156,21 +153,19 @@ export function FormulaireFacture({
       </fieldset>
 
       <fieldset className="rounded-2xl border border-ink-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-ink-900">
-          Document
-        </legend>
+        <legend className="px-1 text-sm font-semibold text-ink-900">{tt("Document")}</legend>
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Champ id="numero" label="Numéro de facture">
+          <Champ id="numero" label={tt("Numéro de facture")}>
             <input
               id="numero"
               className={CHAMP}
-              placeholder="Laissé vide : le PDF portera la mention BROUILLON"
+              placeholder={tt("Laissé vide : le PDF portera la mention BROUILLON")}
               value={valeurs.numero}
               onChange={(e) => set("numero", e.target.value)}
             />
           </Champ>
 
-          <Champ id="date_emission" label="Date d'émission *">
+          <Champ id="date_emission" label={tt("Date d'émission *")}>
             <input
               id="date_emission"
               type="date"
@@ -181,7 +176,7 @@ export function FormulaireFacture({
             />
           </Champ>
 
-          <Champ id="date_echeance" label="Date d'échéance">
+          <Champ id="date_echeance" label={tt("Date d'échéance")}>
             <input
               id="date_echeance"
               type="date"
@@ -191,7 +186,7 @@ export function FormulaireFacture({
             />
           </Champ>
 
-          <Champ id="conditions_paiement" label="Conditions de paiement">
+          <Champ id="conditions_paiement" label={tt("Conditions de paiement")}>
             <input
               id="conditions_paiement"
               className={CHAMP}
@@ -200,12 +195,12 @@ export function FormulaireFacture({
             />
           </Champ>
 
-          <Champ id="devise" label="Devise">
+          <Champ id="devise" label={tt("Devise")}>
             <input
               id="devise"
               list="devises-courantes"
               className={CHAMP}
-              placeholder="Non détectée — saisissez un code (XOF, EUR, USD…)"
+              placeholder={tt("Non détectée — saisissez un code (XOF, EUR, USD…)")}
               autoComplete="off"
               spellCheck={false}
               value={valeurs.devise}
@@ -221,13 +216,13 @@ export function FormulaireFacture({
             </datalist>
             <p id="devise-aide" className="mt-1 text-xs text-ink-500">
               {valeurs.devise
-                ? "Détectée sur le document ou saisie — corrigez si nécessaire."
-                : "Aucune devise détectée : saisissez-la, sinon le PDF n'en affichera aucune."}
+                ? tt("Détectée sur le document ou saisie — corrigez si nécessaire.")
+                : tt("Aucune devise détectée : saisissez-la, sinon le PDF n'en affichera aucune.")}
             </p>
           </Champ>
 
           <div className="sm:col-span-2">
-            <Champ id="notes" label="Notes">
+            <Champ id="notes" label={tt("Notes")}>
               <textarea
                 id="notes"
                 rows={3}
@@ -241,9 +236,7 @@ export function FormulaireFacture({
       </fieldset>
 
       <fieldset className="rounded-2xl border border-ink-200 bg-white p-5">
-        <legend className="px-1 text-sm font-semibold text-ink-900">
-          Lignes de facturation
-        </legend>
+        <legend className="px-1 text-sm font-semibold text-ink-900">{tt("Lignes de facturation")}</legend>
         <div className="mt-3">
           <TableauLignes
             lignes={valeurs.lignes}
@@ -272,16 +265,14 @@ export function FormulaireFacture({
           ) : (
             <FileDownIcon className="h-4 w-4" aria-hidden="true" />
           )}
-          {enCours ? "Génération du PDF…" : "Générer la facture PDF"}
+          {enCours ? tt("Génération du PDF…") : tt("Générer la facture PDF")}
         </button>
         <button
           type="button"
           onClick={onRetour}
           className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         >
-          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
-          Reprendre une autre photo
-        </button>
+          <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />{tt("Reprendre une autre photo")}</button>
       </div>
     </form>
   );

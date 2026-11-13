@@ -8,6 +8,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIndemniteLicenciement() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -34,7 +35,7 @@ export function CalculateurIndemniteLicenciement() {
       
       <SectionChamps titre="Base de calcul">
         <NumberSlider
-          label="Salaire global moyen des 12 derniers mois"
+          label={tt("Salaire global moyen des 12 derniers mois")}
           value={salaireMoyen}
           onChange={setSalaireMoyen}
           min={0}
@@ -43,7 +44,7 @@ export function CalculateurIndemniteLicenciement() {
           unite="FCFA" />
         
         <NumberSlider
-          label="Ancienneté"
+          label={tt("Ancienneté")}
           value={anciennete}
           onChange={setAnciennete}
           min={0}
@@ -55,7 +56,7 @@ export function CalculateurIndemniteLicenciement() {
 
       <SectionChamps titre="Motif de rupture">
         <ToggleField
-          label="Faute lourde"
+          label={tt("Faute lourde")}
           checked={fauteLourde}
           onChange={setFauteLourde} />
         

@@ -2,6 +2,8 @@ import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Inbox, Loader2, RefreshCw } from 'lucide-react';
 import { comptaVersion } from '@/lib/api_routes/compta_api';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 export const C = { accent: '#F5C518', blue: '#2563EB', emerald: '#059669', amber: '#F59E0B', red: '#DC2626', violet: '#7C3AED', ink: '#0F0E0A', grid: '#E7E5E0', slate: '#64748B', cyan: '#0891B2' };
 export const PALETTE = [C.accent, C.blue, C.emerald, C.violet, C.red, C.cyan, C.amber, C.slate];
@@ -9,8 +11,8 @@ export const inputCls = 'w-full h-9 rounded-md border border-ink-200 bg-white px
 export const selectCls = inputCls;
 
 /* ── Formats ── */
-export const fcfa = (n?: number | null) => (n == null || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F');
-export const nombre = (n?: number | null, d = 2) => (n == null || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat('fr-FR', { maximumFractionDigits: d }).format(Number(n)));
+export const fcfa = (n?: number | null) => (n == null || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F');
+export const nombre = (n?: number | null, d = 2) => (n == null || Number.isNaN(Number(n)) ? '—' : new Intl.NumberFormat(appLocale(), { maximumFractionDigits: d }).format(Number(n)));
 export const fcfaCompact = (n: number) => { const v = Math.round(Number(n) || 0); return Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(1)} M` : Math.abs(v) >= 1e3 ? `${Math.round(v / 1e3)} k` : String(v); };
 export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const today = () => ymd(new Date());
@@ -31,7 +33,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: any[] = []) {
   const reload = useCallback(() => {
     const id = ++seq.current; setLoading(true); setError(null);
     fnRef.current().then((r) => { if (id === seq.current) setData(r); })
-      .catch((e) => { if (id === seq.current) setError(e?.message ?? 'Erreur de chargement'); })
+      .catch((e) => { if (id === seq.current) setError(e?.message ?? tt("Erreur de chargement")); })
       .finally(() => { if (id === seq.current) setLoading(false); });
   }, []);
   useEffect(() => { reload(); /* eslint-disable-next-line */ }, deps);
@@ -59,7 +61,7 @@ export function ErrorBox({ msg, onRetry }: { msg: string; onRetry?: () => void }
   return (
     <div className="flex items-center gap-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
       <AlertCircle className="h-4 w-4 shrink-0" /><span className="flex-1">{msg}</span>
-      {onRetry && <button onClick={onRetry} className="inline-flex items-center gap-1 font-semibold hover:underline"><RefreshCw className="h-3.5 w-3.5" /> Réessayer</button>}
+      {onRetry && <button onClick={onRetry} className="inline-flex items-center gap-1 font-semibold hover:underline"><RefreshCw className="h-3.5 w-3.5" />{" "}{tt("Réessayer")}</button>}
     </div>
   );
 }
@@ -136,8 +138,8 @@ export function PeriodeBar({ value, onChange, single }: { value: { du: string; a
   ];
   return (
     <div className="flex items-end gap-2 flex-wrap">
-      {!single && <Field label="Du"><input type="date" value={value.du} onChange={(e) => onChange({ ...value, du: e.target.value })} className={inputCls} /></Field>}
-      <Field label={single ? 'À la date du' : 'Au'}><input type="date" value={value.au} onChange={(e) => onChange({ ...value, au: e.target.value })} className={inputCls} /></Field>
+      {!single && <Field label={tt("Du")}><input type="date" value={value.du} onChange={(e) => onChange({ ...value, du: e.target.value })} className={inputCls} /></Field>}
+      <Field label={single ? tt("À la date du") : tt("Au")}><input type="date" value={value.au} onChange={(e) => onChange({ ...value, au: e.target.value })} className={inputCls} /></Field>
       <div className="flex gap-1 flex-wrap pb-0.5">
         {presets.filter(() => !single).map(([l, du, au]) => (
           <button key={l} type="button" onClick={() => onChange({ du, au })} className="h-8 rounded-md border border-ink-200 bg-white px-2.5 text-xs font-semibold text-ink-600 hover:bg-accent-50 hover:border-accent-300">{l}</button>
@@ -151,7 +153,7 @@ export interface Col<T> { key: string; label: string; align?: 'left' | 'right' |
 export function DataTable<T extends Record<string, any>>({ cols, rows, footer, maxH = '480px', empty = 'Aucune donnée.', onRow }:
   { cols: Col<T>[]; rows: T[]; footer?: Record<string, ReactNode>; maxH?: string; empty?: string; onRow?: (r: T) => void }) {
   if (!rows.length) return <Empty text={empty} />;
-  const al = (c: Col<T>) => (c.align === 'right' || c.money ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left');
+  const al = (c: Col<T>) => (c.align === 'right' || c.money ? 'text-end' : c.align === 'center' ? 'text-center' : 'text-start');
   return (
     <div className="overflow-auto rounded-md border border-ink-200" style={{ maxHeight: maxH }}>
       <table className="w-full text-sm border-separate border-spacing-0">
@@ -170,7 +172,7 @@ export function DataTable<T extends Record<string, any>>({ cols, rows, footer, m
           ))}
         </tbody>
         {footer && <tfoot className="sticky bottom-0"><tr className="bg-accent-50">
-          {cols.map((c, i) => <td key={c.key} className={`px-3 py-2 font-semibold border-t-2 border-ink-300 ${al(c)} ${c.money ? 'font-mono tabular-nums' : ''}`}>{footer[c.key] ?? (i === 0 ? 'TOTAL' : '')}</td>)}
+          {cols.map((c, i) => <td key={c.key} className={`px-3 py-2 font-semibold border-t-2 border-ink-300 ${al(c)} ${c.money ? 'font-mono tabular-nums' : ''}`}>{footer[c.key] ?? (i === 0 ? tt("TOTAL") : '')}</td>)}
         </tr></tfoot>}
       </table>
     </div>
@@ -196,7 +198,7 @@ export function KvList({ items, total, totalLabel }: { items: [string, number][]
   return (
     <div>
       {items.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-1.5 border-b border-ink-100 text-sm"><span className="text-ink-600">{humanize(k)}</span><span className="font-mono tabular-nums text-ink-900">{fcfa(v)}</span></div>)}
-      {total != null && <div className="flex justify-between gap-4 py-2 mt-1 text-sm font-bold bg-accent-50 px-2 rounded"><span>{totalLabel ?? 'Total'}</span><span className="font-mono tabular-nums">{fcfa(total)}</span></div>}
+      {total != null && <div className="flex justify-between gap-4 py-2 mt-1 text-sm font-bold bg-accent-50 px-2 rounded"><span>{totalLabel ?? tt("Total")}</span><span className="font-mono tabular-nums">{fcfa(total)}</span></div>}
     </div>
   );
 }

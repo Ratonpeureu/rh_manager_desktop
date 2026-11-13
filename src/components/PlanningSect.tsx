@@ -26,6 +26,8 @@ import { LoadingBlock, Spinner } from '@/components/ui/Spinner'
 import { PageHeader, EmptyState, Avatar } from '@/components/Helper'
 import { Upload, FileUp, FileSpreadsheet, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { paramsScheduleInfo, paramsLoadSchedule } from '@/lib/api_routes/planning_badge_api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /* ════════════════════════════════════════════════════════════════════════
    PLANNING — grille des horaires de tous les employés
    Backend seul : getPlanningTousEmployes · updatePlanningEmploye · switchPlanningJour
@@ -192,7 +194,7 @@ export function PlanningSection() {
       const r = await getPlanningTousEmployes(annee, mois)
       setData(r)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement du planning')
+      toast.error(e?.message ?? tt("Erreur de chargement du planning"))
       setData(null)
     } finally {
       setLoading(false)
@@ -241,7 +243,7 @@ export function PlanningSection() {
         return
       }
       if (sel1.jour !== jour) {
-        toast.error('Sélectionnez le même jour pour les deux employés')
+        toast.error(tt("Sélectionnez le même jour pour les deux employés"))
         return
       }
       if (sel2 && sel2.employe_id === emp.employe_id) {
@@ -277,12 +279,12 @@ export function PlanningSection() {
         annee,
         mois,
       })
-      toast.success('Jour échangé')
+      toast.success(tt("Jour échangé"))
       setSel1(null)
       setSel2(null)
       await load()
     } catch (e: any) {
-      toast.error(e?.message ?? "Erreur lors de l'échange")
+      toast.error(e?.message ?? tt("Erreur lors de l'échange"))
     } finally {
       setSwitching(false)
     }
@@ -298,18 +300,16 @@ export function PlanningSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Planning · Horaires"
-        title="Planning des"
+        eyebrow={tt("Planning · Horaires")}
+        title={tt("Planning des")}
         highlight="horaires"
-        subtitle="Horaires de tous les employés par mois. Éditez une cellule ou échangez un jour entre deux employés."
+        subtitle={tt("Horaires de tous les employés par mois. Éditez une cellule ou échangez un jour entre deux employés.")}
         glow="rgba(96,165,250,0.4)"
         icon={CalendarDays}
         actions={
           <div className="flex items-center gap-2">
             <Button onClick={() => setShowImport(true)} className="btn-accent">
-              <Upload className="h-4 w-4" strokeWidth={2.6} />
-              Importer planning
-            </Button>
+              <Upload className="h-4 w-4" strokeWidth={2.6} />{tt("Importer planning")}</Button>
 
             <div className="inline-flex items-center bg-white border-2 border-ink-200 rounded-lg p-1 shadow-flat">
               <button
@@ -327,9 +327,7 @@ export function PlanningSection() {
                     : undefined
                 }
               >
-                <Pencil className="h-3.5 w-3.5" strokeWidth={2.4} />
-                Édition
-              </button>
+                <Pencil className="h-3.5 w-3.5" strokeWidth={2.4} />{tt("Édition")}</button>
 
               <button
                 onClick={() => setSwitchMode(true)}
@@ -346,16 +344,14 @@ export function PlanningSection() {
                     : undefined
                 }
               >
-                <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.4} />
-                Switch
-              </button>
+                <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.4} />{tt("Switch")}</button>
             </div>
           </div>
         }
       ></PageHeader>
       {/* ─── Barre de filtres (période + recherche) ─── */}
       <section className="panel p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-end animate-slide-up">
-        <Field label="Année" className="lg:w-[160px]">
+        <Field label={tt("Année")} className="lg:w-[160px]">
           <select
             value={annee}
             onChange={(e) => setAnnee(Number(e.target.value))}
@@ -369,7 +365,7 @@ export function PlanningSection() {
           </select>
         </Field>
 
-        <Field label="Mois" className="lg:w-[180px]">
+        <Field label={tt("Mois")} className="lg:w-[180px]">
           <select
             value={mois}
             onChange={(e) => setMois(Number(e.target.value))}
@@ -383,14 +379,14 @@ export function PlanningSection() {
           </select>
         </Field>
 
-        <Field label="Rechercher" className="flex-1">
+        <Field label={tt("Rechercher")} className="flex-1">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Nom, prénom, matricule, poste…"
-              className="pl-9"
+              placeholder={tt("Nom, prénom, matricule, poste…")}
+              className="ps-9"
             />
           </div>
         </Field>
@@ -401,9 +397,7 @@ export function PlanningSection() {
               <Spinner className="h-4 w-4" />
             ) : (
               <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-            )}
-            Actualiser
-          </Button>
+            )}{tt("Actualiser")}</Button>
         </div>
       </section>
 
@@ -419,11 +413,7 @@ export function PlanningSection() {
             <span className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-white border border-ink-200 shadow-flat">
               <ArrowLeftRight className="h-4 w-4 text-accent-600" />
             </span>
-            <div className="text-[12px] text-ink-700">
-              Cliquez une cellule (employé&nbsp;1), puis la cellule{' '}
-              <strong>du même jour</strong> d'un autre employé (employé&nbsp;2)
-              pour échanger leurs horaires.
-            </div>
+            <div className="text-[12px] text-ink-700">{tt("Cliquez une cellule (employé 1), puis la cellule")}{" "}<strong>{tt("du même jour")}</strong>{" "}{tt("d'un autre employé (employé 2) pour échanger leurs horaires.")}</div>
           </div>
           <div className="flex items-center gap-2">
             <span className="font-mono text-[11px] text-ink-500">
@@ -442,8 +432,7 @@ export function PlanningSection() {
                 }}
                 className="btn-outline"
               >
-                <X className="h-4 w-4" /> Annuler
-              </Button>
+                <X className="h-4 w-4" />{" "}{tt("Annuler")}</Button>
             )}
             <Button
               onClick={doSwitch}
@@ -454,27 +443,25 @@ export function PlanningSection() {
                 <Spinner className="h-4 w-4" />
               ) : (
                 <ArrowLeftRight className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Échanger ce jour
-            </Button>
+              )}{tt("Échanger ce jour")}</Button>
           </div>
         </section>
       )}
 
       {/* ─── Grille ─── */}
       {loading ? (
-        <LoadingBlock label="Chargement du planning…" />
+        <LoadingBlock label={tt("Chargement du planning…")} />
       ) : !data || employes.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title="Aucun planning"
-          text="Aucun employé pour cette période."
+          title={tt("Aucun planning")}
+          text={tt("Aucun employé pour cette période.")}
         />
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={Search}
-          title="Aucun résultat"
-          text="Aucun employé ne correspond à votre recherche."
+          title={tt("Aucun résultat")}
+          text={tt("Aucun employé ne correspond à votre recherche.")}
         />
       ) : (
         <div className="panel overflow-hidden animate-slide-up">
@@ -482,8 +469,8 @@ export function PlanningSection() {
             <table className="table-base">
               <thead>
                 <tr>
-                  <th className="text-left">Employé</th>
-                  <th>Source</th>
+                  <th className="text-start">{tt("Employé")}</th>
+                  <th>{tt("Source")}</th>
 
                   {JOURS.map((j) => (
                     <th
@@ -503,9 +490,7 @@ export function PlanningSection() {
                     style={{ background: '#EEF6FF', color: '#1D4ED8' }}
                   >
                     <span className="inline-flex items-center justify-center gap-1">
-                      <Clock3 className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      Total prévu
-                    </span>
+                      <Clock3 className="h-3.5 w-3.5" strokeWidth={2.5} />{tt("Total prévu")}</span>
                     <span className="mt-0.5 block font-mono text-[9px] font-medium opacity-70">
                       / semaine
                     </span>
@@ -561,27 +546,24 @@ export function PlanningSection() {
                             }}
                             title={
                               switchMode
-                                ? 'Sélectionner pour échange'
-                                : 'Modifier cet horaire'
+                                ? tt("Sélectionner pour échange")
+                                : tt("Modifier cet horaire")
                             }
                           >
                             {selected && (
-                              <span className="absolute left-0 top-0 h-full w-1 bg-accent-500" />
+                              <span className="absolute start-0 top-0 h-full w-1 bg-accent-500" />
                             )}
 
                             {off ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-ink-500">
-                                <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-                                OFF
-                              </span>
+                                <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />{tt("OFF")}</span>
                             ) : (
                               <>
                                 <div className="font-mono text-[12px] font-bold leading-tight text-ink-900">
                                   {jd!.debut} → {jd!.fin}
                                 </div>
 
-                                <div className="mt-0.5 text-[10px] font-medium leading-tight text-accent-700">
-                                  Pause · {jd!.pause || '0min'}
+                                <div className="mt-0.5 text-[10px] font-medium leading-tight text-accent-700">{tt("Pause ·")}{" "}{jd!.pause || '0min'}
                                 </div>
                               </>
                             )}
@@ -668,7 +650,7 @@ function ImportPlanningModal({
     setUploading(true)
     try {
       const res = await paramsLoadSchedule(f)
-      toast.success('Planning chargé')
+      toast.success(tt("Planning chargé"))
       setInfo({
         file_name: f.name,
         uploaded_at: new Date().toISOString(),
@@ -678,7 +660,7 @@ function ImportPlanningModal({
       })
       await onImported()
     } catch (err: any) {
-      toast.error(err?.message || 'Échec du chargement')
+      toast.error(err?.message || tt("Échec du chargement"))
     } finally {
       setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
@@ -704,16 +686,14 @@ function ImportPlanningModal({
           <div className="flex items-start justify-between mb-5">
             <div>
               <div className="label-micro mb-1 flex items-center gap-1.5">
-                <FileUp className="h-3 w-3 text-accent-600" /> Importer un planning
-              </div>
-              <div className="font-display text-lg text-ink-900 leading-tight">
-                Source de <em className="not-italic text-gradient-y">données</em>
+                <FileUp className="h-3 w-3 text-accent-600" />{" "}{tt("Importer un planning")}</div>
+              <div className="font-display text-lg text-ink-900 leading-tight">{tt("Source de")}{" "}<em className="not-italic text-gradient-y">{tt("données")}</em>
               </div>
             </div>
             <button
               onClick={onClose}
               className="h-8 w-8 flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-white rounded-md border border-ink-200 shadow-flat transition-colors"
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -727,46 +707,41 @@ function ImportPlanningModal({
             <div className="bg-white rounded-md border border-ink-200 p-3 shadow-flat mb-4">
               <div className="flex items-center gap-2 mb-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" strokeWidth={2.6} />
-                <span className="label-micro text-success normal-case tracking-normal">Chargé</span>
+                <span className="label-micro text-success normal-case tracking-normal">{tt("Chargé")}</span>
               </div>
               <div className="text-sm font-semibold text-ink-900 truncate">{info.file_name}</div>
               {info.uploaded_at && (
                 <div className="text-[11px] font-mono tabular-nums text-ink-500 mt-1">
-                  {new Date(info.uploaded_at).toLocaleString('fr-FR')}
+                  {new Date(info.uploaded_at).toLocaleString(appLocale())}
                 </div>
               )}
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-md bg-ink-50 border border-ink-200 py-2">
                   <div className="font-display text-xl text-ink-900">{total}</div>
-                  <div className="label-micro">Total</div>
+                  <div className="label-micro">{tt("Total")}</div>
                 </div>
                 <div className="rounded-md bg-emerald-50 border border-emerald-200 py-2">
                   <div className="font-display text-xl text-emerald-700">{reconnus}</div>
-                  <div className="label-micro text-emerald-700">Reconnus</div>
+                  <div className="label-micro text-emerald-700">{tt("Reconnus")}</div>
                 </div>
                 <div className="rounded-md bg-rose-50 border border-rose-200 py-2">
                   <div className="font-display text-xl text-rose-700">{inconnus}</div>
-                  <div className="label-micro text-rose-700">Inconnus</div>
+                  <div className="label-micro text-rose-700">{tt("Inconnus")}</div>
                 </div>
               </div>
             </div>
           ) : (
             <div className="bg-white rounded-md border-2 border-dashed border-ink-300 p-6 text-center mb-4">
               <FileSpreadsheet className="h-7 w-7 text-ink-400 mx-auto mb-2" strokeWidth={1.5} />
-              <div className="text-sm font-semibold text-ink-700">Aucun fichier chargé</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">
-                Téléversez un planning pour commencer
-              </div>
+              <div className="text-sm font-semibold text-ink-700">{tt("Aucun fichier chargé")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("Téléversez un planning pour commencer")}</div>
             </div>
           )}
 
           {inconnus > 0 && (
             <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 mb-4">
               <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" strokeWidth={2.4} />
-              <div className="text-[12px] text-amber-800">
-                {inconnus} matricule{inconnus > 1 ? 's' : ''} non reconnu{inconnus > 1 ? 's' : ''}.
-                Vérifiez la cohérence du fichier avec votre base employés.
-              </div>
+              <div className="text-[12px] text-amber-800">{tt("{{count}} matricule(s) non reconnu(s). Vérifiez la cohérence du fichier avec votre base employés.", { count: inconnus })}</div>
             </div>
           )}
 
@@ -789,7 +764,7 @@ function ImportPlanningModal({
             ) : (
               <Upload className="h-4 w-4" strokeWidth={2.6} />
             )}
-            {info?.file_name ? 'Remplacer le fichier' : 'Charger un fichier'}
+            {info?.file_name ? tt("Remplacer le fichier") : tt("Charger un fichier")}
           </Button>
 
           <div className="mt-3 flex items-center justify-center gap-1.5">
@@ -869,10 +844,10 @@ function EditCellModal({
         mois,
       })
 
-      toast.success('Horaire mis à jour')
+      toast.success(tt("Horaire mis à jour"))
       await onSaved()
     } catch (error: any) {
-      toast.error(error?.message ?? 'Erreur lors de la mise à jour')
+      toast.error(error?.message ?? tt("Erreur lors de la mise à jour"))
     } finally {
       setSaving(false)
     }
@@ -914,9 +889,7 @@ function EditCellModal({
               </span>
 
               <div className="min-w-0">
-                <div className="label-micro mb-1">
-                  Modifier l'horaire · {JOUR_COURT[jour]}
-                </div>
+                <div className="label-micro mb-1">{tt("Modifier l'horaire · {{v}}", { v: JOUR_COURT[jour] })}</div>
 
                 <div className="truncate font-display text-xl leading-tight text-ink-900">
                   {emp.nom}{' '}
@@ -924,7 +897,7 @@ function EditCellModal({
                 </div>
 
                 <div className="mt-1 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-mono text-[11px] font-semibold text-blue-800">
-                  {emp.matricule || '—'} · {emp.poste || 'Sans poste'}
+                  {emp.matricule || '—'} · {emp.poste || tt("Sans poste")}
                 </div>
               </div>
             </div>
@@ -932,21 +905,17 @@ function EditCellModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-500 shadow-flat transition-colors hover:bg-ink-50 hover:text-ink-900"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mb-5 rounded-md border border-accent-200 bg-accent-50 px-3 py-2.5 text-[12px] text-ink-700">
-            Choisissez les horaires dans les listes. Sélectionnez{' '}
-            <strong>OFF</strong> pour marquer toute la journée comme non
-            travaillée.
-          </div>
+          <div className="mb-5 rounded-md border border-accent-200 bg-accent-50 px-3 py-2.5 text-[12px] text-ink-700">{tt("Choisissez les horaires dans les listes. Sélectionnez")}{" "}<strong>{tt("OFF")}</strong>{" "}{tt("pour marquer toute la journée comme non travaillée.")}</div>
 
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Heure de début">
+            <Field label={tt("Heure de début")}>
               <select
                 value={debut}
                 onChange={(event) => setDebut(event.target.value)}
@@ -956,8 +925,8 @@ function EditCellModal({
                   background: debut === 'OFF' ? '#F6F4EA' : '#F5FAFF',
                 }}
               >
-                <option value="">— Choisir —</option>
-                <option value="OFF">OFF · Jour non travaillé</option>
+                <option value="">{tt("— Choisir —")}</option>
+                <option value="OFF">{tt("OFF · Jour non travaillé")}</option>
 
                 {tempsDebut
                   .filter((value) => value && value !== 'OFF')
@@ -969,7 +938,7 @@ function EditCellModal({
               </select>
             </Field>
 
-            <Field label="Heure de fin">
+            <Field label={tt("Heure de fin")}>
               <select
                 value={fin}
                 onChange={(event) => setFin(event.target.value)}
@@ -979,8 +948,8 @@ function EditCellModal({
                   background: fin === 'OFF' ? '#F6F4EA' : '#F5FAFF',
                 }}
               >
-                <option value="">— Choisir —</option>
-                <option value="OFF">OFF · Jour non travaillé</option>
+                <option value="">{tt("— Choisir —")}</option>
+                <option value="OFF">{tt("OFF · Jour non travaillé")}</option>
 
                 {tempsFin
                   .filter((value) => value && value !== 'OFF')
@@ -993,7 +962,7 @@ function EditCellModal({
             </Field>
           </div>
 
-          <Field label="Durée de la pause" className="mt-4">
+          <Field label={tt("Durée de la pause")} className="mt-4">
             <select
               value={pause}
               onChange={(event) => setPause(event.target.value)}
@@ -1003,13 +972,13 @@ function EditCellModal({
                 background: pause === 'OFF' ? '#F6F4EA' : '#FFFBEB',
               }}
             >
-              <option value="">Aucune pause indiquée</option>
+              <option value="">{tt("Aucune pause indiquée")}</option>
 
               {pauses
                 .filter((value) => value !== '')
                 .map((value) => (
                   <option key={value} value={value}>
-                    {value === 'OFF' ? 'OFF · Jour non travaillé' : value}
+                    {value === 'OFF' ? tt("OFF · Jour non travaillé") : value}
                   </option>
                 ))}
             </select>
@@ -1017,23 +986,17 @@ function EditCellModal({
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-ink-200 pt-4">
             <Button onClick={setOff} disabled={saving} className="btn-outline">
-              <X className="h-4 w-4" strokeWidth={2.6} />
-              Marquer OFF
-            </Button>
+              <X className="h-4 w-4" strokeWidth={2.6} />{tt("Marquer OFF")}</Button>
 
             <div className="flex items-center gap-2">
-              <Button onClick={onClose} disabled={saving} className="btn-outline">
-                Annuler
-              </Button>
+              <Button onClick={onClose} disabled={saving} className="btn-outline">{tt("Annuler")}</Button>
 
               <Button onClick={save} disabled={saving} className="btn-accent">
                 {saving ? (
                   <Spinner className="h-4 w-4" />
                 ) : (
                   <Save className="h-4 w-4" strokeWidth={2.6} />
-                )}
-                Enregistrer
-              </Button>
+                )}{tt("Enregistrer")}</Button>
             </div>
           </div>
         </div>

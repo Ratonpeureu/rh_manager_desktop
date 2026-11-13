@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckIcon, CopyIcon } from 'lucide-react';
+import { tt } from '@/i18n/translate';
 
 interface CopyButtonProps {
   value: string;
@@ -29,7 +30,7 @@ export function CopyButton({ value, label = 'Copier', accent }: CopyButtonProps)
     <button
       type="button"
       onClick={handleCopy}
-      aria-label={label || 'Copier'}
+      aria-label={label || tt("Copier")}
       className="inline-flex items-center gap-1.5 rounded-lg border border-ash-200 bg-paper px-2.5 py-1.5 text-xs font-semibold text-ash-700 transition-colors duration-150 ease-out hover:bg-ash-100"
       style={copied && accent ? { borderColor: accent, color: accent } : undefined}>
       {copied ?
@@ -37,7 +38,7 @@ export function CopyButton({ value, label = 'Copier', accent }: CopyButtonProps)
 
       <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
       }
-      {copied ? 'Copié' : label}
+      {copied ? tt("Copié") : label}
     </button>);
 
 }

@@ -65,6 +65,8 @@ import {
   type RolePreregle,
   type TypeMateriel,
 } from './catalogue_outils'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* Backend seul — aucun endpoint ni champ inventé :
    - GET  /api/gouvernance/employes/{id}/acces                      → registre
@@ -106,7 +108,7 @@ function dateLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -164,7 +166,7 @@ export function AccesSection() {
       const data = await getAccesOrphelins()
       setOrphelins(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des accès orphelins')
+      toast.error(e?.message || tt("Erreur de chargement des accès orphelins"))
     } finally {
       setLoadingOrphelins(false)
     }
@@ -176,7 +178,7 @@ export function AccesSection() {
       setOutils(Array.isArray(o) ? o : [])
       setConnecteurs(c?.connecteurs ?? [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du catalogue d\u2019outils')
+      toast.error(e?.message || tt("Erreur de chargement du catalogue d’outils"))
     }
   }
 
@@ -196,7 +198,7 @@ export function AccesSection() {
       setAcces(Array.isArray(a) ? a : [])
       setMateriel(Array.isArray(m) ? m : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du registre')
+      toast.error(e?.message || tt("Erreur de chargement du registre"))
     } finally {
       setLoadingEmploye(false)
     }
@@ -365,7 +367,7 @@ export function AccesSection() {
     setComposeurOuvert(true)
     if (introuvables.length) {
       toast(
-        `Non présents dans votre catalogue : ${introuvables.join(', ')}. Ajoutez-les depuis « Outils ».`,
+        tt("Non présents dans votre catalogue : {{join}}. Ajoutez-les depuis « Outils ».", { join: introuvables.join(', ') }),
       )
     }
   }
@@ -376,11 +378,11 @@ export function AccesSection() {
    */
   const octroyer = async () => {
     if (!employeId) {
-      toast.error('Sélectionnez un employé')
+      toast.error(tt("Sélectionnez un employé"))
       return
     }
     if (rienASoumettre) {
-      toast.error('Sélectionnez au moins un outil ou un équipement')
+      toast.error(tt("Sélectionnez au moins un outil ou un équipement"))
       return
     }
 
@@ -403,13 +405,13 @@ export function AccesSection() {
 
         const templateId = String(template?.id ?? '')
         if (!templateId) {
-          toast.error("Aucun modèle")
+          toast.error(tt("Aucun modèle"))
           return
         }
 
         const res = await appliquerTemplateAEmploye(employeId, templateId)
         const nb = res?.acces_crees?.length ?? 0
-        toast.success(`${nb} accès créé${nb > 1 ? 's' : ''}`)
+        toast.success(tt("{{count}} accès créé(s)", { count: nb }))
       }
 
       if (materielChoisi.length) {
@@ -437,15 +439,15 @@ export function AccesSection() {
         )
         const ok = resultats.filter((r) => r.status === 'fulfilled').length
         const ko = resultats.length - ok
-        if (ok) toast.success(`${ok} équipement${ok > 1 ? 's' : ''} attribué${ok > 1 ? 's' : ''}`)
-        if (ko) toast.error(`${ko} attribution${ko > 1 ? 's' : ''} en échec`)
+        if (ok) toast.success(tt("{{count}} équipement(s) attribué(s)", { count: ok }))
+        if (ko) toast.error(tt("{{count}} attribution(s) en échec", { count: ko }))
       }
 
       reinitialiserComposeur()
       setComposeurOuvert(false)
       await loadEmploye(employeId)
     } catch (e: any) {
-      toast.error(e?.message || "Erreur lors de l'octroi")
+      toast.error(e?.message || tt("Erreur lors de l'octroi"))
     } finally {
       setOctroiEnCours(false)
     }
@@ -459,9 +461,9 @@ export function AccesSection() {
     try {
       const data = await genererChecklistOffboarding(employeId)
       setTaches(Array.isArray(data) ? data : [])
-      toast.success('Checklist générée')
+      toast.success(tt("Checklist générée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de génération de la checklist')
+      toast.error(e?.message || tt("Erreur de génération de la checklist"))
     } finally {
       setLoadingEmploye(false)
     }
@@ -476,10 +478,10 @@ export function AccesSection() {
           String(t.id) === tacheId ? { ...t, statut: res.statut } : t,
         ),
       )
-      toast.success('Tâche complétée')
+      toast.success(tt("Tâche complétée"))
       await loadEmploye(employeId)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de complétion de la tâche')
+      toast.error(e?.message || tt("Erreur de complétion de la tâche"))
     } finally {
       setBusyTache('')
     }
@@ -490,10 +492,10 @@ export function AccesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Registre"
-        title="Registre des accès"
+        eyebrow={tt("Gouvernance IT · Registre")}
+        title={tt("Registre des accès")}
         highlight=""
-        subtitle="Ce qu'un employé détient — outils, licences, matériel — et l'octroi de nouveaux accès depuis le catalogue."
+        subtitle={tt("Ce qu'un employé détient — outils, licences, matériel — et l'octroi de nouveaux accès depuis le catalogue.")}
         glow="rgba(245,197,24,0.4)"
         icon={ClipboardList}
         actions={
@@ -512,9 +514,7 @@ export function AccesSection() {
                 className={`h-3.5 w-3.5 ${
                   loadingEmploye || loadingOrphelins ? 'animate-spin' : ''
                 }`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
             <Button
               variant="accent"
               size="md"
@@ -526,7 +526,7 @@ export function AccesSection() {
               ) : (
                 <Plus className="h-3.5 w-3.5" />
               )}
-              {composeurOuvert ? 'Fermer' : 'Ajouter des accès'}
+              {composeurOuvert ? tt("Fermer") : tt("Ajouter des accès")}
             </Button>
           </div>
         }
@@ -535,7 +535,7 @@ export function AccesSection() {
       {/* ── Employé + compteurs ──────────────────────────────────── */}
       <section className="panel animate-slide-up p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Field label="Employé">
+          <Field label={tt("Employé")}>
             <EmployeSelect value={employeId} onChange={setEmployeId} />
           </Field>
           <Button
@@ -544,9 +544,7 @@ export function AccesSection() {
             onClick={genererChecklist}
             disabled={!employeId || loadingEmploye}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            Générer la checklist d'offboarding
-          </Button>
+            <ListChecks className="h-3.5 w-3.5" />{tt("Générer la checklist d'offboarding")}</Button>
         </div>
 
         {employeId && !loadingEmploye && (
@@ -571,24 +569,18 @@ export function AccesSection() {
               <KeyRound className="h-4 w-4" strokeWidth={2.4} />
             </div>
             <div className="section-rule mb-0 flex-1 pb-3">
-              <div className="label-micro mb-1">Octroi</div>
-              <h2 className="section-title text-2xl">Ajouter des accès</h2>
+              <div className="label-micro mb-1">{tt("Octroi")}</div>
+              <h2 className="section-title text-2xl">{tt("Ajouter des accès")}</h2>
             </div>
           </div>
 
-          <p className="-mt-2 mb-5 text-sm text-ink-600">
-            Sélectionnez les outils et leur niveau d'accès, puis le matériel à
-            remettre. Tout est envoyé en une fois et apparaît aussitôt dans le
-            registre ci-dessous.
-          </p>
+          <p className="-mt-2 mb-5 text-sm text-ink-600">{tt("Sélectionnez les outils et leur niveau d'accès, puis le matériel à remettre. Tout est envoyé en une fois et apparaît aussitôt dans le registre ci-dessous.")}</p>
 
           {/* Pré-remplissage par rôle */}
           <div className="mb-6">
             <div className="mb-2 flex items-center gap-2">
               <Wand2 className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Pré-remplir depuis un rôle type ({ROLES_PREREGLES.length})
-              </span>
+              <span className="label-micro">{tt("Pré-remplir depuis un rôle type ({{length}})", { length: ROLES_PREREGLES.length })}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {ROLES_PREREGLES.map((role) => (
@@ -610,17 +602,14 @@ export function AccesSection() {
           <div className="border-t border-ink-150 pt-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Boxes className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Outils & licences ({nbSelection} sélectionné
-                {nbSelection > 1 ? 's' : ''})
-              </span>
-              <div className="relative ml-auto">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+              <span className="label-micro">{tt("Outils & licences ({{count}} sélectionné(s))", { count: nbSelection })}</span>
+              <div className="relative ms-auto">
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
                 <Input
                   value={rechercheOutil}
                   onChange={(event) => setRechercheOutil(event.target.value)}
-                  placeholder="Rechercher un outil…"
-                  className="w-full pl-8 sm:w-56"
+                  placeholder={tt("Rechercher un outil…")}
+                  className="w-full ps-8 sm:w-56"
                 />
               </div>
             </div>
@@ -628,7 +617,7 @@ export function AccesSection() {
             {categoriesPresentes.length > 1 && (
               <div
                 role="tablist"
-                aria-label="Catégorie d'outil"
+                aria-label={tt("Catégorie d'outil")}
                 className="mb-3 flex flex-wrap items-center gap-1.5"
               >
                 <Pille
@@ -654,14 +643,14 @@ export function AccesSection() {
             {outils.length === 0 ? (
               <EmptyState
                 icon={Boxes}
-                title="Catalogue d'outils vide"
-                text="Ajoutez vos outils depuis la page « Outils » pour pouvoir octroyer des accès."
+                title={tt("Catalogue d'outils vide")}
+                text={tt("Ajoutez vos outils depuis la page « Outils » pour pouvoir octroyer des accès.")}
               />
             ) : outilsAffiches.length === 0 ? (
               <EmptyState
                 icon={Search}
-                title="Aucun résultat"
-                text="Aucun outil ne correspond à cette recherche."
+                title={tt("Aucun résultat")}
+                text={tt("Aucun outil ne correspond à cette recherche.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -683,7 +672,7 @@ export function AccesSection() {
                         type="button"
                         aria-pressed={selectionne}
                         onClick={() => basculerOutil(outil.id)}
-                        className="flex w-full items-start gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                        className="flex w-full items-start gap-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                       >
                         <OutilLogo outil={outil} size={40} />
                         <span className="min-w-0 flex-1">
@@ -693,7 +682,7 @@ export function AccesSection() {
                           <span className="mt-0.5 block text-[11px] text-ink-500">
                             {libelleCategorie(outil.categorie)}
                             {outil.cout_licence_mensuel_fcfa != null
-                              ? ` · ${formatFcfa(outil.cout_licence_mensuel_fcfa)}/mois`
+                              ? tt("· {{formatFcfa}}/mois", { formatFcfa: formatFcfa(outil.cout_licence_mensuel_fcfa) })
                               : ''}
                           </span>
                         </span>
@@ -712,9 +701,7 @@ export function AccesSection() {
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {detenu && (
                           <span className="tag-success inline-flex items-center gap-1">
-                            <ShieldCheck className="h-3 w-3" />
-                            Déjà {libelleNiveau(detenu.niveau_acces).toLowerCase()}
-                          </span>
+                            <ShieldCheck className="h-3 w-3" />{tt("Déjà {{toLowerCase}}", { toLowerCase: libelleNiveau(detenu.niveau_acces).toLowerCase() })}</span>
                         )}
                         {connecteur && (
                           <span className="tag inline-flex items-center gap-1">
@@ -723,23 +710,17 @@ export function AccesSection() {
                               alt=""
                               aria-hidden="true"
                               className="h-3 w-3 object-contain"
-                            />
-                            Synchronisé
-                          </span>
+                            />{tt("Synchronisé")}</span>
                         )}
                         {outil.a_api && !connecteur && (
                           <span className="tag inline-flex items-center gap-1">
-                            <Plug className="h-3 w-3" />
-                            Connectable
-                          </span>
+                            <Plug className="h-3 w-3" />{tt("Connectable")}</span>
                         )}
                       </div>
 
                       {selectionne && (
                         <div className="mt-3 border-t border-ink-150 pt-3">
-                          <label className="label-micro" htmlFor={`niveau-${outil.id}`}>
-                            Niveau d'accès
-                          </label>
+                          <label className="label-micro" htmlFor={`niveau-${outil.id}`}>{tt("Niveau d'accès")}</label>
                           <Select
                             id={`niveau-${outil.id}`}
                             className="mt-1.5"
@@ -770,14 +751,12 @@ export function AccesSection() {
           <div className="mt-7 border-t border-ink-150 pt-5">
             <div className="mb-3 flex items-center gap-2">
               <Laptop className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Matériel à remettre ({materielChoisi.length})
-              </span>
+              <span className="label-micro">{tt("Matériel à remettre ({{length}})", { length: materielChoisi.length })}</span>
             </div>
 
             <div
               role="tablist"
-              aria-label="Type de matériel"
+              aria-label={tt("Type de matériel")}
               className="flex flex-wrap items-center gap-1.5"
             >
               {TYPES_MATERIEL.map((t) => {
@@ -814,7 +793,7 @@ export function AccesSection() {
                     type="button"
                     aria-pressed={choisi}
                     onClick={() => basculerMateriel(m.modele)}
-                    className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                    className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                       choisi ? 'border-accent-400 shadow-raise' : 'border-ink-200/70'
                     }`}
                   >
@@ -839,12 +818,12 @@ export function AccesSection() {
                       </span>
                       <span className="mt-0.5 block text-[11px] text-ink-500">
                         {deja
-                          ? 'Déjà attribué'
+                          ? tt("Déjà attribué")
                           : choisi
-                            ? 'Sera attribué'
+                            ? tt("Sera attribué")
                             : m.garantie_mois
-                              ? `Garantie ${m.garantie_mois} mois`
-                              : 'Sans garantie'}
+                              ? tt("Garantie {{garantie_mois}} mois", { garantie_mois: m.garantie_mois })
+                              : tt("Sans garantie")}
                       </span>
                     </span>
                   </button>
@@ -857,8 +836,8 @@ export function AccesSection() {
           <div className="mt-7 border-t border-ink-150 pt-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <Field
-                label="Intitulé de l'octroi"
-                hint="Sert de nom au modèle créé"
+                label={tt("Intitulé de l'octroi")}
+                hint={tt("Sert de nom au modèle créé")}
               >
                 <Input
                   value={nomOctroi}
@@ -872,9 +851,7 @@ export function AccesSection() {
                   onClick={reinitialiserComposeur}
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 hover:text-ink-900"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Réinitialiser
-                </button>
+                  <RotateCcw className="h-3.5 w-3.5" />{tt("Réinitialiser")}</button>
                 <Button
                   variant="accent"
                   size="md"
@@ -882,25 +859,16 @@ export function AccesSection() {
                   disabled={rienASoumettre || octroiEnCours}
                   onClick={octroyer}
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  Octroyer
-                </Button>
+                  <Plus className="h-3.5 w-3.5" />{tt("Octroyer")}</Button>
               </div>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="tag">
-                {nbSelection} accès
-              </span>
-              <span className="tag">
-                {materielChoisi.length} équipement
-                {materielChoisi.length > 1 ? 's' : ''}
-              </span>
+              <span className="tag">{tt("{{nbSelection}} accès", { nbSelection })}</span>
+              <span className="tag">{tt("{{count}} équipement(s)", { count: materielChoisi.length })}</span>
               {coutSelection > 0 && (
                 <span className="tag inline-flex items-center gap-1">
-                  <Coins className="h-3 w-3" />
-                  +{formatFcfa(coutSelection)}/mois
-                </span>
+                  <Coins className="h-3 w-3" />{tt("+{{formatFcfa}}/mois", { formatFcfa: formatFcfa(coutSelection) })}</span>
               )}
             </div>
           </div>
@@ -910,28 +878,26 @@ export function AccesSection() {
       {!employeId ? (
         <EmptyState
           icon={ClipboardList}
-          title="Aucun employé sélectionné"
-          text="Choisissez un employé pour consulter ses accès, son matériel, et lui en octroyer de nouveaux."
+          title={tt("Aucun employé sélectionné")}
+          text={tt("Choisissez un employé pour consulter ses accès, son matériel, et lui en octroyer de nouveaux.")}
         />
       ) : loadingEmploye ? (
-        <LoadingBlock label="Chargement du registre…" />
+        <LoadingBlock label={tt("Chargement du registre…")} />
       ) : (
         <>
           {/* ── Accès ────────────────────────────────────────────── */}
           <section className="animate-slide-up">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Boxes className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Accès ({accesAffiches.length}
-                {accesAffiches.length !== acces.length ? ` / ${acces.length}` : ''})
+              <span className="label-micro">{tt("Accès ({{length}}", { length: accesAffiches.length })}{accesAffiches.length !== acces.length ? ` / ${acces.length}` : ''})
               </span>
-              <div className="relative ml-auto">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+              <div className="relative ms-auto">
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
                 <Input
                   value={recherche}
                   onChange={(event) => setRecherche(event.target.value)}
-                  placeholder="Filtrer le registre…"
-                  className="w-full pl-8 sm:w-56"
+                  placeholder={tt("Filtrer le registre…")}
+                  className="w-full ps-8 sm:w-56"
                 />
               </div>
             </div>
@@ -939,7 +905,7 @@ export function AccesSection() {
             {statuts.length > 0 && (
               <div
                 role="tablist"
-                aria-label="Statut de l'accès"
+                aria-label={tt("Statut de l'accès")}
                 className="mb-3 flex flex-wrap items-center gap-1.5"
               >
                 <Pille
@@ -963,14 +929,14 @@ export function AccesSection() {
             {acces.length === 0 ? (
               <EmptyState
                 icon={Boxes}
-                title="Aucun accès"
-                text="Aucun accès pour cet employé. Utilisez « Ajouter des accès » pour lui en octroyer."
+                title={tt("Aucun accès")}
+                text={tt("Aucun accès pour cet employé. Utilisez « Ajouter des accès » pour lui en octroyer.")}
               />
             ) : accesAffiches.length === 0 ? (
               <EmptyState
                 icon={Search}
-                title="Aucun résultat"
-                text="Aucun accès ne correspond à ce filtre."
+                title={tt("Aucun résultat")}
+                text={tt("Aucun accès ne correspond à ce filtre.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -989,13 +955,13 @@ export function AccesSection() {
           <section className="animate-slide-up">
             <div className="mb-3 flex items-center gap-2">
               <Laptop className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">Matériel ({materiel.length})</span>
+              <span className="label-micro">{tt("Matériel ({{length}})", { length: materiel.length })}</span>
             </div>
             {materiel.length === 0 ? (
               <EmptyState
                 icon={Laptop}
-                title="Aucun équipement"
-                text="Aucun matériel attribué renvoyé pour cet employé."
+                title={tt("Aucun équipement")}
+                text={tt("Aucun matériel attribué renvoyé pour cet employé.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1011,15 +977,13 @@ export function AccesSection() {
             <section className="animate-slide-up">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <ListChecks className="h-4 w-4 text-ink-700" />
-                <span className="label-micro">
-                  Checklist d'offboarding ({taches.length})
-                </span>
+                <span className="label-micro">{tt("Checklist d'offboarding ({{length}})", { length: taches.length })}</span>
                 <span
-                  className={tachesRestantes === 0 ? 'tag-success ml-auto' : 'tag ml-auto'}
+                  className={tachesRestantes === 0 ? 'tag-success ms-auto' : 'tag ms-auto'}
                 >
                   {tachesRestantes === 0
-                    ? 'Tout est traité'
-                    : `${tachesRestantes} restante${tachesRestantes > 1 ? 's' : ''}`}
+                    ? tt("Tout est traité")
+                    : tt("{{count}} restante(s)", { count: tachesRestantes })}
                 </span>
               </div>
 
@@ -1066,7 +1030,7 @@ export function AccesSection() {
 
                       {id && !terminee && (
                         <div className="mt-4 border-t border-ink-150 pt-3">
-                          <span className="label-micro">Preuve (facultatif)</span>
+                          <span className="label-micro">{tt("Preuve (facultatif)")}</span>
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                             {PREUVES_OFFBOARDING.map((p) => (
                               <button
@@ -1098,7 +1062,7 @@ export function AccesSection() {
                                   [id]: event.target.value,
                                 }))
                               }
-                              placeholder="Ou saisissez une preuve"
+                              placeholder={tt("Ou saisissez une preuve")}
                               className="min-w-0 flex-1"
                             />
                             <Button
@@ -1111,9 +1075,7 @@ export function AccesSection() {
                                 <Spinner />
                               ) : (
                                 <CheckCircle2 className="h-3.5 w-3.5" />
-                              )}
-                              Compléter
-                            </Button>
+                              )}{tt("Compléter")}</Button>
                           </div>
                         </div>
                       )}
@@ -1130,9 +1092,7 @@ export function AccesSection() {
       <section className="animate-slide-up">
         <div className="mb-3 flex items-center gap-2">
           <UserX className="h-4 w-4 text-ink-700" />
-          <span className="label-micro">
-            Accès orphelins · registre RH ({orphelins.length})
-          </span>
+          <span className="label-micro">{tt("Accès orphelins · registre RH ({{length}})", { length: orphelins.length })}</span>
         </div>
 
         {loadingOrphelins ? (
@@ -1142,8 +1102,8 @@ export function AccesSection() {
         ) : orphelins.length === 0 ? (
           <EmptyState
             icon={ShieldCheck}
-            title="Aucun accès orphelin"
-            text="Aucun accès actif rattaché à un employé parti."
+            title={tt("Aucun accès orphelin")}
+            text={tt("Aucun accès actif rattaché à un employé parti.")}
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1173,12 +1133,12 @@ export function AccesSection() {
                         {o.outil_nom}
                       </p>
                     </div>
-                    <span className="tag-danger shrink-0">Orphelin</span>
+                    <span className="tag-danger shrink-0">{tt("Orphelin")}</span>
                   </div>
 
                   <dl className="mt-4 text-[12px]">
                     <div className="flex items-baseline justify-between gap-3">
-                      <dt className="text-ink-500">Octroyé le</dt>
+                      <dt className="text-ink-500">{tt("Octroyé le")}</dt>
                       <dd className="font-semibold text-ink-800">
                         {dateLisible(o.date_octroi)}
                       </dd>
@@ -1197,9 +1157,7 @@ export function AccesSection() {
                           window.scrollTo({ top: 0, behavior: 'smooth' })
                       }}
                     >
-                      <ArrowRight className="h-3.5 w-3.5" />
-                      Ouvrir le registre
-                    </Button>
+                      <ArrowRight className="h-3.5 w-3.5" />{tt("Ouvrir le registre")}</Button>
                   </div>
                 </article>
               )
@@ -1297,7 +1255,7 @@ function AccesCard({
           <p className="mt-0.5 truncate text-[11px] text-ink-500">
             {libelleCategorie(acces.outil_categorie)}
             {outil?.cout_licence_mensuel_fcfa != null
-              ? ` · ${formatFcfa(outil.cout_licence_mensuel_fcfa)}/mois`
+              ? tt("· {{formatFcfa}}/mois", { formatFcfa: formatFcfa(outil.cout_licence_mensuel_fcfa) })
               : ''}
           </p>
         </div>
@@ -1311,24 +1269,20 @@ function AccesCard({
         </span>
         {revoque ? (
           <span className="tag inline-flex items-center gap-1">
-            <ShieldOff className="h-3 w-3" />
-            Révoqué
-          </span>
+            <ShieldOff className="h-3 w-3" />{tt("Révoqué")}</span>
         ) : (
           <span className="tag-success inline-flex items-center gap-1">
-            <Circle className="h-2 w-2 fill-current" />
-            En cours
-          </span>
+            <Circle className="h-2 w-2 fill-current" />{tt("En cours")}</span>
         )}
       </div>
 
       <dl className="mt-4 space-y-1.5 text-[12px]">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-ink-500">Octroyé le</dt>
+          <dt className="text-ink-500">{tt("Octroyé le")}</dt>
           <dd className="font-semibold text-ink-800">{dateLisible(acces.date_octroi)}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-ink-500">Révoqué le</dt>
+          <dt className="text-ink-500">{tt("Révoqué le")}</dt>
           <dd className={`font-semibold ${revoque ? 'text-ink-800' : 'text-ink-400'}`}>
             {revoque ? dateLisible(acces.date_revocation) : '—'}
           </dd>

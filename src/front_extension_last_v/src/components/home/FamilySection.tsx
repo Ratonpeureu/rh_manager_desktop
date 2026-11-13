@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { extensions } from '../../data/extensions';
 import { BrandMark } from '../BrandMark';
 import { extPath } from '../../routes';
+import { tt } from '@/i18n/translate';
 
 export function FamilySection() {
   if (extensions.length === 0) return null;
@@ -10,13 +11,8 @@ export function FamilySection() {
   return (
     <section className="mx-auto max-w-shell px-5 py-20 lg:px-8">
       <div className="max-w-2xl">
-        <h2 className="font-display text-3xl font-bold tracking-tight text-ash-900 lg:text-4xl">
-          {extensions.length} extensions, {extensions.length} domaines
-        </h2>
-        <p className="mt-4 text-[16px] leading-8 text-ash-600">
-          Chaque extension couvre un domaine métier distinct. Voici ce que chacune résout et les
-          capacités qu’elle apporte une fois installée.
-        </p>
+        <h2 className="font-display text-3xl font-bold tracking-tight text-ash-900 lg:text-4xl">{tt("{{length}} extensions, {{length}} domaines", { length: extensions.length })}</h2>
+        <p className="mt-4 text-[16px] leading-8 text-ash-600">{tt("Chaque extension couvre un domaine métier distinct. Voici ce que chacune résout et les capacités qu’elle apporte une fois installée.")}</p>
       </div>
 
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
@@ -28,7 +24,7 @@ export function FamilySection() {
               style={{ backgroundColor: extension.signature }}
               aria-hidden="true" />
             
-              <span className="ml-1 text-xs font-semibold uppercase tracking-wide text-ash-400">
+              <span className="ms-1 text-xs font-semibold uppercase tracking-wide text-ash-400">
                 {extension.category}
               </span>
             </div>

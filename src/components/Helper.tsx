@@ -13,6 +13,8 @@ import {
   LogOut,
 } from 'lucide-react'
 import logoRhManager from "../assets/logo.webp";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -24,11 +26,11 @@ export function currentPeriode() {
 }
 export function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—'
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F'
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F'
 }
 export function formatNum(n: any) {
   if (n === null || n === undefined) return '—'
-  return new Intl.NumberFormat('fr-FR').format(Number(n))
+  return new Intl.NumberFormat(appLocale()).format(Number(n))
 }
 export function shortDate(s?: string | null) {
   if (!s) return '—'
@@ -46,27 +48,27 @@ export function shiftDay(base: Date, delta: number): Date {
 export const TYPES_DEMANDE = [
   {
     v: 'justification_absence',
-    l: "Justification d'absence",
+    l: tt("Justification d'absence"),
   },
   {
     v: 'justification_retard',
-    l: 'Justification de retard',
+    l: tt("Justification de retard"),
   },
   {
     v: 'demande_explication',
-    l: "Demande d'explication",
+    l: tt("Demande d'explication"),
   },
   {
     v: 'avertissement',
-    l: 'Avertissement',
+    l: tt("Avertissement"),
   },
   {
     v: 'mise_en_demeure',
-    l: 'Mise en demeure',
+    l: tt("Mise en demeure"),
   },
   {
     v: 'autre',
-    l: 'Autre',
+    l: tt("Autre"),
   },
 ]
 export type FilterKey = 'Tous' | 'Actifs' | 'Inactifs'
@@ -74,49 +76,49 @@ export type Tab = 'employes' | 'demandes' | 'sanctions' |'suivi'
 export const TYPES_SANCTION = [
   {
     v: 'avertissement_ecrit',
-    l: 'Avertissement écrit',
+    l: tt("Avertissement écrit"),
   },
   {
     v: 'blâme',
-    l: 'Blâme',
+    l: tt("Blâme"),
   },
   {
     v: 'mise_a_pied',
-    l: 'Mise à pied',
+    l: tt("Mise à pied"),
   },
   {
     v: 'retenue_salaire',
-    l: 'Retenue sur salaire',
+    l: tt("Retenue sur salaire"),
   },
   {
     v: 'licenciement',
-    l: 'Licenciement',
+    l: tt("Licenciement"),
   },
   {
     v: 'autre',
-    l: 'Autre',
+    l: tt("Autre"),
   },
 ]
 export const MODES_RETENUE = [
   {
     v: '',
-    l: '— Aucune retenue —',
+    l: tt("— Aucune retenue —"),
   },
   {
     v: 'fixe',
-    l: 'Fixe (FCFA)',
+    l: tt("Fixe (FCFA)"),
   },
   {
     v: 'pourcentage',
-    l: 'Pourcentage du brut',
+    l: tt("Pourcentage du brut"),
   },
   {
     v: 'prorata_jours',
-    l: 'Prorata jours (mise à pied)',
+    l: tt("Prorata jours (mise à pied)"),
   },
   {
     v: 'horaire',
-    l: 'Horaire',
+    l: tt("Horaire"),
   },
 ]
 export const STATUTS_DEMANDE = [
@@ -193,7 +195,7 @@ export function PageHeader({
         }}
       />
       <div
-        className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+        className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
         style={{
           background: `radial-gradient(circle, ${glow} 0%, transparent 70%)`,
         }}
@@ -210,7 +212,7 @@ export function PageHeader({
             <em className="not-italic relative inline-block">
               <span className="relative z-10 text-gradient-y">{highlight}</span>
               <span
-                className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                 style={{
                   background:
                     'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)',
@@ -260,7 +262,7 @@ export function SectionNum({
           {Icon ? <Icon className="h-4 w-4" strokeWidth={2.6} /> : number}
         </div>
         <div>
-          <div className="label-micro">Bloc {number}</div>
+          <div className="label-micro">{tt("Bloc {{number}}", { number })}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">
             {title}
           </div>
@@ -466,13 +468,12 @@ export function ScheduleRow({
             {day.jour}
           </span>
           <span className="text-[10px] font-mono text-ink-500">{day.date}</span>
-          {isToday && <span className="tag-accent">Aujourd'hui</span>}
+          {isToday && <span className="tag-accent">{tt("Aujourd'hui")}</span>}
         </div>
         <StatusBadge s={day.statut} actif />
       </div>
       <div className="mt-1.5 flex items-center gap-4 text-[12px]">
-        <span className="text-ink-600">
-          Prévu : <span className="font-mono text-ink-900">{prevu}</span>
+        <span className="text-ink-600">{tt("Prévu :")}{" "}<span className="font-mono text-ink-900">{prevu}</span>
         </span>
         <span className="inline-flex items-center gap-1 text-ink-600">
           <LogIn className="h-3 w-3 text-emerald-600" />
@@ -487,7 +488,7 @@ export function ScheduleRow({
           </span>
         </span>
         {typeof day.retard_min === 'number' && day.retard_min > 0 && (
-          <span className="tag-danger">+{day.retard_min} min</span>
+          <span className="tag-danger">{tt("+{{retard_min}} min", { retard_min: day.retard_min })}</span>
         )}
       </div>
     </div>
@@ -737,27 +738,27 @@ export function ContractTag({ value }: { value?: string }) {
     value === 'CDI'
       ? {
           cls: 'tag-accent',
-          label: 'CDI',
+          label: tt("CDI"),
         }
       : value === 'CDD'
         ? {
             cls: 'tag',
-            label: 'CDD',
+            label: tt("CDD"),
           }
         : value === 'Stage'
           ? {
               cls: 'tag',
-              label: 'Stage',
+              label: tt("Stage"),
             }
           : value === 'Freelance'
             ? {
                 cls: 'tag',
-                label: 'Freelance',
+                label: tt("Freelance"),
               }
             : value === 'Intérim'
               ? {
                   cls: 'tag',
-                  label: 'Intérim',
+                  label: tt("Intérim"),
                 }
               : {
                   cls: 'tag',
@@ -769,9 +770,7 @@ export function StatusBadge({ s, actif }: { s?: string; actif: boolean }) {
   if (!actif) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-semibold rounded border border-ink-200 bg-ink-100 text-ink-600">
-        <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-        Inactif
-      </span>
+        <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />{tt("Inactif")}</span>
     )
   }
   if (s === 'travail') {
@@ -780,9 +779,7 @@ export function StatusBadge({ s, actif }: { s?: string; actif: boolean }) {
         <span className="relative flex h-1.5 w-1.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
-        </span>
-        En service
-      </span>
+        </span>{tt("En service")}</span>
     )
   }
   if (s === 'pause') {
@@ -800,23 +797,19 @@ export function StatusBadge({ s, actif }: { s?: string; actif: boolean }) {
           style={{
             background: '#F59E0B',
           }}
-        />
-        En pause
-      </span>
+        />{tt("En pause")}</span>
     )
   }
   if (s === 'off_planning' || s === 'futur') {
     return (
       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-semibold rounded border border-ink-200 bg-ink-100 text-ink-600">
         <span className="h-1.5 w-1.5 rounded-full bg-ink-400" />
-        {s === 'futur' ? 'À venir' : 'Off planning'}
+        {s === 'futur' ? tt("À venir") : tt("Off planning")}
       </span>
     )
   }
   return (
     <span className="tag-danger">
-      <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-      Absent
-    </span>
+      <span className="h-1.5 w-1.5 rounded-full bg-danger" />{tt("Absent")}</span>
   )
 }

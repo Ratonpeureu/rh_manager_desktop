@@ -10,6 +10,7 @@ import {
   VideoOff,
   X,
 } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 export type GuideMedia = {
   image?: {
@@ -74,7 +75,7 @@ export function GuideDropdown({
         aria-expanded={expanded}
         aria-controls={contentId}
         className={[
-          "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors",
+          "flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors",
           expanded ? "bg-accent-50/60" : "hover:bg-ink-50",
         ].join(" ")}
       >
@@ -135,10 +136,8 @@ export function GuideDropdown({
               </p>
 
               {item.steps && item.steps.length > 0 && (
-                <section className="mt-5" aria-label={`Étapes : ${item.title}`}>
-                  <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">
-                    Étapes
-                  </p>
+                <section className="mt-5" aria-label={tt("Étapes : {{title}}", { title: item.title })}>
+                  <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{tt("Étapes")}</p>
 
                   <ol className="space-y-3">
                     {item.steps.map((step, index) => (
@@ -164,9 +163,7 @@ export function GuideDropdown({
 
               {item.media?.image && (
                 <section className="mt-5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">
-                    Illustration
-                  </p>
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{tt("Illustration")}</p>
 
                   <div className="overflow-hidden rounded-lg border border-ink-200 bg-ink-50">
                     {!imageUnavailable ? (
@@ -179,9 +176,7 @@ export function GuideDropdown({
                     ) : (
                       <div className="flex min-h-28 items-center justify-center gap-2 px-4 py-6 text-center text-ink-500">
                         <ImageOff className="h-5 w-5 shrink-0" />
-                        <span className="text-[11px]">
-                          Illustration non disponible.
-                        </span>
+                        <span className="text-[11px]">{tt("Illustration non disponible.")}</span>
                       </div>
                     )}
                   </div>
@@ -190,9 +185,7 @@ export function GuideDropdown({
 
               {item.media?.video && (
                 <section className="mt-5">
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">
-                    Démonstration vidéo
-                  </p>
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{tt("Démonstration vidéo")}</p>
 
                   <div className="overflow-hidden rounded-lg border border-ink-200 bg-ink-900">
                     {!videoUnavailable ? (
@@ -202,15 +195,11 @@ export function GuideDropdown({
                         className="block w-full"
                         onError={() => setVideoUnavailable(true)}
                       >
-                        <source src={item.media.video.src} />
-                        Votre navigateur ne peut pas lire cette vidéo.
-                      </video>
+                        <source src={item.media.video.src} />{tt("Votre navigateur ne peut pas lire cette vidéo.")}</video>
                     ) : (
                       <div className="flex min-h-28 items-center justify-center gap-2 px-4 py-6 text-center text-ink-300">
                         <VideoOff className="h-5 w-5 shrink-0" />
-                        <span className="text-[11px]">
-                          Vidéo non disponible.
-                        </span>
+                        <span className="text-[11px]">{tt("Vidéo non disponible.")}</span>
                       </div>
                     )}
                   </div>
@@ -273,8 +262,8 @@ export function PageGuide({
       <button
         type="button"
         onClick={openGuide}
-        className="fixed bottom-6 right-6 z-[8000] inline-flex items-center gap-2 rounded-full border-2 border-accent-500 bg-accent-400 px-4 py-2.5 text-[13px] font-bold text-ink-900 shadow-raise transition-all hover:-translate-y-0.5 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2"
-        aria-label={`Ouvrir le guide : ${pageTitle}`}
+        className="fixed bottom-6 end-6 z-[8000] inline-flex items-center gap-2 rounded-full border-2 border-accent-500 bg-accent-400 px-4 py-2.5 text-[13px] font-bold text-ink-900 shadow-raise transition-all hover:-translate-y-0.5 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2"
+        aria-label={tt("Ouvrir le guide : {{pageTitle}}", { pageTitle })}
       >
         <BookOpen className="h-4 w-4" strokeWidth={2.5} />
         {buttonLabel}
@@ -299,8 +288,8 @@ export function PageGuide({
             <motion.aside
               role="dialog"
               aria-modal="true"
-              aria-label={`Guide : ${pageTitle}`}
-              className="relative flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-ink-200 bg-paper shadow-raise-lg"
+              aria-label={tt("Guide : {{pageTitle}}", { pageTitle })}
+              className="relative flex h-full w-full max-w-xl flex-col overflow-hidden border-s border-ink-200 bg-paper shadow-raise-lg"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -313,9 +302,7 @@ export function PageGuide({
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">
-                      Guide de la page
-                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink-500">{tt("Guide de la page")}</p>
 
                     <h2 className="mt-0.5 text-[18px] font-black tracking-tight text-ink-900">
                       {pageTitle}
@@ -331,7 +318,7 @@ export function PageGuide({
                     type="button"
                     onClick={() => setOpen(false)}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-200 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-                    aria-label="Fermer le guide"
+                    aria-label={tt("Fermer le guide")}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -344,8 +331,8 @@ export function PageGuide({
 
                   <p className="text-[11px] font-semibold text-ink-600">
                     {items.length > 1
-                      ? `${items.length} tutoriels disponibles`
-                      : "1 tutoriel disponible"}
+                      ? tt("{{length}} tutoriels disponibles", { length: items.length })
+                      : tt("1 tutoriel disponible")}
                   </p>
                 </div>
               </header>
@@ -354,9 +341,7 @@ export function PageGuide({
                 {items.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-ink-300 bg-ink-50 px-4 py-8 text-center">
                     <BookOpen className="mx-auto h-6 w-6 text-ink-400" />
-                    <p className="mt-2 text-[12px] font-semibold text-ink-700">
-                      Aucun tutoriel disponible
-                    </p>
+                    <p className="mt-2 text-[12px] font-semibold text-ink-700">{tt("Aucun tutoriel disponible")}</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -379,10 +364,7 @@ export function PageGuide({
               <footer className="shrink-0 border-t border-ink-200 bg-ink-50/80 px-5 py-4">
                 <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                  <p className="text-[11px] leading-relaxed text-emerald-800">
-                    Consultez les tutoriels selon vos besoins. Les actions et
-                    fonctionnalités de la page restent disponibles normalement.
-                  </p>
+                  <p className="text-[11px] leading-relaxed text-emerald-800">{tt("Consultez les tutoriels selon vos besoins. Les actions et fonctionnalités de la page restent disponibles normalement.")}</p>
                 </div>
               </footer>
             </motion.aside>

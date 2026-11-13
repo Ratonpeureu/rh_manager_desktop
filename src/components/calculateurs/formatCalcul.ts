@@ -1,8 +1,9 @@
+import { appLocale } from '@/i18n/format';
 // Formatage d'affichage uniquement — aucune transformation des valeurs
 // renvoyées .
 
-const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-const nf2 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const nf0 = new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 2 });
 
 export function formatNombre(v: number): string {
   return Number.isInteger(v) ? nf0.format(v) : nf2.format(v);

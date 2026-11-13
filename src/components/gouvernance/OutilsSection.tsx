@@ -30,6 +30,7 @@ import {
   libelleCategorie,
   type OutilCatalogue,
 } from './catalogue_outils'
+import { tt } from '@/i18n/translate';
 
 /* Backend seul : GET/POST /api/gouvernance/outils.
    Le formulaire n'envoie que des champs déjà acceptés par le modèle OutilAcces —
@@ -85,7 +86,7 @@ export function OutilsSection() {
       const data = await listOutils()
       setList(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des outils')
+      toast.error(e?.message || tt("Erreur de chargement des outils"))
     } finally {
       setLoading(false)
     }
@@ -145,7 +146,7 @@ export function OutilsSection() {
 
   const submit = async () => {
     if (!form.nom.trim()) {
-      toast.error("Indiquez le nom de l'outil")
+      toast.error(tt("Indiquez le nom de l'outil"))
       return
     }
     setSaving(true)
@@ -164,26 +165,26 @@ export function OutilsSection() {
       if (montant != null) payload.cout_licence_mensuel_fcfa = montant
 
       await creerOutil(payload)
-      toast.success(`${payload.nom} ajouté au catalogue`)
+      toast.success(tt("{{nom}} ajouté au catalogue", { nom: payload.nom }))
       setForm(FORM_VIDE)
       setEtape('ferme')
       await load()
     } catch (e: any) {
-      toast.error(e?.message || "Erreur lors de la création de l'outil")
+      toast.error(e?.message || tt("Erreur lors de la création de l'outil"))
     } finally {
       setSaving(false)
     }
   }
 
-  if (loading) return <LoadingBlock label="Chargement du catalogue…" />
+  if (loading) return <LoadingBlock label={tt("Chargement du catalogue…")} />
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Catalogue"
-        title={`${list.length} outil${list.length > 1 ? 's' : ''}`}
+        eyebrow={tt("Gouvernance IT · Catalogue")}
+        title={tt("{{count}} outil(s)", { count: list.length })}
         highlight=""
-        subtitle="Les logiciels et services utilisés dans l'entreprise. Choisissez un outil dans la liste, le reste se remplit tout seul."
+        subtitle={tt("Les logiciels et services utilisés dans l'entreprise. Choisissez un outil dans la liste, le reste se remplit tout seul.")}
         glow="rgba(245,197,24,0.4)"
         icon={Boxes}
         actions={
@@ -191,13 +192,9 @@ export function OutilsSection() {
             <Button variant="outline" size="md" onClick={load} disabled={loading}>
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
             <Button variant="accent" size="md" onClick={ouvrirChoix}>
-              <Plus className="h-3.5 w-3.5" />
-              Ajouter un outil
-            </Button>
+              <Plus className="h-3.5 w-3.5" />{tt("Ajouter un outil")}</Button>
           </div>
         }
       />
@@ -206,11 +203,9 @@ export function OutilsSection() {
       {etape === 'choix' && (
         <section className="panel p-6 lg:p-7 animate-slide-up">
           <div className="section-rule mb-5 pb-3">
-            <div className="label-micro mb-1">Étape 1 sur 2</div>
-            <h2 className="section-title text-2xl">Quel outil ajoutez-vous ?</h2>
-            <p className="mt-1 text-sm text-ink-600">
-              Sélectionnez-le pour préremplir catégorie, logo, couleur et liens.
-            </p>
+            <div className="label-micro mb-1">{tt("Étape 1 sur 2")}</div>
+            <h2 className="section-title text-2xl">{tt("Quel outil ajoutez-vous ?")}</h2>
+            <p className="mt-1 text-sm text-ink-600">{tt("Sélectionnez-le pour préremplir catégorie, logo, couleur et liens.")}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -221,7 +216,7 @@ export function OutilsSection() {
                   key={outil.nom}
                   type="button"
                   onClick={() => choisirCatalogue(outil)}
-                  className="group flex items-center gap-3 rounded-xl border border-ink-200/70 bg-paper p-3 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                  className="group flex items-center gap-3 rounded-xl border border-ink-200/70 bg-paper p-3 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                 >
                   <img
                     src={`https://cdn.simpleicons.org/${outil.logo_slug}/${outil.couleur_primaire.replace('#', '')}`}
@@ -234,7 +229,7 @@ export function OutilsSection() {
                       {outil.nom}
                     </span>
                     <span className="mt-0.5 block truncate text-[11px] text-ink-500">
-                      {deja ? 'Déjà au catalogue' : libelleCategorie(outil.categorie)}
+                      {deja ? tt("Déjà au catalogue") : libelleCategorie(outil.categorie)}
                     </span>
                   </span>
                   {deja && (
@@ -247,26 +242,20 @@ export function OutilsSection() {
             <button
               type="button"
               onClick={choisirAutre}
-              className="flex items-center gap-3 rounded-xl border border-dashed border-ink-300 bg-ink-50/50 p-3 text-left transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+              className="flex items-center gap-3 rounded-xl border border-dashed border-ink-300 bg-ink-50/50 p-3 text-start transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-ink-700 shadow-flat">
                 <PencilLine className="h-4 w-4" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-ink-900">
-                  Un autre outil
-                </span>
-                <span className="mt-0.5 block text-[11px] text-ink-500">
-                  Saisie manuelle du nom
-                </span>
+                <span className="block text-sm font-semibold text-ink-900">{tt("Un autre outil")}</span>
+                <span className="mt-0.5 block text-[11px] text-ink-500">{tt("Saisie manuelle du nom")}</span>
               </span>
             </button>
           </div>
 
           <div className="mt-6 flex justify-end">
-            <Button variant="outline" size="md" onClick={() => setEtape('ferme')}>
-              Annuler
-            </Button>
+            <Button variant="outline" size="md" onClick={() => setEtape('ferme')}>{tt("Annuler")}</Button>
           </div>
         </section>
       )}
@@ -293,23 +282,23 @@ export function OutilsSection() {
               )}
             </div>
             <div className="section-rule mb-0 flex-1 pb-3">
-              <div className="label-micro mb-1">Étape 2 sur 2</div>
+              <div className="label-micro mb-1">{tt("Étape 2 sur 2")}</div>
               <h2 className="section-title text-2xl">
-                {form.nom || 'Nouvel outil'}
+                {form.nom || tt("Nouvel outil")}
               </h2>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <Field label="Nom de l'outil">
+            <Field label={tt("Nom de l'outil")}>
               <Input
                 value={form.nom}
                 onChange={(event) => update('nom', event.target.value)}
-                placeholder="Ex. GitHub"
+                placeholder={tt("Ex. GitHub")}
               />
             </Field>
 
-            <Field label="Catégorie">
+            <Field label={tt("Catégorie")}>
               <Select
                 value={form.categorie}
                 onChange={(event) => update('categorie', event.target.value)}
@@ -322,7 +311,7 @@ export function OutilsSection() {
               </Select>
             </Field>
 
-            <Field label="Coût de la licence" hint="Par mois, en FCFA">
+            <Field label={tt("Coût de la licence")} hint={tt("Par mois, en FCFA")}>
               <Select
                 value={form.cout_palier}
                 onChange={(event) => update('cout_palier', event.target.value)}
@@ -332,7 +321,7 @@ export function OutilsSection() {
                     {p.libelle}
                   </option>
                 ))}
-                <option value="libre">Autre montant…</option>
+                <option value="libre">{tt("Autre montant…")}</option>
               </Select>
               {form.cout_palier === 'libre' && (
                 <Input
@@ -342,20 +331,20 @@ export function OutilsSection() {
                   step={500}
                   value={form.cout_libre}
                   onChange={(event) => update('cout_libre', event.target.value)}
-                  placeholder="Montant en FCFA"
+                  placeholder={tt("Montant en FCFA")}
                 />
               )}
             </Field>
 
-            <Field label="Connecteur API disponible">
+            <Field label={tt("Connecteur API disponible")}>
               <div
                 role="radiogroup"
-                aria-label="Connecteur API disponible"
+                aria-label={tt("Connecteur API disponible")}
                 className="flex h-10 items-center gap-1 rounded-md border border-ink-200 bg-white p-1 shadow-flat"
               >
                 {[
-                  { v: true, l: 'Oui' },
-                  { v: false, l: 'Non' },
+                  { v: true, l: tt("Oui") },
+                  { v: false, l: tt("Non") },
                 ].map((opt) => (
                   <button
                     key={opt.l}
@@ -375,7 +364,7 @@ export function OutilsSection() {
               </div>
             </Field>
 
-            <Field label="Couleur de l'outil" hint="Utilisée pour le logo et la pastille">
+            <Field label={tt("Couleur de l'outil")} hint={tt("Utilisée pour le logo et la pastille")}>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {COULEURS_OUTILS.map((c) => (
                   <button
@@ -396,7 +385,7 @@ export function OutilsSection() {
               </div>
             </Field>
 
-            <Field label="Console d'administration" hint="Facultatif">
+            <Field label={tt("Console d'administration")} hint={tt("Facultatif")}>
               <Input
                 value={form.url_admin}
                 onChange={(event) => update('url_admin', event.target.value)}
@@ -404,7 +393,7 @@ export function OutilsSection() {
               />
             </Field>
 
-            <Field label="Site web" hint="Facultatif">
+            <Field label={tt("Site web")} hint={tt("Facultatif")}>
               <Input
                 value={form.site_web}
                 onChange={(event) => update('site_web', event.target.value)}
@@ -420,14 +409,12 @@ export function OutilsSection() {
               onClick={() => setAvance((v) => !v)}
               className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-600 hover:text-ink-900"
             >
-              <Settings2 className="h-3.5 w-3.5" />
-              Réglages avancés du logo
-            </button>
+              <Settings2 className="h-3.5 w-3.5" />{tt("Réglages avancés du logo")}</button>
             {avance && (
               <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <Field
-                  label="Slug du logo"
-                  hint="Identifiant de marque résolu (ex. github)"
+                  label={tt("Slug du logo")}
+                  hint={tt("Identifiant de marque résolu (ex. github)")}
                 >
                   <Input
                     value={form.logo_slug}
@@ -435,8 +422,8 @@ export function OutilsSection() {
                   />
                 </Field>
                 <Field
-                  label="URL de logo"
-                  hint="Prioritaire sur le slug"
+                  label={tt("URL de logo")}
+                  hint={tt("Prioritaire sur le slug")}
                 >
                   <Input
                     value={form.logo_url}
@@ -449,17 +436,11 @@ export function OutilsSection() {
 
           <div className="mt-6 flex items-center justify-between gap-2">
             <Button variant="outline" size="md" onClick={() => setEtape('choix')}>
-              <ChevronLeft className="h-3.5 w-3.5" />
-              Retour
-            </Button>
+              <ChevronLeft className="h-3.5 w-3.5" />{tt("Retour")}</Button>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="md" onClick={() => setEtape('ferme')}>
-                Annuler
-              </Button>
+              <Button variant="outline" size="md" onClick={() => setEtape('ferme')}>{tt("Annuler")}</Button>
               <Button variant="accent" size="md" loading={saving} onClick={submit}>
-                <Save className="h-3.5 w-3.5" />
-                Ajouter au catalogue
-              </Button>
+                <Save className="h-3.5 w-3.5" />{tt("Ajouter au catalogue")}</Button>
             </div>
           </div>
         </section>
@@ -469,8 +450,8 @@ export function OutilsSection() {
       {list.length === 0 ? (
         <EmptyState
           icon={Boxes}
-          title="Aucun outil"
-          text="Ajoutez votre premier outil pour commencer à suivre les accès et les licences."
+          title={tt("Aucun outil")}
+          text={tt("Ajoutez votre premier outil pour commencer à suivre les accès et les licences.")}
         />
       ) : (
         <>
@@ -512,13 +493,13 @@ export function OutilsSection() {
                       {libelleCategorie(outil.categorie)}
                     </p>
                   </div>
-                  {outil.a_api && <span className="tag-accent shrink-0">API</span>}
+                  {outil.a_api && <span className="tag-accent shrink-0">{tt("API")}</span>}
                 </div>
 
                 <p className="mt-3 text-sm text-ink-800">
                   {outil.cout_licence_mensuel_fcfa != null
                     ? `${formatFcfa(outil.cout_licence_mensuel_fcfa)} / mois`
-                    : 'Coût non renseigné'}
+                    : tt("Coût non renseigné")}
                 </p>
 
                 <div className="mt-auto flex items-center gap-3 pt-3">
@@ -528,9 +509,7 @@ export function OutilsSection() {
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-700 hover:text-ink-900"
-                    >
-                      Administration
-                      <ExternalLink className="h-3 w-3" />
+                    >{tt("Administration")}<ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                   {outil.site_web && (
@@ -539,9 +518,7 @@ export function OutilsSection() {
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-700 hover:text-ink-900"
-                    >
-                      Site web
-                      <ExternalLink className="h-3 w-3" />
+                    >{tt("Site web")}<ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

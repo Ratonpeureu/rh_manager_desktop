@@ -25,6 +25,8 @@ import {
 import { chatWithFiles } from '@/lib/api_routes/chat_ia';
 import { createPortal } from 'react-dom';
 import { ConfigIA } from './ConfigIA';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type Role = 'user' | 'assistant';
 
@@ -74,7 +76,7 @@ function uid() {
 }
 
 function formatTime(ts: number) {
-  return new Date(ts).toLocaleTimeString('fr-FR', {
+  return new Date(ts).toLocaleTimeString(appLocale(), {
     hour: '2-digit',
     minute: '2-digit'
   });
@@ -898,11 +900,11 @@ const Critter = React.memo(function Critter({
   return (
     <div
       ref={stageRef}
-      className="absolute left-0 bottom-0 pointer-events-none"
+      className="absolute start-0 bottom-0 pointer-events-none"
       style={{ width: stageW, height: 0 }}>
       <div
         ref={moverRef}
-        className="pg-mv absolute left-0"
+        className="pg-mv absolute start-0"
         style={{
           bottom: -3,
           width: size,
@@ -930,7 +932,7 @@ const Critter = React.memo(function Critter({
               tabIndex={-1}
               onClick={() => setPoke((p) => p + 1)}
               className="pointer-events-auto block cursor-pointer focus:outline-none"
-              aria-label="Chatouiller la mascotte">
+              aria-label={tt("Chatouiller la mascotte")}>
               <Sprite pose={pose} size={size} face={face} shadow={y === 0} track={track} />
             </button>
           </div>
@@ -975,7 +977,7 @@ function Launcher({
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-[9998] pointer-events-none"
+      className="fixed bottom-6 end-6 z-[9998] pointer-events-none"
       style={{ width: L_STAGE_W, height: L_BUBBLE }}>
       <Critter
         stageW={L_STAGE_W}
@@ -994,25 +996,23 @@ function Launcher({
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="group absolute bottom-0 right-0 z-[2] pointer-events-auto h-14 w-14 rounded-full flex items-center justify-center text-ink-900 border border-accent-600 transition-all duration-200 hover:scale-105 active:scale-95"
+        className="group absolute bottom-0 end-0 z-[2] pointer-events-auto h-14 w-14 rounded-full flex items-center justify-center text-ink-900 border border-accent-600 transition-all duration-200 hover:scale-105 active:scale-95"
         style={{
           background: 'linear-gradient(180deg, #FFE26B 0%, #F5C518 100%)',
           boxShadow:
           '0 1px 0 0 rgb(184 136 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.7), 0 12px 28px -6px rgba(245,197,24,0.6)'
         }}
-        aria-label="Ouvrir l'assistant IA"
-        title="Assistant IA — Ctrl+Shift+A">
+        aria-label={tt("Ouvrir l'assistant IA")}
+        title={tt("Assistant IA — Ctrl+Shift+A")}>
         <MessageSquare className="h-6 w-6" strokeWidth={2.4} />
         {hasUnread &&
-        <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-ink-900 border-2 border-accent-300 animate-pulse" />
+        <span className="absolute -top-1 -end-1 h-3.5 w-3.5 rounded-full bg-ink-900 border-2 border-accent-300 animate-pulse" />
         }
         <span
-          className="pointer-events-none absolute right-full mr-3 px-2.5 py-1 rounded-md text-[11px] font-semibold text-white bg-ink-900 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-raise"
+          className="pointer-events-none absolute end-full me-3 px-2.5 py-1 rounded-md text-[11px] font-semibold text-white bg-ink-900 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-raise"
           style={{
             boxShadow: '0 4px 12px -2px rgba(15,14,10,0.3)'
-          }}>
-          Assistant IA
-          <kbd className="ml-1.5 px-1 py-0.5 rounded bg-ink-700 text-[9px] font-mono">
+          }}>{tt("Assistant IA")}<kbd className="ms-1.5 px-1 py-0.5 rounded bg-ink-700 text-[9px] font-mono">
             ⌃⇧A
           </kbd>
         </span>
@@ -1032,7 +1032,7 @@ function AttachmentChip({
   const isImage = att.kind === 'image' && att.dataUrl;
   return (
     <div
-      className="group relative flex items-center gap-2 pl-1 pr-2 py-1 bg-white border border-ink-200 rounded-md shadow-flat max-w-[200px]"
+      className="group relative flex items-center gap-2 ps-1 pe-2 py-1 bg-white border border-ink-200 rounded-md shadow-flat max-w-[200px]"
       title={att.name}>
       {isImage ?
       <img
@@ -1059,7 +1059,7 @@ function AttachmentChip({
       <button
         onClick={onRemove}
         className="shrink-0 text-ink-400 hover:text-danger transition-colors"
-        aria-label="Retirer le fichier">
+        aria-label={tt("Retirer le fichier")}>
         <XCircle className="h-3.5 w-3.5" />
       </button>
     </div>);
@@ -1257,7 +1257,7 @@ function RichText({ text }: {text: string;}) {
                 {head.map((h, hi) =>
                 <th
                   key={hi}
-                  className="px-2.5 py-1.5 text-left align-top font-semibold text-ink-900 border-b border-accent-600 whitespace-pre-line"
+                  className="px-2.5 py-1.5 text-start align-top font-semibold text-ink-900 border-b border-accent-600 whitespace-pre-line"
                   style={{ borderRight: hi < head.length - 1 ? '1px solid #E6E3D8' : undefined }}>
                     {renderInline(h, `th${hi}`)}
                   </th>
@@ -1312,7 +1312,7 @@ function RichText({ text }: {text: string;}) {
       blocks.push(
         <blockquote
           key={`q${key++}`}
-          className="pl-2.5 border-l-[3px] border-accent-500 text-ink-700 italic whitespace-pre-line">
+          className="ps-2.5 border-s-[3px] border-accent-500 text-ink-700 italic whitespace-pre-line">
           {renderInline(buf.join('\n'), `q${key}`)}
         </blockquote>
       );
@@ -1326,7 +1326,7 @@ function RichText({ text }: {text: string;}) {
         items.push(lines[i++].replace(/^\s*[-*+•]\s+/, ''));
       }
       blocks.push(
-        <ul key={`u${key++}`} className="space-y-0.5 pl-1">
+        <ul key={`u${key++}`} className="space-y-0.5 ps-1">
           {items.map((it, ii) =>
           <li key={ii} className="flex gap-2">
               <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent-600" aria-hidden />
@@ -1345,7 +1345,7 @@ function RichText({ text }: {text: string;}) {
         items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ''));
       }
       blocks.push(
-        <ol key={`o${key++}`} className="space-y-0.5 pl-1">
+        <ol key={`o${key++}`} className="space-y-0.5 ps-1">
           {items.map((it, ii) =>
           <li key={ii} className="flex gap-2">
               <span className="mt-[1px] shrink-0 font-mono text-[11px] font-bold text-accent-700 tabular-nums">
@@ -1427,7 +1427,7 @@ function MessageBubble({ msg }: {msg: Message;}) {
         {/* Text bubble (only if content) */}
         {msg.content &&
         <div
-          className={`relative w-full px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-flat ${isUser ? 'text-ink-900 rounded-2xl rounded-tr-md pr-4' : 'text-ink-900 bg-white border border-ink-200 rounded-2xl rounded-tl-md pl-4'}`}
+          className={`relative w-full px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-flat ${isUser ? 'text-ink-900 rounded-2xl rounded-se-md pe-4' : 'text-ink-900 bg-white border border-ink-200 rounded-2xl rounded-ss-md ps-4'}`}
           style={{
             wordBreak: 'break-word',
             overflowWrap: 'anywhere',
@@ -1444,7 +1444,7 @@ function MessageBubble({ msg }: {msg: Message;}) {
           }}>
             {/* Accent stripe */}
             <span
-            className={`absolute top-2 bottom-2 w-[3px] rounded-r-sm ${isUser ? 'right-0 rounded-l-sm rounded-r-none' : 'left-0'}`}
+            className={`absolute top-2 bottom-2 w-[3px] rounded-e-sm ${isUser ? 'end-0 rounded-s-sm rounded-e-none' : 'start-0'}`}
             style={{
               background: isUser ?
               'linear-gradient(180deg, #B88800 0%, #8C6900 100%)' :
@@ -1459,11 +1459,9 @@ function MessageBubble({ msg }: {msg: Message;}) {
         <button
           type="button"
           onClick={() => downloadGeneratedDocument(msg.document!)}
-          className="mt-2 flex items-center gap-2 rounded-lg border border-accent-600 bg-white px-3 py-2 text-left text-xs font-semibold text-ink-900 shadow-flat transition hover:bg-accent-50 hover:shadow-raise">
+          className="mt-2 flex items-center gap-2 rounded-lg border border-accent-600 bg-white px-3 py-2 text-start text-xs font-semibold text-ink-900 shadow-flat transition hover:bg-accent-50 hover:shadow-raise">
             <Download className="h-4 w-4 text-accent-700" />
-            <span className="min-w-0 truncate">
-              Télécharger {msg.document.filename}
-            </span>
+            <span className="min-w-0 truncate">{tt("Télécharger {{filename}}", { filename: msg.document.filename })}</span>
           </button>
         }
 
@@ -1490,7 +1488,7 @@ function TypingDots() {
         }}>
         <Bot className="h-3.5 w-3.5" strokeWidth={2.4} />
       </div>
-      <div className="bg-white border border-ink-200 rounded-2xl rounded-tl-md shadow-flat px-4 py-3 flex items-center gap-1.5">
+      <div className="bg-white border border-ink-200 rounded-2xl rounded-ss-md shadow-flat px-4 py-3 flex items-center gap-1.5">
         <span
           className="h-1.5 w-1.5 rounded-full bg-ink-400 animate-bounce-dot"
           style={{
@@ -1640,19 +1638,19 @@ function ChatPanel({
     const arr = Array.from(files);
     const slots = Math.max(0, MAX_FILES - pending.length);
     if (slots === 0) {
-      setError(`Maximum ${MAX_FILES} fichiers.`);
+      setError(tt("Maximum {{MAX_FILES}} fichiers.", { MAX_FILES }));
       return;
     }
     const toProcess = arr.slice(0, slots);
     if (arr.length > slots) {
       setError(
-        `Seuls ${slots} fichier(s) supplémentaires acceptés (max ${MAX_FILES}).`
+        tt("Seuls {{slots}} fichier(s) supplémentaires acceptés (max {{MAX_FILES}}).", { slots, MAX_FILES })
       );
     }
     const next: Attachment[] = [];
     for (const f of toProcess) {
       if (f.size > MAX_FILE_SIZE) {
-        setError(`« ${f.name} » dépasse ${formatBytes(MAX_FILE_SIZE)}.`);
+        setError(tt("« {{name}} » dépasse {{formatBytes}}.", { name: f.name, formatBytes: formatBytes(MAX_FILE_SIZE) }));
         continue;
       }
       const kind = kindFromMime(f.type, f.name);
@@ -1718,7 +1716,7 @@ function ChatPanel({
 
   return (
     <div
-      className={`fixed z-[9999] animate-slide-in-br flex flex-col bg-paper border border-ink-200 overflow-hidden ${isSide ? 'top-0 right-0 bottom-0 w-full rounded-none border-y-0 border-r-0' : 'bottom-6 right-2 left-2 sm:left-auto sm:right-6 h-[calc(100vh-3rem)] sm:h-auto rounded-2xl'}`}
+      className={`fixed z-[9999] animate-slide-in-br flex flex-col bg-paper border border-ink-200 overflow-hidden ${isSide ? 'top-0 end-0 bottom-0 w-full rounded-none border-y-0 border-e-0' : 'bottom-6 end-2 start-2 sm:start-auto sm:end-6 h-[calc(100vh-3rem)] sm:h-auto rounded-2xl'}`}
       style={{
         ...(isWide ?
         isSide ?
@@ -1733,7 +1731,7 @@ function ChatPanel({
         '0 2px 0 0 rgba(15,14,10,0.06), 0 24px 60px -12px rgba(15,14,10,0.35), inset 0 1px 0 0 rgba(255,255,255,0.7)'
       }}
       role="dialog"
-      aria-label="Assistant IA"
+      aria-label={tt("Assistant IA")}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}>
@@ -1746,8 +1744,8 @@ function ChatPanel({
           onPointerMove={onResizeMove}
           onPointerUp={onResizeEnd}
           onPointerCancel={onResizeEnd}
-          className="absolute left-0 top-0 bottom-0 w-2 z-40 cursor-ew-resize hover:bg-accent-300/40"
-          title="Redimensionner la largeur"
+          className="absolute start-0 top-0 bottom-0 w-2 z-40 cursor-ew-resize hover:bg-accent-300/40"
+          title={tt("Redimensionner la largeur")}
           aria-hidden />
 
           {!isSide &&
@@ -1757,8 +1755,8 @@ function ChatPanel({
             onPointerMove={onResizeMove}
             onPointerUp={onResizeEnd}
             onPointerCancel={onResizeEnd}
-            className="absolute top-0 left-0 right-0 h-2 z-40 cursor-ns-resize hover:bg-accent-300/40"
-            title="Redimensionner la hauteur"
+            className="absolute top-0 start-0 end-0 h-2 z-40 cursor-ns-resize hover:bg-accent-300/40"
+            title={tt("Redimensionner la hauteur")}
             aria-hidden />
 
               <div
@@ -1766,8 +1764,8 @@ function ChatPanel({
             onPointerMove={onResizeMove}
             onPointerUp={onResizeEnd}
             onPointerCancel={onResizeEnd}
-            className="absolute top-0 left-0 h-4 w-4 z-40 cursor-nwse-resize"
-            title="Redimensionner"
+            className="absolute top-0 start-0 h-4 w-4 z-40 cursor-nwse-resize"
+            title={tt("Redimensionner")}
             aria-hidden />
 
             </>
@@ -1786,12 +1784,8 @@ function ChatPanel({
           <div className="text-center flex flex-col items-center">
             <Sprite pose="happy" size={96} track={false} />
             <Paperclip className="h-6 w-6 text-accent-700 mx-auto mt-1 mb-1" />
-            <div className="font-display text-xl text-ink-900">
-              Déposez vos fichiers
-            </div>
-            <div className="text-xs text-ink-500 mt-1">
-              Images, PDFs, documents… jusqu'à {formatBytes(MAX_FILE_SIZE)}
-            </div>
+            <div className="font-display text-xl text-ink-900">{tt("Déposez vos fichiers")}</div>
+            <div className="text-xs text-ink-500 mt-1">{tt("Images, PDFs, documents… jusqu'à {{formatBytes}}", { formatBytes: formatBytes(MAX_FILE_SIZE) })}</div>
           </div>
         </div>
       }
@@ -1815,19 +1809,15 @@ function ChatPanel({
           <Sparkles className="h-4 w-4" strokeWidth={2.4} />
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">
-            Assistant
-          </div>
-          <div className="font-display text-lg text-ink-900 leading-none truncate">
-            Aide IA
-          </div>
+          <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">{tt("Assistant")}</div>
+          <div className="font-display text-lg text-ink-900 leading-none truncate">{tt("Aide IA")}</div>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={onClear}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-            title="Effacer la conversation"
-            aria-label="Effacer">
+            title={tt("Effacer la conversation")}
+            aria-label={tt("Effacer")}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
           <ConfigIA />
@@ -1835,9 +1825,9 @@ function ChatPanel({
             onClick={onToggleDock}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
             title={
-            isSide ? 'Vue flottante' : 'Ancrer à droite (décaler la page)'
+            isSide ? tt("Vue flottante") : tt("Ancrer à droite (décaler la page)")
             }
-            aria-label="Changer la disposition">
+            aria-label={tt("Changer la disposition")}>
             {isSide ?
             <Minimize2 className="h-3.5 w-3.5" /> :
             <Maximize2 className="h-3.5 w-3.5" />
@@ -1846,15 +1836,15 @@ function ChatPanel({
           <button
             onClick={onMinimize}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-            title="Réduire"
-            aria-label="Réduire">
+            title={tt("Réduire")}
+            aria-label={tt("Réduire")}>
             <Minus className="h-3.5 w-3.5" />
           </button>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-            title="Fermer (Échap)"
-            aria-label="Fermer">
+            title={tt("Fermer (Échap)")}
+            aria-label={tt("Fermer")}>
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -1875,18 +1865,14 @@ function ChatPanel({
             }}>
               <Sparkles className="h-6 w-6" strokeWidth={2.2} />
             </div>
-            <div className="font-display text-2xl text-ink-900 leading-tight">
-              Bonjour 👋
-            </div>
-            <p className="mt-1.5 text-sm text-ink-500 max-w-[260px]">
-              Posez-moi une question, joignez un fichier, ou explorez une idée.
-            </p>
+            <div className="font-display text-2xl text-ink-900 leading-tight">{tt("Bonjour 👋")}</div>
+            <p className="mt-1.5 text-sm text-ink-500 max-w-[260px]">{tt("Posez-moi une question, joignez un fichier, ou explorez une idée.")}</p>
             <div className="mt-5 grid grid-cols-2 gap-2 w-full max-w-[280px]">
               {SUGGESTIONS.map((s) =>
             <button
               key={s}
               onClick={() => onSend(s, [])}
-              className="text-left px-3 py-2 text-[12px] font-medium text-ink-700 bg-white border border-ink-200 rounded-md shadow-flat hover:border-accent-400 hover:bg-accent-50 hover:text-ink-900 transition-all">
+              className="text-start px-3 py-2 text-[12px] font-medium text-ink-700 bg-white border border-ink-200 rounded-md shadow-flat hover:border-accent-400 hover:bg-accent-50 hover:text-ink-900 transition-all">
                   {s}
                 </button>
             )}
@@ -1936,8 +1922,8 @@ function ChatPanel({
             <span>{error}</span>
             <button
             onClick={() => setError(null)}
-            className="ml-auto text-red-500 hover:text-red-700"
-            aria-label="Fermer l'erreur">
+            className="ms-auto text-red-500 hover:text-red-700"
+            aria-label={tt("Fermer l'erreur")}>
               <X className="h-3 w-3" />
             </button>
           </div>
@@ -1948,8 +1934,8 @@ function ChatPanel({
           <button
             onClick={() => fileInputRef.current?.click()}
             className="m-1.5 h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-ink-600 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-            title="Joindre un fichier"
-            aria-label="Joindre un fichier">
+            title={tt("Joindre un fichier")}
+            aria-label={tt("Joindre un fichier")}>
             <Paperclip className="h-4 w-4" strokeWidth={2.2} />
           </button>
           <input
@@ -1966,8 +1952,8 @@ function ChatPanel({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
             rows={1}
-            placeholder="Écrivez un message ou déposez un fichier…"
-            className="flex-1 min-w-0 resize-none bg-transparent py-2.5 pr-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none max-h-[140px] min-h-[40px] leading-relaxed"
+            placeholder={tt("Écrivez un message ou déposez un fichier…")}
+            className="flex-1 min-w-0 resize-none bg-transparent py-2.5 pe-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none max-h-[140px] min-h-[40px] leading-relaxed"
             style={{
               overflowWrap: 'anywhere',
               wordBreak: 'break-word'
@@ -1983,7 +1969,7 @@ function ChatPanel({
               boxShadow:
               '0 1px 0 0 rgb(184 136 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.7), 0 2px 6px -1px rgb(245 197 24 / 0.45)'
             }}
-            aria-label="Envoyer">
+            aria-label={tt("Envoyer")}>
             <Send className="h-4 w-4" strokeWidth={2.4} />
           </button>
         </div>
@@ -1991,13 +1977,10 @@ function ChatPanel({
         <div className="mt-2 px-1 flex items-center justify-between text-[10px] font-mono text-ink-400 uppercase tracking-[0.12em] gap-2">
           <span className="inline-flex items-center gap-1 truncate">
             <CornerDownLeft className="h-3 w-3 shrink-0" />
-            <span className="truncate">
-              Entrée pour envoyer · Maj+Entrée pour saut de ligne
-            </span>
+            <span className="truncate">{tt("Entrée pour envoyer · Maj+Entrée pour saut de ligne")}</span>
           </span>
           <span className="inline-flex items-center gap-1 shrink-0">
-            <Command className="h-3 w-3" /> ⇧A
-          </span>
+            <Command className="h-3 w-3" />{" "}{tt("⇧A")}</span>
         </div>
       </div>
     </div>);
@@ -2022,7 +2005,7 @@ function PillBuddy({ unread }: {unread: number;}) {
     return () => clearInterval(id);
   }, [unread]);
   return (
-    <span className="pointer-events-none absolute right-5 bottom-full -mb-[6px]">
+    <span className="pointer-events-none absolute end-5 bottom-full -mb-[6px]">
       <Sprite pose={pose} size={56} shadow={false} />
     </span>);
 }
@@ -2034,12 +2017,12 @@ function MinimizedPill({
   return (
     <button
       onClick={onClick}
-      className="fixed bottom-6 right-6 z-[9998] h-12 pl-2 pr-4 rounded-full inline-flex items-center gap-2.5 bg-white border border-ink-200 text-ink-900 transition-all duration-200 hover:border-accent-400 hover:shadow-raise-lg animate-slide-in-br"
+      className="fixed bottom-6 end-6 z-[9998] h-12 ps-2 pe-4 rounded-full inline-flex items-center gap-2.5 bg-white border border-ink-200 text-ink-900 transition-all duration-200 hover:border-accent-400 hover:shadow-raise-lg animate-slide-in-br"
       style={{
         boxShadow:
         '0 1px 0 0 rgb(15 14 10 / 0.06), 0 12px 28px -8px rgba(15,14,10,0.25), inset 0 1px 0 0 rgba(255,255,255,0.7)'
       }}
-      aria-label="Reprendre la conversation">
+      aria-label={tt("Reprendre la conversation")}>
       <PillBuddy unread={unread} />
       <span
         className="h-9 w-9 rounded-full flex items-center justify-center text-ink-900 border border-accent-600"
@@ -2050,7 +2033,7 @@ function MinimizedPill({
         }}>
         <Sparkles className="h-4 w-4" strokeWidth={2.4} />
       </span>
-      <span className="text-sm font-semibold">Assistant IA</span>
+      <span className="text-sm font-semibold">{tt("Assistant IA")}</span>
       {unread > 0 &&
       <span
         className="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center text-ink-900 border-2 border-white"

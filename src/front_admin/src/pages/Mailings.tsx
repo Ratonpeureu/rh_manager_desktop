@@ -4,6 +4,8 @@ import {
   Loader2, Mail, Send, CalendarClock, Ban, RefreshCw, Plus, X,
   Paperclip, Search, CheckCircle2, AlertCircle, FileText, Users, Eye, RotateCcw,
 } from 'lucide-react';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ═══════════════════════════════════════════════════════════════════
    Types (alignés sur _dump() backend)
@@ -125,24 +127,21 @@ export function Mailings() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Campagnes mailing</h2>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Emails internes aux entreprises clientes — envoi immédiat, planifié ou brouillon.
-          </p>
+          <h2 className="text-2xl font-bold text-gray-900">{tt("Campagnes mailing")}</h2>
+          <p className="text-sm text-gray-500 mt-0.5">{tt("Emails internes aux entreprises clientes — envoi immédiat, planifié ou brouillon.")}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={load}
             className="inline-flex items-center gap-1.5 text-sm px-3 py-2 rounded-md border border-gray-200 bg-white hover:bg-gray-50 text-gray-700"
           >
-            <RefreshCw size={14} /> Rafraîchir
-          </button>
+            <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</button>
           <button
             onClick={() => setShowForm((v) => !v)}
             className="inline-flex items-center gap-1.5 text-sm px-3 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold"
           >
             {showForm ? <X size={14} /> : <Plus size={14} />}
-            {showForm ? 'Fermer' : 'Nouvelle campagne'}
+            {showForm ? tt("Fermer") : tt("Nouvelle campagne")}
           </button>
         </div>
       </div>
@@ -163,9 +162,7 @@ export function Mailings() {
 
       {/* Liste */}
       {campaigns.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">
-          Aucune campagne. Créez-en une nouvelle.
-        </div>
+        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">{tt("Aucune campagne. Créez-en une nouvelle.")}</div>
       ) : (
         <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
@@ -173,7 +170,7 @@ export function Mailings() {
               <thead className="bg-gray-50">
                 <tr>
                   {['Sujet', 'Cible', 'Statut', 'Planifiée', 'Envois', 'Actions'].map((h) => (
-                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th key={h} className="px-4 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">
                       {h}
                     </th>
                   ))}
@@ -186,7 +183,7 @@ export function Mailings() {
                       <button
                         onClick={() => setDetailId(c.id)}
                         className="inline-flex items-center gap-1.5 hover:text-blue-700 truncate"
-                        title="Voir le détail"
+                        title={tt("Voir le détail")}
                       >
                         <Eye size={14} className="shrink-0 text-gray-400" />
                         <span className="truncate">{c.subject}</span>
@@ -194,19 +191,19 @@ export function Mailings() {
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
                       {c.target_mode === 'all'
-                        ? <span className="inline-flex items-center gap-1"><Users size={13}/> Toutes</span>
-                        : <span>{(c.target_entreprise_ids || []).length} entreprise(s)</span>}
+                        ? <span className="inline-flex items-center gap-1"><Users size={13}/>{" "}{tt("Toutes")}</span>
+                        : <span>{(c.target_entreprise_ids || []).length}{" "}{tt("entreprise(s)")}</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <StatusBadge s={c.status} />
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">
-                      {c.scheduled_at ? new Date(c.scheduled_at).toLocaleString('fr-FR') : '—'}
+                      {c.scheduled_at ? new Date(c.scheduled_at).toLocaleString(appLocale()) : '—'}
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 whitespace-nowrap tabular-nums">
                       {c.sent_count}/{c.total} envoyés
                       {c.failed_count > 0 && (
-                        <span className="text-red-600 ml-1">({c.failed_count} échec)</span>
+                        <span className="text-red-600 ms-1">{tt("({{failed_count}} échec)", { failed_count: c.failed_count })}</span>
                       )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
@@ -214,21 +211,21 @@ export function Mailings() {
                         {(c.status === 'draft' || c.status === 'scheduled') && (
                           <>
                             <ActionBtn
-                              title="Envoyer maintenant"
+                              title={tt("Envoyer maintenant")}
                               onClick={() => act(c.id, 'send-now')}
                               busy={busy === c.id + ':send-now'}
                               icon={Send}
                               tone="blue"
                             />
                             <ActionBtn
-                              title="Replanifier"
+                              title={tt("Replanifier")}
                               onClick={() => schedule(c.id)}
                               busy={busy === c.id + ':schedule'}
                               icon={CalendarClock}
                               tone="gray"
                             />
                             <ActionBtn
-                              title="Annuler"
+                              title={tt("Annuler")}
                               onClick={() => act(c.id, 'cancel')}
                               busy={busy === c.id + ':cancel'}
                               icon={Ban}
@@ -238,7 +235,7 @@ export function Mailings() {
                         )}
                         {(c.status === 'failed' || c.status === 'partial') && (
                           <ActionBtn
-                            title="Relancer les échecs"
+                            title={tt("Relancer les échecs")}
                             onClick={() => act(c.id, 'retry-failed')}
                             busy={busy === c.id + ':retry-failed'}
                             icon={RotateCcw}
@@ -318,15 +315,15 @@ function CreateCampaignForm({
     setError('');
 
     if (!subject.trim() || !body.trim()) {
-      setError('Sujet et message obligatoires.');
+      setError(tt("Sujet et message obligatoires."));
       return;
     }
     if (targetMode === 'selected' && selected.size === 0) {
-      setError('Sélectionnez au moins une entreprise.');
+      setError(tt("Sélectionnez au moins une entreprise."));
       return;
     }
     if (!sendNow && !scheduledAt) {
-      setError("Choisissez une date d'envoi ou cochez « envoyer maintenant ».");
+      setError(tt("Choisissez une date d'envoi ou cochez « envoyer maintenant »."));
       return;
     }
 
@@ -356,9 +353,7 @@ function CreateCampaignForm({
   return (
     <form onSubmit={submit} className="bg-white border border-gray-200 rounded-lg shadow-sm p-5 space-y-4">
       <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-        <Mail size={16} className="text-blue-600" />
-        Nouvelle campagne mailing
-      </div>
+        <Mail size={16} className="text-blue-600" />{tt("Nouvelle campagne mailing")}</div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2 rounded">
@@ -368,42 +363,35 @@ function CreateCampaignForm({
 
       {/* Sujet */}
       <div>
-        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">
-          Sujet *
-        </label>
+        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">{tt("Sujet *")}</label>
         <input
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           required
-          placeholder="Ex : Nouveautés RH Manager — janvier 2025"
+          placeholder={tt("Ex : Nouveautés RH Manager — janvier 2025")}
           className="w-full border border-gray-200 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-        <p className="text-[11px] text-gray-500 mt-1">
-          Variables supportées : <code>{'{{entreprise_nom}}'}</code>, <code>{'{{entreprise_slug}}'}</code>
+        <p className="text-[11px] text-gray-500 mt-1">{tt("Variables supportées :")}{" "}<code>{'{{entreprise_nom}}'}</code>, <code>{'{{entreprise_slug}}'}</code>
         </p>
       </div>
 
       {/* Corps */}
       <div>
-        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">
-          Message *
-        </label>
+        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">{tt("Message *")}</label>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           required
           rows={6}
-          placeholder="Bonjour {{entreprise_nom}}, ..."
+          placeholder={tt("Bonjour {{entreprise_nom}}, ...")}
           className="w-full border border-gray-200 rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
       {/* Cible */}
       <div>
-        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">
-          Destinataires
-        </label>
+        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">{tt("Destinataires")}</label>
         <div className="inline-flex rounded-md border border-gray-200 bg-gray-50 p-0.5">
           {(['all', 'selected'] as const).map((m) => (
             <button
@@ -417,7 +405,7 @@ function CreateCampaignForm({
                   : 'text-gray-600 hover:text-gray-900')
               }
             >
-              {m === 'all' ? 'Toutes les entreprises' : 'Sélection'}
+              {m === 'all' ? tt("Toutes les entreprises") : tt("Sélection")}
             </button>
           ))}
         </div>
@@ -427,24 +415,22 @@ function CreateCampaignForm({
         <div className="border border-gray-200 rounded-md overflow-hidden">
           <div className="p-2 border-b border-gray-200 bg-gray-50">
             <div className="relative">
-              <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400" />
+              <Search size={14} className="absolute start-2 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher une entreprise…"
-                className="w-full pl-7 pr-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                placeholder={tt("Rechercher une entreprise…")}
+                className="w-full ps-7 pe-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
           <div className="max-h-52 overflow-y-auto">
             {loadingEnts ? (
               <div className="p-4 text-center text-sm text-gray-500">
-                <Loader2 className="animate-spin h-4 w-4 inline mr-2" />
-                Chargement…
-              </div>
+                <Loader2 className="animate-spin h-4 w-4 inline me-2" />{tt("Chargement…")}</div>
             ) : filteredEnts.length === 0 ? (
-              <div className="p-4 text-center text-sm text-gray-500">Aucune entreprise</div>
+              <div className="p-4 text-center text-sm text-gray-500">{tt("Aucune entreprise")}</div>
             ) : (
               filteredEnts.map((ent) => (
                 <label
@@ -460,7 +446,7 @@ function CreateCampaignForm({
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium text-gray-900 truncate">{ent.nom}</div>
                     <div className="text-[11px] text-gray-500 truncate">
-                      {ent.rh_email || <span className="text-amber-600">⚠ Aucun email RH configuré</span>}
+                      {ent.rh_email || <span className="text-amber-600">{tt("⚠ Aucun email RH configuré")}</span>}
                     </div>
                   </div>
                 </label>
@@ -468,9 +454,7 @@ function CreateCampaignForm({
             )}
           </div>
           {selected.size > 0 && (
-            <div className="px-3 py-2 text-xs text-gray-600 bg-gray-50 border-t border-gray-200">
-              {selected.size} entreprise(s) sélectionnée(s)
-            </div>
+            <div className="px-3 py-2 text-xs text-gray-600 bg-gray-50 border-t border-gray-200">{tt("{{size}} entreprise(s) sélectionnée(s)", { size: selected.size })}</div>
           )}
         </div>
       )}
@@ -478,9 +462,7 @@ function CreateCampaignForm({
       {/* Envoi */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">
-            Envoi programmé
-          </label>
+          <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">{tt("Envoi programmé")}</label>
           <input
             type="datetime-local"
             value={scheduledAt}
@@ -496,17 +478,13 @@ function CreateCampaignForm({
               checked={sendNow}
               onChange={(e) => setSendNow(e.target.checked)}
               className="rounded border-gray-300"
-            />
-            Envoyer immédiatement
-          </label>
+            />{tt("Envoyer immédiatement")}</label>
         </div>
       </div>
 
       {/* Pièces jointes — SNAPSHOT AVANT RESET (fix) */}
       <div>
-        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">
-          Pièces jointes
-        </label>
+        <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1">{tt("Pièces jointes")}</label>
         <input
           type="file"
           multiple
@@ -523,7 +501,7 @@ function CreateCampaignForm({
               setFiles((prev) => [...prev, ...arr]);
             }
           }}
-          className="block w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+          className="block w-full text-sm text-gray-600 file:me-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
         />
         {files.length > 0 && (
           <ul className="mt-2 space-y-1">
@@ -534,14 +512,12 @@ function CreateCampaignForm({
               >
                 <Paperclip size={12} className="text-gray-400 shrink-0" />
                 <span className="truncate flex-1">{f.name}</span>
-                <span className="text-gray-400 tabular-nums shrink-0">
-                  {(f.size / 1024).toFixed(0)} Ko
-                </span>
+                <span className="text-gray-400 tabular-nums shrink-0">{tt("{{toFixed}} Ko", { toFixed: (f.size / 1024).toFixed(0) })}</span>
                 <button
                   type="button"
                   onClick={() => setFiles((p) => p.filter((_, j) => j !== i))}
                   className="text-gray-400 hover:text-red-600 shrink-0"
-                  aria-label={`Retirer ${f.name}`}
+                  aria-label={tt("Retirer {{name}}", { name: f.name })}
                 >
                   <X size={12} />
                 </button>
@@ -551,8 +527,8 @@ function CreateCampaignForm({
         )}
         <p className="text-[11px] text-gray-500 mt-1">
           {files.length > 0
-            ? `${files.length} fichier(s) · 50 Mo / fichier · 100 Mo total`
-            : '50 Mo / fichier · 100 Mo total'}
+            ? tt("{{length}} fichier(s) · 50 Mo / fichier · 100 Mo total", { length: files.length })
+            : tt("50 Mo / fichier · 100 Mo total")}
         </p>
       </div>
 
@@ -562,16 +538,14 @@ function CreateCampaignForm({
           type="button"
           onClick={onCancel}
           className="px-4 py-2 text-sm font-semibold rounded-md text-gray-600 hover:bg-gray-100"
-        >
-          Annuler
-        </button>
+        >{tt("Annuler")}</button>
         <button
           type="submit"
           disabled={saving}
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-md bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-60"
         >
           {saving ? <Loader2 className="animate-spin h-4 w-4" /> : <Send size={14} />}
-          {sendNow ? 'Envoyer maintenant' : scheduledAt ? 'Planifier' : 'Créer le brouillon'}
+          {sendNow ? tt("Envoyer maintenant") : scheduledAt ? tt("Planifier") : tt("Créer le brouillon")}
         </button>
       </div>
     </form>
@@ -621,7 +595,7 @@ function CampaignDetailModal({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200">
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Détail de la campagne</div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{tt("Détail de la campagne")}</div>
             <div className="text-lg font-bold text-gray-900 truncate">
               {detail?.subject ?? '…'}
             </div>
@@ -641,10 +615,10 @@ function CampaignDetailModal({
             <>
               {/* Meta */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <MetaTile label="Statut" value={<StatusBadge s={detail.status} />} />
-                <MetaTile label="Cible" value={detail.target_mode === 'all' ? 'Toutes' : `${(detail.target_entreprise_ids || []).length} sel.`} />
-                <MetaTile label="Envoyés" value={`${detail.sent_count}/${detail.total}`} />
-                <MetaTile label="Échecs" value={String(detail.failed_count)} />
+                <MetaTile label={tt("Statut")} value={<StatusBadge s={detail.status} />} />
+                <MetaTile label={tt("Cible")} value={detail.target_mode === 'all' ? 'Toutes' : `${(detail.target_entreprise_ids || []).length} sel.`} />
+                <MetaTile label={tt("Envoyés")} value={`${detail.sent_count}/${detail.total}`} />
+                <MetaTile label={tt("Échecs")} value={String(detail.failed_count)} />
               </div>
 
               {/* Actions */}
@@ -656,16 +630,13 @@ function CampaignDetailModal({
                       disabled={!!busy}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-md bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-60"
                     >
-                      {busy === 'send-now' ? <Loader2 className="animate-spin h-3.5 w-3.5" /> : <Send size={13} />}
-                      Envoyer maintenant
-                    </button>
+                      {busy === 'send-now' ? <Loader2 className="animate-spin h-3.5 w-3.5" /> : <Send size={13} />}{tt("Envoyer maintenant")}</button>
                     <button
                       onClick={() => act('cancel')}
                       disabled={!!busy}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-md border border-red-200 text-red-700 hover:bg-red-50 disabled:opacity-60"
                     >
-                      <Ban size={13} /> Annuler
-                    </button>
+                      <Ban size={13} />{" "}{tt("Annuler")}</button>
                   </>
                 )}
                 {(detail.status === 'failed' || detail.status === 'partial') && (
@@ -674,15 +645,13 @@ function CampaignDetailModal({
                     disabled={!!busy}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold rounded-md border border-amber-200 text-amber-700 hover:bg-amber-50 disabled:opacity-60"
                   >
-                    {busy === 'retry-failed' ? <Loader2 className="animate-spin h-3.5 w-3.5" /> : <RotateCcw size={13} />}
-                    Relancer les échecs
-                  </button>
+                    {busy === 'retry-failed' ? <Loader2 className="animate-spin h-3.5 w-3.5" /> : <RotateCcw size={13} />}{tt("Relancer les échecs")}</button>
                 )}
               </div>
 
               {/* Corps */}
               <div>
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">Message</div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{tt("Message")}</div>
                 <pre className="bg-gray-50 border border-gray-200 rounded p-3 text-xs whitespace-pre-wrap font-mono text-gray-800">
                   {detail.body}
                 </pre>
@@ -691,15 +660,13 @@ function CampaignDetailModal({
               {/* Pièces jointes */}
               {detail.attachments.length > 0 && (
                 <div>
-                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                    Pièces jointes ({detail.attachments.length})
-                  </div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{tt("Pièces jointes ({{length}})", { length: detail.attachments.length })}</div>
                   <ul className="space-y-1">
                     {detail.attachments.map((a) => (
                       <li key={a.id} className="flex items-center gap-2 text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded px-2.5 py-1.5">
                         <FileText size={12} className="text-gray-400" />
                         <span className="flex-1 truncate">{a.filename}</span>
-                        <span className="text-gray-400 tabular-nums">{(a.size_bytes / 1024).toFixed(0)} Ko</span>
+                        <span className="text-gray-400 tabular-nums">{tt("{{toFixed}} Ko", { toFixed: (a.size_bytes / 1024).toFixed(0) })}</span>
                       </li>
                     ))}
                   </ul>
@@ -708,28 +675,24 @@ function CampaignDetailModal({
 
               {/* Destinataires */}
               <div>
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">
-                  Destinataires ({detail.recipients.length})
-                </div>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1.5">{tt("Destinataires ({{length}})", { length: detail.recipients.length })}</div>
                 {detail.recipients.length === 0 ? (
-                  <div className="text-sm text-gray-500 italic">
-                    En attente — la liste est matérialisée au moment de l'envoi.
-                  </div>
+                  <div className="text-sm text-gray-500 italic">{tt("En attente — la liste est matérialisée au moment de l'envoi.")}</div>
                 ) : (
                   <div className="border border-gray-200 rounded overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-100 text-xs">
                       <thead className="bg-gray-50">
                         <tr>
-                          <th className="px-3 py-2 text-left font-semibold text-gray-600">Email</th>
-                          <th className="px-3 py-2 text-left font-semibold text-gray-600">Statut</th>
-                          <th className="px-3 py-2 text-left font-semibold text-gray-600">Détail</th>
+                          <th className="px-3 py-2 text-start font-semibold text-gray-600">{tt("Email")}</th>
+                          <th className="px-3 py-2 text-start font-semibold text-gray-600">{tt("Statut")}</th>
+                          <th className="px-3 py-2 text-start font-semibold text-gray-600">{tt("Détail")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
                         {detail.recipients.map((r, i) => (
                           <tr key={i}>
                             <td className="px-3 py-2 font-mono text-gray-800">
-                              {r.email || <span className="text-gray-400 italic">(aucun email)</span>}
+                              {r.email || <span className="text-gray-400 italic">{tt("(aucun email)")}</span>}
                             </td>
                             <td className="px-3 py-2">
                               <RecipientStatus s={r.status} />
@@ -782,9 +745,9 @@ function StatusBadge({ s }: { s: CampaignStatus }) {
 }
 
 function RecipientStatus({ s }: { s: string }) {
-  if (s === 'sent') return <span className="inline-flex items-center gap-1 text-green-700 text-[11px] font-semibold"><CheckCircle2 size={11}/> Envoyé</span>;
-  if (s === 'failed') return <span className="inline-flex items-center gap-1 text-red-700 text-[11px] font-semibold"><AlertCircle size={11}/> Échec</span>;
-  return <span className="text-gray-500 text-[11px]">En attente</span>;
+  if (s === 'sent') return <span className="inline-flex items-center gap-1 text-green-700 text-[11px] font-semibold"><CheckCircle2 size={11}/>{" "}{tt("Envoyé")}</span>;
+  if (s === 'failed') return <span className="inline-flex items-center gap-1 text-red-700 text-[11px] font-semibold"><AlertCircle size={11}/>{" "}{tt("Échec")}</span>;
+  return <span className="text-gray-500 text-[11px]">{tt("En attente")}</span>;
 }
 
 function ActionBtn({

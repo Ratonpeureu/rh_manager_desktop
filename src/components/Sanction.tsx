@@ -71,6 +71,7 @@ import {
   EmptyState,
   ModalShell,
 } from '@/components/Helper'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    SANCTIONS — liste · détail · création · modèles de documents
@@ -94,7 +95,7 @@ async function telechargerDocSanction(id: string, format: 'pdf' | 'docx') {
   try {
     discSaveBlob(await discSanctionDocument(id, format))
   } catch (e: any) {
-    toast.error(e?.message ?? 'Document indisponible')
+    toast.error(e?.message ?? tt("Document indisponible"))
   }
 }
 
@@ -105,7 +106,7 @@ async function apercuDocSanction(id: string) {
     window.open(url, '_blank')
     setTimeout(() => URL.revokeObjectURL(url), 60_000)
   } catch (e: any) {
-    toast.error(e?.message ?? 'Aperçu indisponible')
+    toast.error(e?.message ?? tt("Aperçu indisponible"))
   }
 }
 
@@ -138,7 +139,7 @@ function Step({
   return (
     <section className="space-y-4 border-t border-ink-200 pt-5 first:border-t-0 first:pt-0">
       <StepTitle n={n} title={title} hint={hint} />
-      <div className="space-y-4 sm:pl-9">{children}</div>
+      <div className="space-y-4 sm:ps-9">{children}</div>
     </section>
   )
 }
@@ -152,7 +153,7 @@ function InfoTable({ rows }: { rows: { label: string; value: React.ReactNode }[]
             <tr key={r.label}>
               <th
                 scope="row"
-                className="w-[38%] bg-ink-50 px-3 py-2.5 text-left align-top text-[12px] font-medium text-ink-500"
+                className="w-[38%] bg-ink-50 px-3 py-2.5 text-start align-top text-[12px] font-medium text-ink-500"
               >
                 {r.label}
               </th>
@@ -206,16 +207,15 @@ export function SanctionsSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Sanctions"
-        title="Sanctions"
-        highlight="& documents officiels"
-        subtitle="Chaque sanction génère un document officiel, classé dans le dossier de l'agent et envoyé par email."
+        eyebrow={tt("Disciplinaire · Sanctions")}
+        title={tt("Sanctions")}
+        highlight={tt("& documents officiels")}
+        subtitle={tt("Chaque sanction génère un document officiel, classé dans le dossier de l'agent et envoyé par email.")}
         glow="rgba(239,68,68,0.4)"
         icon={Gavel}
         actions={
           <Button onClick={() => setShowCreate(true)} className="btn-accent">
-            <Plus className="h-4 w-4" strokeWidth={2.6} /> Nouvelle sanction
-          </Button>
+            <Plus className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Nouvelle sanction")}</Button>
         }
       />
 
@@ -224,13 +224,13 @@ export function SanctionsSection() {
           active={onglet === 'sanctions'}
           onClick={() => setOnglet('sanctions')}
           icon={ListChecks}
-          label="Sanctions"
+          label={tt("Sanctions")}
         />
         <TabButton
           active={onglet === 'modeles'}
           onClick={() => setOnglet('modeles')}
           icon={Settings2}
-          label="Modèles de documents"
+          label={tt("Modèles de documents")}
         />
       </div>
 
@@ -323,7 +323,7 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
       })
       setRows(Array.isArray(r) ? r : [])
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
       setRows([])
     } finally {
       setLoading(false)
@@ -358,23 +358,23 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Counter label="Sanctions" value={formatNum(stats.total)} tone="ink" />
-        <Counter label="En attente de paie" value={formatNum(stats.enAttente)} tone="ink" />
-        <Counter label="Appliquées" value={formatNum(stats.appliquees)} tone="ink" />
-        <Counter label="Total retenu" value={formatFcfa(stats.retenu)} tone="rose" />
+        <Counter label={tt("Sanctions")} value={formatNum(stats.total)} tone="ink" />
+        <Counter label={tt("En attente de paie")} value={formatNum(stats.enAttente)} tone="ink" />
+        <Counter label={tt("Appliquées")} value={formatNum(stats.appliquees)} tone="ink" />
+        <Counter label={tt("Total retenu")} value={formatFcfa(stats.retenu)} tone="rose" />
       </div>
 
       <div className="panel overflow-hidden animate-slide-up">
         {/* Barre de filtres — attachée au tableau */}
         <div className="flex flex-col gap-3 border-b border-ink-200 p-4 lg:flex-row lg:items-center">
           <div className="relative lg:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher un employé, un libellé, un motif…"
-              className="pl-9"
-              aria-label="Recherche"
+              placeholder={tt("Rechercher un employé, un libellé, un motif…")}
+              className="ps-9"
+              aria-label={tt("Recherche")}
             />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:items-center">
@@ -382,11 +382,11 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
               value={statut}
               onChange={(e) => setStatut(e.target.value)}
               className="input-base lg:w-[170px]"
-              aria-label="Statut"
+              aria-label={tt("Statut")}
             >
               {STATUTS_SANCTION.map((v) => (
                 <option key={v} value={v}>
-                  {v === '' ? 'Tous les statuts' : STATUT_LABELS[v] ?? v}
+                  {v === '' ? tt("Tous les statuts") : STATUT_LABELS[v] ?? v}
                 </option>
               ))}
             </select>
@@ -394,9 +394,9 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
               value={typeSanction}
               onChange={(e) => setTypeSanction(e.target.value)}
               className="input-base lg:w-[200px]"
-              aria-label="Type"
+              aria-label={tt("Type")}
             >
-              <option value="">Tous les types</option>
+              <option value="">{tt("Tous les types")}</option>
               {TYPES_SANCTION.map((t) => (
                 <option key={t.v} value={t.v}>
                   {t.l}
@@ -408,14 +408,14 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
                 type="month"
                 value={periode}
                 onChange={(e) => setPeriode(e.target.value)}
-                aria-label="Période de paie"
-                className={periode ? 'pr-8' : ''}
+                aria-label={tt("Période de paie")}
+                className={periode ? 'pe-8' : ''}
               />
               {periode && (
                 <button
                   onClick={() => setPeriode('')}
-                  aria-label="Effacer la période"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-400 hover:text-ink-900"
+                  aria-label={tt("Effacer la période")}
+                  className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-400 hover:text-ink-900"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -427,21 +427,19 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
               <Spinner className="h-4 w-4" />
             ) : (
               <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-            )}
-            Actualiser
-          </Button>
+            )}{tt("Actualiser")}</Button>
         </div>
 
         {loading ? (
           <div className="p-4">
-            <LoadingBlock label="Chargement des sanctions…" />
+            <LoadingBlock label={tt("Chargement des sanctions…")} />
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-4">
             <EmptyState
               icon={Gavel}
-              title="Aucune sanction"
-              text="Aucune sanction ne correspond aux filtres."
+              title={tt("Aucune sanction")}
+              text={tt("Aucune sanction ne correspond aux filtres.")}
             />
           </div>
         ) : (
@@ -450,14 +448,14 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
               <table className="table-base">
                 <thead>
                   <tr>
-                    <th>Employé</th>
-                    <th>Sanction</th>
-                    <th>Statut</th>
-                    <th>Période</th>
-                    <th className="text-right">Retenue</th>
-                    <th>Document</th>
-                    <th>Créée le</th>
-                    <th aria-label="Actions" />
+                    <th>{tt("Employé")}</th>
+                    <th>{tt("Sanction")}</th>
+                    <th>{tt("Statut")}</th>
+                    <th>{tt("Période")}</th>
+                    <th className="text-end">{tt("Retenue")}</th>
+                    <th>{tt("Document")}</th>
+                    <th>{tt("Créée le")}</th>
+                    <th aria-label={tt("Actions")} />
                   </tr>
                 </thead>
                 <tbody>
@@ -485,7 +483,7 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
                       <td className="whitespace-nowrap font-mono text-[12px] text-ink-600">
                         {r.periode_paie || '—'}
                       </td>
-                      <td className="num whitespace-nowrap text-right font-mono font-semibold">
+                      <td className="num whitespace-nowrap text-end font-mono font-semibold">
                         {formatFcfa(r.montant_retenue_calcule)}
                       </td>
                       <td>
@@ -496,31 +494,25 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
                               telechargerDocSanction(r.id, 'pdf')
                             }}
                             className="inline-flex items-center gap-1.5 rounded-md border border-ink-200 bg-white px-2 py-1 text-[11px] font-semibold text-ink-700 transition-colors hover:border-ink-400 hover:text-ink-900"
-                            title="Télécharger le document officiel (PDF)"
+                            title={tt("Télécharger le document officiel (PDF)")}
                           >
-                            <FileText className="h-3.5 w-3.5 text-accent-600" /> PDF
-                          </button>
+                            <FileText className="h-3.5 w-3.5 text-accent-600" />{" "}{tt("PDF")}</button>
                         ) : (
-                          <span className="text-[11px] text-ink-400">Aucun</span>
+                          <span className="text-[11px] text-ink-400">{tt("Aucun")}</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap text-[12px] text-ink-500">
                         {shortDate(r.created_at)}
                       </td>
-                      <td className="text-right">
-                        <span className="inline-flex items-center text-[12px] font-semibold text-ink-700">
-                          Détail
-                        </span>
+                      <td className="text-end">
+                        <span className="inline-flex items-center text-[12px] font-semibold text-ink-700">{tt("Détail")}</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-ink-200 px-4 py-2.5 text-[12px] text-ink-500">
-              {formatNum(filtered.length)} sanction{filtered.length > 1 ? 's' : ''} affichée
-              {filtered.length > 1 ? 's' : ''}
-            </div>
+            <div className="border-t border-ink-200 px-4 py-2.5 text-[12px] text-ink-500">{tt("{{formatNum}} sanction(s) affichée(s)", { count: filtered.length, formatNum: formatNum(filtered.length) })}</div>
           </>
         )}
       </div>
@@ -541,10 +533,10 @@ function SanctionsListe({ refreshKey }: { refreshKey: number }) {
 }
 
 function SanctionStatutBadge({ statut }: { statut: string }) {
-  if (statut === 'appliquee') return <span className="tag-success">Appliquée</span>
-  if (statut === 'en_attente_paie') return <span className="tag-accent">En attente paie</span>
-  if (statut === 'notifiee') return <span className="tag">Notifiée</span>
-  if (statut === 'annulee') return <span className="tag-danger">Annulée</span>
+  if (statut === 'appliquee') return <span className="tag-success">{tt("Appliquée")}</span>
+  if (statut === 'en_attente_paie') return <span className="tag-accent">{tt("En attente paie")}</span>
+  if (statut === 'notifiee') return <span className="tag">{tt("Notifiée")}</span>
+  if (statut === 'annulee') return <span className="tag-danger">{tt("Annulée")}</span>
   return <span className="tag">{statut}</span>
 }
 
@@ -587,32 +579,30 @@ function DatesPicker({ value, onChange }: { value: string[]; onChange: (v: strin
         type="date"
         value={pick}
         onChange={(e) => add(e.target.value)}
-        aria-label="Ajouter une date de mise à pied"
+        aria-label={tt("Ajouter une date de mise à pied")}
       />
       {value.length > 0 ? (
         <div className="flex flex-wrap gap-1.5">
           {value.map((d) => (
             <span
               key={d}
-              className="inline-flex items-center gap-1 rounded-md border border-ink-200 bg-white py-1 pl-2 pr-1 font-mono text-[12px] text-ink-900"
+              className="inline-flex items-center gap-1 rounded-md border border-ink-200 bg-white py-1 ps-2 pe-1 font-mono text-[12px] text-ink-900"
             >
               {d}
               <button
                 type="button"
                 onClick={() => onChange(value.filter((x) => x !== d))}
-                aria-label={`Retirer le ${d}`}
+                aria-label={tt("Retirer le {{d}}", { d })}
                 className="rounded p-0.5 text-ink-400 hover:bg-ink-100 hover:text-ink-900"
               >
                 <X className="h-3 w-3" />
               </button>
             </span>
           ))}
-          <span className="self-center pl-1 text-[11px] text-ink-500">
-            {value.length} jour{value.length > 1 ? 's' : ''}
-          </span>
+          <span className="self-center ps-1 text-[11px] text-ink-500">{tt("{{count}} jour(s)", { count: value.length })}</span>
         </div>
       ) : (
-        <p className="text-[12px] text-ink-500">Aucune date sélectionnée.</p>
+        <p className="text-[12px] text-ink-500">{tt("Aucune date sélectionnée.")}</p>
       )}
     </div>
   )
@@ -656,20 +646,20 @@ export function SanctionFields({
   return (
     <div className="space-y-5">
       {showEmploye && (
-        <Step n={1} title="Employé concerné" hint="Recherche puis sélectionne l'agent sanctionné.">
+        <Step n={1} title={tt("Employé concerné")} hint={tt("Recherche puis sélectionne l'agent sanctionné.")}>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={search}
               onChange={(e) => setSearch?.(e.target.value)}
-              placeholder="Nom, prénom, matricule…"
-              className="pl-9"
-              aria-label="Rechercher un employé"
+              placeholder={tt("Nom, prénom, matricule…")}
+              className="ps-9"
+              aria-label={tt("Rechercher un employé")}
             />
           </div>
           <div className="max-h-[200px] divide-y divide-ink-100 overflow-y-auto rounded-md border border-ink-200 bg-white">
             {filtered.length === 0 ? (
-              <div className="py-6 text-center text-[13px] text-ink-500">Aucun employé</div>
+              <div className="py-6 text-center text-[13px] text-ink-500">{tt("Aucun employé")}</div>
             ) : (
               filtered.map((e: any) => {
                 const active = value.employe_id === e.id
@@ -680,7 +670,7 @@ export function SanctionFields({
                     onClick={() => set('employe_id', e.id)}
                     aria-pressed={active}
                     className={[
-                      'flex w-full items-center gap-3 px-3 py-2 text-left transition-colors',
+                      'flex w-full items-center gap-3 px-3 py-2 text-start transition-colors',
                       active ? '' : 'hover:bg-ink-50',
                     ].join(' ')}
                     style={active ? { background: '#FFF8D6' } : undefined}
@@ -710,9 +700,9 @@ export function SanctionFields({
         </Step>
       )}
 
-      <Step n={1 + offset} title="La sanction" hint="Nature de la sanction et justification.">
+      <Step n={1 + offset} title={tt("La sanction")} hint={tt("Nature de la sanction et justification.")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Type de sanction *">
+          <Field label={tt("Type de sanction *")}>
             <select
               value={value.type_sanction}
               onChange={(e) => set('type_sanction', e.target.value)}
@@ -725,47 +715,47 @@ export function SanctionFields({
               ))}
             </select>
           </Field>
-          <Field label="Libellé *">
+          <Field label={tt("Libellé *")}>
             <Input
               value={value.libelle}
               onChange={(e) => set('libelle', e.target.value)}
-              placeholder="Ex : Avertissement — retards répétés"
+              placeholder={tt("Ex : Avertissement — retards répétés")}
             />
           </Field>
         </div>
-        <Field label="Motif">
+        <Field label={tt("Motif")}>
           <textarea
             value={value.motif ?? ''}
             onChange={(e) => set('motif', e.target.value)}
             rows={3}
             className="input-base w-full"
-            placeholder="Motif détaillé…"
+            placeholder={tt("Motif détaillé…")}
           />
         </Field>
       </Step>
 
       <Step
         n={2 + offset}
-        title="Effets de la sanction"
-        hint="Coche les effets à appliquer puis renseigne le détail."
+        title={tt("Effets de la sanction")}
+        hint={tt("Coche les effets à appliquer puis renseigne le détail.")}
       >
         {/* Retenue sur salaire */}
         <div className="space-y-3">
           <CheckRow
             checked={!!value.effet_paie}
             onChange={(v) => set('effet_paie', v)}
-            title="Effet paie"
-            text="Crée une retenue sur le bulletin de la période."
+            title={tt("Effet paie")}
+            text={tt("Crée une retenue sur le bulletin de la période.")}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Période de paie (mois de déduction)">
+            <Field label={tt("Période de paie (mois de déduction)")}>
               <Input
                 type="month"
                 value={value.periode_paie ?? ''}
                 onChange={(e) => set('periode_paie', e.target.value)}
               />
             </Field>
-            <Field label="Mode de retenue">
+            <Field label={tt("Mode de retenue")}>
               <select
                 value={value.mode_retenue ?? ''}
                 onChange={(e) => set('mode_retenue', e.target.value)}
@@ -779,7 +769,7 @@ export function SanctionFields({
               </select>
             </Field>
             {value.mode_retenue === 'fixe' && (
-              <Field label="Montant fixe (FCFA)">
+              <Field label={tt("Montant fixe (FCFA)")}>
                 <Input
                   type="number"
                   value={value.montant_retenue ?? ''}
@@ -790,7 +780,7 @@ export function SanctionFields({
               </Field>
             )}
             {value.mode_retenue === 'pourcentage' && (
-              <Field label="Pourcentage du brut (%)">
+              <Field label={tt("Pourcentage du brut (%)")}>
                 <Input
                   type="number"
                   step="0.01"
@@ -805,7 +795,7 @@ export function SanctionFields({
               </Field>
             )}
             {value.mode_retenue === 'horaire' && (
-              <Field label="Nombre d'heures à retenir">
+              <Field label={tt("Nombre d'heures à retenir")}>
                 <Input
                   type="number"
                   step="0.01"
@@ -824,10 +814,10 @@ export function SanctionFields({
           <CheckRow
             checked={!!value.effet_planning}
             onChange={(v) => set('effet_planning', v)}
-            title="Effet planning"
-            text="Enregistre les jours de mise à pied."
+            title={tt("Effet planning")}
+            text={tt("Enregistre les jours de mise à pied.")}
           />
-          <Field label="Dates de mise à pied">
+          <Field label={tt("Dates de mise à pied")}>
             <DatesPicker
               value={value.dates_mise_a_pied || []}
               onChange={(arr) => set('dates_mise_a_pied', arr)}
@@ -871,7 +861,7 @@ function CreerSanctionModal({
         const e = await getEmployes(true)
         setEmployes(Array.isArray(e) ? e : [])
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur chargement employés')
+        toast.error(e?.message ?? tt("Erreur chargement employés"))
       }
     })()
     ;(async () => {
@@ -890,11 +880,11 @@ function CreerSanctionModal({
 
   const handleSave = async () => {
     if (!data.employe_id) {
-      toast.error('Sélectionne un employé')
+      toast.error(tt("Sélectionne un employé"))
       return
     }
     if (!data.libelle.trim()) {
-      toast.error('Libellé obligatoire')
+      toast.error(tt("Libellé obligatoire"))
       return
     }
     const norm = normalizeSanction(data as SanctionData)
@@ -907,16 +897,16 @@ function CreerSanctionModal({
     try {
       const res = await discSanctionCreer(payload)
       if (res.document?.genere) {
-        toast.success('Sanction appliquée — document généré et classé au dossier')
+        toast.success(tt("Sanction appliquée — document généré et classé au dossier"))
       } else {
-        toast.success('Sanction appliquée')
+        toast.success(tt("Sanction appliquée"))
         if (res.document?.raison) {
           toast(res.document.raison, { icon: '⚠️', duration: 6000 })
         }
       }
       await onSaved()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création')
+      toast.error(e?.message ?? tt("Erreur création"))
     } finally {
       setBusy(false)
     }
@@ -926,21 +916,17 @@ function CreerSanctionModal({
     <ModalShell
       onClose={onClose}
       icon={ShieldAlert}
-      eyebrow="Nouvelle sanction"
-      title="Sanction disciplinaire"
+      eyebrow={tt("Nouvelle sanction")}
+      title={tt("Sanction disciplinaire")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">
-            Annuler
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
             {busy ? (
               <Spinner className="h-4 w-4" />
             ) : (
               <Save className="h-4 w-4" strokeWidth={2.6} />
-            )}{' '}
-            Appliquer
-          </Button>
+            )}{" "}{tt("Appliquer")}</Button>
         </>
       }
     >
@@ -955,8 +941,8 @@ function CreerSanctionModal({
 
         <Step
           n={4}
-          title="Document & notification"
-          hint="Ce qui sera produit et envoyé à l'agent."
+          title={tt("Document & notification")}
+          hint={tt("Ce qui sera produit et envoyé à l'agent.")}
         >
           <div className="flex items-start gap-3 rounded-md border border-ink-200 bg-white p-3">
             <span
@@ -970,20 +956,10 @@ function CreerSanctionModal({
             <div className="text-[12px] leading-relaxed text-ink-700">
               {docPrevu ? (
                 <>
-                  <div className="text-[13px] font-semibold text-ink-900">
-                    Document officiel automatique
-                  </div>
-                  Le modèle <b>{ligne?.template_nom}</b> sera rempli avec les données de la
-                  sanction, classé dans le dossier de l'agent et joint à l'email.
-                </>
+                  <div className="text-[13px] font-semibold text-ink-900">{tt("Document officiel automatique")}</div>{tt("Le modèle")}{" "}<b>{ligne?.template_nom}</b>{" "}{tt("sera rempli avec les données de la sanction, classé dans le dossier de l'agent et joint à l'email.")}</>
               ) : (
                 <>
-                  <div className="text-[13px] font-semibold text-ink-900">
-                    Aucun modèle pour ce type
-                  </div>
-                  Seul un email d'information sera envoyé. Configure un modèle dans l'onglet «
-                  Modèles de documents ».
-                </>
+                  <div className="text-[13px] font-semibold text-ink-900">{tt("Aucun modèle pour ce type")}</div>{tt("Seul un email d'information sera envoyé. Configure un modèle dans l'onglet « Modèles de documents ».")}</>
               )}
             </div>
           </div>
@@ -996,8 +972,8 @@ function CreerSanctionModal({
                 notifie_email: v,
               }))
             }
-            title="Envoyer par email interne"
-            text="Message + détail de la sanction + document officiel en pièce jointe."
+            title={tt("Envoyer par email interne")}
+            text={tt("Message + détail de la sanction + document officiel en pièce jointe.")}
           />
         </Step>
       </div>
@@ -1059,14 +1035,14 @@ function SanctionDetailModal({
   const s = full || sanction
 
   const handleAnnuler = async () => {
-    if (!confirm('Annuler cette sanction ?')) return
+    if (!confirm(tt("Annuler cette sanction ?"))) return
     setBusy(true)
     try {
       await discSanctionAnnuler(s.id, annulNote || null)
-      toast.success('Sanction annulée')
+      toast.success(tt("Sanction annulée"))
       await onChanged()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setBusy(false)
     }
@@ -1076,10 +1052,10 @@ function SanctionDetailModal({
     setBusy(true)
     try {
       await discSanctionMarquerAppliquee(s.id)
-      toast.success('Sanction marquée appliquée')
+      toast.success(tt("Sanction marquée appliquée"))
       await onChanged()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setBusy(false)
     }
@@ -1092,7 +1068,7 @@ function SanctionDetailModal({
     }
     if (recoursDecision === 'allege') {
       if (!nouveauMontant) {
-        toast.error('Nouveau montant requis')
+        toast.error(tt("Nouveau montant requis"))
         return
       }
       payload.nouveau_montant = Number(nouveauMontant)
@@ -1100,11 +1076,11 @@ function SanctionDetailModal({
     setBusy(true)
     try {
       await discSanctionRecoursDecider(s.id, payload)
-      toast.success('Recours statué')
+      toast.success(tt("Recours statué"))
       await reload()
       await onChanged()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setBusy(false)
     }
@@ -1117,11 +1093,9 @@ function SanctionDetailModal({
       onClose={onClose}
       icon={Gavel}
       eyebrow={sanctionTypeLabel(s.type_sanction)}
-      title={s.libelle || 'Sanction'}
+      title={s.libelle || tt("Sanction")}
       footer={
-        <Button onClick={onClose} className="btn-ghost">
-          Fermer
-        </Button>
+        <Button onClick={onClose} className="btn-ghost">{tt("Fermer")}</Button>
       }
     >
       {loading ? (
@@ -1134,7 +1108,7 @@ function SanctionDetailModal({
           <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-100 px-4 py-3">
               <div className="min-w-0">
-                <div className="text-[11px] text-ink-500">Employé</div>
+                <div className="text-[11px] text-ink-500">{tt("Employé")}</div>
                 <div className="truncate text-[15px] font-semibold text-ink-900">
                   {employeNom || '—'}
                 </div>
@@ -1143,13 +1117,13 @@ function SanctionDetailModal({
             </div>
             <div className="grid grid-cols-2 divide-x divide-ink-100">
               <div className="px-4 py-3">
-                <div className="text-[11px] text-ink-500">Retenue calculée</div>
+                <div className="text-[11px] text-ink-500">{tt("Retenue calculée")}</div>
                 <div className="font-mono text-[20px] font-bold text-rose-600">
                   {formatFcfa(s.montant_retenue_calcule)}
                 </div>
               </div>
               <div className="px-4 py-3">
-                <div className="text-[11px] text-ink-500">Jours de mise à pied</div>
+                <div className="text-[11px] text-ink-500">{tt("Jours de mise à pied")}</div>
                 <div className="font-mono text-[20px] font-bold text-ink-900">
                   {formatNum(s.nb_jours_mise_a_pied)}
                 </div>
@@ -1159,23 +1133,22 @@ function SanctionDetailModal({
 
           {annulee && (
             <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-medium text-danger">
-              <Ban className="h-4 w-4 shrink-0" /> Cette sanction est annulée.
-            </div>
+              <Ban className="h-4 w-4 shrink-0" />{" "}{tt("Cette sanction est annulée.")}</div>
           )}
 
           {/* 1 — Informations */}
           <section className="space-y-3">
-            <StepTitle n={1} title="Informations" />
+            <StepTitle n={1} title={tt("Informations")} />
             <InfoTable
               rows={[
-                { label: 'Type', value: sanctionTypeLabel(s.type_sanction) },
+                { label: tt("Type"), value: sanctionTypeLabel(s.type_sanction) },
                 {
-                  label: 'Période de paie',
+                  label: tt("Période de paie"),
                   value: <span className="font-mono">{s.periode_paie || '—'}</span>,
                 },
-                { label: 'Créée le', value: shortDate(s.created_at) },
+                { label: tt("Créée le"), value: shortDate(s.created_at) },
                 {
-                  label: 'Motif',
+                  label: tt("Motif"),
                   value: s.motif ? (
                     <span className="whitespace-pre-line">{s.motif}</span>
                   ) : (
@@ -1183,7 +1156,7 @@ function SanctionDetailModal({
                   ),
                 },
                 {
-                  label: 'Dates de mise à pied',
+                  label: tt("Dates de mise à pied"),
                   value:
                     s.dates_mise_a_pied && s.dates_mise_a_pied.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5">
@@ -1203,20 +1176,18 @@ function SanctionDetailModal({
 
           {/* 2 — Document officiel */}
           <section className="space-y-3">
-            <StepTitle n={2} title="Document officiel" />
+            <StepTitle n={2} title={tt("Document officiel")} />
             <DocumentOfficielBlock sanction={s} onRegenerated={reload} />
           </section>
 
           {/* 3 — Recours */}
           <section className="space-y-3">
-            <StepTitle n={3} title="Recours de l'employé" />
+            <StepTitle n={3} title={tt("Recours de l'employé")} />
             {s.recours_employe ? (
               <div className="overflow-hidden rounded-md border border-ink-200 bg-white">
                 <div className="space-y-2 p-4">
-                  <div className="text-[11px] text-ink-500">
-                    Déposé le {shortDate(s.date_recours)}
-                  </div>
-                  <p className="whitespace-pre-line border-l-2 border-accent-500 pl-3 text-[13px] text-ink-900">
+                  <div className="text-[11px] text-ink-500">{tt("Déposé le {{shortDate}}", { shortDate: shortDate(s.date_recours) })}</div>
+                  <p className="whitespace-pre-line border-s-2 border-accent-500 ps-3 text-[13px] text-ink-900">
                     {s.recours_employe}
                   </p>
                   {s.decision_recours && (
@@ -1232,8 +1203,7 @@ function SanctionDetailModal({
                 {!annulee && (
                   <div className="space-y-3 border-t border-ink-100 bg-ink-50 p-4">
                     <div className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-900">
-                      <Scale className="h-4 w-4 text-accent-600" /> Statuer sur le recours
-                    </div>
+                      <Scale className="h-4 w-4 text-accent-600" />{" "}{tt("Statuer sur le recours")}</div>
                     <div
                       role="radiogroup"
                       className="grid grid-cols-3 overflow-hidden rounded-md border border-ink-200 bg-white"
@@ -1242,24 +1212,24 @@ function SanctionDetailModal({
                         active={recoursDecision === 'maintenu'}
                         onClick={() => setRecoursDecision('maintenu')}
                         icon={CheckCircle2}
-                        label="Maintenu"
+                        label={tt("Maintenu")}
                       />
                       <DecisionTile
                         active={recoursDecision === 'annule'}
                         onClick={() => setRecoursDecision('annule')}
                         icon={Ban}
-                        label="Annuler"
+                        label={tt("Annuler")}
                       />
                       <DecisionTile
                         active={recoursDecision === 'allege'}
                         onClick={() => setRecoursDecision('allege')}
                         icon={MessageSquareWarning}
-                        label="Alléger"
+                        label={tt("Alléger")}
                       />
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {recoursDecision === 'allege' && (
-                        <Field label="Nouveau montant (FCFA)">
+                        <Field label={tt("Nouveau montant (FCFA)")}>
                           <Input
                             type="number"
                             value={nouveauMontant}
@@ -1268,13 +1238,13 @@ function SanctionDetailModal({
                         </Field>
                       )}
                       <Field
-                        label="Note"
+                        label={tt("Note")}
                         className={recoursDecision === 'allege' ? '' : 'sm:col-span-2'}
                       >
                         <Input
                           value={recoursNote}
                           onChange={(e) => setRecoursNote(e.target.value)}
-                          placeholder="Commentaire RH (optionnel)…"
+                          placeholder={tt("Commentaire RH (optionnel)…")}
                         />
                       </Field>
                     </div>
@@ -1284,34 +1254,26 @@ function SanctionDetailModal({
                           <Spinner className="h-4 w-4" />
                         ) : (
                           <Scale className="h-4 w-4" strokeWidth={2.6} />
-                        )}{' '}
-                        Enregistrer la décision
-                      </Button>
+                        )}{" "}{tt("Enregistrer la décision")}</Button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              <p className="rounded-md border border-dashed border-ink-200 px-4 py-3 text-[12px] text-ink-500">
-                Aucun recours déposé par l'employé.
-              </p>
+              <p className="rounded-md border border-dashed border-ink-200 px-4 py-3 text-[12px] text-ink-500">{tt("Aucun recours déposé par l'employé.")}</p>
             )}
           </section>
 
           {/* 4 — Actions */}
           {!annulee && (
             <section className="space-y-3">
-              <StepTitle n={4} title="Actions" />
+              <StepTitle n={4} title={tt("Actions")} />
 
               {s.statut !== 'appliquee' && (
                 <div className="flex flex-col gap-3 rounded-md border border-ink-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <div className="text-[13px] font-semibold text-ink-900">
-                      Marquer comme appliquée
-                    </div>
-                    <div className="text-[12px] text-ink-500">
-                      Confirme que la sanction a été exécutée.
-                    </div>
+                    <div className="text-[13px] font-semibold text-ink-900">{tt("Marquer comme appliquée")}</div>
+                    <div className="text-[12px] text-ink-500">{tt("Confirme que la sanction a été exécutée.")}</div>
                   </div>
                   <Button
                     onClick={handleMarquerAppliquee}
@@ -1322,22 +1284,19 @@ function SanctionDetailModal({
                       <Spinner className="h-4 w-4" />
                     ) : (
                       <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />
-                    )}{' '}
-                    Marquer appliquée
-                  </Button>
+                    )}{" "}{tt("Marquer appliquée")}</Button>
                 </div>
               )}
 
               <div className="space-y-3 rounded-md border border-red-200 bg-white p-4">
                 <div className="flex items-center gap-1.5 text-[13px] font-semibold text-danger">
-                  <AlertTriangle className="h-4 w-4" /> Annuler la sanction
-                </div>
+                  <AlertTriangle className="h-4 w-4" />{" "}{tt("Annuler la sanction")}</div>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                  <Field label="Note d'annulation" className="sm:flex-1">
+                  <Field label={tt("Note d'annulation")} className="sm:flex-1">
                     <Input
                       value={annulNote}
                       onChange={(e) => setAnnulNote(e.target.value)}
-                      placeholder="Raison de l'annulation (optionnel)…"
+                      placeholder={tt("Raison de l'annulation (optionnel)…")}
                     />
                   </Field>
                   <Button onClick={handleAnnuler} disabled={busy} className="btn-danger shrink-0">
@@ -1345,9 +1304,7 @@ function SanctionDetailModal({
                       <Spinner className="h-4 w-4" />
                     ) : (
                       <Trash2 className="h-4 w-4" strokeWidth={2.6} />
-                    )}{' '}
-                    Annuler la sanction
-                  </Button>
+                    )}{" "}{tt("Annuler la sanction")}</Button>
                 </div>
               </div>
             </section>
@@ -1374,13 +1331,13 @@ function DocumentOfficielBlock({
     setBusy(true)
     try {
       const res = await discSanctionRegenererDocument(sanction.id, renvoyer)
-      toast.success(renvoyer ? 'Document régénéré et renvoyé par email' : 'Document régénéré')
+      toast.success(renvoyer ? tt("Document régénéré et renvoyé par email") : tt("Document régénéré"))
       if (res.document && !res.document.genere && res.document.raison) {
         toast(res.document.raison, { icon: '⚠️' })
       }
       await onRegenerated()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Régénération impossible')
+      toast.error(e?.message ?? tt("Régénération impossible"))
     } finally {
       setBusy(false)
     }
@@ -1400,32 +1357,29 @@ function DocumentOfficielBlock({
           </span>
           <div>
             <div className="text-[13px] font-semibold text-ink-900">
-              {aDoc ? 'Document disponible' : 'Aucun document'}
+              {aDoc ? tt("Document disponible") : tt("Aucun document")}
             </div>
             <div className="text-[12px] text-ink-500">
               {aDoc
-                ? 'Classé dans le dossier de l\u2019agent.'
-                : "Aucun modèle configuré pour ce type au moment de la création, ou génération échouée."}
+                ? tt("Classé dans le dossier de l’agent.")
+                : tt("Aucun modèle configuré pour ce type au moment de la création, ou génération échouée.")}
             </div>
           </div>
         </div>
         {aDoc && (
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button onClick={() => apercuDocSanction(sanction.id)} className="btn-outline">
-              <Eye className="h-4 w-4" strokeWidth={2.6} /> Aperçu
-            </Button>
+              <Eye className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Aperçu")}</Button>
             <Button
               onClick={() => telechargerDocSanction(sanction.id, 'pdf')}
               className="btn-outline"
             >
-              <Download className="h-4 w-4" strokeWidth={2.6} /> PDF
-            </Button>
+              <Download className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("PDF")}</Button>
             <Button
               onClick={() => telechargerDocSanction(sanction.id, 'docx')}
               className="btn-outline"
             >
-              <Download className="h-4 w-4" strokeWidth={2.6} /> Word
-            </Button>
+              <Download className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Word")}</Button>
           </div>
         )}
       </div>
@@ -1438,13 +1392,9 @@ function DocumentOfficielBlock({
               checked={renvoyer}
               onChange={(e) => setRenvoyer(e.target.checked)}
               className="h-4 w-4 accent-accent-500"
-            />
-            Renvoyer l'email à l'employé
-          </label>
+            />{tt("Renvoyer l'email à l'employé")}</label>
           {aDoc && (
-            <div className="pl-6 text-[11px] text-ink-400">
-              Régénérer crée un nouveau document dans le dossier ; l'ancien est conservé.
-            </div>
+            <div className="ps-6 text-[11px] text-ink-400">{tt("Régénérer crée un nouveau document dans le dossier ; l'ancien est conservé.")}</div>
           )}
         </div>
         <Button onClick={regenerer} disabled={busy} className="btn-ghost shrink-0">
@@ -1453,7 +1403,7 @@ function DocumentOfficielBlock({
           ) : (
             <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
           )}{' '}
-          {aDoc ? 'Régénérer le document' : 'Générer le document'}
+          {aDoc ? tt("Régénérer le document") : tt("Générer le document")}
         </Button>
       </div>
     </div>
@@ -1479,7 +1429,7 @@ function DecisionTile({
       aria-checked={active}
       onClick={onClick}
       className={[
-        'flex items-center justify-center gap-1.5 border-l border-ink-200 px-2 py-2.5 text-[12px] font-semibold transition-colors first:border-l-0',
+        'flex items-center justify-center gap-1.5 border-s border-ink-200 px-2 py-2.5 text-[12px] font-semibold transition-colors first:border-s-0',
         active ? 'text-ink-900' : 'text-ink-500 hover:bg-ink-50 hover:text-ink-900',
       ].join(' ')}
       style={active ? { background: '#FFF8D6', boxShadow: 'inset 0 -2px 0 #F5C518' } : undefined}
@@ -1519,7 +1469,7 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
       })
       setBrouillons(b)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
     } finally {
       setLoading(false)
     }
@@ -1535,7 +1485,7 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
   const enregistrer = async (l: LigneConfigDocument) => {
     const b = brouillons[l.type_code]
     if (!b?.template_id) {
-      toast.error('Choisis un modèle')
+      toast.error(tt("Choisis un modèle"))
       return
     }
     setBusyKey(l.type_code)
@@ -1545,54 +1495,49 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
         generer_pdf: b.generer_pdf,
         actif: true,
       })
-      toast.success('Modèle associé')
+      toast.success(tt("Modèle associé"))
       await refresh()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setBusyKey(null)
     }
   }
 
   const retirer = async (l: LigneConfigDocument) => {
-    if (!confirm(`Retirer le modèle pour « ${l.type_label} » ?`)) return
+    if (!confirm(tt("Retirer le modèle pour « {{type_label}} » ?", { type_label: l.type_label }))) return
     setBusyKey(l.type_code)
     try {
       await discConfigDocumentDelete(objet, l.type_code)
-      toast.success('Modèle retiré')
+      toast.success(tt("Modèle retiré"))
       await refresh()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setBusyKey(null)
     }
   }
 
-  if (loading) return <LoadingBlock label="Chargement des modèles…" />
+  if (loading) return <LoadingBlock label={tt("Chargement des modèles…")} />
 
   return (
     <div className="space-y-5">
       {modeles.length === 0 && (
         <EmptyState
           icon={FileText}
-          title="Aucun modèle disponible"
-          text="Importe un document Word : il sera analysé puis associé au type choisi."
+          title={tt("Aucun modèle disponible")}
+          text={tt("Importe un document Word : il sera analysé puis associé au type choisi.")}
         />
       )}
 
       <div className="panel overflow-hidden animate-slide-up">
         <div className="flex flex-col gap-3 border-b border-ink-200 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-[13px] text-ink-700">
-            Associe un <b>modèle Word</b> à chaque type. À la création, le document est rempli
-            avec les données, classé dans le dossier de l'agent et joint à l'email.
-          </p>
+          <p className="max-w-2xl text-[13px] text-ink-700">{tt("Associe un")}{" "}<b>{tt("modèle Word")}</b>{" "}{tt("à chaque type. À la création, le document est rempli avec les données, classé dans le dossier de l'agent et joint à l'email.")}</p>
           <div className="flex shrink-0 gap-2">
             <Button onClick={refresh} className="btn-outline">
-              <RefreshCw className="h-4 w-4" strokeWidth={2.6} /> Actualiser
-            </Button>
+              <RefreshCw className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Actualiser")}</Button>
             <Button onClick={() => setShowImport(true)} className="btn-accent">
-              <Upload className="h-4 w-4" strokeWidth={2.6} /> Importer un modèle
-            </Button>
+              <Upload className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Importer un modèle")}</Button>
           </div>
         </div>
 
@@ -1600,11 +1545,11 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
           <table className="table-base">
             <thead>
               <tr>
-                <th>Type</th>
-                <th>Modèle utilisé</th>
-                <th className="text-center">PDF</th>
-                <th>État</th>
-                <th aria-label="Actions" />
+                <th>{tt("Type")}</th>
+                <th>{tt("Modèle utilisé")}</th>
+                <th className="text-center">{tt("PDF")}</th>
+                <th>{tt("État")}</th>
+                <th aria-label={tt("Actions")} />
               </tr>
             </thead>
             <tbody>
@@ -1623,9 +1568,9 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
                         value={b.template_id}
                         onChange={(e) => setB(l.type_code, { template_id: e.target.value })}
                         className="input-base"
-                        aria-label={`Modèle pour ${l.type_label}`}
+                        aria-label={tt("Modèle pour {{type_label}}", { type_label: l.type_label })}
                       >
-                        <option value="">— Aucun —</option>
+                        <option value="">{tt("— Aucun —")}</option>
                         {modeles.map((m) => (
                           <option key={m.id} value={m.id}>
                             {m.nom}
@@ -1639,29 +1584,27 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
                         checked={b.generer_pdf}
                         onChange={(e) => setB(l.type_code, { generer_pdf: e.target.checked })}
                         className="h-4 w-4 accent-accent-500"
-                        aria-label={`Générer un PDF pour ${l.type_label}`}
+                        aria-label={tt("Générer un PDF pour {{type_label}}", { type_label: l.type_label })}
                       />
                     </td>
                     <td className="whitespace-nowrap">
                       {l.configure ? (
-                        <span className="tag-success">Configuré</span>
+                        <span className="tag-success">{tt("Configuré")}</span>
                       ) : (
-                        <span className="tag">Email simple</span>
+                        <span className="tag">{tt("Email simple")}</span>
                       )}
                       {l.configure && modifie && (
-                        <span className="ml-2 text-[11px] font-medium text-amber-600">
-                          Non enregistré
-                        </span>
+                        <span className="ms-2 text-[11px] font-medium text-amber-600">{tt("Non enregistré")}</span>
                       )}
                     </td>
-                    <td className="whitespace-nowrap text-right">
+                    <td className="whitespace-nowrap text-end">
                       <div className="inline-flex gap-2">
                         <Button
                           onClick={() => enregistrer(l)}
                           disabled={busy || !b.template_id || (l.configure && !modifie)}
                           className="btn-primary"
-                          title="Enregistrer"
-                          aria-label={`Enregistrer le modèle pour ${l.type_label}`}
+                          title={tt("Enregistrer")}
+                          aria-label={tt("Enregistrer le modèle pour {{type_label}}", { type_label: l.type_label })}
                         >
                           {busy ? (
                             <Spinner className="h-4 w-4" />
@@ -1674,8 +1617,8 @@ export function ConfigDocumentsPanel({ objet }: { objet: ObjetDisciplinaire }) {
                             onClick={() => retirer(l)}
                             disabled={busy}
                             className="btn-ghost"
-                            title="Retirer"
-                            aria-label={`Retirer le modèle pour ${l.type_label}`}
+                            title={tt("Retirer")}
+                            aria-label={tt("Retirer le modèle pour {{type_label}}", { type_label: l.type_label })}
                           >
                             <Trash2 className="h-4 w-4" strokeWidth={2.6} />
                           </Button>
@@ -1718,7 +1661,7 @@ function ChampsDisponibles({ objet }: { objet: ObjetDisciplinaire }) {
       try {
         setSources(await documentSources([objet as any]))
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur chargement des champs')
+        toast.error(e?.message ?? tt("Erreur chargement des champs"))
         setSources([])
       }
     })()
@@ -1736,9 +1679,9 @@ function ChampsDisponibles({ objet }: { objet: ObjetDisciplinaire }) {
   const copier = async (key: string) => {
     try {
       await navigator.clipboard.writeText(`{{${key}}}`)
-      toast.success(`{{${key}}} copié`)
+      toast.success(tt("{{{{key}}}} copié", { key }))
     } catch {
-      toast.error('Copie impossible')
+      toast.error(tt("Copie impossible"))
     }
   }
 
@@ -1747,12 +1690,10 @@ function ChampsDisponibles({ objet }: { objet: ObjetDisciplinaire }) {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-ink-50"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-ink-50"
       >
         <span className="flex items-center gap-2 text-[13px] font-semibold text-ink-900">
-          <Copy className="h-4 w-4 text-accent-600" />
-          Champs utilisables dans le modèle Word
-        </span>
+          <Copy className="h-4 w-4 text-accent-600" />{tt("Champs utilisables dans le modèle Word")}</span>
         <ChevronDown
           className={[
             'h-4 w-4 text-ink-500 transition-transform duration-200',
@@ -1763,10 +1704,7 @@ function ChampsDisponibles({ objet }: { objet: ObjetDisciplinaire }) {
 
       {open && (
         <div className="space-y-4 border-t border-ink-200 p-4">
-          <p className="text-[12px] text-ink-500">
-            Écris ces repères directement dans ton document Word. Clique sur un champ pour copier
-            son repère.
-          </p>
+          <p className="text-[12px] text-ink-500">{tt("Écris ces repères directement dans ton document Word. Clique sur un champ pour copier son repère.")}</p>
           {!sources ? (
             <Spinner />
           ) : (
@@ -1777,7 +1715,7 @@ function ChampsDisponibles({ objet }: { objet: ObjetDisciplinaire }) {
                     <tr key={ns}>
                       <th
                         scope="row"
-                        className="w-[160px] bg-ink-50 px-3 py-2.5 text-left align-top font-mono text-[12px] font-semibold text-ink-700"
+                        className="w-[160px] bg-ink-50 px-3 py-2.5 text-start align-top font-mono text-[12px] font-semibold text-ink-700"
                       >
                         {ns}
                       </th>
@@ -1826,15 +1764,15 @@ function ImportModeleModal({
 
   const handleImport = async () => {
     if (!fichier) {
-      toast.error('Choisis un fichier')
+      toast.error(tt("Choisis un fichier"))
       return
     }
     if (!nom.trim()) {
-      toast.error('Donne un nom au modèle')
+      toast.error(tt("Donne un nom au modèle"))
       return
     }
     if (!typeCode) {
-      toast.error('Choisis un type')
+      toast.error(tt("Choisis un type"))
       return
     }
     const slug = typeCode
@@ -1851,19 +1789,19 @@ function ImportModeleModal({
         categorie_document: categorie,
         objets_lies: [objet as any],
       })
-      if (!modele?.id) throw new Error('Réponse inattendue du serveur')
+      if (!modele?.id) throw new Error(tt("Réponse inattendue du serveur"))
       if (modele.statut !== 'ready') {
-        throw new Error(modele.erreur_analyse || "L'analyse du modèle a échoué")
+        throw new Error(modele.erreur_analyse || tt("L'analyse du modèle a échoué"))
       }
       await discConfigDocumentSet(objet, typeCode, {
         template_id: modele.id,
         generer_pdf: true,
         actif: true,
       })
-      toast.success('Modèle importé et associé')
+      toast.success(tt("Modèle importé et associé"))
       await onDone()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Import impossible')
+      toast.error(e?.message ?? tt("Import impossible"))
     } finally {
       setBusy(false)
     }
@@ -1873,26 +1811,22 @@ function ImportModeleModal({
     <ModalShell
       onClose={onClose}
       icon={Upload}
-      eyebrow="Modèle de document"
-      title="Importer un modèle"
+      eyebrow={tt("Modèle de document")}
+      title={tt("Importer un modèle")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">
-            Annuler
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleImport} disabled={busy} className="btn-primary">
             {busy ? (
               <Spinner className="h-4 w-4" />
             ) : (
               <Upload className="h-4 w-4" strokeWidth={2.6} />
-            )}{' '}
-            Importer et associer
-          </Button>
+            )}{" "}{tt("Importer et associer")}</Button>
         </>
       }
     >
       <div className="space-y-5">
-        <Step n={1} title="Fichier">
+        <Step n={1} title={tt("Fichier")}>
           <label
             className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed px-4 py-6 text-center transition-colors hover:bg-ink-50"
             style={fichier ? ACTIVE_STYLE : { borderColor: '#D9D6C6' }}
@@ -1903,11 +1837,9 @@ function ImportModeleModal({
                 {fichier.name}
               </span>
             ) : (
-              <span className="text-[13px] font-semibold text-ink-900">
-                Choisir un document
-              </span>
+              <span className="text-[13px] font-semibold text-ink-900">{tt("Choisir un document")}</span>
             )}
-            <span className="text-[11px] text-ink-500">Word, ODT, RTF, PDF…</span>
+            <span className="text-[11px] text-ink-500">{tt("Word, ODT, RTF, PDF…")}</span>
             <input
               type="file"
               accept=".docx,.dotx,.doc,.odt,.rtf,.pdf"
@@ -1917,15 +1849,15 @@ function ImportModeleModal({
           </label>
         </Step>
 
-        <Step n={2} title="Nom et association">
-          <Field label="Nom du modèle *">
+        <Step n={2} title={tt("Nom et association")}>
+          <Field label={tt("Nom du modèle *")}>
             <Input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
-              placeholder="Ex : Lettre de mise à pied"
+              placeholder={tt("Ex : Lettre de mise à pied")}
             />
           </Field>
-          <Field label="Type auquel l'associer *">
+          <Field label={tt("Type auquel l'associer *")}>
             <select
               value={typeCode}
               onChange={(e) => setTypeCode(e.target.value)}
@@ -1940,12 +1872,8 @@ function ImportModeleModal({
           </Field>
         </Step>
 
-        <p className="rounded-md bg-ink-50 px-3 py-2.5 text-[12px] leading-relaxed text-ink-600">
-          L'analyse peut prendre quelques secondes. Tu peux écrire directement des repères comme{' '}
-          <code className="font-mono text-ink-900">{'{{employe.nom}}'}</code> ou{' '}
-          <code className="font-mono text-ink-900">{'{{sanction.motif}}'}</code> dans le Word
-          (liste complète via « Champs utilisables »).
-        </p>
+        <p className="rounded-md bg-ink-50 px-3 py-2.5 text-[12px] leading-relaxed text-ink-600">{tt("L'analyse peut prendre quelques secondes. Tu peux écrire directement des repères comme")}{" "}<code className="font-mono text-ink-900">{'{{employe.nom}}'}</code> ou{' '}
+          <code className="font-mono text-ink-900">{'{{sanction.motif}}'}</code>{" "}{tt("dans le Word (liste complète via « Champs utilisables »).")}</p>
       </div>
     </ModalShell>
   )

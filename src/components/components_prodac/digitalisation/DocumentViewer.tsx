@@ -9,6 +9,7 @@ import { LoadingBlock } from '../ui/Loading';
 import { StatutBadge } from './DocSection';
 import { ContratGenere, contratGet, contratDownloadDocx, contratDownloadPdf, contratAttacher, contratDelete, templateApercuVisuel, saveBlob } from '@/lib/api/templating_contrat_api';
 import { Employe } from '@/lib/type';
+import { tt } from '@/i18n/translate';
 const PANEL_WIDTH = 'min(720px, 96vw)';
 type DocumentViewerProps = {
   doc: ContratGenere | null;
@@ -45,7 +46,7 @@ export function DocumentViewer({
       const res = await contratGet(docId);
       setDetail(res);
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur détail document');
+      toast.error(e?.message || tt("Erreur détail document"));
       setDetail(null);
     } finally {
       setDetailLoading(false);
@@ -54,7 +55,7 @@ export function DocumentViewer({
   /* ── Aperçu visuel : Blob DOCX → HTML via mammoth ── */
   const loadPreview = async () => {
     if (!templateId || !employeId) {
-      setPreviewError('Aperçu indisponible : template ou employé manquant sur ce document.');
+      setPreviewError(tt("Aperçu indisponible : template ou employé manquant sur ce document."));
       setHtml('');
       return;
     }
@@ -74,7 +75,7 @@ export function DocumentViewer({
         setHtml(result.value);
       }
     } catch (e: any) {
-      setPreviewError(e?.message || 'Échec de la prévisualisation.');
+      setPreviewError(e?.message || tt("Échec de la prévisualisation."));
       setHtml('');
     } finally {
       setPreviewLoading(false);
@@ -97,18 +98,18 @@ export function DocumentViewer({
     try {
       await fn();
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible');
+      toast.error(e?.message || tt("Téléchargement impossible"));
     }
   };
   /* ── Impression de l'aperçu rendu ── */
   const handlePrint = () => {
     if (!html) {
-      toast.error('Aucun aperçu à imprimer.');
+      toast.error(tt("Aucun aperçu à imprimer."));
       return;
     }
     const w = window.open('', '_blank', 'width=820,height=1000');
     if (!w) {
-      toast.error("Impossible d'ouvrir la fenêtre d'impression.");
+      toast.error(tt("Impossible d'ouvrir la fenêtre d'impression."));
       return;
     }
     const titre = current?.type_contrat_code || current?.id || 'Document';
@@ -130,10 +131,10 @@ export function DocumentViewer({
   const doAttach = async () => {
     if (!docId || !attachEmploye) return;
     setBusy(true);
-    const t = toast.loading('Rattachement du contrat à l’employé…');
+    const t = toast.loading(tt("Rattachement du contrat à l’employé…"));
     try {
       await contratAttacher(docId, attachEmploye);
-      toast.success('Contrat rattaché', {
+      toast.success(tt("Contrat rattaché"), {
         id: t
       });
       setAttachOpen(false);
@@ -141,7 +142,7 @@ export function DocumentViewer({
       await loadDetail();
       onChanged?.();
     } catch (e: any) {
-      toast.error(e?.message || 'Échec du rattachement', {
+      toast.error(e?.message || tt("Échec du rattachement"), {
         id: t
       });
     } finally {
@@ -151,34 +152,34 @@ export function DocumentViewer({
   /* ── Suppression du contrat ── */
   const doDelete = async () => {
     if (!docId) return;
-    if (!window.confirm('Supprimer ce contrat généré ?')) return;
+    if (!window.confirm(tt("Supprimer ce contrat généré ?"))) return;
     setBusy(true);
-    const t = toast.loading('Suppression du contrat…');
+    const t = toast.loading(tt("Suppression du contrat…"));
     try {
       await contratDelete(docId);
-      toast.success('Contrat supprimé', {
+      toast.success(tt("Contrat supprimé"), {
         id: t
       });
       onChanged?.();
       onClose();
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la suppression', {
+      toast.error(e?.message || tt("Échec de la suppression"), {
         id: t
       });
     } finally {
       setBusy(false);
     }
   };
-  return /* Panneau slide décalé sur la droite — non superposé (aucun voile). */<aside role="dialog" aria-modal="false" aria-label="Aperçu du document" style={{
+  return /* Panneau slide décalé sur la droite — non superposé (aucun voile). */<aside role="dialog" aria-modal="false" aria-label={tt("Aperçu du document")} style={{
     width: PANEL_WIDTH
-  }} className={`fixed inset-y-0 right-0 z-50 flex max-w-full flex-col border-l border-ink-200 bg-paper shadow-raise-lg transition-transform duration-300 ease-out ${open ? 'translate-x-0' : 'pointer-events-none translate-x-full'}`}>
+  }} className={`fixed inset-y-0 end-0 z-50 flex max-w-full flex-col border-s border-ink-200 bg-paper shadow-raise-lg transition-transform duration-300 ease-out ${open ? 'translate-x-0' : 'pointer-events-none translate-x-full'}`}>
       {/* En-tête */}
       <div className="border-b border-ink-200 bg-paper/95 backdrop-blur px-5 pt-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="font-display text-xl text-ink-900 truncate">
-                {current?.type_contrat_code || current?.id || 'Document'}
+                {current?.type_contrat_code || current?.id || tt("Document")}
               </h2>
               <StatutBadge statut={current?.statut} />
             </div>
@@ -186,12 +187,12 @@ export function DocumentViewer({
               {current?.type_contrat_code && <span className="inline-flex items-center gap-1">
                   <Tag size={11} /> {current.type_contrat_code}
                 </span>}
-              {current?.template_id && <span className="tag">Template : {current.template_id}</span>}
-              {current?.employe_id && <span>Employé : {current.employe_id}</span>}
+              {current?.template_id && <span className="tag">{tt("Template : {{template_id}}", { template_id: current.template_id })}</span>}
+              {current?.employe_id && <span>{tt("Employé : {{employe_id}}", { employe_id: current.employe_id })}</span>}
               {current?.date_generation && <span>{current.date_generation}</span>}
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Fermer">
+          <Button variant="ghost" size="sm" onClick={onClose} aria-label={tt("Fermer")}>
             <X size={16} />
           </Button>
         </div>
@@ -199,33 +200,27 @@ export function DocumentViewer({
         {/* Actions globales */}
         <div className="mt-3 flex flex-wrap items-center gap-2 pb-3">
           <Button variant="accent" size="sm" onClick={handlePrint} disabled={previewLoading || !html}>
-            <Printer size={14} /> Imprimer
-          </Button>
+            <Printer size={14} />{" "}{tt("Imprimer")}</Button>
           <Button variant="outline" size="sm" disabled={!docId} onClick={() => docId && dl(async () => saveBlob(await contratDownloadDocx(docId)))}>
-            <FileCode size={14} /> DOCX
-          </Button>
+            <FileCode size={14} />{" "}{tt("DOCX")}</Button>
           <Button variant="outline" size="sm" disabled={!docId} onClick={() => docId && dl(async () => saveBlob(await contratDownloadPdf(docId)))}>
-            <FileText size={14} /> PDF
-          </Button>
+            <FileText size={14} />{" "}{tt("PDF")}</Button>
           <Button variant="ghost" size="sm" onClick={() => {
           setAttachOpen(v => !v);
           setAttachEmploye('');
         }}>
-            <Paperclip size={14} /> Rattacher
-          </Button>
+            <Paperclip size={14} />{" "}{tt("Rattacher")}</Button>
           <Button variant="ghost" size="sm" onClick={loadPreview} loading={previewLoading}>
-            <RefreshCw size={14} /> Recalculer
-          </Button>
-          <Button variant="danger" size="sm" className="ml-auto" onClick={doDelete} loading={busy} disabled={!docId}>
-            <Trash2 size={14} /> Supprimer
-          </Button>
+            <RefreshCw size={14} />{" "}{tt("Recalculer")}</Button>
+          <Button variant="danger" size="sm" className="ms-auto" onClick={doDelete} loading={busy} disabled={!docId}>
+            <Trash2 size={14} />{" "}{tt("Supprimer")}</Button>
         </div>
 
         {/* Rattache à un employé */}
         {attachOpen && <div className="flex items-end gap-2 border-t border-ink-200 pt-3 pb-3">
-            <Field label="Employé" className="flex-1">
+            <Field label={tt("Employé")} className="flex-1">
               <Select value={attachEmploye} onChange={e => setAttachEmploye(e.target.value)}>
-                <option value="">— Sélectionner —</option>
+                <option value="">{tt("— Sélectionner —")}</option>
                 {employes.map(e => <option key={e.id} value={String(e.id)}>
                     {e.prenom} {e.nom} · {e.id}
                   </option>)}
@@ -243,15 +238,14 @@ export function DocumentViewer({
       {/* Corps : aperçu en lecture */}
       <div className="flex-1 overflow-y-auto bg-ink-50/30">
         {!docId ? <div className="p-5">
-            <EmptyState icon={FileText} title="Aucun document" description="Sélectionnez un document à visualiser." />
+            <EmptyState icon={FileText} title={tt("Aucun document")} description={tt("Sélectionnez un document à visualiser.")} />
           </div> : previewLoading || detailLoading ? <div className="p-5">
-            <LoadingBlock label="Chargement de l'aperçu…" />
+            <LoadingBlock label={tt("Chargement de l'aperçu…")} />
           </div> : previewError ? <div className="p-5">
-            <EmptyState icon={Eye} title="Aperçu indisponible" description={previewError} action={<Button variant="outline" onClick={loadPreview}>
-                  <RefreshCw size={14} /> Réessayer
-                </Button>} />
+            <EmptyState icon={Eye} title={tt("Aperçu indisponible")} description={previewError} action={<Button variant="outline" onClick={loadPreview}>
+                  <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>} />
           </div> : !html ? <div className="p-5">
-            <EmptyState icon={FileDown} title="Aucun contenu" description="Aucun contenu pour cet aperçu." />
+            <EmptyState icon={FileDown} title={tt("Aucun contenu")} description={tt("Aucun contenu pour cet aperçu.")} />
           </div> : <div className="mx-auto max-w-3xl px-5 py-5">
             <div className="panel bg-paper min-h-[560px] px-8 py-10 shadow-inner">
               <div ref={printRef} className="font-serif text-sm leading-relaxed text-ink-900 whitespace-pre-wrap break-words" style={{

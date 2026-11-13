@@ -6,6 +6,7 @@ import type { Extension } from '../types/extension';
 import { ExtensionBrandMark } from './ExtensionBrandMark';
 import { ExtensionLottie } from './ExtensionLottie';
 import { extensionGuidePath } from '../lib/extensionsEndpoints';
+import { tt } from '@/i18n/translate';
 
 interface ExtensionCardProps {
   extension: Extension;
@@ -39,7 +40,7 @@ export function ExtensionCard({ extension, featured = false }: ExtensionCardProp
           style={{ backgroundColor: extension.signatureSoft }}
         >
           <div
-            className="pointer-events-none absolute -right-6 -top-10 h-52 w-52 opacity-80"
+            className="pointer-events-none absolute -end-6 -top-10 h-52 w-52 opacity-80"
             aria-hidden="true"
           >
             <ExtensionLottie src={extension.lottieSrc} className="h-full w-full" />
@@ -88,9 +89,7 @@ export function ExtensionCard({ extension, featured = false }: ExtensionCardProp
               style={{ backgroundColor: extension.signature, color: extension.onSignature }}
               onClick={(e) => e.stopPropagation()}
             >
-              <BookOpenIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-              Guide {extension.name}
-            </Link>
+              <BookOpenIcon className="me-2 h-4 w-4" aria-hidden="true" />{tt("Guide {{name}}", { name: extension.name })}</Link>
             {extension.version && (
               <span className="text-xs font-semibold text-ink-500">
                 v{extension.version}
@@ -134,9 +133,7 @@ export function ExtensionCard({ extension, featured = false }: ExtensionCardProp
         <span
           className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold"
           style={{ color: extension.signature }}
-        >
-          Lire le guide
-          <ArrowUpRightIcon
+        >{tt("Lire le guide")}<ArrowUpRightIcon
             className="h-3.5 w-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             aria-hidden="true"
           />

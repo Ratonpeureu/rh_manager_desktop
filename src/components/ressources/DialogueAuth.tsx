@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Loader2Icon, XIcon } from "lucide-react";
 import { useAuthRessources } from "./authRessources";
 import { messageErreur } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface Props {
   ouvert: boolean;
@@ -41,7 +42,7 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
       className="fixed inset-0 z-[60] flex items-center justify-center bg-ink-900/40 p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={mode === "connexion" ? "Connexion" : "Créer un compte"}
+      aria-label={mode === "connexion" ? tt("Connexion") : tt("Créer un compte")}
       onClick={(e) => {
         if (e.target === e.currentTarget) onFermer();
       }}
@@ -50,16 +51,14 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-display text-xl text-ink-900">
-              {mode === "connexion" ? "Se connecter" : "Créer un compte"}
+              {mode === "connexion" ? tt("Se connecter") : tt("Créer un compte")}
             </h2>
-            <p className="mt-1 text-sm text-ink-500">
-              Un compte permet de proposer plusieurs documents (10 par jour).
-            </p>
+            <p className="mt-1 text-sm text-ink-500">{tt("Un compte permet de proposer plusieurs documents (10 par jour).")}</p>
           </div>
           <button
             type="button"
             onClick={onFermer}
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-50 hover:text-ink-700"
           >
             <XIcon className="h-4 w-4" aria-hidden="true" />
@@ -72,9 +71,7 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
               <label
                 htmlFor="auth-nom"
                 className="mb-1 block text-xs font-semibold text-ink-700"
-              >
-                Nom
-              </label>
+              >{tt("Nom")}</label>
               <input
                 id="auth-nom"
                 type="text"
@@ -89,9 +86,7 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
             <label
               htmlFor="auth-email"
               className="mb-1 block text-xs font-semibold text-ink-700"
-            >
-              Email
-            </label>
+            >{tt("Email")}</label>
             <input
               id="auth-email"
               type="email"
@@ -106,9 +101,7 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
             <label
               htmlFor="auth-password"
               className="mb-1 block text-xs font-semibold text-ink-700"
-            >
-              Mot de passe
-            </label>
+            >{tt("Mot de passe")}</label>
             <input
               id="auth-password"
               type="password"
@@ -136,7 +129,7 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
             {envoi && (
               <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
             )}
-            {mode === "connexion" ? "Se connecter" : "Créer mon compte"}
+            {mode === "connexion" ? tt("Se connecter") : tt("Créer mon compte")}
           </button>
         </form>
 
@@ -149,8 +142,8 @@ export function DialogueAuth({ ouvert, onFermer, onSucces }: Props) {
           className="mt-4 text-sm font-semibold text-accent-600 hover:text-accent-700"
         >
           {mode === "connexion"
-            ? "Pas encore de compte ? Créer un compte"
-            : "Déjà un compte ? Se connecter"}
+            ? tt("Pas encore de compte ? Créer un compte")
+            : tt("Déjà un compte ? Se connecter")}
         </button>
       </div>
     </div>

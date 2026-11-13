@@ -22,6 +22,7 @@ import { ResourceView } from "../layout/ResourceView";
 import { Section } from "../layout/Section";
 import { Stagger, StaggerItem } from "../eleves/EleveMotion";
 import { arr, obj, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const MODULE_COLOR = "#1B7F3B";
 
@@ -62,18 +63,18 @@ function GrilleDetail({ grille }: { grille: Row }) {
   return (
     <Stagger className="space-y-5">
       <StaggerItem>
-        <Section title={(<SectionHeading icon={ReceiptTextIcon}>Grille tarifaire</SectionHeading>) as unknown as string}>
+        <Section title={(<SectionHeading icon={ReceiptTextIcon}>{tt("Grille tarifaire")}</SectionHeading>) as unknown as string}>
           <ObjectView data={grille} />
         </Section>
       </StaggerItem>
 
       <StaggerItem>
         <Section
-          title={(<SectionHeading icon={CalendarRangeIcon}>Échéances</SectionHeading>) as unknown as string}
+          title={(<SectionHeading icon={CalendarRangeIcon}>{tt("Échéances")}</SectionHeading>) as unknown as string}
           actions={
             <>
               <FormAction
-                label="Générer automatiquement"
+                label={tt("Générer automatiquement")}
                 icon={WandSparklesIcon}
                 size="sm"
                 fields={autogenFields(o.modes, o.mois)}
@@ -82,7 +83,7 @@ function GrilleDetail({ grille }: { grille: Row }) {
                 onDone={bump}
               />
               <FormAction
-                label="Ajouter"
+                label={tt("Ajouter")}
                 icon={PlusIcon}
                 size="sm"
                 variant="primary"
@@ -101,8 +102,8 @@ function GrilleDetail({ grille }: { grille: Row }) {
             empty={
               <EmptyState
                 compact
-                title="Aucune échéance"
-                text="Générez-les automatiquement ou ajoutez-les une par une."
+                title={tt("Aucune échéance")}
+                text={tt("Générez-les automatiquement ou ajoutez-les une par une.")}
               />
             }
           >
@@ -111,7 +112,7 @@ function GrilleDetail({ grille }: { grille: Row }) {
                 rows={rows}
                 rowActions={(r) => (
                   <ConfirmAction
-                    label="Supprimer"
+                    label={tt("Supprimer")}
                     icon={Trash2Icon}
                     iconOnly
                     size="sm"
@@ -144,7 +145,7 @@ export function GrillesPanel({ anneeId }: { anneeId: string }) {
       columns={[
         {
           key: "niveau_id",
-          label: "Niveau",
+          label: tt("Niveau"),
           render: (r) => (
             <span className="inline-flex items-center gap-2 font-medium">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: MODULE_COLOR }} aria-hidden />
@@ -152,13 +153,13 @@ export function GrillesPanel({ anneeId }: { anneeId: string }) {
             </span>
           ),
         },
-        { key: "frais_inscription_fcfa", label: "Inscription" },
-        { key: "frais_scolarite_annuel_fcfa", label: "Scolarité" },
-        { key: "nb_tranches_paiement", label: "Tranches" },
+        { key: "frais_inscription_fcfa", label: tt("Inscription") },
+        { key: "frais_scolarite_annuel_fcfa", label: tt("Scolarité") },
+        { key: "nb_tranches_paiement", label: tt("Tranches") },
       ]}
       actions={(reload) => (
         <FormAction
-          label="Nouvelle grille"
+          label={tt("Nouvelle grille")}
           icon={PlusIcon}
           variant="primary"
           fields={grilleFields(anneeId, o.niveaux)}

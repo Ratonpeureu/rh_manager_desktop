@@ -8,13 +8,14 @@ import { WithAnnee } from "../../components/layout/WithAnnee";
 import { EASE_OUT, PageStage, Reveal } from "../../components/ui/Motion";
 import { FormAction } from "../../components/form/FormAction";
 import { devoirFields } from "../../data/fields/pedagogie";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#B146C2";
 
 const ETAPES: {icon: LucideIcon;title: string;text: string;}[] = [
-{ icon: SchoolIcon, title: "Classe et matière", text: "Choisissez la classe, puis la matière concernée." },
-{ icon: ListChecksIcon, title: "Consignes et échéance", text: "Rédigez les consignes, la date de remise et joignez un lien si besoin." },
-{ icon: SendIcon, title: "Transmission", text: "Le devoir est transmis aux élèves de la classe et à leurs familles." }];
+{ icon: SchoolIcon, title: tt("Classe et matière"), text: tt("Choisissez la classe, puis la matière concernée.") },
+{ icon: ListChecksIcon, title: tt("Consignes et échéance"), text: tt("Rédigez les consignes, la date de remise et joignez un lien si besoin.") },
+{ icon: SendIcon, title: tt("Transmission"), text: tt("Le devoir est transmis aux élèves de la classe et à leurs familles.") }];
 
 export function Devoirs() {
   const reduce = useReducedMotion();
@@ -22,7 +23,7 @@ export function Devoirs() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={NotebookPenIcon} color={COLOR} title="Devoirs" subtitle="Travail à faire à la maison" />
+        <PageHeader icon={NotebookPenIcon} color={COLOR} title={tt("Devoirs")} subtitle={tt("Travail à faire à la maison")} />
       </Reveal>
 
       <Reveal>
@@ -37,14 +38,12 @@ export function Devoirs() {
                     <NotebookPenIcon className="h-7 w-7" aria-hidden="true" />
                   </span>
                   <div className="space-y-2">
-                    <h2 id="devoir-title" className="text-[22px] font-semibold leading-tight tracking-tight">Donner un devoir</h2>
-                    <p className="ecole_m-muted max-w-md text-[14px] leading-relaxed">
-                      Le devoir est transmis aux élèves de la classe et à leurs familles.
-                    </p>
+                    <h2 id="devoir-title" className="text-[22px] font-semibold leading-tight tracking-tight">{tt("Donner un devoir")}</h2>
+                    <p className="ecole_m-muted max-w-md text-[14px] leading-relaxed">{tt("Le devoir est transmis aux élèves de la classe et à leurs familles.")}</p>
                   </div>
                   <div>
                     <FormAction
-                    label="Nouveau devoir"
+                    label={tt("Nouveau devoir")}
                     icon={PlusIcon}
                     variant="primary"
                     fields={devoirFields(anneeId)}
@@ -56,12 +55,12 @@ export function Devoirs() {
                 </div>
 
                 <div
-                className="border-t border-[var(--em-border)] p-6 md:p-8 lg:border-l lg:border-t-0"
+                className="border-t border-[var(--em-border)] p-6 md:p-8 lg:border-s lg:border-t-0"
                 style={{ background: `color-mix(in srgb, ${COLOR} 4%, transparent)` }}>
-                  <h3 className="ecole_m-muted mb-5 text-[13px] font-medium">Comment ça se passe</h3>
+                  <h3 className="ecole_m-muted mb-5 text-[13px] font-medium">{tt("Comment ça se passe")}</h3>
                   <ol className="relative space-y-6">
                     <span
-                    className="absolute bottom-4 left-[17px] top-4 w-px bg-[var(--em-border)]"
+                    className="absolute bottom-4 start-[17px] top-4 w-px bg-[var(--em-border)]"
                     aria-hidden="true" />
                     {ETAPES.map((e, i) =>
                   <motion.li

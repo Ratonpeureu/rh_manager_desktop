@@ -38,6 +38,7 @@ import {
   formatDate,
   getCampaignStatusMeta } from
 "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 type ProcessTab = "candidats" | "ranking" | "entretiens";
 type DetailTab = ProcessTab | "communication";
@@ -51,20 +52,20 @@ const PROCESS_STEPS: Array<{
 }> = [
 {
   value: "candidats",
-  label: "Candidatures",
-  hint: "Réception et scoring des CV",
+  label: tt("Candidatures"),
+  hint: tt("Réception et scoring des CV"),
   Icon: Users
 },
 {
   value: "ranking",
-  label: "Classement",
-  hint: "Shortlist et ranking",
+  label: tt("Classement"),
+  hint: tt("Shortlist et ranking"),
   Icon: ListChecks
 },
 {
   value: "entretiens",
-  label: "Entretiens",
-  hint: "Convocation, évaluation, décision",
+  label: tt("Entretiens"),
+  hint: tt("Convocation, évaluation, décision"),
   Icon: CalendarDays
 }];
 
@@ -137,7 +138,7 @@ export function CampagneDetail({
     setCheckingEmails(true);
     try {
       const response = await forcerCheckEmails(campagneId);
-      toast.success(response.message ?? "Relève des emails lancée.");
+      toast.success(response.message ?? tt("Relève des emails lancée."));
       window.setTimeout(() => void loadCandidates(), 1500);
     } catch (error) {
       toast.error(errorMessage(error, "Erreur de relève."));
@@ -149,7 +150,7 @@ export function CampagneDetail({
   const closeCampaign = async () => {
     if (
     !window.confirm(
-      "Clôturer cette campagne ? Le polling est arrêté et la boîte mail supprimée."
+      tt("Clôturer cette campagne ? Le polling est arrêté et la boîte mail supprimée.")
     ))
     {
       return;
@@ -157,7 +158,7 @@ export function CampagneDetail({
     setClosing(true);
     try {
       await cloturerCampagne(campagneId);
-      toast.success("Campagne clôturée.");
+      toast.success(tt("Campagne clôturée."));
       await loadCampaign();
       await onChanged();
     } catch (error) {
@@ -171,7 +172,7 @@ export function CampagneDetail({
     setScoringId(candidatId);
     try {
       const response = await scorerCandidat(campagneId, candidatId);
-      toast.success(response.message ?? "Scoring lancé.");
+      toast.success(response.message ?? tt("Scoring lancé."));
       window.setTimeout(() => void loadCandidates(), 1500);
     } catch (error) {
       toast.error(errorMessage(error, "Erreur scoring."));
@@ -191,7 +192,7 @@ export function CampagneDetail({
       className="fixed inset-0 z-[100] flex flex-col bg-paper"
       role="dialog"
       aria-modal="true"
-      aria-label="Détail de campagne">
+      aria-label={tt("Détail de campagne")}>
       
       <header className="border-b border-ink-200 bg-white">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-5 px-4 py-4 lg:px-8">
@@ -202,17 +203,15 @@ export function CampagneDetail({
               onClick={onClose}
               className="self-start">
               
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Campagnes
-            </Button>
+              <ArrowLeft className="h-3.5 w-3.5" />{tt("Campagnes")}</Button>
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="label-micro">Campagne de recrutement</span>
+                <span className="label-micro">{tt("Campagne de recrutement")}</span>
                 {status && <span className={status.className}>{status.label}</span>}
               </div>
               <h2 className="mt-1 truncate font-display text-2xl leading-tight text-ink-900 md:text-3xl">
-                {campagne?.titre_poste ?? "Campagne"}
+                {campagne?.titre_poste ?? tt("Campagne")}
               </h2>
               {campagne &&
               <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-500">
@@ -230,9 +229,7 @@ export function CampagneDetail({
                 }
                   {campagne.date_fin &&
                 <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays className="h-3.5 w-3.5" />
-                      Clôture le {formatDate(campagne.date_fin)}
-                    </span>
+                      <CalendarDays className="h-3.5 w-3.5" />{tt("Clôture le {{formatDate}}", { formatDate: formatDate(campagne.date_fin) })}</span>
                 }
                 </div>
               }
@@ -245,9 +242,7 @@ export function CampagneDetail({
                 loading={checkingEmails}
                 onClick={() => void checkEmails()}>
                 
-                {!checkingEmails && <MailCheck className="h-3.5 w-3.5" />}
-                Relever les emails
-              </Button>
+                {!checkingEmails && <MailCheck className="h-3.5 w-3.5" />}{tt("Relever les emails")}</Button>
               {campagne && campagne.statut !== "cloturee" &&
               <Button
                 variant="danger"
@@ -255,16 +250,14 @@ export function CampagneDetail({
                 loading={closing}
                 onClick={() => void closeCampaign()}>
                 
-                  {!closing && <Ban className="h-3.5 w-3.5" />}
-                  Clôturer
-                </Button>
+                  {!closing && <Ban className="h-3.5 w-3.5" />}{tt("Clôturer")}</Button>
               }
             </div>
           </div>
 
           <nav
             className="flex gap-2 overflow-x-auto pb-1"
-            aria-label="Étapes de la campagne">
+            aria-label={tt("Étapes de la campagne")}>
             
             <ol className="flex flex-1 gap-2">
               {PROCESS_STEPS.map((step, index) => {
@@ -275,7 +268,7 @@ export function CampagneDetail({
                       type="button"
                       onClick={() => setTab(step.value)}
                       aria-current={active ? "step" : undefined}
-                      className={`flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+                      className={`flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
                       active ?
                       "border-accent-400 bg-accent-50" :
                       "border-ink-200 bg-white hover:bg-ink-50"}`
@@ -313,7 +306,7 @@ export function CampagneDetail({
               type="button"
               onClick={() => setTab("communication")}
               aria-current={tab === "communication" ? "page" : undefined}
-              className={`flex min-w-[190px] shrink-0 items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+              className={`flex min-w-[190px] shrink-0 items-center gap-3 rounded-md border px-3 py-2.5 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
               tab === "communication" ?
               "border-accent-400 bg-accent-50" :
               "border-ink-200 bg-white hover:bg-ink-50"}`
@@ -321,12 +314,8 @@ export function CampagneDetail({
               
               <MessagesSquare className="h-4 w-4 shrink-0 text-accent-700" />
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink-900">
-                  Communication
-                </span>
-                <span className="block truncate text-xs text-ink-500">
-                  Automatisations et boîte mail
-                </span>
+                <span className="block text-sm font-semibold text-ink-900">{tt("Communication")}</span>
+                <span className="block truncate text-xs text-ink-500">{tt("Automatisations et boîte mail")}</span>
               </span>
             </button>
           </nav>
@@ -337,11 +326,9 @@ export function CampagneDetail({
         <div className="mx-auto max-w-[1500px] px-4 py-6 lg:px-8">
           {loading && !campagne ?
           <div className="flex items-center justify-center py-24 text-sm text-ink-500">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-600" />
-              Chargement de la campagne…
-            </div> :
+              <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-600" />{tt("Chargement de la campagne…")}</div> :
           !campagne ?
-          <EmptyState icon={BriefcaseBusiness} title="Campagne indisponible" /> :
+          <EmptyState icon={BriefcaseBusiness} title={tt("Campagne indisponible")} /> :
           tab === "candidats" ?
           <CandidatesStep
             campagne={campagne}
@@ -356,13 +343,8 @@ export function CampagneDetail({
           <div className="space-y-5">
               <RankingPanel campagnes={[campagne]} campaignId={campagneId} />
               <div className="flex flex-col gap-3 rounded-lg border border-ink-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-ink-600">
-                  Shortlist prête ? Créez la file d’entretiens avec les
-                  candidats retenus.
-                </p>
-                <Button variant="primary" size="sm" onClick={() => setTab("entretiens")}>
-                  Passer aux entretiens
-                  <ArrowRight className="h-3.5 w-3.5" />
+                <p className="text-sm text-ink-600">{tt("Shortlist prête ? Créez la file d’entretiens avec les candidats retenus.")}</p>
+                <Button variant="primary" size="sm" onClick={() => setTab("entretiens")}>{tt("Passer aux entretiens")}<ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             </div> :
@@ -373,18 +355,18 @@ export function CampagneDetail({
               <div
               className="inline-flex gap-1 rounded-md border border-ink-200 bg-white p-1"
               role="tablist"
-              aria-label="Communication candidats">
+              aria-label={tt("Communication candidats")}>
               
                 <CommunicationTabButton
                 active={communicationTab === "automatisations"}
                 icon={<Sparkles className="h-3.5 w-3.5" />}
-                label="Automatisations"
+                label={tt("Automatisations")}
                 onClick={() => setCommunicationTab("automatisations")} />
               
                 <CommunicationTabButton
                 active={communicationTab === "mailbox"}
                 icon={<Inbox className="h-3.5 w-3.5" />}
-                label="Boîte mail"
+                label={tt("Boîte mail")}
                 onClick={() => setCommunicationTab("mailbox")} />
               
               </div>

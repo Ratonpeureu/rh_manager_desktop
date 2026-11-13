@@ -17,6 +17,7 @@ import {
   Pill,
 } from '../components/ui/Primitives'
 import styles from './docs.module.css'
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 03 — CONFIGURATION LÉGALE
    ════════════════════════════════════════════════════════════════ */
@@ -25,20 +26,15 @@ export function Chapter03Config() {
     <ChapterShell id="ch-03">
       <SectionTitle
         step="03"
-        eyebrow="Paramètres légaux"
-        title="Configurer les taux et barèmes"
-        description="Les valeurs par défaut respectent la législation sénégalaise. Vous pouvez les ajuster si votre convention collective ou un texte réglementaire le requiert."
+        eyebrow={tt("Paramètres légaux")}
+        title={tt("Configurer les taux et barèmes")}
+        description={tt("Les valeurs par défaut respectent la législation sénégalaise. Vous pouvez les ajuster si votre convention collective ou un texte réglementaire le requiert.")}
         Icon={SlidersHorizontal}
         gradient="linear-gradient(135deg, #A78BFA 0%, #6D28D9 100%)"
       />
 
       <div className="doc-prose">
-        <p>
-          La page <em>Configuration</em> regroupe toutes les valeurs utilisées
-          par le moteur de calcul. Elle s'ouvre en 6 blocs colorés numérotés (A
-          à F). Chaque bloc correspond à une famille de paramètres, et chaque
-          chiffre est modifiable individuellement.
-        </p>
+        <p>{tt("La page")}{" "}<em>{tt("Configuration")}</em>{" "}{tt("regroupe toutes les valeurs utilisées par le moteur de calcul. Elle s'ouvre en 6 blocs colorés numérotés (A à F). Chaque bloc correspond à une famille de paramètres, et chaque chiffre est modifiable individuellement.")}</p>
       </div>
 
       {/* Bloc IPRES */}
@@ -53,27 +49,25 @@ export function Chapter03Config() {
             <Percent className="h-4 w-4" strokeWidth={2.6} />
           </div>
           <div>
-            <div className="label-micro">Bloc B</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">
-              IPRES — Retraite
-            </div>
+            <div className="label-micro">{tt("Bloc B")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("IPRES — Retraite")}</div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
           <div>
-            <Pill tone="success">Tranche A</Pill>
+            <Pill tone="success">{tt("Tranche A")}</Pill>
             <div className="mt-2">
-              <KV label="Cotisation salariale" value="5,6 %" />
-              <KV label="Cotisation patronale" value="8,4 %" />
-              <KV label="Plafond mensuel" value="63 000 F" bold />
+              <KV label={tt("Cotisation salariale")} value="5,6 %" />
+              <KV label={tt("Cotisation patronale")} value="8,4 %" />
+              <KV label={tt("Plafond mensuel")} value="63 000 F" bold />
             </div>
           </div>
           <div>
-            <Pill tone="info">Tranche B (cadres)</Pill>
+            <Pill tone="info">{tt("Tranche B (cadres)")}</Pill>
             <div className="mt-2">
-              <KV label="Cotisation salariale" value="2,4 %" />
-              <KV label="Cotisation patronale" value="3,6 %" />
-              <KV label="Plafond mensuel" value="378 000 F" bold />
+              <KV label={tt("Cotisation salariale")} value="2,4 %" />
+              <KV label={tt("Cotisation patronale")} value="3,6 %" />
+              <KV label={tt("Plafond mensuel")} value="378 000 F" bold />
             </div>
           </div>
         </div>
@@ -91,28 +85,24 @@ export function Chapter03Config() {
             <Percent className="h-4 w-4" strokeWidth={2.6} />
           </div>
           <div>
-            <div className="label-micro">Bloc C</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">
-              CSS — Caisse de Sécurité Sociale
-            </div>
+            <div className="label-micro">{tt("Bloc C")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("CSS — Caisse de Sécurité Sociale")}</div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
           <div>
-            <Pill tone="accent">Maladie</Pill>
+            <Pill tone="accent">{tt("Maladie")}</Pill>
             <div className="mt-2">
-              <KV label="Salarié" value="0 %" />
-              <KV label="Patronal" value="6 %" />
-              <KV label="Plafond" value="63 000 F" bold />
+              <KV label={tt("Salarié")} value="0 %" />
+              <KV label={tt("Patronal")} value="6 %" />
+              <KV label={tt("Plafond")} value="63 000 F" bold />
             </div>
           </div>
           <div>
-            <Pill tone="danger">
-              Accidents du travail / Prestations familiales
-            </Pill>
+            <Pill tone="danger">{tt("Accidents du travail / Prestations familiales")}</Pill>
             <div className="mt-2">
-              <KV label="Patronal AT/PF" value="3 %" bold />
-              <KV label="Plafond" value="Aucun" />
+              <KV label={tt("Patronal AT/PF")} value="3 %" bold />
+              <KV label={tt("Plafond")} value="Aucun" />
             </div>
           </div>
         </div>
@@ -121,7 +111,7 @@ export function Chapter03Config() {
       {/* Barèmes TRIMF & IR */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <BaremeCard
-          title="TRIMF — Taxe Représentative"
+          title={tt("TRIMF — Taxe Représentative")}
           letter="D"
           icon={Calculator}
           gradient="linear-gradient(135deg, #F87171 0%, #DC2626 100%)"
@@ -134,7 +124,7 @@ export function Chapter03Config() {
           ]}
         />
         <BaremeCard
-          title="IR — Impôt mensuel"
+          title={tt("IR — Impôt mensuel")}
           letter="E"
           icon={Calculator}
           gradient="linear-gradient(135deg, #A78BFA 0%, #6D28D9 100%)"
@@ -160,47 +150,28 @@ export function Chapter03Config() {
             <Clock className="h-4 w-4" strokeWidth={2.6} />
           </div>
           <div>
-            <div className="label-micro">Bloc F</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">
-              Heures normales & majorations
-            </div>
+            <div className="label-micro">{tt("Bloc F")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Heures normales & majorations")}</div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <KV label="Heures normales / semaine" value="40 h" bold />
-          <KV label="Majoration HS niveau 1" value="+25 %" bold />
-          <KV label="Majoration HS niveau 2" value="+50 %" bold />
+          <KV label={tt("Heures normales / semaine")} value="40 h" bold />
+          <KV label={tt("Majoration HS niveau 1")} value="+25 %" bold />
+          <KV label={tt("Majoration HS niveau 2")} value="+50 %" bold />
         </div>
-        <div className="mt-3 text-[12px] text-ink-500">
-          Les 8 premières heures supplémentaires du mois sont majorées à +25 %,
-          au-delà à +50 %. Le module dispose aussi d'une configuration HS
-          avancée (chapitre 7).
-        </div>
+        <div className="mt-3 text-[12px] text-ink-500">{tt("Les 8 premières heures supplémentaires du mois sont majorées à +25 %, au-delà à +50 %. Le module dispose aussi d'une configuration HS avancée (chapitre 7).")}</div>
       </div>
 
       <Callout
         variant="tip"
-        title="Quand modifier ces valeurs ?"
+        title={tt("Quand modifier ces valeurs ?")}
         Icon={FileCheck2}
       >
-        <p>
-          Les taux et plafonds sont mis à jour par le législateur sénégalais. Si
-          vous lisez dans la presse spécialisée une évolution (par exemple un
-          nouveau plafond IPRES), vous saisissez la nouvelle valeur et cliquez{' '}
-          <Pill tone="accent">Enregistrer</Pill>. Le moteur l'applique aux{' '}
-          <strong>prochains calculs</strong> — les bulletins déjà validés
-          restent verrouillés.
-        </p>
+        <p>{tt("Les taux et plafonds sont mis à jour par le législateur sénégalais. Si vous lisez dans la presse spécialisée une évolution (par exemple un nouveau plafond IPRES), vous saisissez la nouvelle valeur et cliquez")}{" "}<Pill tone="accent">{tt("Enregistrer")}</Pill>{tt(". Le moteur l'applique aux")}{" "}<strong>{tt("prochains calculs")}</strong>{" "}{tt("— les bulletins déjà validés restent verrouillés.")}</p>
       </Callout>
 
-      <Callout variant="info" title="Régime par défaut">
-        <p>
-          Tout en haut de la page se trouve le bloc <em>Régime par défaut</em>.
-          C'est le régime qui s'applique automatiquement à un employé qui n'en a
-          pas reçu un spécifique. Au début, c'est{' '}
-          <Pill tone="accent">STANDARD</Pill>. Vous pouvez le remplacer plus
-          tard.
-        </p>
+      <Callout variant="info" title={tt("Régime par défaut")}>
+        <p>{tt("Tout en haut de la page se trouve le bloc")}{" "}<em>{tt("Régime par défaut")}</em>{tt(". C'est le régime qui s'applique automatiquement à un employé qui n'en a pas reçu un spécifique. Au début, c'est")}{" "}<Pill tone="accent">{tt("STANDARD")}</Pill>{tt(". Vous pouvez le remplacer plus tard.")}</p>
       </Callout>
     </ChapterShell>
   )
@@ -230,7 +201,7 @@ function BaremeCard({
           <Icon className="h-4 w-4" strokeWidth={2.6} />
         </div>
         <div>
-          <div className="label-micro">Bloc {letter}</div>
+          <div className="label-micro">{tt("Bloc {{letter}}", { letter })}</div>
           <div className="font-display text-lg text-ink-900 leading-tight">
             {title}
           </div>
@@ -245,9 +216,7 @@ function BaremeCard({
               background: i % 2 === 0 ? '#FBF9EF' : 'transparent',
             }}
           >
-            <span className="font-mono text-ink-700 text-[12px]">
-              {range} FCFA
-            </span>
+            <span className="font-mono text-ink-700 text-[12px]">{tt("{{range}} FCFA", { range })}</span>
             <span className="font-display font-bold text-ink-900 tabular-nums">
               {rate}
             </span>
@@ -266,26 +235,21 @@ export function Chapter04Regles() {
       <ChapterShell id="ch-04">
         <SectionTitle
           step="04"
-          eyebrow="Personnalisation absolue"
-          title="Les règles de paie"
-          description="Le cœur du système. Une règle, c'est un avantage (prime, indemnité) ou une retenue, accompagné des conditions précises qui déclenchent — ou empêchent — son versement."
+          eyebrow={tt("Personnalisation absolue")}
+          title={tt("Les règles de paie")}
+          description={tt("Le cœur du système. Une règle, c'est un avantage (prime, indemnité) ou une retenue, accompagné des conditions précises qui déclenchent — ou empêchent — son versement.")}
           Icon={Scale}
           gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)"
         />
 
         <div className="doc-prose">
-          <p>
-            Chaque règle est <strong>indépendante</strong>. Elle a un code, un
-            libellé, une catégorie, un mode de calcul, et — le plus puissant — une
-            série de conditions qui décident si elle s'applique au mois en cours
-            pour un employé donné. Tout est paramétrable depuis la page{' '}
-            <em>Règles</em>.
+          <p>{tt("Chaque règle est")}{" "}<strong>{tt("indépendante")}</strong>{tt(". Elle a un code, un libellé, une catégorie, un mode de calcul, et — le plus puissant — une série de conditions qui décident si elle s'applique au mois en cours pour un employé donné. Tout est paramétrable depuis la page")}{" "}<em>{tt("Règles")}</em>.
           </p>
         </div>
 
         {/* Catégories */}
         <div>
-          <div className="label-micro mb-3">Les 7 catégories disponibles</div>
+          <div className="label-micro mb-3">{tt("Les 7 catégories disponibles")}</div>
           <div className="flex flex-wrap gap-2">
             {[
               ['prime_competence', 'Prime — compétence'],
@@ -310,36 +274,36 @@ export function Chapter04Regles() {
 
         {/* Modes de calcul */}
         <div>
-          <div className="label-micro mb-3">Les 5 modes de calcul</div>
+          <div className="label-micro mb-3">{tt("Les 5 modes de calcul")}</div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <ModeCard
               code="fixe"
-              label="Montant fixe"
-              desc="Un montant en FCFA, identique chaque mois."
+              label={tt("Montant fixe")}
+              desc={tt("Un montant en FCFA, identique chaque mois.")}
               example="26 000 F transport"
             />
             <ModeCard
               code="pct_brut"
-              label="% du brut"
-              desc="Un pourcentage du salaire brut courant."
+              label={tt("% du brut")}
+              desc={tt("Un pourcentage du salaire brut courant.")}
               example="10 % du brut"
             />
             <ModeCard
               code="pct_base"
-              label="% du salaire de base"
-              desc="Pourcentage du salaire de base mensuel."
+              label={tt("% du salaire de base")}
+              desc={tt("Pourcentage du salaire de base mensuel.")}
               example="15 % du base"
             />
             <ModeCard
               code="pct_salaire_ref"
-              label="% d'un salaire de référence"
-              desc="Un % d'un montant repère (ex: salaire d'un poste pilote)."
+              label={tt("% d'un salaire de référence")}
+              desc={tt("Un % d'un montant repère (ex: salaire d'un poste pilote).")}
               example="20 % de 500 000 F"
             />
             <ModeCard
               code="formule"
-              label="Formule libre"
-              desc="Pour des cas spécifiques traités par le moteur."
+              label={tt("Formule libre")}
+              desc={tt("Pour des cas spécifiques traités par le moteur.")}
               example="Cas particuliers"
             />
           </div>
@@ -347,20 +311,12 @@ export function Chapter04Regles() {
 
         {/* Conditions */}
         <div>
-          <div className="label-micro mb-3">
-            Les conditions d'attribution — toutes optionnelles
-          </div>
-          <p className="doc-prose text-[14px] mb-4">
-            C'est ici que la personnalisation devient absolue. Chaque condition
-            est facultative. Vous activez seulement celles que vous voulez. Si une
-            condition n'est pas remplie, la règle est rejetée pour cet employé ce
-            mois-ci — avec un motif lisible (« Ancienneté insuffisante », «
-            Sanction disciplinaire », etc.).
-          </p>
+          <div className="label-micro mb-3">{tt("Les conditions d'attribution — toutes optionnelles")}</div>
+          <p className="doc-prose text-[14px] mb-4">{tt("C'est ici que la personnalisation devient absolue. Chaque condition est facultative. Vous activez seulement celles que vous voulez. Si une condition n'est pas remplie, la règle est rejetée pour cet employé ce mois-ci — avec un motif lisible (« Ancienneté insuffisante », « Sanction disciplinaire », etc.).")}</p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <ConditionGroup
-              title="Ancienneté"
+              title={tt("Ancienneté")}
               color="#34D399"
               items={[
                 ['anciennete_min_mois', 'Employé depuis au moins N mois'],
@@ -371,7 +327,7 @@ export function Chapter04Regles() {
               ]}
             />
             <ConditionGroup
-              title="Présence"
+              title={tt("Présence")}
               color="#60A5FA"
               items={[
                 ['presence_min_pct', 'Taux de présence minimum (ex: 80 %)'],
@@ -383,7 +339,7 @@ export function Chapter04Regles() {
               ]}
             />
             <ConditionGroup
-              title="Type de contrat & poste"
+              title={tt("Type de contrat & poste")}
               color="#FBBF24"
               items={[
                 ['types_contrat', 'Liste autorisée (CDI, CDD, …)'],
@@ -393,7 +349,7 @@ export function Chapter04Regles() {
               ]}
             />
             <ConditionGroup
-              title="Performance"
+              title={tt("Performance")}
               color="#A78BFA"
               items={[
                 ['score_min', "Note d'évaluation minimum (sur 5)"],
@@ -401,7 +357,7 @@ export function Chapter04Regles() {
               ]}
             />
             <ConditionGroup
-              title="Période"
+              title={tt("Période")}
               color="#F472B6"
               items={[
                 [
@@ -411,7 +367,7 @@ export function Chapter04Regles() {
               ]}
             />
             <ConditionGroup
-              title="Invalidations"
+              title={tt("Invalidations")}
               color="#F87171"
               items={[
                 ['invalide_si_sanction', 'Annulée si sanction disciplinaire'],
@@ -430,39 +386,28 @@ export function Chapter04Regles() {
         </div>
 
         {/* Prorata & modulation */}
-        <Callout variant="tip" title="Moduler le montant selon la présence">
-          <p>
-            Trois leviers complémentaires permettent d'ajuster le montant en
-            fonction du taux de présence :
-          </p>
+        <Callout variant="tip" title={tt("Moduler le montant selon la présence")}>
+          <p>{tt("Trois leviers complémentaires permettent d'ajuster le montant en fonction du taux de présence :")}</p>
           <ul className="mt-2 space-y-1.5 text-[14px]">
             <li>
-              <Pill tone="success">prorata_presence</Pill> Le montant est
-              multiplié par <em>(jours travaillés ÷ jours ouvrés)</em>.
+              <Pill tone="success">prorata_presence</Pill>{" "}{tt("Le montant est multiplié par")}{" "}<em>{tt("(jours travaillés ÷ jours ouvrés)")}</em>.
             </li>
             <li>
-              <Pill tone="info">mi_prime_seuil_pct</Pill> Si la présence est
-              inférieure à ce seuil, l'employé reçoit la moitié.
-            </li>
+              <Pill tone="info">mi_prime_seuil_pct</Pill>{" "}{tt("Si la présence est inférieure à ce seuil, l'employé reçoit la moitié.")}</li>
             <li>
-              <Pill tone="danger">zero_si_pct</Pill> En-dessous de ce seuil, la
-              prime tombe à zéro. Prioritaire sur le précédent.
-            </li>
+              <Pill tone="danger">zero_si_pct</Pill>{" "}{tt("En-dessous de ce seuil, la prime tombe à zéro. Prioritaire sur le précédent.")}</li>
           </ul>
         </Callout>
 
         {/* Exemple JSON */}
         <Callout
           variant="example"
-          title="Exemple complet — Prime de compétence Senior"
+          title={tt("Exemple complet — Prime de compétence Senior")}
         >
-          <p>
-            Voici à quoi ressemble une règle pleinement configurée, telle que
-            stockée dans le système :
-          </p>
+          <p>{tt("Voici à quoi ressemble une règle pleinement configurée, telle que stockée dans le système :")}</p>
           <div className="mt-3">
             <CodeBlock
-              title="Règle PRIME_COMPETENCE_SENIOR"
+              title={tt("Règle PRIME_COMPETENCE_SENIOR")}
               code={`{
     "code": "PRIME_COMPETENCE_SENIOR",
     "libelle": "Prime de compétence – senior",
@@ -482,27 +427,11 @@ export function Chapter04Regles() {
   }`}
             />
           </div>
-          <p className="mt-3">
-            Cette règle accorde <strong>15 % du salaire de base</strong> aux
-            employés ayant <strong>au moins 3 ans</strong>
-            d'ancienneté, à condition d'être{' '}
-            <strong>sortis de la période d'essai</strong> et de ne pas avoir reçu
-            de
-            <strong> sanction disciplinaire</strong> ce mois-ci. Si leur présence
-            tombe entre <strong>50 % et 75 %</strong>, ils reçoivent la moitié ;
-            en-dessous de <strong>25 %</strong>, ils ne reçoivent rien.
-          </p>
+          <p className="mt-3">{tt("Cette règle accorde")}{" "}<strong>{tt("15 % du salaire de base")}</strong>{" "}{tt("aux employés ayant")}{" "}<strong>{tt("au moins 3 ans")}</strong>{tt("d'ancienneté, à condition d'être")}{" "}<strong>{tt("sortis de la période d'essai")}</strong>{" "}{tt("et de ne pas avoir reçu de")}<strong>{" "}{tt("sanction disciplinaire")}</strong>{" "}{tt("ce mois-ci. Si leur présence tombe entre")}{" "}<strong>{tt("50 % et 75 %")}</strong>{tt(", ils reçoivent la moitié ; en-dessous de")}{" "}<strong>25 %</strong>{tt(", ils ne reçoivent rien.")}</p>
         </Callout>
 
-        <Callout variant="info" title="Imposable ou exonérée ?">
-          <p>
-            Cochez <Pill tone="accent">Imposable</Pill> pour qu'une prime entre
-            dans le brut soumis aux cotisations. Décochez pour les indemnités{' '}
-            <strong>exonérées</strong> par la loi (ex: prime de transport,
-            indemnité forfaitaire de repas dans les limites légales). Cochez{' '}
-            <Pill tone="danger">Est une retenue</Pill> si le montant doit être{' '}
-            <em>retiré</em> du net (au lieu d'être ajouté).
-          </p>
+        <Callout variant="info" title={tt("Imposable ou exonérée ?")}>
+          <p>{tt("Cochez")}{" "}<Pill tone="accent">{tt("Imposable")}</Pill>{" "}{tt("pour qu'une prime entre dans le brut soumis aux cotisations. Décochez pour les indemnités")}{" "}<strong>{tt("exonérées")}</strong>{" "}{tt("par la loi (ex: prime de transport, indemnité forfaitaire de repas dans les limites légales). Cochez")}{" "}<Pill tone="danger">{tt("Est une retenue")}</Pill>{" "}{tt("si le montant doit être")}{" "}<em>{tt("retiré")}</em>{" "}{tt("du net (au lieu d'être ajouté).")}</p>
         </Callout>
       </ChapterShell>
     </div>
@@ -564,7 +493,7 @@ function ConditionGroup({
         {items.map(([key, desc]) => (
           <div
             key={key}
-            className="flex flex-col gap-0.5 pl-3 border-l-2 border-ink-100"
+            className="flex flex-col gap-0.5 ps-3 border-s-2 border-ink-100"
           >
             <code className="text-[11px] font-mono font-bold text-ink-700">
               {key}
@@ -587,103 +516,70 @@ export function Chapter05Regimes() {
       <ChapterShell id="ch-05">
         <SectionTitle
           step="05"
-          eyebrow="Profils types"
-          title="Les régimes de paiement"
-          description="Un régime regroupe un ensemble de règles applicables à un profil d'employé. C'est l'outil qui permet de gérer Cadres, Juniors, Stagiaires ou tout autre groupe avec leurs propres avantages."
+          eyebrow={tt("Profils types")}
+          title={tt("Les régimes de paiement")}
+          description={tt("Un régime regroupe un ensemble de règles applicables à un profil d'employé. C'est l'outil qui permet de gérer Cadres, Juniors, Stagiaires ou tout autre groupe avec leurs propres avantages.")}
           Icon={Users2}
           gradient="linear-gradient(135deg, #F5C518 0%, #B88800 100%)"
         />
 
         <div className="doc-prose">
-          <p>
-            Au lieu d'attacher des règles directement à chaque employé, vous créez
-            un <strong>régime</strong> — un conteneur nommé. Vous y assignez vos
-            règles. Puis vous attribuez ce régime à chacun de vos collaborateurs.
-            C'est plus simple, plus lisible, et beaucoup plus facile à maintenir.
-          </p>
+          <p>{tt("Au lieu d'attacher des règles directement à chaque employé, vous créez un")}{" "}<strong>{tt("régime")}</strong>{" "}{tt("— un conteneur nommé. Vous y assignez vos règles. Puis vous attribuez ce régime à chacun de vos collaborateurs. C'est plus simple, plus lisible, et beaucoup plus facile à maintenir.")}</p>
         </div>
 
         <Callout
           variant="example"
-          title="Trois régimes typiques pour une PME sénégalaise"
+          title={tt("Trois régimes typiques pour une PME sénégalaise")}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
             <div className="panel p-4">
-              <Pill tone="accent">STANDARD</Pill>
-              <div className="mt-2 font-display text-base font-bold text-ink-900">
-                Régime de base
-              </div>
-              <p className="mt-1 text-[12px] text-ink-600">
-                Pour la majorité de l'équipe. Inclut transport + primes de
-                compétence + résultat.
-              </p>
+              <Pill tone="accent">{tt("STANDARD")}</Pill>
+              <div className="mt-2 font-display text-base font-bold text-ink-900">{tt("Régime de base")}</div>
+              <p className="mt-1 text-[12px] text-ink-600">{tt("Pour la majorité de l'équipe. Inclut transport + primes de compétence + résultat.")}</p>
             </div>
             <div className="panel p-4">
-              <Pill tone="info">CADRE_SUPERIEUR</Pill>
-              <div className="mt-2 font-display text-base font-bold text-ink-900">
-                Cadres dirigeants
-              </div>
-              <p className="mt-1 text-[12px] text-ink-600">
-                Ajoute la prime senior (15 %), un bonus excellence trimestriel, et
-                active la tranche B IPRES.
-              </p>
+              <Pill tone="info">{tt("CADRE_SUPERIEUR")}</Pill>
+              <div className="mt-2 font-display text-base font-bold text-ink-900">{tt("Cadres dirigeants")}</div>
+              <p className="mt-1 text-[12px] text-ink-600">{tt("Ajoute la prime senior (15 %), un bonus excellence trimestriel, et active la tranche B IPRES.")}</p>
             </div>
             <div className="panel p-4">
-              <Pill tone="success">STAGIAIRE</Pill>
-              <div className="mt-2 font-display text-base font-bold text-ink-900">
-                Stagiaires & alternants
-              </div>
-              <p className="mt-1 text-[12px] text-ink-600">
-                Aucune prime de résultat, transport uniquement si présentiel,
-                retenues spécifiques.
-              </p>
+              <Pill tone="success">{tt("STAGIAIRE")}</Pill>
+              <div className="mt-2 font-display text-base font-bold text-ink-900">{tt("Stagiaires & alternants")}</div>
+              <p className="mt-1 text-[12px] text-ink-600">{tt("Aucune prime de résultat, transport uniquement si présentiel, retenues spécifiques.")}</p>
             </div>
           </div>
         </Callout>
 
         {/* Hiérarchie de résolution */}
         <div>
-          <div className="label-micro mb-3">
-            Comment le moteur choisit le régime applicable
-          </div>
+          <div className="label-micro mb-3">{tt("Comment le moteur choisit le régime applicable")}</div>
           <div className="panel p-5">
             <ol className="space-y-3">
               <ResolutionStep
                 num="1"
-                title="Régime spécifique de l'employé"
-                desc="Si l'employé a un régime assigné pour la période concernée, c'est lui qui s'applique."
+                title={tt("Régime spécifique de l'employé")}
+                desc={tt("Si l'employé a un régime assigné pour la période concernée, c'est lui qui s'applique.")}
               />
               <ResolutionStep
                 num="2"
-                title="Régime par défaut de l'entreprise"
-                desc="Sinon, le régime défini dans la Configuration (page Config, bloc A) s'applique."
+                title={tt("Régime par défaut de l'entreprise")}
+                desc={tt("Sinon, le régime défini dans la Configuration (page Config, bloc A) s'applique.")}
               />
               <ResolutionStep
                 num="3"
-                title="Règles globales sans régime"
-                desc="Enfin, en dernier recours, les règles dites « globales » (non rattachées à un régime) sont utilisées."
+                title={tt("Règles globales sans régime")}
+                desc={tt("Enfin, en dernier recours, les règles dites « globales » (non rattachées à un régime) sont utilisées.")}
               />
             </ol>
           </div>
         </div>
 
-        <Callout variant="tip" title="Mode salaire override">
-          <p>
-            Un régime peut imposer un <strong>mode de calcul du salaire</strong>{' '}
-            différent à tous ses membres : <Pill tone="accent">fixe</Pill>{' '}
-            (salaire mensuel proratisé sur les jours travaillés) ou{' '}
-            <Pill tone="info">horaire</Pill> (taux horaire × heures réellement
-            travaillées). Pratique pour un régime <em>Consultants</em> rémunéré à
-            l'heure.
-          </p>
+        <Callout variant="tip" title={tt("Mode salaire override")}>
+          <p>{tt("Un régime peut imposer un")}{" "}<strong>{tt("mode de calcul du salaire")}</strong>{" "}{tt("différent à tous ses membres :")}{" "}<Pill tone="accent">fixe</Pill>{" "}{tt("(salaire mensuel proratisé sur les jours travaillés) ou")}{" "}<Pill tone="info">horaire</Pill>{" "}{tt("(taux horaire × heures réellement travaillées). Pratique pour un régime")}{" "}<em>{tt("Consultants")}</em>{" "}{tt("rémunéré à l'heure.")}</p>
         </Callout>
 
-        <Callout variant="warning" title="Suppression d'un régime utilisé">
-          <p>
-            On ne peut pas supprimer un régime tant que des employés actifs lui
-            sont assignés. Désactivez-le ou réassignez les collaborateurs d'abord.
-            Cette protection évite de casser des bulletins en cours de calcul.
-          </p>
+        <Callout variant="warning" title={tt("Suppression d'un régime utilisé")}>
+          <p>{tt("On ne peut pas supprimer un régime tant que des employés actifs lui sont assignés. Désactivez-le ou réassignez les collaborateurs d'abord. Cette protection évite de casser des bulletins en cours de calcul.")}</p>
         </Callout>
       </ChapterShell>
     </div>

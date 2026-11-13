@@ -1,6 +1,7 @@
 import React from 'react'
 import { BookOpen, ShieldCheck, Sparkles, Wallet } from 'lucide-react'
 import { LabelMicro } from '../components/ui/Primitives'
+import { tt } from '@/i18n/translate';
 export function Hero() {
   return (
     <header
@@ -12,14 +13,14 @@ export function Hero() {
     >
       <div className="absolute inset-0 pointer-events-none opacity-50 dot-grid" />
       <div
-        className="absolute -top-32 -right-32 h-96 w-96 rounded-full pointer-events-none"
+        className="absolute -top-32 -end-32 h-96 w-96 rounded-full pointer-events-none"
         style={{
           background:
             'radial-gradient(circle, rgba(245,197,24,0.55) 0%, transparent 70%)',
         }}
       />
       <div
-        className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full pointer-events-none"
+        className="absolute -bottom-24 -start-20 h-72 w-72 rounded-full pointer-events-none"
         style={{
           background:
             'radial-gradient(circle, rgba(16,185,129,0.20) 0%, transparent 70%)',
@@ -29,56 +30,42 @@ export function Hero() {
 
       <div className="relative px-6 lg:px-10 py-10 lg:py-14">
         <LabelMicro className="mb-4 inline-flex items-center gap-2">
-          <BookOpen className="h-3 w-3 text-accent-600" />
-          Guide complet · Module Paie · Sénégal
-        </LabelMicro>
+          <BookOpen className="h-3 w-3 text-accent-600" />{tt("Guide complet · Module Paie · Sénégal")}</LabelMicro>
 
-        <h1 className="font-display text-[44px] md:text-[68px] leading-[0.95] text-ink-900 tracking-tight max-w-4xl">
-          Tout maîtriser sur votre{' '}
-          <em className="not-italic relative inline-block">
+        <h1 className="font-display text-[44px] md:text-[68px] leading-[0.95] text-ink-900 tracking-tight max-w-4xl">{tt("Tout maîtriser sur votre")}{" "}<em className="not-italic relative inline-block">
             <span className="relative z-10 text-gradient-y">paie</span>
             <span
-              className="absolute left-0 right-0 bottom-2 h-4 -z-0 rounded-sm"
+              className="absolute start-0 end-0 bottom-2 h-4 -z-0 rounded-sm"
               style={{
                 background:
                   'linear-gradient(90deg, rgba(245,197,24,0.45) 0%, rgba(245,197,24,0.15) 100%)',
               }}
             />
-          </em>
-          , du premier{' '}
-          <span className="italic font-display font-medium text-ink-700">
+          </em>{tt(", du premier")}{" "}<span className="italic font-display font-medium text-ink-700">
             clic
-          </span>{' '}
-          à la{' '}
-          <span className="font-display italic text-ink-700">conformité</span>.
+          </span>{" "}{tt("à la")}{" "}<span className="font-display italic text-ink-700">{tt("conformité")}</span>.
         </h1>
 
-        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-600">
-          Ce guide vous accompagne pas à pas dans la configuration et la
-          personnalisation absolue du module paie. Écrit pour les{' '}
-          <strong className="text-ink-900">responsables RH</strong> — sans
-          jargon technique. Conforme au droit du travail sénégalais (IPRES, CSS,
-          TRIMF, IR).
-        </p>
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-ink-600">{tt("Ce guide vous accompagne pas à pas dans la configuration et la personnalisation absolue du module paie. Écrit pour les")}{" "}<strong className="text-ink-900">{tt("responsables RH")}</strong>{" "}{tt("— sans jargon technique. Conforme au droit du travail sénégalais (IPRES, CSS, TRIMF, IR).")}</p>
 
         {/* Mini-stats hero */}
         <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl">
-          <HeroStat Icon={Sparkles} label="Chapitres" value="14" tone="ink" />
+          <HeroStat Icon={Sparkles} label={tt("Chapitres")} value="14" tone="ink" />
           <HeroStat
             Icon={Wallet}
-            label="Outils de paie"
+            label={tt("Outils de paie")}
             value="6"
             tone="amber"
           />
           <HeroStat
             Icon={ShieldCheck}
-            label="Chiffrement"
+            label={tt("Chiffrement")}
             value="AES-128 + KEK"
             tone="emerald"
           />
           <HeroStat
             Icon={BookOpen}
-            label="Conformité"
+            label={tt("Conformité")}
             value="100 % Sénégal"
             tone="rose"
           />

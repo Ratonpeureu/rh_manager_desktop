@@ -9,6 +9,8 @@ import {
   ConnectionState,
 } from 'livekit-client';
 import { useCall } from '@/lib/video/CallProvider';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
@@ -175,7 +177,7 @@ function VideoTile({
             ? <MicOff className="h-3 w-3 text-red-400 shrink-0" strokeWidth={2.6} />
             : <Mic    className="h-3 w-3 text-emerald-400 shrink-0" strokeWidth={2.6} />
           }
-          <span className="truncate">{name}{isLocal ? ' (vous)' : ''}</span>
+          <span className="truncate">{name}{isLocal ? tt(" (vous)") : ''}</span>
         </div>
 
         {isModeratorIdentity && (
@@ -183,16 +185,12 @@ function VideoTile({
             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-ink-900"
             style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}
           >
-            <Crown className="h-2.5 w-2.5" strokeWidth={3} />
-            Mod
-          </span>
+            <Crown className="h-2.5 w-2.5" strokeWidth={3} />{tt("Mod")}</span>
         )}
 
         {hasScreen && (
-          <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider">
-            <MonitorUp className="h-2.5 w-2.5" strokeWidth={3} />
-            Partage
-          </span>
+          <span className="ms-auto inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500 text-white text-[10px] font-bold uppercase tracking-wider">
+            <MonitorUp className="h-2.5 w-2.5" strokeWidth={3} />{tt("Partage")}</span>
         )}
       </div>
     </div>
@@ -249,7 +247,7 @@ function ToolBtn({
       {children}
       {badge !== undefined && badge > 0 && (
         <span
-          className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center border-2 border-ink-900"
+          className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center border-2 border-ink-900"
           style={{ background: '#DC2626' }}
         >
           {badge > 99 ? '99+' : badge}
@@ -280,13 +278,13 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <aside className="w-[340px] shrink-0 bg-paper border-l border-ink-200 flex flex-col animate-slide-in-l">
+    <aside className="w-[340px] shrink-0 bg-paper border-s border-ink-200 flex flex-col animate-slide-in-l">
       <header className="h-14 px-4 flex items-center gap-2 border-b border-ink-200 bg-white">
         <MessageSquare className="h-4 w-4 text-accent-600" />
-        <div className="label-micro">Chat de la réunion</div>
+        <div className="label-micro">{tt("Chat de la réunion")}</div>
         <button
           onClick={onClose}
-          className="ml-auto h-7 w-7 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
+          className="ms-auto h-7 w-7 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
         >
           <X className="h-4 w-4" />
         </button>
@@ -294,9 +292,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
 
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {chat.length === 0 && (
-          <div className="text-center text-xs text-ink-500 py-12">
-            Aucun message pour l'instant.
-          </div>
+          <div className="text-center text-xs text-ink-500 py-12">{tt("Aucun message pour l'instant.")}</div>
         )}
         {chat.map((m) => (
           <div key={m.id} className={m.mine ? 'flex justify-end' : 'flex justify-start'}>
@@ -320,8 +316,8 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
                 </div>
               )}
               <div className="whitespace-pre-wrap break-words leading-snug">{m.text}</div>
-              <div className="mt-0.5 text-[10px] font-mono text-ink-500 text-right tabular-nums">
-                {new Date(m.ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+              <div className="mt-0.5 text-[10px] font-mono text-ink-500 text-end tabular-nums">
+                {new Date(m.ts).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' })}
               </div>
             </div>
           </div>
@@ -333,7 +329,7 @@ function ChatPanel({ onClose }: { onClose: () => void }) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Écrire un message…"
+          placeholder={tt("Écrire un message…")}
           className="input-base flex-1"
         />
         <button
@@ -426,7 +422,7 @@ function PipBubble() {
       >
         <Move className="h-3 w-3 text-ink-400" />
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-white truncate flex-1">
-          {meet?.titre || 'Réunion'}
+          {meet?.titre || tt("Réunion")}
         </span>
         <span className="flex items-center gap-1 text-[10px] font-mono font-bold text-accent-300 tabular-nums">
           <Circle className="h-1.5 w-1.5 fill-red-500 text-red-500 animate-pulse" />
@@ -434,7 +430,7 @@ function PipBubble() {
         </span>
         <button
           onClick={() => setView('expanded')}
-          title="Agrandir"
+          title={tt("Agrandir")}
           className="h-6 w-6 rounded flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10"
         >
           <Maximize2 className="h-3 w-3" />
@@ -451,12 +447,10 @@ function PipBubble() {
             isModeratorIdentity={isModeratorOfThis}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-white/50 text-xs">
-            Connexion…
-          </div>
+          <div className="absolute inset-0 flex items-center justify-center text-white/50 text-xs">{tt("Connexion…")}</div>
         )}
         {/* Compteur participants */}
-        <div className="absolute top-2 right-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm text-white text-[10px] font-mono font-bold">
+        <div className="absolute top-2 end-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-sm text-white text-[10px] font-mono font-bold">
           <Users className="h-3 w-3" />
           {participants.length}
         </div>
@@ -472,7 +466,7 @@ function PipBubble() {
               ? { background: 'rgba(255,255,255,0.1)', color: '#fff' }
               : { background: '#DC2626', color: '#fff' }
           }
-          title={isMicOn ? 'Couper le micro' : 'Activer le micro'}
+          title={isMicOn ? tt("Couper le micro") : tt("Activer le micro")}
         >
           {isMicOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
         </button>
@@ -484,7 +478,7 @@ function PipBubble() {
               ? { background: 'rgba(255,255,255,0.1)', color: '#fff' }
               : { background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.7)' }
           }
-          title={isCamOn ? 'Couper la caméra' : 'Activer la caméra'}
+          title={isCamOn ? tt("Couper la caméra") : tt("Activer la caméra")}
         >
           {isCamOn ? <VideoIcon className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}
         </button>
@@ -496,9 +490,7 @@ function PipBubble() {
             boxShadow: '0 4px 12px -2px rgba(220,38,38,0.5)',
           }}
         >
-          <PhoneOff className="h-3.5 w-3.5" />
-          Quitter
-        </button>
+          <PhoneOff className="h-3.5 w-3.5" />{tt("Quitter")}</button>
       </div>
     </div>
   );
@@ -564,23 +556,19 @@ function ExpandedView() {
             <VideoIcon className="h-4 w-4" strokeWidth={2.6} />
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-accent-300">
-              Réunion en cours
-            </div>
+            <div className="text-[10px] font-mono font-bold uppercase tracking-[0.16em] text-accent-300">{tt("Réunion en cours")}</div>
             <div className="font-display text-lg text-white leading-none truncate">
-              {meet?.titre || 'Réunion'}
+              {meet?.titre || tt("Réunion")}
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             {/* live tag */}
             <span className="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-red-500/15 border border-red-500/40 text-[10px] font-bold uppercase tracking-wider text-red-300">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-70" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-red-500" />
-              </span>
-              En direct
-            </span>
+              </span>{tt("En direct")}</span>
 
             {/* timer */}
             <span className="inline-flex items-center gap-1.5 px-3 h-7 rounded-full bg-white/5 border border-white/10 text-[12px] font-mono font-bold tabular-nums text-white">
@@ -593,9 +581,7 @@ function ExpandedView() {
                 className="inline-flex items-center gap-1 px-2 h-7 rounded-full text-[10px] font-bold uppercase tracking-wider text-ink-900"
                 style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}
               >
-                <Crown className="h-3 w-3" strokeWidth={3} />
-                Modérateur
-              </span>
+                <Crown className="h-3 w-3" strokeWidth={3} />{tt("Modérateur")}</span>
             )}
 
             {/* participants count */}
@@ -607,21 +593,17 @@ function ExpandedView() {
             {/* minimize */}
             <button
               onClick={() => setView('minimized')}
-              title="Réduire (Esc)"
+              title={tt("Réduire (Esc)")}
               className="h-9 px-3 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition"
             >
-              <Minimize2 className="h-3.5 w-3.5" />
-              Réduire
-            </button>
+              <Minimize2 className="h-3.5 w-3.5" />{tt("Réduire")}</button>
           </div>
         </header>
 
         {/* Grid */}
         <div className="flex-1 overflow-auto p-4 lg:p-6">
           {participants.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-white/60 text-sm">
-              En attente de participants…
-            </div>
+            <div className="h-full flex items-center justify-center text-white/60 text-sm">{tt("En attente de participants…")}</div>
           ) : (
             <div className={`grid ${gridClass(visible.length + (overflow ? 1 : 0))} gap-4 h-full content-start`}>
               {visible.map((p) => {
@@ -653,22 +635,22 @@ function ExpandedView() {
 
         {/* Toolbar bottom */}
         <div className="shrink-0 py-4 flex items-center justify-center gap-3 border-t border-ink-800 bg-black/40">
-          <ToolBtn onClick={toggleMic} active={isMicOn} label="Micro">
+          <ToolBtn onClick={toggleMic} active={isMicOn} label={tt("Micro")}>
             {isMicOn ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
           </ToolBtn>
 
-          <ToolBtn onClick={toggleCam} active={isCamOn} label="Caméra">
+          <ToolBtn onClick={toggleCam} active={isCamOn} label={tt("Caméra")}>
             {isCamOn ? <VideoIcon className="h-5 w-5" /> : <VideoOff className="h-5 w-5" />}
           </ToolBtn>
 
-          <ToolBtn onClick={toggleScreen} active={isScreenSharing} label="Partage d'écran">
+          <ToolBtn onClick={toggleScreen} active={isScreenSharing} label={tt("Partage d'écran")}>
             {isScreenSharing ? <MonitorOff className="h-5 w-5" /> : <MonitorUp className="h-5 w-5" />}
           </ToolBtn>
 
           <ToolBtn
             onClick={() => setChatOpen((v) => !v)}
             active={chatOpen}
-            label="Chat"
+            label={tt("Chat")}
             badge={chatOpen ? 0 : unreadChat}
           >
             <MessageSquare className="h-5 w-5" />
@@ -679,7 +661,7 @@ function ExpandedView() {
           <ToolBtn
             onClick={() => setConfirmLeave(isModerator ? 'all' : 'self')}
             danger
-            label="Raccrocher"
+            label={tt("Raccrocher")}
           >
             <PhoneOff className="h-5 w-5" />
           </ToolBtn>
@@ -700,23 +682,19 @@ function ExpandedView() {
             className="panel max-w-md w-full p-6 animate-slide-up"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="font-display text-2xl text-ink-900 mb-2">Quitter la réunion ?</h3>
+            <h3 className="font-display text-2xl text-ink-900 mb-2">{tt("Quitter la réunion ?")}</h3>
             <p className="text-sm text-ink-600 mb-5">
               {isModerator
-                ? 'En tant que modérateur, vous pouvez quitter sans interrompre, ou terminer la réunion pour tout le monde.'
-                : 'Vous quittez cette réunion. Les autres participants continueront.'}
+                ? tt("En tant que modérateur, vous pouvez quitter sans interrompre, ou terminer la réunion pour tout le monde.")
+                : tt("Vous quittez cette réunion. Les autres participants continueront.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-end">
-              <button className="btn-outline" onClick={() => setConfirmLeave(false)}>
-                Annuler
-              </button>
+              <button className="btn-outline" onClick={() => setConfirmLeave(false)}>{tt("Annuler")}</button>
               <button
                 className="btn-danger"
                 onClick={async () => { setConfirmLeave(false); await leaveMeet(false); }}
               >
-                <PhoneOff className="h-3.5 w-3.5" />
-                Quitter seul
-              </button>
+                <PhoneOff className="h-3.5 w-3.5" />{tt("Quitter seul")}</button>
               {isModerator && (
                 <button
                   className="btn-primary"
@@ -725,9 +703,7 @@ function ExpandedView() {
                     borderColor: '#B91C1C',
                   }}
                   onClick={async () => { setConfirmLeave(false); await leaveMeet(true); }}
-                >
-                  Terminer pour tous
-                  <ChevronRight className="h-3.5 w-3.5" />
+                >{tt("Terminer pour tous")}<ChevronRight className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>

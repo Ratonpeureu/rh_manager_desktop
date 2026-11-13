@@ -17,11 +17,11 @@ export function PageHeader({ badge, title, subtitle, badges }: PageHeaderProps) 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
       <div
-        className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+        className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
         style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
       />
       <div
-        className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
         style={{ background: 'radial-gradient(circle, #F5C51844 0%, transparent 60%)' }}
       />
       <div className="pointer-events-none absolute inset-0 bg-dotted opacity-40" />

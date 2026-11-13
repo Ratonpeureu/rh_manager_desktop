@@ -29,6 +29,7 @@ import {
   getDocumentStatusMeta,
   getDocumentTypeMeta,
 } from './constants'
+import { tt } from '@/i18n/translate';
 
 interface DocumentModalProps {
   document?: DocumentSummary | null
@@ -160,10 +161,10 @@ export function DocumentModal({
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink-200 bg-white px-6 py-4">
           <h2 className="font-serif text-xl text-ink-900">
             {mode === 'create'
-              ? 'Nouveau document'
+              ? tt("Nouveau document")
               : mode === 'edit'
-                ? 'Modifier le document'
-                : 'Détails du document'}
+                ? tt("Modifier le document")
+                : tt("Détails du document")}
           </h2>
 
           <div className="flex items-center gap-2">
@@ -173,16 +174,14 @@ export function DocumentModal({
                 variant="outline"
                 onClick={() => onDownload(document.id)}
               >
-                <Download className="h-4 w-4" />
-                Télécharger
-              </Button>
+                <Download className="h-4 w-4" />{tt("Télécharger")}</Button>
             )}
 
             <button
               type="button"
               onClick={onClose}
               className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -192,26 +191,24 @@ export function DocumentModal({
         <form onSubmit={handleSubmit} className="space-y-5 p-6">
           {document && (
             <section className="space-y-2">
-              <p className="text-sm font-semibold text-ink-900">
-                Document
-              </p>
+              <p className="text-sm font-semibold text-ink-900">{tt("Document")}</p>
 
               <DocumentPreview docId={document.id} />
             </section>
           )}
 
-          <Field label="Nom du document" required>
+          <Field label={tt("Nom du document")} required>
             <Input
               value={form.name}
               onChange={(event) => updateForm('name', event.target.value)}
-              placeholder="Ex. : Contrat de travail"
+              placeholder={tt("Ex. : Contrat de travail")}
               readOnly={isReadOnly}
               required
             />
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Type de document" required>
+            <Field label={tt("Type de document")} required>
               <Select
                 value={form.type}
                 onChange={(event) =>
@@ -231,31 +228,31 @@ export function DocumentModal({
               </Select>
             </Field>
 
-            <Field label="Catégorie">
+            <Field label={tt("Catégorie")}>
               <Input
                 value={form.category}
                 onChange={(event) =>
                   updateForm('category', event.target.value)
                 }
-                placeholder="Ex. : Fournitures, Recrutement…"
+                placeholder={tt("Ex. : Fournitures, Recrutement…")}
                 readOnly={isReadOnly}
               />
             </Field>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Employé concerné">
+            <Field label={tt("Employé concerné")}>
               <Input
                 value={form.employee}
                 onChange={(event) =>
                   updateForm('employee', event.target.value)
                 }
-                placeholder="Ex. : Martin Dupont"
+                placeholder={tt("Ex. : Martin Dupont")}
                 readOnly={isReadOnly}
               />
             </Field>
 
-            <Field label="Statut">
+            <Field label={tt("Statut")}>
               <Select
                 value={form.status}
                 onChange={(event) =>
@@ -276,23 +273,23 @@ export function DocumentModal({
             </Field>
           </div>
 
-          <Field label="Tags" hint="Séparez les tags par des virgules">
+          <Field label={tt("Tags")} hint={tt("Séparez les tags par des virgules")}>
             <Input
               value={form.tags}
               onChange={(event) => updateForm('tags', event.target.value)}
-              placeholder="Ex. : Q1, 2024, important"
+              placeholder={tt("Ex. : Q1, 2024, important")}
               readOnly={isReadOnly}
             />
           </Field>
 
           {!document && (
-            <Field label="Contenu / Notes">
+            <Field label={tt("Contenu / Notes")}>
               <Textarea
                 value={form.content}
                 onChange={(event) =>
                   updateForm('content', event.target.value)
                 }
-                placeholder="Ajoutez des notes ou du contenu texte…"
+                placeholder={tt("Ajoutez des notes ou du contenu texte…")}
                 readOnly={isReadOnly}
                 className="min-h-[120px]"
               />
@@ -301,15 +298,12 @@ export function DocumentModal({
 
           {mode === 'create' && (
             <Field
-              label="Fichier (optionnel)"
-              hint="Laissez vide pour créer un document de notes uniquement"
+              label={tt("Fichier (optionnel)")}
+              hint={tt("Laissez vide pour créer un document de notes uniquement")}
             >
               <div className="flex items-center gap-3">
                 <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-ink-200 bg-white px-3 text-sm text-ink-700 hover:bg-ink-50">
-                  <Paperclip className="h-4 w-4" />
-                  Choisir un fichier
-
-                  <input
+                  <Paperclip className="h-4 w-4" />{tt("Choisir un fichier")}<input
                     type="file"
                     className="hidden"
                     onChange={(event) =>
@@ -326,7 +320,7 @@ export function DocumentModal({
                       type="button"
                       onClick={() => setNewFile(null)}
                       className="text-ink-400 hover:text-danger"
-                      aria-label="Retirer le fichier"
+                      aria-label={tt("Retirer le fichier")}
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -338,15 +332,12 @@ export function DocumentModal({
 
           {mode === 'edit' && document && (
             <Field
-              label="Remplacer le fichier (optionnel)"
-              hint="Laissez vide pour conserver le fichier existant"
+              label={tt("Remplacer le fichier (optionnel)")}
+              hint={tt("Laissez vide pour conserver le fichier existant")}
             >
               <div className="flex items-center gap-3">
                 <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-ink-200 bg-white px-3 text-sm text-ink-700 hover:bg-ink-50">
-                  <Paperclip className="h-4 w-4" />
-                  Choisir un fichier
-
-                  <input
+                  <Paperclip className="h-4 w-4" />{tt("Choisir un fichier")}<input
                     type="file"
                     className="hidden"
                     onChange={(event) =>
@@ -363,7 +354,7 @@ export function DocumentModal({
                       type="button"
                       onClick={() => setReplaceFile(null)}
                       className="text-ink-400 hover:text-danger"
-                      aria-label="Retirer le fichier"
+                      aria-label={tt("Retirer le fichier")}
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -380,7 +371,7 @@ export function DocumentModal({
               onClick={onClose}
               disabled={saving}
             >
-              {isReadOnly ? 'Fermer' : 'Annuler'}
+              {isReadOnly ? tt("Fermer") : tt("Annuler")}
             </Button>
 
             {!isReadOnly && (
@@ -391,7 +382,7 @@ export function DocumentModal({
                   <Check className="h-4 w-4" />
                 )}
 
-                {mode === 'create' ? 'Créer' : 'Enregistrer'}
+                {mode === 'create' ? tt("Créer") : tt("Enregistrer")}
               </Button>
             )}
           </div>

@@ -15,6 +15,7 @@ import { F } from "../../utils/fieldBuilders";
 import { optTaillesCarte, optTemplatesCarte } from "../../utils/options";
 import { saveFile } from "../../utils/files";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#005B70";
 
@@ -40,7 +41,7 @@ export function Cartes() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={IdCardIcon} color={COLOR} title="Cartes scolaires" subtitle="Modèles, réglages et impression par classe" />
+        <PageHeader icon={IdCardIcon} color={COLOR} title={tt("Cartes scolaires")} subtitle={tt("Modèles, réglages et impression par classe")} />
       </Reveal>
 
       <Reveal>
@@ -51,14 +52,14 @@ export function Cartes() {
                 <ContextBar
                 icon={PrinterIcon}
                 color={COLOR}
-                title="Impression par classe"
-                text="Générez la planche de cartes de tous les élèves d'une classe."
-                steps={[{ label: "Classe", done: !!classeId }]}
+                title={tt("Impression par classe")}
+                text={tt("Générez la planche de cartes de tous les élèves d'une classe.")}
+                steps={[{ label: tt("Classe"), done: !!classeId }]}
                 actions={
                 classeId ?
                 <>
                         <FormAction
-                    label="Lancer en arrière-plan"
+                    label={tt("Lancer en arrière-plan")}
                     icon={PrinterIcon}
                     fields={[F.select("template", "Modèle", { load: optTemplatesCarte })]}
                     submitLabel="Lancer"
@@ -66,7 +67,7 @@ export function Cartes() {
                     showResult
                     onSubmit={(b) => lancerPlancheCartesClasse(classeId, str(b.template) || undefined)} />
                         <FormAction
-                    label="Générer et attendre"
+                    label={tt("Générer et attendre")}
                     icon={PrinterIcon}
                     variant="primary"
                     fields={[F.select("template", "Modèle", { load: optTemplatesCarte })]}
@@ -88,12 +89,12 @@ export function Cartes() {
                       <DownloadIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
                     <div>
-                      <h2 className="text-[14px] font-semibold leading-tight">Planche déjà générée</h2>
-                      <p className="ecole_m-muted mt-0.5 text-[12.5px]">Téléchargez une planche à partir du nom de son fichier.</p>
+                      <h2 className="text-[14px] font-semibold leading-tight">{tt("Planche déjà générée")}</h2>
+                      <p className="ecole_m-muted mt-0.5 text-[12.5px]">{tt("Téléchargez une planche à partir du nom de son fichier.")}</p>
                     </div>
                   </div>
                   <FormAction
-                  label="Télécharger une planche"
+                  label={tt("Télécharger une planche")}
                   icon={DownloadIcon}
                   fields={[F.text("fichier", "Nom du fichier de la planche", { required: true, full: true })]}
                   submitLabel="Télécharger"
@@ -106,7 +107,7 @@ export function Cartes() {
                 </section>
 
                 <section className="ecole_m-card overflow-hidden">
-                  <PanelHeader icon={LayoutTemplateIcon} color={COLOR} title="Modèles disponibles" />
+                  <PanelHeader icon={LayoutTemplateIcon} color={COLOR} title={tt("Modèles disponibles")} />
                   <div className="p-5">
                     <AsyncBlock load={getCartesTemplates} deps={[]}>
                       {(d) => <ObjectView data={d} />}
@@ -116,7 +117,7 @@ export function Cartes() {
               </div>
 
               <section className="ecole_m-card overflow-hidden xl:sticky xl:top-4">
-                <PanelHeader icon={SlidersHorizontalIcon} color={COLOR} title="Réglages des cartes" />
+                <PanelHeader icon={SlidersHorizontalIcon} color={COLOR} title={tt("Réglages des cartes")} />
                 <div className="p-5">
                   <AsyncBlock load={getConfigCarte} deps={[]} isEmpty={() => false}>
                     {(c) =>

@@ -12,6 +12,8 @@ import {
 } from '@/lib/api_routes/email_api'
 import { Spinner } from '@/components/ui/Spinner'
 import { usePolling } from '@/desktop/tabActive'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const HUIT_HEURES_MS = 8 * 60 * 60 * 1000
 
@@ -55,7 +57,7 @@ function fmtDelay(ms: number): string {
 function fmtHeure(iso?: string): string {
   if (!iso) return '—'
   try {
-    return new Date(iso).toLocaleTimeString('fr-FR', {
+    return new Date(iso).toLocaleTimeString(appLocale(), {
       hour: '2-digit',
       minute: '2-digit',
     })
@@ -135,15 +137,13 @@ export function AlertesLiveView() {
             <Clock className="h-4 w-4" strokeWidth={2.4} />
           </span>
           <div className="flex-1">
-            <div className="label-micro">Prochains 8 h</div>
-            <div className="font-display text-lg text-ink-900 leading-none">
-              Événements à venir
-            </div>
+            <div className="label-micro">{tt("Prochains 8 h")}</div>
+            <div className="font-display text-lg text-ink-900 leading-none">{tt("Événements à venir")}</div>
           </div>
           <button
             onClick={load}
             className="btn-ghost h-8 w-8 p-0"
-            title="Actualiser"
+            title={tt("Actualiser")}
           >
             {loading ? (
               <Spinner size="sm" />
@@ -156,9 +156,7 @@ export function AlertesLiveView() {
         {prochainsEvents.length === 0 ? (
           <div className="py-10 text-center">
             <Bell className="h-6 w-6 text-ink-300 mx-auto mb-2" />
-            <p className="text-sm text-ink-500">
-              Aucun événement dans les 8 heures.
-            </p>
+            <p className="text-sm text-ink-500">{tt("Aucun événement dans les 8 heures.")}</p>
           </div>
         ) : (
           <ul className="divide-y divide-ink-150">
@@ -172,7 +170,7 @@ export function AlertesLiveView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-ink-900 truncate">
-                    {event.title || 'Événement'}
+                    {event.title || tt("Événement")}
                   </div>
                   <div className="text-[11px] text-ink-500 flex items-center gap-2 mt-0.5">
                     <span className="font-mono">
@@ -206,23 +204,20 @@ export function AlertesLiveView() {
             <Mail className="h-4 w-4" strokeWidth={2.4} />
           </span>
           <div className="flex-1">
-            <div className="label-micro">Nouveaux messages</div>
-            <div className="font-display text-lg text-ink-900 leading-none">
-              Emails reçus
-            </div>
+            <div className="label-micro">{tt("Nouveaux messages")}</div>
+            <div className="font-display text-lg text-ink-900 leading-none">{tt("Emails reçus")}</div>
           </div>
           <button
             onClick={() => navigate('/app/emails')}
             className="btn-outline h-8 text-[11px]"
-          >
-            Ouvrir <ChevronRight className="h-3 w-3" />
+          >{tt("Ouvrir")}{" "}<ChevronRight className="h-3 w-3" />
           </button>
         </header>
 
         {emails.length === 0 ? (
           <div className="py-10 text-center">
             <Mail className="h-6 w-6 text-ink-300 mx-auto mb-2" />
-            <p className="text-sm text-ink-500">Aucun email non lu.</p>
+            <p className="text-sm text-ink-500">{tt("Aucun email non lu.")}</p>
           </div>
         ) : (
           <ul className="divide-y divide-ink-150">
@@ -243,7 +238,7 @@ export function AlertesLiveView() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-ink-900 truncate">
-                    {email.subject || '(sans objet)'}
+                    {email.subject || tt("(sans objet)")}
                   </div>
                   <div className="text-[11px] text-ink-500 truncate mt-0.5">
                     {email.sender} · {fmtHeure(email.timestamp)}

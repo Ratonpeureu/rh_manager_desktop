@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Video, Search, Calendar as CalendarIcon, Clock, PlayCircle, Crown, VideoOff } from 'lucide-react'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type Filter = 'all' | 'mine' | 'today'
 type Tone = 'success' | 'danger' | 'neutral'
@@ -112,29 +114,29 @@ export function Reunions() {
     <div className="min-h-screen w-full bg-stone-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-stone-900">Réunions</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900">{tt("Réunions")}</h1>
           <p className="mt-1 text-sm text-stone-500">
-            {meets ? `${stats.planned} planifiée${stats.planned > 1 ? 's' : ''}` : ''}
+            {meets ? tt("{{count}} planifiée(s)", { count: stats.planned }) : ''}
           </p>
         </header>
 
         {/* Stats */}
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatPill label="Total" value={stats.total} gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" loading={!meets} />
-          <StatPill label="Planifiées" value={stats.planned} gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" loading={!meets} />
-          <StatPill label="Aujourd'hui" value={stats.today} gradient="linear-gradient(135deg, #FBBF24 0%, #D97706 100%)" solid="#F59E0B" loading={!meets} />
-          <StatPill label="Vous modérez" value={stats.moderating} gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)" solid="#F5C518" loading={!meets} accent />
+          <StatPill label={tt("Total")} value={stats.total} gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" loading={!meets} />
+          <StatPill label={tt("Planifiées")} value={stats.planned} gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" loading={!meets} />
+          <StatPill label={tt("Aujourd'hui")} value={stats.today} gradient="linear-gradient(135deg, #FBBF24 0%, #D97706 100%)" solid="#F59E0B" loading={!meets} />
+          <StatPill label={tt("Vous modérez")} value={stats.moderating} gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)" solid="#F5C518" loading={!meets} accent />
         </div>
 
         {/* Filter + Search */}
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[240px] max-w-md flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher une réunion…"
-              className="block w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 outline-none transition-colors focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
+              placeholder={tt("Rechercher une réunion…")}
+              className="block w-full rounded-lg border border-stone-300 bg-white py-2 ps-9 pe-3 text-sm text-stone-900 outline-none transition-colors focus:border-amber-400 focus:ring-2 focus:ring-amber-100"
             />
           </div>
           <div className="inline-flex rounded-lg border border-stone-200 bg-white p-1 shadow-sm">
@@ -149,7 +151,7 @@ export function Reunions() {
                     : undefined
                 }
               >
-                {f === 'all' ? 'Toutes' : f === 'mine' ? 'Mes réunions' : "Aujourd'hui"}
+                {f === 'all' ? tt("Toutes") : f === 'mine' ? tt("Mes réunions") : tt("Aujourd'hui")}
               </button>
             ))}
           </div>
@@ -165,8 +167,8 @@ export function Reunions() {
         ) : filtered.length === 0 ? (
           <Panel>
             <EmptyState
-              title={search ? 'Aucun résultat' : 'Aucune réunion'}
-              description={search ? 'Affinez votre recherche.' : "Vous serez prévenu dès qu'une réunion est planifiée."}
+              title={search ? tt("Aucun résultat") : tt("Aucune réunion")}
+              description={search ? tt("Affinez votre recherche.") : tt("Vous serez prévenu dès qu'une réunion est planifiée.")}
               icon={<VideoOff className="h-7 w-7" />}
             />
           </Panel>
@@ -188,14 +190,14 @@ function StatPill({
   return (
     <div className="group relative overflow-hidden rounded-xl border border-stone-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg">
       <div
-        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
+        className="pointer-events-none absolute -end-10 -top-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">{label}</p>
           <p className={`mt-2 font-bold leading-none tabular-nums ${value === 0 ? 'text-2xl text-stone-400' : 'text-3xl text-stone-900'}`}>
-            {loading ? '—' : value === 0 ? 'Aucun' : value}
+            {loading ? '—' : value === 0 ? tt("Aucun") : value}
           </p>
         </div>
         <div
@@ -205,7 +207,7 @@ function StatPill({
           {accent ? <Crown className="h-5 w-5" strokeWidth={2.4} /> : <Video className="h-5 w-5" strokeWidth={2.4} />}
         </div>
       </div>
-      <div className="absolute bottom-0 left-0 right-0 h-0.5 opacity-70" style={{ background: gradient }} />
+      <div className="absolute bottom-0 start-0 end-0 h-0.5 opacity-70" style={{ background: gradient }} />
     </div>
   )
 }
@@ -240,15 +242,14 @@ function MeetCard({ meet, onJoin, delay }: { meet: any; onJoin: () => void; dela
                 className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-stone-900"
                 style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}
               >
-                <Crown className="h-2.5 w-2.5" strokeWidth={3} /> Modérateur
-              </span>
+                <Crown className="h-2.5 w-2.5" strokeWidth={3} />{" "}{tt("Modérateur")}</span>
             )}
           </div>
           <h3 className="truncate text-xl font-bold leading-tight text-stone-900">{meet.titre}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-stone-500">
             <span className="inline-flex items-center gap-1">
               <CalendarIcon className="h-3 w-3" />
-              {meet.scheduled_at ? fmtDate(meet.scheduled_at) : 'Non planifiée'}
+              {meet.scheduled_at ? fmtDate(meet.scheduled_at) : tt("Non planifiée")}
             </span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
@@ -260,7 +261,7 @@ function MeetCard({ meet, onJoin, delay }: { meet: any; onJoin: () => void; dela
 
       {participants.length > 0 && (
         <div className="mb-4 flex items-center gap-2">
-          <div className="flex -space-x-2">
+          <div className="flex -space-x-2 rtl:space-x-reverse">
             {participants.slice(0, 5).map((pid, idx) => (
               <div
                 key={idx}
@@ -277,9 +278,7 @@ function MeetCard({ meet, onJoin, delay }: { meet: any; onJoin: () => void; dela
               </div>
             )}
           </div>
-          <span className="ml-1 text-[11px] text-stone-500">
-            {participants.length} invité{participants.length > 1 ? 's' : ''}
-          </span>
+          <span className="ms-1 text-[11px] text-stone-500">{tt("{{count}} invité(s)", { count: participants.length })}</span>
         </div>
       )}
 
@@ -293,7 +292,7 @@ function MeetCard({ meet, onJoin, delay }: { meet: any; onJoin: () => void; dela
         }
       >
         {canJoin ? <PlayCircle className="h-4 w-4" strokeWidth={2.4} /> : null}
-        {canJoin ? 'Rejoindre' : 'Terminée'}
+        {canJoin ? tt("Rejoindre") : tt("Terminée")}
       </button>
     </article>
   )
@@ -304,7 +303,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 }
 
 function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleString('fr-FR', {
+  return new Date(iso).toLocaleString(appLocale(), {
     weekday: 'short',
     day: '2-digit',
     month: 'short',

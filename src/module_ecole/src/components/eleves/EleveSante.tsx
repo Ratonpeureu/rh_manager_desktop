@@ -22,6 +22,7 @@ import { EmptyState } from "../data/States";
 import { FormAction } from "../form/FormAction";
 import { Section } from "../layout/Section";
 import { Stagger, StaggerItem } from "./EleveMotion";
+import { tt } from '@/i18n/translate';
 
 export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: string }) {
   const [tick, bump] = useTick();
@@ -32,12 +33,12 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
       {/* Urgence : les deux blocs critiques côte à côte */}
       <div className="grid gap-5 lg:grid-cols-2">
         <StaggerItem>
-          <Section title="Contact d'urgence">
+          <Section title={tt("Contact d'urgence")}>
             <AsyncBlock
               load={() => getContactUrgenceEleve(eleveId)}
               deps={[eleveId]}
               isEmpty={(d) => !d}
-              empty={<EmptyState compact title="Aucun contact renseigné" />}
+              empty={<EmptyState compact title={tt("Aucun contact renseigné")} />}
             >
               {(c) => <ObjectView data={c} />}
             </AsyncBlock>
@@ -46,10 +47,10 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
 
         <StaggerItem>
           <Section
-            title="Protocole d'urgence"
+            title={tt("Protocole d'urgence")}
             actions={
               <FormAction
-                label="Définir un protocole"
+                label={tt("Définir un protocole")}
                 icon={ShieldPlusIcon}
                 size="sm"
                 fields={protocoleFields(false)}
@@ -64,7 +65,7 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
               load={() => getProtocoleUrgence(eleveId)}
               deps={[eleveId, tick]}
               isEmpty={(d) => !d}
-              empty={<EmptyState compact title="Aucun protocole" />}
+              empty={<EmptyState compact title={tt("Aucun protocole")} />}
             >
               {(p) => <ObjectView data={p} />}
             </AsyncBlock>
@@ -74,11 +75,11 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
 
       <StaggerItem>
         <Section
-          title="Messages aux familles"
+          title={tt("Messages aux familles")}
           actions={
             <>
               <FormAction
-                label="Signaler une absence"
+                label={tt("Signaler une absence")}
                 icon={CalendarXIcon}
                 size="sm"
                 fields={absenceFields(false)}
@@ -88,7 +89,7 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
                 onDone={bump}
               />
               <FormAction
-                label="Alerte santé"
+                label={tt("Alerte santé")}
                 icon={BellRingIcon}
                 size="sm"
                 variant="danger"
@@ -104,7 +105,7 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
           <AsyncBlock
             load={() => getJournalNotifications(eleveId)}
             deps={[eleveId, tick]}
-            empty={<EmptyState compact title="Aucun message envoyé" />}
+            empty={<EmptyState compact title={tt("Aucun message envoyé")} />}
           >
             {(rows) => <MiniTable rows={rows} />}
           </AsyncBlock>
@@ -114,10 +115,10 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
       <div className="grid gap-5 xl:grid-cols-2">
         <StaggerItem>
           <Section
-            title="Passages à l'infirmerie"
+            title={tt("Passages à l'infirmerie")}
             actions={
               <FormAction
-                label="Nouvelle visite"
+                label={tt("Nouvelle visite")}
                 icon={ClipboardPlusIcon}
                 size="sm"
                 fields={visiteFields(false)}
@@ -131,7 +132,7 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
             <AsyncBlock
               load={() => listerVisitesInfirmerie(eleveId)}
               deps={[eleveId, tick]}
-              empty={<EmptyState compact title="Aucune visite" />}
+              empty={<EmptyState compact title={tt("Aucune visite")} />}
             >
               {(rows) => <MiniTable rows={rows} />}
             </AsyncBlock>
@@ -140,10 +141,10 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
 
         <StaggerItem>
           <Section
-            title="Sanctions"
+            title={tt("Sanctions")}
             actions={
               <FormAction
-                label="Nouvelle sanction"
+                label={tt("Nouvelle sanction")}
                 icon={ShieldAlertIcon}
                 size="sm"
                 fields={sanctionFields(false)}
@@ -156,7 +157,7 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
             <AsyncBlock
               load={() => listerSanctionsEleve(eleveId)}
               deps={[eleveId, tick]}
-              empty={<EmptyState compact title="Aucune sanction" />}
+              empty={<EmptyState compact title={tt("Aucune sanction")} />}
             >
               {(rows) => <MiniTable rows={rows} />}
             </AsyncBlock>
@@ -165,11 +166,11 @@ export function EleveSante({ eleveId, eleveNom }: { eleveId: string; eleveNom: s
       </div>
 
       <StaggerItem>
-        <Section title="Documents à signer">
+        <Section title={tt("Documents à signer")}>
           <AsyncBlock
             load={() => listerSignatures({ eleve_id: eleveId })}
             deps={[eleveId]}
-            empty={<EmptyState compact title="Aucun document" />}
+            empty={<EmptyState compact title={tt("Aucun document")} />}
           >
             {(rows) => <MiniTable rows={rows} />}
           </AsyncBlock>

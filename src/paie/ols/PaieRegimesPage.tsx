@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
@@ -70,7 +71,7 @@ export default function PaieRegimesPage() {
       setRegles(Array.isArray(rs) ? rs : []);
       setEmployes(Array.isArray(emps) ? emps : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
     } finally {
       setLoading(false);
     }
@@ -113,10 +114,10 @@ export default function PaieRegimesPage() {
     setDeleting(r.id);
     try {
       await deleteRegime(r.id);
-      toast.success('Régime supprimé');
+      toast.success(tt("Régime supprimé"));
       await refresh();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur suppression');
+      toast.error(e?.message ?? tt("Erreur suppression"));
     } finally {
       setDeleting(null);
     }
@@ -138,12 +139,12 @@ export default function PaieRegimesPage() {
     setAssignBusy(true);
     try {
       await assignerRegimeEmploye(selectedEmp.id, regimeId, today(), null);
-      toast.success('Régime assigné');
+      toast.success(tt("Régime assigné"));
       // refresh régime employé
       const res = await getRegimeEmploye(selectedEmp.id);
       setEmpRegime(res?.regime_actif ?? null);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur assignation');
+      toast.error(e?.message ?? tt("Erreur assignation"));
     } finally {
       setAssignBusy(false);
     }
@@ -151,20 +152,20 @@ export default function PaieRegimesPage() {
 
   const handleUnassign = async () => {
     if (!selectedEmp) return;
-    if (!confirm(`Retirer le régime de ${selectedEmp.nom} ${selectedEmp.prenom} ?`)) return;
+    if (!confirm(tt("Retirer le régime de {{nom}} {{prenom}} ?", { nom: selectedEmp.nom, prenom: selectedEmp.prenom }))) return;
     setAssignBusy(true);
     try {
       await retirerRegimeEmploye(selectedEmp.id);
-      toast.success('Régime retiré');
+      toast.success(tt("Régime retiré"));
       setEmpRegime(null);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur retrait');
+      toast.error(e?.message ?? tt("Erreur retrait"));
     } finally {
       setAssignBusy(false);
     }
   };
 
-  if (loading) return <LoadingBlock label="Chargement des régimes…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement des régimes…")} />;
 
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
@@ -176,9 +177,7 @@ export default function PaieRegimesPage() {
       >
         <span className="h-8 w-8 rounded-md bg-white border border-ink-200 shadow-flat flex items-center justify-center transition-all group-hover:border-ink-300 group-hover:-translate-x-0.5">
           <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
-        </span>
-        Retour au module paie
-      </Link>
+        </span>{tt("Retour au module paie")}</Link>
 
       {/* ═══════ HEADER ═══════ */}
       <header
@@ -193,7 +192,7 @@ export default function PaieRegimesPage() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.55) 0%, transparent 70%)' }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -201,37 +200,29 @@ export default function PaieRegimesPage() {
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Users2 className="h-3 w-3 text-accent-600" />
-              Paie · Groupes de règles
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Régimes de{' '}
-              <em className="not-italic relative inline-block">
+              <Users2 className="h-3 w-3 text-accent-600" />{tt("Paie · Groupes de règles")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Régimes de")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">paiement</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
                 />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Un régime regroupe plusieurs règles. Chaque employé peut être rattaché à un régime spécifique.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Un régime regroupe plusieurs règles. Chaque employé peut être rattaché à un régime spécifique.")}</p>
           </div>
 
           <Button onClick={() => setEditing(emptyRegime())} className="btn-accent">
-            <Plus className="h-4 w-4" strokeWidth={2.6} />
-            Nouveau régime
-          </Button>
+            <Plus className="h-4 w-4" strokeWidth={2.6} />{tt("Nouveau régime")}</Button>
         </div>
       </header>
 
       {/* ═══════ STATS ═══════ */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Counter label="Régimes"          value={stats.total}            tone="ink" />
-        <Counter label="Actifs"           value={stats.actifs}           tone="emerald" />
-        <Counter label="Règles affectées" value={stats.reglesAffectees}  tone="amber" />
-        <Counter label="Employés"         value={employes.length}         tone="rose" />
+        <Counter label={tt("Régimes")}          value={stats.total}            tone="ink" />
+        <Counter label={tt("Actifs")}           value={stats.actifs}           tone="emerald" />
+        <Counter label={tt("Règles affectées")} value={stats.reglesAffectees}  tone="amber" />
+        <Counter label={tt("Employés")}         value={employes.length}         tone="rose" />
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════════
@@ -246,8 +237,8 @@ export default function PaieRegimesPage() {
             1
           </div>
           <div>
-            <div className="label-micro">Étape 1</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Catalogue des régimes</div>
+            <div className="label-micro">{tt("Étape 1")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Catalogue des régimes")}</div>
           </div>
         </div>
 
@@ -256,11 +247,9 @@ export default function PaieRegimesPage() {
             <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
               <Users2 className="h-6 w-6 text-ink-400" />
             </div>
-            <div className="text-sm text-ink-600 font-medium">Aucun régime pour l'instant</div>
+            <div className="text-sm text-ink-600 font-medium">{tt("Aucun régime pour l'instant")}</div>
             <Button onClick={() => setEditing(emptyRegime())} className="btn-accent mt-4">
-              <Plus className="h-4 w-4" strokeWidth={2.6} />
-              Créer le premier régime
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.6} />{tt("Créer le premier régime")}</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
@@ -290,8 +279,8 @@ export default function PaieRegimesPage() {
             2
           </div>
           <div>
-            <div className="label-micro">Étape 2</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Assigner un régime à un employé</div>
+            <div className="label-micro">{tt("Étape 2")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Assigner un régime à un employé")}</div>
           </div>
         </div>
 
@@ -300,19 +289,19 @@ export default function PaieRegimesPage() {
           {/* ── Sélection employé ── */}
           <div className="panel overflow-hidden">
             <div className="p-4 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
-              <div className="label-micro mb-2">a. Choisir un employé</div>
+              <div className="label-micro mb-2">{tt("a. Choisir un employé")}</div>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <Input
                   value={empSearch}
                   onChange={(e) => setEmpSearch(e.target.value)}
-                  placeholder="Nom, prénom, matricule…"
-                  className="pl-9 h-11"
+                  placeholder={tt("Nom, prénom, matricule…")}
+                  className="ps-9 h-11"
                 />
                 {empSearch && (
                   <button
                     onClick={() => setEmpSearch('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
+                    className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -322,7 +311,7 @@ export default function PaieRegimesPage() {
 
             <div className="p-3 max-h-[420px] overflow-y-auto space-y-1.5">
               {empFiltered.length === 0 ? (
-                <div className="py-10 text-center text-sm text-ink-500">Aucun employé</div>
+                <div className="py-10 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
               ) : (
                 empFiltered.map((e: any) => {
                   const active = selectedEmp?.id === e.id;
@@ -330,7 +319,7 @@ export default function PaieRegimesPage() {
                     <button
                       key={e.id}
                       onClick={() => setSelectedEmp(e)}
-                      className="w-full text-left p-2.5 rounded-md border transition-all flex items-center gap-3"
+                      className="w-full text-start p-2.5 rounded-md border transition-all flex items-center gap-3"
                       style={{
                         borderColor: active ? '#F5C518' : '#D9D6C6',
                         background: active ? 'linear-gradient(180deg, #FFFDF2 0%, #FFF8D6 100%)' : '#FFFFFF',
@@ -359,7 +348,7 @@ export default function PaieRegimesPage() {
           {/* ── Régime actif + actions ── */}
           <div className="panel overflow-hidden">
             <div className="p-4 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
-              <div className="label-micro">b. Régime actuel & assignation</div>
+              <div className="label-micro">{tt("b. Régime actuel & assignation")}</div>
             </div>
 
             {!selectedEmp ? (
@@ -367,9 +356,7 @@ export default function PaieRegimesPage() {
                 <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <UserPlus className="h-6 w-6 text-ink-400" />
                 </div>
-                <div className="text-sm text-ink-600 font-medium">
-                  Sélectionne un employé pour voir et modifier son régime
-                </div>
+                <div className="text-sm text-ink-600 font-medium">{tt("Sélectionne un employé pour voir et modifier son régime")}</div>
               </div>
             ) : (
               <div className="p-5 space-y-5">
@@ -391,7 +378,7 @@ export default function PaieRegimesPage() {
 
                 {/* Régime actuel */}
                 <div>
-                  <div className="label-micro mb-2">Régime actif</div>
+                  <div className="label-micro mb-2">{tt("Régime actif")}</div>
                   {empRegime ? (
                     <div
                       className="relative panel overflow-hidden p-4"
@@ -410,15 +397,11 @@ export default function PaieRegimesPage() {
                           <div className="flex items-center gap-2 mt-2 text-[11px] text-ink-600">
                             {empRegime.date_debut && (
                               <span className="inline-flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                Depuis {empRegime.date_debut}
-                              </span>
+                                <Calendar className="h-3 w-3" />{tt("Depuis {{date_debut}}", { date_debut: empRegime.date_debut })}</span>
                             )}
                             {empRegime.date_fin && (
                               <span className="inline-flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                Jusqu'au {empRegime.date_fin}
-                              </span>
+                                <Calendar className="h-3 w-3" />{tt("Jusqu'au {{date_fin}}", { date_fin: empRegime.date_fin })}</span>
                             )}
                           </div>
                         </div>
@@ -427,23 +410,19 @@ export default function PaieRegimesPage() {
                           disabled={assignBusy}
                           className="btn-danger"
                         >
-                          {assignBusy ? <Spinner className="h-4 w-4" /> : <UserMinus className="h-4 w-4" strokeWidth={2.6} />}
-                          Retirer
-                        </Button>
+                          {assignBusy ? <Spinner className="h-4 w-4" /> : <UserMinus className="h-4 w-4" strokeWidth={2.6} />}{tt("Retirer")}</Button>
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-4 text-sm text-ink-500 text-center">
-                      Aucun régime spécifique — régime par défaut appliqué
-                    </div>
+                    <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-4 text-sm text-ink-500 text-center">{tt("Aucun régime spécifique — régime par défaut appliqué")}</div>
                   )}
                 </div>
 
                 {/* Assigner un nouveau régime */}
                 <div>
-                  <div className="label-micro mb-2">Assigner / remplacer</div>
+                  <div className="label-micro mb-2">{tt("Assigner / remplacer")}</div>
                   {regimes.length === 0 ? (
-                    <div className="text-sm text-ink-500">Crée d'abord un régime ci-dessus.</div>
+                    <div className="text-sm text-ink-500">{tt("Crée d'abord un régime ci-dessus.")}</div>
                   ) : (
                     <div className="space-y-2">
                       {regimes.filter(r => r.actif).map((r) => {
@@ -453,7 +432,7 @@ export default function PaieRegimesPage() {
                             key={r.id}
                             onClick={() => !isCurrent && handleAssign(r.id)}
                             disabled={assignBusy || isCurrent}
-                            className="w-full flex items-center gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-accent-400 hover:bg-accent-50/40 transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full flex items-center gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat hover:border-accent-400 hover:bg-accent-50/40 transition-all text-start disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <div
                               className="h-9 w-9 rounded-md flex items-center justify-center shrink-0 shadow-flat"
@@ -466,7 +445,7 @@ export default function PaieRegimesPage() {
                               <div className="text-sm font-semibold text-ink-900 truncate">{r.libelle}</div>
                             </div>
                             {isCurrent ? (
-                              <span className="tag-accent">Actuel</span>
+                              <span className="tag-accent">{tt("Actuel")}</span>
                             ) : (
                               <UserPlus className="h-4 w-4 text-ink-500" strokeWidth={2.4} />
                             )}
@@ -527,7 +506,7 @@ function RegimeCard({
           <button
             onClick={onEdit}
             className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:border-ink-300 hover:bg-ink-50 transition-all inline-flex items-center justify-center"
-            title="Modifier"
+            title={tt("Modifier")}
           >
             <Pencil className="h-3.5 w-3.5 text-ink-700" />
           </button>
@@ -535,7 +514,7 @@ function RegimeCard({
             onClick={onDelete}
             disabled={deleting}
             className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:border-red-300 hover:bg-red-50 transition-all inline-flex items-center justify-center"
-            title="Supprimer"
+            title={tt("Supprimer")}
           >
             {deleting ? <Spinner className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5 text-danger" />}
           </button>
@@ -548,12 +527,10 @@ function RegimeCard({
 
       <div className="mt-4 flex items-center gap-2 flex-wrap">
         <span className="tag">
-          <Scale className="h-3 w-3" />
-          {reglesCount} règle{reglesCount > 1 ? 's' : ''}
-        </span>
+          <Scale className="h-3 w-3" />{tt("{{count}} règle(s)", { count: reglesCount })}</span>
         {regime.actif
-          ? <span className="tag-success">Actif</span>
-          : <span className="tag">Désactivé</span>}
+          ? <span className="tag-success">{tt("Actif")}</span>
+          : <span className="tag">{tt("Désactivé")}</span>}
       </div>
     </div>
   );
@@ -630,13 +607,13 @@ function RegimeEditor({
   }, [r.id, regles]);
 
   const handleSave = async () => {
-    if (!r.code?.trim()) { toast.error('Code obligatoire'); return; }
-    if (!r.libelle?.trim()) { toast.error('Libellé obligatoire'); return; }
+    if (!r.code?.trim()) { toast.error(tt("Code obligatoire")); return; }
+    if (!r.libelle?.trim()) { toast.error(tt("Libellé obligatoire")); return; }
 
     let cfg = r.config_specifique ?? {};
     if (showConfig) {
       try { cfg = configText.trim() ? JSON.parse(configText) : {}; }
-      catch { toast.error('JSON de configuration invalide'); return; }
+      catch { toast.error(tt("JSON de configuration invalide")); return; }
     }
 
     const payload = { ...r, config_specifique: cfg };
@@ -645,14 +622,14 @@ function RegimeEditor({
     try {
       if (isEdit) {
         await updateRegime(r.id, payload);
-        toast.success('Régime mis à jour');
+        toast.success(tt("Régime mis à jour"));
       } else {
         await createRegime(payload);
-        toast.success('Régime créé');
+        toast.success(tt("Régime créé"));
       }
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur sauvegarde');
+      toast.error(e?.message ?? tt("Erreur sauvegarde"));
     } finally {
       setSaving(false);
     }
@@ -670,9 +647,9 @@ function RegimeEditor({
             <Users2 className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="label-micro">{isEdit ? 'Modification' : 'Création'}</div>
+            <div className="label-micro">{isEdit ? tt("Modification") : tt("Création")}</div>
             <div className="font-display text-2xl text-ink-900 leading-tight">
-              {isEdit ? (r.libelle || r.code) : 'Nouveau régime'}
+              {isEdit ? (r.libelle || r.code) : tt("Nouveau régime")}
             </div>
           </div>
           <button
@@ -686,28 +663,28 @@ function RegimeEditor({
         {/* Corps */}
         <div className="px-6 py-5 space-y-5 max-h-[70vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Code *">
+            <Field label={tt("Code *")}>
               <Input
                 value={r.code ?? ''}
                 onChange={(e) => set('code', e.target.value.toUpperCase())}
-                placeholder="REGIME_CADRE_SUP"
+                placeholder={tt("REGIME_CADRE_SUP")}
                 disabled={isEdit}
               />
             </Field>
-            <Field label="Libellé *">
+            <Field label={tt("Libellé *")}>
               <Input
                 value={r.libelle ?? ''}
                 onChange={(e) => set('libelle', e.target.value)}
-                placeholder="Régime Cadre Supérieur"
+                placeholder={tt("Régime Cadre Supérieur")}
               />
             </Field>
           </div>
 
-          <Field label="Description">
+          <Field label={tt("Description")}>
             <Input
               value={r.description ?? ''}
               onChange={(e) => set('description', e.target.value)}
-              placeholder="Transport + compétence senior + résultat"
+              placeholder={tt("Transport + compétence senior + résultat")}
             />
           </Field>
 
@@ -720,20 +697,17 @@ function RegimeEditor({
               className="mt-1 h-4 w-4 accent-accent-500"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-ink-900">Régime actif</div>
-              <div className="text-[11px] text-ink-500 mt-0.5">Décocher pour désactiver sans supprimer</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Régime actif")}</div>
+              <div className="text-[11px] text-ink-500 mt-0.5">{tt("Décocher pour désactiver sans supprimer")}</div>
             </div>
           </label>
 
           {/* Règles rattachées (info, lecture seule) */}
           {isEdit && (
             <div>
-              <div className="label-micro mb-2">Règles rattachées</div>
+              <div className="label-micro mb-2">{tt("Règles rattachées")}</div>
               {reglesDuRegime.length === 0 ? (
-                <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-3 text-[12px] text-ink-500 text-center">
-                  Aucune règle ne référence ce régime pour l'instant.
-                  Va dans <strong>Règles</strong> pour rattacher une règle à ce régime.
-                </div>
+                <div className="rounded-md border border-dashed border-ink-300 bg-ink-50/40 p-3 text-[12px] text-ink-500 text-center">{tt("Aucune règle ne référence ce régime pour l'instant. Va dans")}{" "}<strong>{tt("Règles")}</strong>{" "}{tt("pour rattacher une règle à ce régime.")}</div>
               ) : (
                 <ul className="space-y-1.5">
                   {reglesDuRegime.map((rg: any) => (
@@ -744,7 +718,7 @@ function RegimeEditor({
                       <Scale className="h-3.5 w-3.5 text-ink-500 shrink-0" />
                       <span className="font-mono text-[11px] font-bold text-ink-500">{rg.code}</span>
                       <span className="text-sm text-ink-900 font-medium truncate">{rg.libelle}</span>
-                      {!rg.actif && <span className="tag ml-auto">Désactivée</span>}
+                      {!rg.actif && <span className="tag ms-auto">{tt("Désactivée")}</span>}
                     </li>
                   ))}
                 </ul>
@@ -757,11 +731,11 @@ function RegimeEditor({
             <button
               type="button"
               onClick={() => setShowConfig(s => !s)}
-              className="w-full flex items-center gap-2 text-left p-3 rounded-md border border-ink-200 bg-white hover:bg-ink-50 shadow-flat transition-all"
+              className="w-full flex items-center gap-2 text-start p-3 rounded-md border border-ink-200 bg-white hover:bg-ink-50 shadow-flat transition-all"
             >
-              <span className="label-micro">Configuration spécifique (JSON, optionnel)</span>
+              <span className="label-micro">{tt("Configuration spécifique (JSON, optionnel)")}</span>
               <ChevronDown
-                className={`h-4 w-4 ml-auto text-ink-500 transition-transform ${showConfig ? 'rotate-180' : ''}`}
+                className={`h-4 w-4 ms-auto text-ink-500 transition-transform ${showConfig ? 'rotate-180' : ''}`}
               />
             </button>
             {showConfig && (
@@ -777,10 +751,10 @@ function RegimeEditor({
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-ink-200 bg-gradient-to-t from-ink-50/40 to-transparent flex items-center justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={saving} className="btn-primary">
             {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-            {isEdit ? 'Enregistrer' : 'Créer le régime'}
+            {isEdit ? tt("Enregistrer") : tt("Créer le régime")}
           </Button>
         </div>
       </div>

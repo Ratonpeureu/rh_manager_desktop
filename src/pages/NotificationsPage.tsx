@@ -28,6 +28,8 @@ import {
 } from '@/lib/api_routes/emp_api'
 import toast from 'react-hot-toast';
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type View = 'flux' | 'regles';
 type FeedFilter = 'tous' | 'non_lues';
@@ -35,10 +37,10 @@ type FeedFilter = 'tous' | 'non_lues';
 /* ════════ META couleurs par PRIORITÉ (backend: priorite) ════════ */
 type PrioMeta = { label: string; icon: any; gradient: string; solid: string; glow: string; tagCls: string };
 const PRIO_META: Record<'error' | 'warning' | 'success' | 'info', PrioMeta> = {
-  error:   { label: 'Critique',  icon: AlertTriangle, gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)', solid: '#EF4444', glow: 'rgba(239,68,68,0.45)', tagCls: 'bg-red-50 text-red-700 border-red-200' },
-  warning: { label: 'Attention', icon: Clock,         gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)', solid: '#F59E0B', glow: 'rgba(245,158,11,0.45)', tagCls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  success: { label: 'Succès',    icon: CheckCircle2,  gradient: 'linear-gradient(135deg, #4ADE80 0%, #16A34A 100%)', solid: '#22C55E', glow: 'rgba(34,197,94,0.45)', tagCls: 'bg-green-50 text-green-700 border-green-200' },
-  info:    { label: 'Info',      icon: Info,          gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)', solid: '#3B82F6', glow: 'rgba(59,130,246,0.45)', tagCls: 'bg-blue-50 text-blue-800 border-blue-200' },
+  error:   { label: tt("Critique"),  icon: AlertTriangle, gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)', solid: '#EF4444', glow: 'rgba(239,68,68,0.45)', tagCls: 'bg-red-50 text-red-700 border-red-200' },
+  warning: { label: tt("Attention"), icon: Clock,         gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)', solid: '#F59E0B', glow: 'rgba(245,158,11,0.45)', tagCls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  success: { label: tt("Succès"),    icon: CheckCircle2,  gradient: 'linear-gradient(135deg, #4ADE80 0%, #16A34A 100%)', solid: '#22C55E', glow: 'rgba(34,197,94,0.45)', tagCls: 'bg-green-50 text-green-700 border-green-200' },
+  info:    { label: tt("Info"),      icon: Info,          gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)', solid: '#3B82F6', glow: 'rgba(59,130,246,0.45)', tagCls: 'bg-blue-50 text-blue-800 border-blue-200' },
 };
 function metaFor(p?: NotifPriorite | string): PrioMeta {
   if (p === 'error' || p === 'warning' || p === 'success' || p === 'info') return PRIO_META[p];
@@ -47,18 +49,18 @@ function metaFor(p?: NotifPriorite | string): PrioMeta {
 
 /* ════════ Libellés types de règles (affichage uniquement) ════════ */
 const TYPE_REGLE_OPTIONS: { value: TypeRegleNotif; label: string }[] = [
-  { value: 'absence_consecutive',   label: 'Absences consécutives' },
-  { value: 'retard_cumul',          label: 'Cumul de retards' },
-  { value: 'kpi_atteint',           label: 'KPI atteint' },
-  { value: 'score_evaluation',      label: "Score d'évaluation" },
-  { value: 'fin_contrat',           label: 'Fin de contrat' },
-  { value: 'anniversaire',          label: 'Anniversaire' },
-  { value: 'info_perso',            label: 'Information personnelle' },
-  { value: 'formulaire_non_rempli', label: 'Formulaire non rempli' },
-  { value: 'formulaire_rempli',     label: 'Formulaire rempli' },
-  { value: 'formulaire_restant',    label: 'Formulaire restant' },
-  { value: 'bulletin_rejete',       label: 'Bulletin rejeté' },
-  { value: 'document_expire',       label: 'Document expiré' },
+  { value: 'absence_consecutive',   label: tt("Absences consécutives") },
+  { value: 'retard_cumul',          label: tt("Cumul de retards") },
+  { value: 'kpi_atteint',           label: tt("KPI atteint") },
+  { value: 'score_evaluation',      label: tt("Score d'évaluation") },
+  { value: 'fin_contrat',           label: tt("Fin de contrat") },
+  { value: 'anniversaire',          label: tt("Anniversaire") },
+  { value: 'info_perso',            label: tt("Information personnelle") },
+  { value: 'formulaire_non_rempli', label: tt("Formulaire non rempli") },
+  { value: 'formulaire_rempli',     label: tt("Formulaire rempli") },
+  { value: 'formulaire_restant',    label: tt("Formulaire restant") },
+  { value: 'bulletin_rejete',       label: tt("Bulletin rejeté") },
+  { value: 'document_expire',       label: tt("Document expiré") },
 ];
 
 const ENTITY_OPTIONS: CibleEntityType[]   = ['employe', 'formulaire', 'bulletin', 'document', 'autre'];
@@ -82,20 +84,20 @@ interface CondFieldSpec {
 }
 const CONDITIONS_SCHEMA: Record<string, CondFieldSpec[]> = {
   absence_consecutive: [
-    { key: 'jours_consecutifs', label: 'Jours consécutifs', kind: 'number' },
+    { key: 'jours_consecutifs', label: tt("Jours consécutifs"), kind: 'number' },
   ],
   retard_cumul: [
-    { key: 'retard_cumul_min_min', label: 'Cumul retard (minutes)', kind: 'number' },
-    { key: 'periode', label: 'Période', kind: 'enum', options: [{ value: 'mois', label: 'Mois' }] },
+    { key: 'retard_cumul_min_min', label: tt("Cumul retard (minutes)"), kind: 'number' },
+    { key: 'periode', label: tt("Période"), kind: 'enum', options: [{ value: 'mois', label: tt("Mois") }] },
   ],
   kpi_atteint: [
-    { key: 'kpi_atteint', label: 'KPI atteint', kind: 'bool' },
+    { key: 'kpi_atteint', label: tt("KPI atteint"), kind: 'bool' },
   ],
   fin_contrat: [
-    { key: 'jours_avant_expiration', label: 'Jours avant expiration', kind: 'number' },
+    { key: 'jours_avant_expiration', label: tt("Jours avant expiration"), kind: 'number' },
   ],
   formulaire_non_rempli: [
-    { key: 'deadline', label: 'Date limite', kind: 'date' },
+    { key: 'deadline', label: tt("Date limite"), kind: 'date' },
   ],
   // Les types ci-dessous n'exposent aucune condition documentée côté backend
   // → conditions = {} (rien à saisir).
@@ -127,36 +129,28 @@ export default function NotificationsPage() {
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${badge > 0 ? PRIO_META.warning.glow : PRIO_META.success.glow} 0%, transparent 70%)` }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${badge > 0 ? PRIO_META.warning.glow : PRIO_META.success.glow} 0%, transparent 70%)` }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div className="min-w-0">
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Activity className="h-3 w-3 text-accent-600" />
-              Centre de notifications
-            </div>
+              <Activity className="h-3 w-3 text-accent-600" />{tt("Centre de notifications")}</div>
             <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
               {badge > 0 ? (
                 <>
                   <em className="not-italic relative inline-block">
                     <span className="relative z-10 text-gradient-y num">{badge}</span>
-                    <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
-                  </em>{' '}
-                  non lue{badge > 1 ? 's' : ''}
-                </>
+                    <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+                  </em>{" "}{tt("non lue(s)", { count: badge })}</>
               ) : (
-                <>
-                  Tout est{' '}
-                  <em className="not-italic relative inline-block">
-                    <span className="relative z-10 text-gradient-y">au clair</span>
-                    <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+                <>{tt("Tout est")}{" "}<em className="not-italic relative inline-block">
+                    <span className="relative z-10 text-gradient-y">{tt("au clair")}</span>
+                    <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
                   </em>
                 </>
               )}
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Notifications générées + moteur de règles.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Notifications générées + moteur de règles.")}</p>
           </div>
 
           {/* Switch de vue */}
@@ -234,7 +228,7 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
       });
       setData(res);
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur');
+      toast.error(e?.message || tt("Erreur"));
     } finally {
       setLoading(false); setRefreshing(false);
     }
@@ -255,7 +249,7 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
   const markRead = async (id: string) => {
     setBusyId(id);
     try { await notifGenMarkRead(id); await after(); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setBusyId(null); }
   };
 
@@ -277,10 +271,10 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
         current.filter((id) => id !== notifId),
       );
 
-      toast.success('Notification archivée');
+      toast.success(tt("Notification archivée"));
       await after();
     } catch (e: any) {
-      toast.error(e?.message || 'Impossible d’archiver la notification');
+      toast.error(e?.message || tt("Impossible d’archiver la notification"));
     } finally {
       setBusyId(null);
     }
@@ -303,7 +297,7 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
       setSelectedIds([]);
       await after();
     } catch (e: any) {
-      toast.error(e?.message || 'Impossible d’archiver la sélection');
+      toast.error(e?.message || tt("Impossible d’archiver la sélection"));
     } finally {
       setArchivingSelected(false);
     }
@@ -312,22 +306,22 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
   const markAllRead = async () => {
     setMarkingAll(true);
     try { const r = await notifGenMarkAllRead(); toast.success(`${r?.marquees_lues ?? 0} marquée(s) lue(s)`); await after(); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setMarkingAll(false); }
   };
 
   const evaluer = async () => {
     setEvaluating(true);
-    try { await notifEvaluer(); toast.success('Évaluation des règles terminée'); await after(); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    try { await notifEvaluer(); toast.success(tt("Évaluation des règles terminée")); await after(); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setEvaluating(false); }
   };
 
   const purge = async () => {
-    if (!confirm('Purger les notifications de plus de 30 jours ?')) return;
+    if (!confirm(tt("Purger les notifications de plus de 30 jours ?"))) return;
     setPurging(true);
     try { const r = await notifGenPurge({ jours: 30 }); toast.success(`${r?.supprimees ?? 0} supprimée(s)`); await after(); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setPurging(false); }
   };
 
@@ -341,14 +335,11 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
       {/* Actions */}
       <section className="flex items-center gap-2 flex-wrap animate-slide-up">
         <Button variant="outline" size="md" onClick={() => load()} disabled={loading}>
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> Rafraîchir
-        </Button>
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />{" "}{tt("Rafraîchir")}</Button>
         <Button variant="outline" size="md" onClick={evaluer} loading={evaluating}>
-          <Wand2 className="h-3.5 w-3.5" /> Évaluer les règles
-        </Button>
+          <Wand2 className="h-3.5 w-3.5" />{" "}{tt("Évaluer les règles")}</Button>
         <Button variant="outline" size="md" onClick={markAllRead} loading={markingAll} disabled={nonLues === 0}>
-          <CheckCheck className="h-3.5 w-3.5" /> Tout marquer lu
-        </Button>
+          <CheckCheck className="h-3.5 w-3.5" />{" "}{tt("Tout marquer lu")}</Button>
         {!showArchive && selectedIds.length > 0 && (
           <Button
             variant="outline"
@@ -356,20 +347,17 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
             onClick={archiveSelected}
             loading={archivingSelected}
           >
-            <Archive className="h-3.5 w-3.5" />
-            Archiver la sélection ({selectedIds.length})
-          </Button>
+            <Archive className="h-3.5 w-3.5" />{tt("Archiver la sélection ({{length}})", { length: selectedIds.length })}</Button>
         )}
         <Button variant="danger" size="md" onClick={purge} loading={purging}>
-          <Trash2 className="h-3.5 w-3.5" /> Purger
-        </Button>
+          <Trash2 className="h-3.5 w-3.5" />{" "}{tt("Purger")}</Button>
       </section>
 
       {/* KPI (backend) */}
       <section className="grid grid-cols-3 gap-3 animate-slide-up">
-        <KpiCard icon={Bell}          label="Total"    value={total}   ratio={1}                          tone="accent" showPct={false} />
-        <KpiCard icon={AlertTriangle} label="Non lues" value={nonLues} ratio={total ? nonLues / total : 0} tone="amber" />
-        <KpiCard icon={CheckCircle2}  label="Lues"     value={lues}    ratio={total ? lues / total : 0}    tone="green" />
+        <KpiCard icon={Bell}          label={tt("Total")}    value={total}   ratio={1}                          tone="accent" showPct={false} />
+        <KpiCard icon={AlertTriangle} label={tt("Non lues")} value={nonLues} ratio={total ? nonLues / total : 0} tone="amber" />
+        <KpiCard icon={CheckCircle2}  label={tt("Lues")}     value={lues}    ratio={total ? lues / total : 0}    tone="green" />
       </section>
 
       {/* Filtre serveur */}
@@ -388,9 +376,9 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
             </div>
 
             <div>
-              <div className="label-micro">Activité</div>
+              <div className="label-micro">{tt("Activité")}</div>
               <div className="font-display text-xl text-ink-900 leading-tight">
-                {showArchive ? 'Archives des notifications' : 'Flux de notifications'}
+                {showArchive ? tt("Archives des notifications") : tt("Flux de notifications")}
               </div>
             </div>
           </div>
@@ -404,8 +392,8 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
                 setShowArchive(event.target.value === 'archive');
               }}
             >
-              <option value="active">Notifications actives</option>
-              <option value="archive">Archives</option>
+              <option value="active">{tt("Notifications actives")}</option>
+              <option value="archive">{tt("Archives")}</option>
             </select>
 
             {/* Période */}
@@ -414,11 +402,11 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
               value={period}
               onChange={(event) => setPeriod(event.target.value)}
             >
-              <option value="7">7 derniers jours</option>
-              <option value="30">30 derniers jours</option>
-              <option value="90">3 derniers mois</option>
-              <option value="365">Cette année</option>
-              <option value="all">Toutes les dates</option>
+              <option value="7">{tt("7 derniers jours")}</option>
+              <option value="30">{tt("30 derniers jours")}</option>
+              <option value="90">{tt("3 derniers mois")}</option>
+              <option value="365">{tt("Cette année")}</option>
+              <option value="all">{tt("Toutes les dates")}</option>
             </select>
 
             {/* Toutes / Non lues : seulement dans les notifications actives */}
@@ -475,12 +463,12 @@ function FeedView({ onAnyChange }: { onAnyChange: () => void }) {
         </div>
 
         {loading ? (
-          <LoadingBlock label="Chargement des notifications…" />
+          <LoadingBlock label={tt("Chargement des notifications…")} />
         ) : items.length === 0 ? (
           <EmptyState
             icon={BellOff}
-            title="Aucune notification"
-            desc={filter === 'tous' ? 'Aucune notification générée pour le moment.' : 'Aucune notification non lue.'}
+            title={tt("Aucune notification")}
+            desc={filter === 'tous' ? tt("Aucune notification générée pour le moment.") : tt("Aucune notification non lue.")}
           />
         ) : (
           <ul className="space-y-2.5">
@@ -520,7 +508,7 @@ function RulesView() {
   const load = async (silent = false) => {
     if (silent) setRefreshing(true); else setLoading(true);
     try { setRegles(await notifReglesList()); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setLoading(false); setRefreshing(false); }
   };
 
@@ -529,22 +517,22 @@ function RulesView() {
   const seed = async () => {
     setSeeding(true);
     try { const r = await notifReglesSeed(); toast.success(r?.message || `${r?.creees ?? 0} règle(s) créée(s)`); await load(true); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setSeeding(false); }
   };
 
   const toggle = async (r: RegleNotif) => {
     setToggling(r.id);
     try { await notifRegleToggle(r.id, !r.actif); await load(true); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setToggling(null); }
   };
 
   const remove = async (r: RegleNotif) => {
-    if (!confirm(`Supprimer la règle « ${r.nom} » ?`)) return;
+    if (!confirm(tt("Supprimer la règle « {{nom}} » ?", { nom: r.nom }))) return;
     setDeleting(r.id);
-    try { await notifRegleDelete(r.id); toast.success('Règle supprimée'); await load(true); }
-    catch (e: any) { toast.error(e?.message || 'Erreur'); }
+    try { await notifRegleDelete(r.id); toast.success(tt("Règle supprimée")); await load(true); }
+    catch (e: any) { toast.error(e?.message || tt("Erreur")); }
     finally { setDeleting(null); }
   };
 
@@ -557,18 +545,13 @@ function RulesView() {
     <>
       <section className="flex items-center gap-2 flex-wrap animate-slide-up">
         <Button variant="outline" size="md" onClick={() => load()} disabled={loading}>
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} /> Rafraîchir
-        </Button>
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />{" "}{tt("Rafraîchir")}</Button>
         <Button variant="outline" size="md" onClick={seed} loading={seeding}>
-          <Sprout className="h-3.5 w-3.5" /> Règles par défaut
-        </Button>
+          <Sprout className="h-3.5 w-3.5" />{" "}{tt("Règles par défaut")}</Button>
         <Button variant="primary" size="md" onClick={openCreate}>
-          <Plus className="h-3.5 w-3.5" /> Nouvelle règle
-        </Button>
-        <span className="ml-auto label-micro flex items-center gap-1.5 text-ink-600">
-          <span className="h-1.5 w-1.5 rounded-full bg-success" />
-          {actives} active{actives > 1 ? 's' : ''} / {regles.length}
-        </span>
+          <Plus className="h-3.5 w-3.5" />{" "}{tt("Nouvelle règle")}</Button>
+        <span className="ms-auto label-micro flex items-center gap-1.5 text-ink-600">
+          <span className="h-1.5 w-1.5 rounded-full bg-success" />{tt("{{count}} active(s) / {{length}}", { count: actives, length: regles.length })}</span>
       </section>
 
       <section className="animate-slide-up">
@@ -577,18 +560,18 @@ function RulesView() {
             <SlidersHorizontal className="h-4 w-4" strokeWidth={2.4} />
           </div>
           <div>
-            <div className="label-micro">Moteur</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Règles de notification</div>
+            <div className="label-micro">{tt("Moteur")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Règles de notification")}</div>
           </div>
         </div>
 
         {loading ? (
-          <LoadingBlock label="Chargement des règles…" />
+          <LoadingBlock label={tt("Chargement des règles…")} />
         ) : regles.length === 0 ? (
           <EmptyState
             icon={SlidersHorizontal}
-            title="Aucune règle"
-            desc="Créez une règle ou chargez les règles par défaut."
+            title={tt("Aucune règle")}
+            desc={tt("Créez une règle ou chargez les règles par défaut.")}
           />
         ) : (
           <ul className="space-y-2.5">
@@ -635,7 +618,7 @@ function RuleRow({
         className={['relative overflow-hidden rounded-lg bg-white border-2 transition-all duration-200 hover:-translate-y-0.5 flex items-start gap-3 px-4 py-3', regle.actif ? '' : 'opacity-60'].join(' ')}
         style={{ borderColor: regle.actif ? meta.solid : '#D9D6C6', boxShadow: regle.actif ? `0 1px 0 0 rgb(15 14 10 / 0.04), 0 4px 12px -2px ${meta.glow}` : '0 1px 0 0 rgb(15 14 10 / 0.04)' }}
       >
-        <span className="absolute left-0 top-0 bottom-0 w-1" style={{ background: meta.gradient }} />
+        <span className="absolute start-0 top-0 bottom-0 w-1" style={{ background: meta.gradient }} />
         <div className="h-9 w-9 shrink-0 rounded-md flex items-center justify-center shadow-flat" style={{ background: meta.gradient }}>
           <Icon className="h-4 w-4 text-white" strokeWidth={2.5} />
         </div>
@@ -644,7 +627,7 @@ function RuleRow({
             <span className={`inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border ${meta.tagCls}`}>{meta.label}</span>
             <span className="text-[13px] font-semibold text-ink-900 leading-snug">{regle.nom}</span>
             <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-ink-100 text-ink-600">
-              {regle.declencheur === 'auto' ? 'Auto' : 'Manuel'}
+              {regle.declencheur === 'auto' ? tt("Auto") : tt("Manuel")}
             </span>
           </div>
           {regle.message_titre && (
@@ -664,7 +647,7 @@ function RuleRow({
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <Button variant="outline" size="sm" onClick={onToggle} loading={toggling}>
-            <Power className="h-3 w-3" /> {regle.actif ? 'Désactiver' : 'Activer'}
+            <Power className="h-3 w-3" /> {regle.actif ? tt("Désactiver") : tt("Activer")}
           </Button>
           <Button variant="outline" size="sm" onClick={onEdit}>
             <Pencil className="h-3 w-3" />
@@ -753,7 +736,7 @@ function RuleEditor({
   };
 
   const submit = async () => {
-    if (!form.nom.trim()) { toast.error('Le nom est requis'); return; }
+    if (!form.nom.trim()) { toast.error(tt("Le nom est requis")); return; }
 
     // On ne transmet que les conditions correspondant au schéma backend du type choisi.
     const conditions: Record<string, any> = {};
@@ -785,11 +768,11 @@ function RuleEditor({
 
     setSaving(true);
     try {
-      if (isEdit && regle) { await notifRegleUpdate(regle.id, payload); toast.success('Règle mise à jour'); }
-      else { await notifRegleCreate(payload); toast.success('Règle créée'); }
+      if (isEdit && regle) { await notifRegleUpdate(regle.id, payload); toast.success(tt("Règle mise à jour")); }
+      else { await notifRegleCreate(payload); toast.success(tt("Règle créée")); }
       onSaved();
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur');
+      toast.error(e?.message || tt("Erreur"));
     } finally {
       setSaving(false);
     }
@@ -808,8 +791,8 @@ function RuleEditor({
               <SlidersHorizontal className="h-4 w-4" strokeWidth={2.4} />
             </div>
             <div>
-              <div className="label-micro">{isEdit ? 'Modifier' : 'Créer'}</div>
-              <div className="font-display text-xl text-ink-900 leading-tight">{isEdit ? regle?.nom : 'Nouvelle règle'}</div>
+              <div className="label-micro">{isEdit ? tt("Modifier") : tt("Créer")}</div>
+              <div className="font-display text-xl text-ink-900 leading-tight">{isEdit ? regle?.nom : tt("Nouvelle règle")}</div>
             </div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-50 transition-colors">
@@ -818,12 +801,12 @@ function RuleEditor({
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <Field label="Nom de la règle">
-            <input className={inputCls} value={form.nom} onChange={(e) => set('nom', e.target.value)} placeholder="Ex : Absences répétées" />
+          <Field label={tt("Nom de la règle")}>
+            <input className={inputCls} value={form.nom} onChange={(e) => set('nom', e.target.value)} placeholder={tt("Ex : Absences répétées")} />
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Type de règle">
+            <Field label={tt("Type de règle")}>
               <select
                 className={inputCls}
                 value={form.type_regle}
@@ -832,7 +815,7 @@ function RuleEditor({
                 {TYPE_REGLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </Field>
-            <Field label="Priorité">
+            <Field label={tt("Priorité")}>
               <select className={inputCls} value={form.priorite as string} onChange={(e) => set('priorite', e.target.value as NotifPriorite)}>
                 {PRIORITE_OPTIONS.map((p) => <option key={p} value={p}>{metaFor(p).label}</option>)}
               </select>
@@ -840,12 +823,12 @@ function RuleEditor({
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Type d'entité ciblée">
+            <Field label={tt("Type d'entité ciblée")}>
               <select className={inputCls} value={form.cible_entity_type as string} onChange={(e) => set('cible_entity_type', e.target.value as CibleEntityType)}>
                 {ENTITY_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
               </select>
             </Field>
-            <Field label="Cible">
+            <Field label={tt("Cible")}>
               <select
                 className={inputCls}
                 value={form.cible_type as string}
@@ -858,11 +841,11 @@ function RuleEditor({
 
           {/* Sélecteur d'employés (aucune saisie manuelle d'ID) */}
           {showEmployeSelector && (
-            <Field label="Employés ciblés (laisser vide = tous les employés)">
+            <Field label={tt("Employés ciblés (laisser vide = tous les employés)")}>
               {loadingCibles ? (
-                <LoadingBlock label="Chargement des employés…" />
+                <LoadingBlock label={tt("Chargement des employés…")} />
               ) : employes.length === 0 ? (
-                <div className="text-[12px] text-ink-500 px-3 py-2 rounded-md border-2 border-ink-200 bg-ink-50">Aucun employé disponible.</div>
+                <div className="text-[12px] text-ink-500 px-3 py-2 rounded-md border-2 border-ink-200 bg-ink-50">{tt("Aucun employé disponible.")}</div>
               ) : (
                 <div className="max-h-44 overflow-y-auto rounded-md border-2 border-ink-200 bg-white divide-y divide-ink-100">
                   {employes.map((emp) => {
@@ -881,11 +864,11 @@ function RuleEditor({
 
           {/* Sélecteur de formulaires (aucune saisie manuelle d'ID) */}
           {showFormSelector && (
-            <Field label="Formulaires ciblés (laisser vide = tous)">
+            <Field label={tt("Formulaires ciblés (laisser vide = tous)")}>
               {loadingCibles ? (
-                <LoadingBlock label="Chargement des formulaires…" />
+                <LoadingBlock label={tt("Chargement des formulaires…")} />
               ) : forms.length === 0 ? (
-                <div className="text-[12px] text-ink-500 px-3 py-2 rounded-md border-2 border-ink-200 bg-ink-50">Aucun formulaire disponible.</div>
+                <div className="text-[12px] text-ink-500 px-3 py-2 rounded-md border-2 border-ink-200 bg-ink-50">{tt("Aucun formulaire disponible.")}</div>
               ) : (
                 <div className="max-h-44 overflow-y-auto rounded-md border-2 border-ink-200 bg-white divide-y divide-ink-100">
                   {forms.map((f) => {
@@ -905,7 +888,7 @@ function RuleEditor({
           {/* Conditions — champs typés selon le type de règle (jamais de JSON) */}
           {condFields.length > 0 ? (
             <div className="rounded-md border-2 border-ink-200 bg-ink-50/40 px-4 py-3 space-y-3">
-              <div className="label-micro text-ink-600">Conditions de déclenchement</div>
+              <div className="label-micro text-ink-600">{tt("Conditions de déclenchement")}</div>
               <div className="grid grid-cols-2 gap-4">
                 {condFields.map((f) => (
                   <Field key={f.key} label={f.label}>
@@ -940,8 +923,8 @@ function RuleEditor({
                         value={String(form.conditions?.[f.key] ?? false)}
                         onChange={(e) => setCond(f.key, e.target.value === 'true')}
                       >
-                        <option value="true">Oui</option>
-                        <option value="false">Non</option>
+                        <option value="true">{tt("Oui")}</option>
+                        <option value="false">{tt("Non")}</option>
                       </select>
                     )}
                   </Field>
@@ -949,37 +932,35 @@ function RuleEditor({
               </div>
             </div>
           ) : (
-            <div className="rounded-md border-2 border-ink-200 bg-ink-50/40 px-4 py-3 text-[12px] text-ink-500">
-              Ce type de règle ne nécessite aucune condition supplémentaire.
-            </div>
+            <div className="rounded-md border-2 border-ink-200 bg-ink-50/40 px-4 py-3 text-[12px] text-ink-500">{tt("Ce type de règle ne nécessite aucune condition supplémentaire.")}</div>
           )}
 
-          <Field label="Titre du message">
-            <input className={inputCls} value={form.message_titre} onChange={(e) => set('message_titre', e.target.value)} placeholder="Titre affiché dans la notification" />
+          <Field label={tt("Titre du message")}>
+            <input className={inputCls} value={form.message_titre} onChange={(e) => set('message_titre', e.target.value)} placeholder={tt("Titre affiché dans la notification")} />
           </Field>
 
-          <Field label="Corps du message">
-            <textarea className={`${inputCls} min-h-[80px] resize-y`} value={form.message_corps} onChange={(e) => set('message_corps', e.target.value)} placeholder="Texte du message…" />
+          <Field label={tt("Corps du message")}>
+            <textarea className={`${inputCls} min-h-[80px] resize-y`} value={form.message_corps} onChange={(e) => set('message_corps', e.target.value)} placeholder={tt("Texte du message…")} />
           </Field>
 
           <div className="grid grid-cols-2 gap-4 items-end">
-            <Field label="Déclencheur">
+            <Field label={tt("Déclencheur")}>
               <select className={inputCls} value={form.declencheur as string} onChange={(e) => set('declencheur', e.target.value as 'auto' | 'manuel')}>
-                <option value="auto">Automatique</option>
-                <option value="manuel">Manuel</option>
+                <option value="auto">{tt("Automatique")}</option>
+                <option value="manuel">{tt("Manuel")}</option>
               </select>
             </Field>
             <label className="inline-flex items-center gap-2 h-[42px] px-3 rounded-md border-2 border-ink-200 cursor-pointer select-none">
               <input type="checkbox" checked={!!form.actif} onChange={(e) => set('actif', e.target.checked)} className="h-4 w-4 accent-accent-500" />
-              <span className="text-[13px] font-semibold text-ink-800">Règle active</span>
+              <span className="text-[13px] font-semibold text-ink-800">{tt("Règle active")}</span>
             </label>
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t-2 border-ink-100 sticky bottom-0 bg-white">
-          <Button variant="outline" size="md" onClick={onClose}>Annuler</Button>
+          <Button variant="outline" size="md" onClick={onClose}>{tt("Annuler")}</Button>
           <Button variant="primary" size="md" onClick={submit} loading={saving}>
-            <Save className="h-3.5 w-3.5" /> {isEdit ? 'Enregistrer' : 'Créer la règle'}
+            <Save className="h-3.5 w-3.5" /> {isEdit ? tt("Enregistrer") : tt("Créer la règle")}
           </Button>
         </div>
       </div>
@@ -1075,7 +1056,7 @@ function NotifRow({
         }}
       >
         <span
-          className="absolute left-0 top-0 bottom-0 w-1"
+          className="absolute start-0 top-0 bottom-0 w-1"
           style={{ background: meta.gradient }}
         />
 
@@ -1083,14 +1064,14 @@ function NotifRow({
         {canArchive && (
           <label
             className="mt-2 shrink-0 cursor-pointer"
-            title="Sélectionner pour archivage"
+            title={tt("Sélectionner pour archivage")}
           >
             <input
               type="checkbox"
               checked={isSelected}
               onChange={onToggleSelect}
               className="h-4 w-4 accent-accent-500"
-              aria-label={`Sélectionner ${notif.titre}`}
+              aria-label={tt("Sélectionner {{titre}}", { titre: notif.titre })}
             />
           </label>
         )}
@@ -1116,12 +1097,10 @@ function NotifRow({
 
             {isUnread && (
               <span
-                className="inline-flex items-center gap-1 ml-auto text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full text-white"
+                className="inline-flex items-center gap-1 ms-auto text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full text-white"
                 style={{ background: meta.gradient }}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                Nouveau
-              </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />{tt("Nouveau")}</span>
             )}
           </div>
 
@@ -1143,15 +1122,11 @@ function NotifRow({
                 onClick={onMarkRead}
                 loading={busy}
               >
-                <Check className="h-3 w-3" strokeWidth={3} />
-                Marquer lue
-              </Button>
+                <Check className="h-3 w-3" strokeWidth={3} />{tt("Marquer lue")}</Button>
             ) : (
               <>
                 <span className="inline-flex items-center gap-1 text-[10px] text-ink-500 font-semibold">
-                  <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                  Lue
-                </span>
+                  <Check className="h-2.5 w-2.5" strokeWidth={3} />{tt("Lue")}</span>
 
                 {canArchive && (
                   <Button
@@ -1160,9 +1135,7 @@ function NotifRow({
                     onClick={onArchive}
                     loading={busy}
                   >
-                    <Archive className="h-3 w-3" />
-                    Archiver
-                  </Button>
+                    <Archive className="h-3 w-3" />{tt("Archiver")}</Button>
                 )}
               </>
             )}
@@ -1183,8 +1156,7 @@ function EmptyState({ icon: Icon, title, desc }: { icon: any; title: string; des
       <h3 className="font-display text-2xl text-ink-900 mb-2">{title}</h3>
       <p className="text-sm text-ink-600 max-w-md mx-auto">{desc}</p>
       <div className="mt-4 inline-flex items-center gap-1.5 text-success text-xs font-bold uppercase tracking-wider">
-        <Sparkles className="h-3.5 w-3.5" /> Tout est en ordre
-      </div>
+        <Sparkles className="h-3.5 w-3.5" />{" "}{tt("Tout est en ordre")}</div>
     </div>
   );
 }
@@ -1195,6 +1167,6 @@ function formatDateTime(raw?: string) {
   try {
     const d = new Date(raw);
     if (Number.isNaN(d.getTime())) return raw;
-    return d.toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString(appLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch { return raw; }
 }

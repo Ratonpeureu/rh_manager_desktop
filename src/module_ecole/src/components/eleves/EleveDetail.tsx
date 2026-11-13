@@ -10,13 +10,14 @@ import { EleveSante } from "./EleveSante";
 import { EleveDocuments } from "./EleveDocuments";
 import { EASE_OUT } from "./EleveMotion";
 import { fullName, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const TABS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "profil", label: "Profil", icon: UserRoundIcon },
-  { id: "scolarite", label: "Scolarité", icon: GraduationCapIcon },
-  { id: "finance", label: "Finance", icon: WalletIcon },
-  { id: "sante", label: "Suivi", icon: HeartPulseIcon },
-  { id: "documents", label: "Documents", icon: FolderOpenIcon },
+  { id: "profil", label: tt("Profil"), icon: UserRoundIcon },
+  { id: "scolarite", label: tt("Scolarité"), icon: GraduationCapIcon },
+  { id: "finance", label: tt("Finance"), icon: WalletIcon },
+  { id: "sante", label: tt("Suivi"), icon: HeartPulseIcon },
+  { id: "documents", label: tt("Documents"), icon: FolderOpenIcon },
 ];
 
 export function EleveDetail({ eleve, anneeId, onChanged }: { eleve: Row; anneeId: string; onChanged: () => void }) {
@@ -38,7 +39,7 @@ export function EleveDetail({ eleve, anneeId, onChanged }: { eleve: Row; anneeId
       <div className="sticky top-0 z-10 -mx-1 px-1 pb-1 pt-1 backdrop-blur-md">
         <div
           role="tablist"
-          aria-label="Dossier de l'élève"
+          aria-label={tt("Dossier de l'élève")}
           className="flex gap-1 overflow-x-auto rounded-lg border border-[var(--em-border)] bg-black/[0.03] p-1 [scrollbar-width:none]"
         >
           {TABS.map((t, i) => {

@@ -2,16 +2,17 @@ import type { FieldDef } from "../../types/ui";
 import { anneeField, classeField, eleveField, enumField, F, req } from "../../utils/fieldBuilders";
 import { fromEnum, optClassesFromField, optMatieresClasseFromField, optTousNiveaux } from "../../utils/options";
 import { DECISION_CANDIDATURE, LIEN_PARENTE, MODE_SALAIRE, SEXE } from "../enums";
+import { tt } from '@/i18n/translate';
 
 export const enseignantCreateFields = (anneeId: string): FieldDef[] => [
 F.text("nom", "Nom", req),
 F.text("prenom", "Prénom", req),
 F.email("email", "E-mail personnel"),
 F.tel("telephone", "Téléphone"),
-F.text("poste", "Poste", { placeholder: "Enseignant" }),
+F.text("poste", "Poste", { placeholder: tt("Enseignant") }),
 F.text("specialite_principale", "Spécialité"),
 F.number("volume_horaire_contractuel", "Heures prévues au contrat (par semaine)", { min: 0 }),
-F.text("type_contrat", "Type de contrat", { placeholder: "CDI" }),
+F.text("type_contrat", "Type de contrat", { placeholder: tt("CDI") }),
 F.date("date_embauche", "Date d'embauche"),
 F.email("email_interne", "E-mail interne"),
 F.text("adresse", "Adresse", { full: true }),
@@ -91,7 +92,7 @@ F.bool("autorise_recuperation", "Autorisé à récupérer l'enfant", { defaultVa
 
 
 export const codeActivationFields: FieldDef[] = [
-F.text("libelle_reference", "Référence (facultatif)", { full: true, placeholder: "Ex. : famille Diop" })];
+F.text("libelle_reference", "Référence (facultatif)", { full: true, placeholder: tt("Ex. : famille Diop") })];
 
 
 export const candidatureFields = (anneeId: string): FieldDef[] => [

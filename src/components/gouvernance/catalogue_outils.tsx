@@ -1,3 +1,5 @@
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /**
  * Référentiel de CHOIX pour le formulaire outil — aucune logique métier :
  * il ne fait que préremplir les champs que le backend accepte déjà
@@ -90,7 +92,7 @@ export const PALIERS_COUT_FCFA = [
 ]
 
 export function formatFcfa(montant: number): string {
-  return `${new Intl.NumberFormat('fr-FR').format(montant)} FCFA`
+  return `${new Intl.NumberFormat(appLocale()).format(montant)} FCFA`
 }
 
 
@@ -238,7 +240,7 @@ export interface RolePreregle {
 export const ROLES_PREREGLES: RolePreregle[] = [
   {
     nom: 'Développeur',
-    description: 'Accès au code, au cloud et aux outils de suivi technique.',
+    description: tt("Accès au code, au cloud et aux outils de suivi technique."),
     outils: [
       { nom: 'GitHub', niveau: 'editeur' },
       { nom: 'Jira', niveau: 'standard' },
@@ -250,7 +252,7 @@ export const ROLES_PREREGLES: RolePreregle[] = [
   },
   {
     nom: 'Commercial',
-    description: 'CRM, prospection et visioconférence.',
+    description: tt("CRM, prospection et visioconférence."),
     outils: [
       { nom: 'Salesforce', niveau: 'standard' },
       { nom: 'HubSpot', niveau: 'standard' },
@@ -261,7 +263,7 @@ export const ROLES_PREREGLES: RolePreregle[] = [
   },
   {
     nom: 'Ressources humaines',
-    description: 'Dossiers du personnel, paie et communication interne.',
+    description: tt("Dossiers du personnel, paie et communication interne."),
     outils: [
       { nom: 'Microsoft 365', niveau: 'standard' },
       { nom: 'Notion', niveau: 'editeur' },
@@ -271,7 +273,7 @@ export const ROLES_PREREGLES: RolePreregle[] = [
   },
   {
     nom: 'Finance',
-    description: 'Facturation, encaissements et reporting.',
+    description: tt("Facturation, encaissements et reporting."),
     outils: [
       { nom: 'Stripe', niveau: 'lecture' },
       { nom: 'Microsoft 365', niveau: 'standard' },
@@ -281,7 +283,7 @@ export const ROLES_PREREGLES: RolePreregle[] = [
   },
   {
     nom: 'Support client',
-    description: 'Outils de conversation et base de connaissances.',
+    description: tt("Outils de conversation et base de connaissances."),
     outils: [
       { nom: 'Slack', niveau: 'standard' },
       { nom: 'Notion', niveau: 'lecture' },
@@ -291,7 +293,7 @@ export const ROLES_PREREGLES: RolePreregle[] = [
   },
   {
     nom: 'Direction',
-    description: 'Vue complète, accès administrateur sur les outils clés.',
+    description: tt("Vue complète, accès administrateur sur les outils clés."),
     outils: [
       { nom: 'Microsoft 365', niveau: 'admin' },
       { nom: 'Slack', niveau: 'admin' },
@@ -366,7 +368,7 @@ export const PREUVES_OFFBOARDING: string[] = [
 
 
 export function nomOctroiParDefaut(): string {
-  return `Octroi du ${new Date().toLocaleDateString('fr-FR')}`
+  return `Octroi du ${new Date().toLocaleDateString(appLocale())}`
 }
 
 

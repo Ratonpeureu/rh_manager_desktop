@@ -14,6 +14,7 @@ import {
   documentTemplateUpload,
 } from '@/lib/document_temp_api'
 import { CATEGORIE_BULLETIN, LIBELLE_OBJET, libelleCategorie, messageHumain } from './docxRender'
+import { tt } from '@/i18n/translate';
 
 const NOUVELLE = '__new__'
 const OBJETS = Object.keys(LIBELLE_OBJET) as NamespaceObjet[]
@@ -95,7 +96,7 @@ export function TemplateUploadModal({
         onCreated(modele)
         return
       }
-      toast.success(estBulletin ? 'Modèle de bulletin importé — disponible dans la Paie' : 'Modèle importé')
+      toast.success(estBulletin ? tt("Modèle de bulletin importé — disponible dans la Paie") : tt("Modèle importé"))
       onCreated(modele)
       onClose()
     } catch (e: unknown) {
@@ -109,21 +110,19 @@ export function TemplateUploadModal({
     <Modal
       open
       onClose={busy ? () => undefined : onClose}
-      title="Importer un modèle"
+      title={tt("Importer un modèle")}
       subtitle={
         estBulletin
-          ? 'Modèle de bulletin de paie : il sera proposé dans la configuration de la Paie'
-          : 'Les informations à remplir sont détectées automatiquement'
+          ? tt("Modèle de bulletin de paie : il sera proposé dans la configuration de la Paie")
+          : tt("Les informations à remplir sont détectées automatiquement")
       }
       icon={estBulletin ? Receipt : UploadCloud}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            <X size={14} /> Annuler
-          </Button>
+            <X size={14} />{" "}{tt("Annuler")}</Button>
           <Button variant="accent" onClick={envoyer} loading={busy}>
-            <UploadCloud size={14} /> Importer
-          </Button>
+            <UploadCloud size={14} />{" "}{tt("Importer")}</Button>
         </>
       }
     >
@@ -156,23 +155,21 @@ export function TemplateUploadModal({
           {file ? (
             <div className="flex items-center justify-center gap-3">
               <FileText className="h-8 w-8 text-accent-600" />
-              <div className="min-w-0 text-left">
+              <div className="min-w-0 text-start">
                 <div className="max-w-xs truncate font-medium text-ink-900">{file.name}</div>
-                <div className="text-xs text-ink-500">{(file.size / 1024).toFixed(0)} Ko · cliquer pour changer</div>
+                <div className="text-xs text-ink-500">{tt("{{toFixed}} Ko · cliquer pour changer", { toFixed: (file.size / 1024).toFixed(0) })}</div>
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 text-ink-500">
               <UploadCloud className="h-8 w-8 text-ink-400" />
-              <span className="text-sm">Glissez votre fichier ici ou cliquez pour le choisir</span>
+              <span className="text-sm">{tt("Glissez votre fichier ici ou cliquez pour le choisir")}</span>
               {estBulletin ? (
-                <span className="text-[11px] text-ink-400">DOCX uniquement</span>
+                <span className="text-[11px] text-ink-400">{tt("DOCX uniquement")}</span>
               ) : (
                 limites && (
                   <span className="text-[11px] text-ink-400">
-                    {limites.formats.map((f) => f.replace(/^\./, '').toUpperCase()).join(', ')} · {limites.taille_max_mo} Mo
-                    maximum
-                  </span>
+                    {limites.formats.map((f) => f.replace(/^\./, '').toUpperCase()).join(', ')}{" "}{tt("· {{taille_max_mo}} Mo maximum", { taille_max_mo: limites.taille_max_mo })}</span>
                 )
               )}
             </div>
@@ -180,41 +177,33 @@ export function TemplateUploadModal({
         </button>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Nom du modèle" required>
-            <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex : Contrat CDI cadre" />
+          <Field label={tt("Nom du modèle")} required>
+            <Input value={nom} onChange={(e) => setNom(e.target.value)} placeholder={tt("Ex : Contrat CDI cadre")} />
           </Field>
-          <Field label="Type de document" required>
+          <Field label={tt("Type de document")} required>
             <Select value={categorie} onChange={(e) => setCategorie(e.target.value)}>
               {categories.map((c) => (
                 <option key={c} value={c}>
                   {libelleCategorie(c)}
                 </option>
               ))}
-              <option value={NOUVELLE}>+ Nouveau type…</option>
+              <option value={NOUVELLE}>{tt("+ Nouveau type…")}</option>
             </Select>
           </Field>
         </div>
 
         {categorie === NOUVELLE && (
-          <Field label="Nouveau type de document" hint="Ex : Contrat CDI, Attestation de travail">
+          <Field label={tt("Nouveau type de document")} hint={tt("Ex : Contrat CDI, Attestation de travail")}>
             <Input value={nouvelleCategorie} onChange={(e) => setNouvelleCategorie(e.target.value)} />
           </Field>
         )}
 
         {estBulletin ? (
-          <div className="rounded-md border border-accent-300 bg-accent-50/50 p-3 text-xs text-ink-700">
-            Importez votre bulletin tel quel, sans rien y ajouter. Les montants et les informations sont détectés et reliés
-            automatiquement aux données du bulletin de paie. Vous pourrez vérifier et corriger chaque champ dans « Champs du
-            modèle ». Une fois prêt, il apparaît dans la Paie, où vous le choisissez comme modèle par défaut ou pour un régime.
-          </div>
+          <div className="rounded-md border border-accent-300 bg-accent-50/50 p-3 text-xs text-ink-700">{tt("Importez votre bulletin tel quel, sans rien y ajouter. Les montants et les informations sont détectés et reliés automatiquement aux données du bulletin de paie. Vous pourrez vérifier et corriger chaque champ dans « Champs du modèle ». Une fois prêt, il apparaît dans la Paie, où vous le choisissez comme modèle par défaut ou pour un régime.")}</div>
         ) : (
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-ink-800">
-              Ce document reprend aussi les informations d&apos;un(e)…
-            </legend>
-            <p className="text-[11px] text-ink-500">
-              Facultatif. Vous choisirez l&apos;élément concerné au moment de créer le document.
-            </p>
+            <legend className="text-sm font-medium text-ink-800">{tt("Ce document reprend aussi les informations d'un(e)…")}</legend>
+            <p className="text-[11px] text-ink-500">{tt("Facultatif. Vous choisirez l'élément concerné au moment de créer le document.")}</p>
             <div className="flex flex-wrap gap-2">
               {OBJETS.map((o) => {
                 const actif = objets.includes(o)
@@ -234,15 +223,13 @@ export function TemplateUploadModal({
           </fieldset>
         )}
 
-        <Field label="Importé par" hint="Facultatif">
-          <Input value={createdBy} onChange={(e) => setCreatedBy(e.target.value)} placeholder="Votre nom" />
+        <Field label={tt("Importé par")} hint={tt("Facultatif")}>
+          <Input value={createdBy} onChange={(e) => setCreatedBy(e.target.value)} placeholder={tt("Votre nom")} />
         </Field>
 
         {busy && (
           <div className="flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Lecture du document et détection des informations à remplir… Cela peut prendre quelques instants.
-          </div>
+            <Loader2 className="h-4 w-4 animate-spin" />{tt("Lecture du document et détection des informations à remplir… Cela peut prendre quelques instants.")}</div>
         )}
         {erreur && <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{erreur}</div>}
       </div>

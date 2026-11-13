@@ -29,6 +29,7 @@ import {
   getEmployeeFull,
   type EmployeeFileMeta,
 } from '@/lib/api_routes/emp_api'
+import { tt } from '@/i18n/translate';
 
 type ApiRecord = Record<string, unknown>
 
@@ -48,7 +49,7 @@ export default function DetailEmployeProfilPage() {
   useEffect(() => {
     if (!id) {
       setLoading(false)
-      setLoadingError('Identifiant employé introuvable.')
+      setLoadingError(tt("Identifiant employé introuvable."))
       return
     }
 
@@ -68,7 +69,7 @@ export default function DetailEmployeProfilPage() {
 
         if (!employeeData) {
           throw new Error(
-            'Le Aucun données de l’employé.',
+            tt("Le Aucun données de l’employé."),
           )
         }
 
@@ -146,13 +147,11 @@ export default function DetailEmployeProfilPage() {
           to="/app/employes"
           className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] font-semibold text-ink-500 hover:text-ink-900 transition-colors"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Tous les employés
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" />{tt("Tous les employés")}</Link>
 
         <section className="panel p-6">
           <p className="text-sm text-ink-700">
-            {loadingError || 'Aucune donnée employé.'}
+            {loadingError || tt("Aucune donnée employé.")}
           </p>
         </section>
       </div>
@@ -176,9 +175,7 @@ export default function DetailEmployeProfilPage() {
         to="/app/employes"
         className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] font-semibold text-ink-500 hover:text-ink-900 transition-colors group"
       >
-        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-        Tous les employés
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />{tt("Tous les employés")}</Link>
 
       <header className="panel overflow-hidden animate-slide-up">
         <div className="flex flex-col gap-6 px-6 py-6 lg:flex-row lg:items-start lg:justify-between lg:px-8">
@@ -196,18 +193,18 @@ export default function DetailEmployeProfilPage() {
 
               <span
                 className={[
-                  'absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-white shadow-flat',
+                  'absolute bottom-1 end-1 h-3.5 w-3.5 rounded-full border-2 border-white shadow-flat',
                   isActive ? 'bg-success' : 'bg-ink-400',
                 ].join(' ')}
-                aria-label={isActive ? 'Actif' : 'Inactif'}
+                aria-label={isActive ? tt("Actif") : tt("Inactif")}
               />
             </div>
 
             <div className="min-w-0">
-              <div className="label-micro mb-3">Fiche employé</div>
+              <div className="label-micro mb-3">{tt("Fiche employé")}</div>
 
               <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-                {fullName || 'Employé'}
+                {fullName || tt("Employé")}
               </h1>
 
               <div className="mt-4 flex items-center gap-2 flex-wrap">
@@ -231,7 +228,7 @@ export default function DetailEmployeProfilPage() {
                       isActive ? 'bg-success' : 'bg-ink-400'
                     }`}
                   />
-                  {isActive ? 'Actif' : 'Inactif'}
+                  {isActive ? tt("Actif") : tt("Inactif")}
                 </span>
               </div>
             </div>
@@ -240,16 +237,12 @@ export default function DetailEmployeProfilPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild variant="outline" size="md">
               <Link to={`/app/badge?emp=${id}`}>
-                <IdCard className="h-3.5 w-3.5" />
-                Badge
-              </Link>
+                <IdCard className="h-3.5 w-3.5" />{tt("Badge")}</Link>
             </Button>
 
             <Button asChild variant="accent" size="md">
               <Link to={`/app/employes/${id}/modifier`}>
-                <Edit3 className="h-3.5 w-3.5" />
-                Modifier la fiche
-              </Link>
+                <Edit3 className="h-3.5 w-3.5" />{tt("Modifier la fiche")}</Link>
             </Button>
           </div>
         </div>
@@ -257,34 +250,34 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="1"
-        eyebrow="Identité"
-        title="Informations générales"
+        eyebrow={tt("Identité")}
+        title={tt("Informations générales")}
         icon={User}
       >
         <ProfileGrid>
-          <ProfileField label="Prénom" value={employee.prenom} />
-          <ProfileField label="Nom" value={employee.nom} />
-          <ProfileField label="Poste" value={employee.poste} />
-          <ProfileField label="Département" value={employee.departement} />
-          <ProfileField label="Type de contrat" value={employee.type_contrat} />
+          <ProfileField label={tt("Prénom")} value={employee.prenom} />
+          <ProfileField label={tt("Nom")} value={employee.nom} />
+          <ProfileField label={tt("Poste")} value={employee.poste} />
+          <ProfileField label={tt("Département")} value={employee.departement} />
+          <ProfileField label={tt("Type de contrat")} value={employee.type_contrat} />
           <ProfileField
-            label="Durée du contrat"
+            label={tt("Durée du contrat")}
             value={employee.duree_contrat}
           />
           <ProfileField
-            label="Date d’embauche"
+            label={tt("Date d’embauche")}
             value={employee.date_embauche}
           />
           <ProfileField
-            label="Fin période d’essai"
+            label={tt("Fin période d’essai")}
             value={employee.date_fin_periode_essai}
           />
           <ProfileField
-            label="Mode de travail"
+            label={tt("Mode de travail")}
             value={employee.mode_travail}
           />
           <ProfileField
-            label="Contrat signé"
+            label={tt("Contrat signé")}
             value={employee.contrat_signe}
           />
         </ProfileGrid>
@@ -292,22 +285,22 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="2"
-        eyebrow="Rémunération"
-        title="Salaire & mode de calcul"
+        eyebrow={tt("Rémunération")}
+        title={tt("Salaire & mode de calcul")}
         icon={Wallet}
       >
         <ProfileGrid>
           <ProfileField
-            label="Mode de salaire"
+            label={tt("Mode de salaire")}
             value={employee.mode_salaire}
           />
-          <ProfileField label="Salaire" value={employee.salaire} />
+          <ProfileField label={tt("Salaire")} value={employee.salaire} />
           <ProfileField
-            label="Taux horaire"
+            label={tt("Taux horaire")}
             value={employee.taux_horaire}
           />
           <ProfileField
-            label="Horaire affiché"
+            label={tt("Horaire affiché")}
             value={employee.horaire}
           />
         </ProfileGrid>
@@ -315,34 +308,34 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="3"
-        eyebrow="Planning"
-        title="Horaires de référence"
+        eyebrow={tt("Planning")}
+        title={tt("Horaires de référence")}
         icon={Clock}
       >
         <ProfileGrid columns={4}>
           <ProfileField
-            label="Arrivée prévue"
+            label={tt("Arrivée prévue")}
             value={employee.heure_arrivee_prevue}
           />
           <ProfileField
-            label="Pause prévue"
+            label={tt("Pause prévue")}
             value={employee.heure_pause_prevue}
           />
           <ProfileField
-            label="Durée pause"
+            label={tt("Durée pause")}
             value={employee.duree_pause_min}
           />
           <ProfileField
-            label="Départ prévu"
+            label={tt("Départ prévu")}
             value={employee.heure_depart_prevue}
           />
           <ProfileField
-            label="Jours off"
+            label={tt("Jours off")}
             value={employee.jours_off}
             className="sm:col-span-2"
           />
           <ProfileField
-            label="Droit aux congés"
+            label={tt("Droit aux congés")}
             value={employee.droit_conge}
             className="sm:col-span-2"
           />
@@ -351,54 +344,54 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="4"
-        eyebrow="Paie"
-        title="Régime de paiement"
+        eyebrow={tt("Paie")}
+        title={tt("Régime de paiement")}
         icon={Users2}
       >
         {regime ? (
           <BackendDataGrid data={regime} />
         ) : (
-          <EmptyState label="Aucun régime de paiement." />
+          <EmptyState label={tt("Aucun régime de paiement.")} />
         )}
       </ProfileSection>
 
       <ProfileSection
         step="5"
-        eyebrow="Paie"
-        title="Moyen de paiement"
+        eyebrow={tt("Paie")}
+        title={tt("Moyen de paiement")}
         icon={Banknote}
       >
         {paymentMethod ? (
           <BackendDataGrid data={paymentMethod} />
         ) : (
-          <EmptyState label="Aucun moyen de paiement." />
+          <EmptyState label={tt("Aucun moyen de paiement.")} />
         )}
       </ProfileSection>
 
       <ProfileSection
         step="6"
-        eyebrow="Coordonnées"
-        title="Contact & état civil"
+        eyebrow={tt("Coordonnées")}
+        title={tt("Contact & état civil")}
         icon={Phone}
       >
         <ProfileGrid>
-          <ProfileField label="Téléphone" value={employee.telephone} />
-          <ProfileField label="Email" value={employee.email} />
+          <ProfileField label={tt("Téléphone")} value={employee.telephone} />
+          <ProfileField label={tt("Email")} value={employee.email} />
           <ProfileField
-            label="Adresse"
+            label={tt("Adresse")}
             value={employee.adresse}
             className="sm:col-span-2"
           />
           <ProfileField
-            label="Date de naissance"
+            label={tt("Date de naissance")}
             value={employee.date_naissance}
           />
           <ProfileField
-            label="Lieu de naissance"
+            label={tt("Lieu de naissance")}
             value={employee.lieu_naissance}
           />
           <ProfileField
-            label="Nationalité"
+            label={tt("Nationalité")}
             value={employee.nationalite}
             className="sm:col-span-2"
           />
@@ -407,18 +400,18 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="7"
-        eyebrow="Documents"
-        title="Pièce d’identité"
+        eyebrow={tt("Documents")}
+        title={tt("Pièce d’identité")}
         icon={FileSignature}
       >
         <ProfileGrid columns={3}>
-          <ProfileField label="Type de pièce" value={employee.type_piece} />
+          <ProfileField label={tt("Type de pièce")} value={employee.type_piece} />
           <ProfileField
-            label="Numéro de pièce"
+            label={tt("Numéro de pièce")}
             value={employee.num_piece}
           />
           <ProfileField
-            label="Date d’expiration"
+            label={tt("Date d’expiration")}
             value={employee.date_expiration_piece}
           />
         </ProfileGrid>
@@ -426,21 +419,21 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="8"
-        eyebrow="Urgence"
-        title="Contact d’urgence"
+        eyebrow={tt("Urgence")}
+        title={tt("Contact d’urgence")}
         icon={AlertTriangle}
       >
         <ProfileGrid columns={3}>
           <ProfileField
-            label="Nom complet"
+            label={tt("Nom complet")}
             value={employee.contact_urgence_nom}
           />
           <ProfileField
-            label="Téléphone"
+            label={tt("Téléphone")}
             value={employee.contact_urgence_tel}
           />
           <ProfileField
-            label="Lien de parenté"
+            label={tt("Lien de parenté")}
             value={employee.contact_urgence_lien}
           />
         </ProfileGrid>
@@ -448,17 +441,17 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="9"
-        eyebrow="Performance"
-        title="Évaluation & KPI"
+        eyebrow={tt("Performance")}
+        title={tt("Évaluation & KPI")}
         icon={Award}
       >
         <ProfileGrid>
           <ProfileField
-            label="Score d’évaluation"
+            label={tt("Score d’évaluation")}
             value={employee.score_evaluation}
           />
           <ProfileField
-            label="KPI mensuel atteint"
+            label={tt("KPI mensuel atteint")}
             value={employee.kpi_atteint}
           />
         </ProfileGrid>
@@ -466,12 +459,12 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="10"
-        eyebrow="Photos"
-        title="Photos de l’employé"
+        eyebrow={tt("Photos")}
+        title={tt("Photos de l’employé")}
         icon={ImageIcon}
       >
         {photos.length === 0 ? (
-          <EmptyState label="Aucune photo retournée." />
+          <EmptyState label={tt("Aucune photo retournée.")} />
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             {photos.map((photo) => (
@@ -503,9 +496,7 @@ export default function DetailEmployeProfilPage() {
                     onClick={() => void downloadPhoto(photo)}
                     className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 inline-flex items-center gap-1"
                   >
-                    <Download className="h-3 w-3" />
-                    Télécharger
-                  </button>
+                    <Download className="h-3 w-3" />{tt("Télécharger")}</button>
                 </div>
               </article>
             ))}
@@ -515,12 +506,12 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="11"
-        eyebrow="Documents"
-        title="Documents de l’employé"
+        eyebrow={tt("Documents")}
+        title={tt("Documents de l’employé")}
         icon={FileText}
       >
         {documents.length === 0 ? (
-          <EmptyState label="Aucun document retourné." />
+          <EmptyState label={tt("Aucun document retourné.")} />
         ) : (
           <div className="space-y-2">
             {documents.map((document) => (
@@ -546,7 +537,7 @@ export default function DetailEmployeProfilPage() {
                   type="button"
                   onClick={() => void downloadDocument(document)}
                   className="p-2 text-ink-600 hover:text-ink-900"
-                  title="Télécharger"
+                  title={tt("Télécharger")}
                   aria-label={`Télécharger ${
                     document.filename || document.id
                   }`}
@@ -561,12 +552,12 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="12"
-        eyebrow="Données complémentaires"
-        title="Champs personnalisés"
+        eyebrow={tt("Données complémentaires")}
+        title={tt("Champs personnalisés")}
         icon={Coins}
       >
         {Object.keys(extraFields).length === 0 ? (
-          <EmptyState label="Aucun champ personnalisé retourné." />
+          <EmptyState label={tt("Aucun champ personnalisé retourné.")} />
         ) : (
           <BackendDataGrid data={extraFields} />
         )}
@@ -574,33 +565,33 @@ export default function DetailEmployeProfilPage() {
 
       <ProfileSection
         step="13"
-        eyebrow="Données système"
-        title="Informations retournées"
+        eyebrow={tt("Données système")}
+        title={tt("Informations retournées")}
         icon={CalendarDays}
       >
         <ProfileGrid>
-          <ProfileField label="Matricule" value={employee.matricule} />
+          <ProfileField label={tt("Matricule")} value={employee.matricule} />
           <ProfileField
-            label="En période d’essai"
+            label={tt("En période d’essai")}
             value={employee.en_periode_essai}
           />
-          <ProfileField label="Statut du jour" value={employee.statut_jour} />
+          <ProfileField label={tt("Statut du jour")} value={employee.statut_jour} />
           <ProfileField
-            label="Heure d’arrivée du jour"
+            label={tt("Heure d’arrivée du jour")}
             value={employee.heure_arrivee}
           />
           <ProfileField
-            label="Heure de départ du jour"
+            label={tt("Heure de départ du jour")}
             value={employee.heure_depart}
           />
-          <ProfileField label="Créé le" value={employee.created_at} />
-          <ProfileField label="Email interne" value={employee.email_interne} />
+          <ProfileField label={tt("Créé le")} value={employee.created_at} />
+          <ProfileField label={tt("Email interne")} value={employee.email_interne} />
           <ProfileField
-            label="Régime configuré"
+            label={tt("Régime configuré")}
             value={configured.regime}
           />
           <ProfileField
-            label="Moyen de paiement configuré"
+            label={tt("Moyen de paiement configuré")}
             value={configured.moyen_paiement}
           />
         </ProfileGrid>
@@ -628,7 +619,7 @@ function ProfileSection({
         <div className="h-10 w-10 rounded-md bg-accent-400 flex items-center justify-center text-ink-900 shrink-0 shadow-raise relative">
           <Icon className="h-5 w-5" strokeWidth={2.4} />
 
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>

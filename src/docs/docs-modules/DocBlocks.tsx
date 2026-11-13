@@ -1,6 +1,7 @@
 import React from "react";
 import { ChevronRight, CornerDownRight, Keyboard, BoxIcon } from "lucide-react";
 import { IconTile } from "@/components/ui/Primitives";
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════
    DOC BLOCKS — briques de documentation partagées par les chapitres
    16 → 41. À copier à côté des autres fichiers Chapter*.tsx.
@@ -128,7 +129,7 @@ export function WhereToFind({
 
 }: {path: string[];route?: string;}) {
   return <div className="panel px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="label-micro">Où la trouver</span>
+      <span className="label-micro">{tt("Où la trouver")}</span>
       <div className="flex flex-wrap items-center gap-1.5">
         {path.map((p, i) => <React.Fragment key={p + i}>
             {i > 0 && <ChevronRight className="h-3.5 w-3.5" style={{
@@ -141,7 +142,7 @@ export function WhereToFind({
             </span>
           </React.Fragment>)}
       </div>
-      {route && <code className="ml-auto font-mono text-[11px] px-2 py-0.5 rounded" style={{
+      {route && <code className="ms-auto font-mono text-[11px] px-2 py-0.5 rounded" style={{
       background: '#F7F5EC',
       border: '1px solid #E3DFC9',
       color: '#494638'
@@ -250,18 +251,18 @@ export function FieldTable({
             <tr>
               <th style={{
               width: '26%'
-            }}>Champ</th>
+            }}>{tt("Champ")}</th>
               <th style={{
               width: '18%'
-            }}>Type</th>
-              <th>Rôle, valeurs &amp; règles</th>
+            }}>{tt("Type")}</th>
+              <th>{tt("Rôle, valeurs & règles")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => <tr key={r.field}>
                 <td>
                   <span className="font-semibold text-ink-900">{r.field}</span>
-                  {r.required && <span className="ml-1.5 font-mono text-[9px] font-bold uppercase" style={{
+                  {r.required && <span className="ms-1.5 font-mono text-[9px] font-bold uppercase" style={{
                 color: '#B91C1C'
               }}>
                       requis
@@ -380,9 +381,7 @@ export function Procedure({
     }}>
         <span className="label-micro mt-1 shrink-0" style={{
         color: '#8A6500'
-      }}>
-          Procédure
-        </span>
+      }}>{tt("Procédure")}</span>
         <div className="min-w-0">
           <div className="font-display text-[16px] text-ink-900 leading-tight">{title}</div>
           {context && <p className="text-[12.5px] text-ink-600 mt-1 leading-relaxed">{context}</p>}
@@ -409,7 +408,7 @@ export function Procedure({
           <p className="text-[13px] leading-relaxed" style={{
         color: '#065F46'
       }}>
-            <strong>Résultat : </strong>
+            <strong>{tt("Résultat :")}{" "}</strong>
             {result}
           </p>
         </div>}
@@ -448,11 +447,11 @@ export function Messages({
             <tr>
               <th style={{
               width: '12%'
-            }}>Type</th>
+            }}>{tt("Type")}</th>
               <th style={{
               width: '40%'
-            }}>Message affiché</th>
-              <th>Quand / que faire</th>
+            }}>{tt("Message affiché")}</th>
+              <th>{tt("Quand / que faire")}</th>
             </tr>
           </thead>
           <tbody>
@@ -485,7 +484,7 @@ export function Shortcuts({
         <Keyboard className="h-4 w-4" style={{
         color: '#B88800'
       }} />
-        <span className="label-micro">Raccourcis clavier</span>
+        <span className="label-micro">{tt("Raccourcis clavier")}</span>
       </div>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
         {items.map((it) => <li key={it.action} className="flex items-center justify-between gap-3 text-[13px] text-ink-700">
@@ -549,7 +548,7 @@ export function KpiDoc({
       {items.map((k) => <div key={k.label} className="p-4" style={{
       background: '#FFFFFF'
     }}>
-          <div className="label-micro">Indicateur</div>
+          <div className="label-micro">{tt("Indicateur")}</div>
           <div className="font-display text-[17px] text-ink-900 leading-tight mt-1">{k.label}</div>
           <p className="text-[12.5px] text-ink-600 leading-relaxed mt-1">{k.desc}</p>
         </div>)}

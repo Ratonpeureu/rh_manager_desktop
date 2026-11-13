@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/Panel";
 import { ScoreCv } from "./ScoreCv";
 import { errorMessage, getInitials } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function CandidateCvPanel({
   campagneId,
@@ -75,13 +76,13 @@ export function CandidateCvPanel({
   };
 
   return (
-    <section className="panel overflow-hidden" aria-label={`Dossier de ${candidat.name}`}>
+    <section className="panel overflow-hidden" aria-label={tt("Dossier de {{name}}", { name: candidat.name })}>
       <header className="flex items-start gap-3 border-b border-ink-200 px-5 py-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-400 font-mono text-sm font-bold text-ink-900">
           {getInitials(candidat.name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="label-micro">Dossier candidat</p>
+          <p className="label-micro">{tt("Dossier candidat")}</p>
           <h3 className="truncate text-lg font-semibold text-ink-900">
             {candidat.name}
           </h3>
@@ -90,7 +91,7 @@ export function CandidateCvPanel({
           variant="ghost"
           size="icon-sm"
           onClick={onClose}
-          aria-label="Fermer le dossier">
+          aria-label={tt("Fermer le dossier")}>
           
           <X className="h-4 w-4" />
         </Button>
@@ -110,7 +111,7 @@ export function CandidateCvPanel({
 
           <Eye className="h-3.5 w-3.5" />)
           }
-          {previewOpen ? "Masquer l’aperçu" : "Aperçu du CV"}
+          {previewOpen ? tt("Masquer l’aperçu") : tt("Aperçu du CV")}
         </Button>
         <Button
           variant="accent"
@@ -119,18 +120,14 @@ export function CandidateCvPanel({
           loading={downloading}
           onClick={() => void download()}>
           
-          {!downloading && <Download className="h-3.5 w-3.5" />}
-          Télécharger le CV
-        </Button>
+          {!downloading && <Download className="h-3.5 w-3.5" />}{tt("Télécharger le CV")}</Button>
         <Button
           variant="ghost"
           size="sm"
           loading={loading}
           onClick={() => void loadReport()}>
           
-          {!loading && <RefreshCw className="h-3.5 w-3.5" />}
-          Actualiser le rapport
-        </Button>
+          {!loading && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser le rapport")}</Button>
       </div>
 
       <div className="space-y-4 p-5">
@@ -145,7 +142,7 @@ export function CandidateCvPanel({
             
               <img
               src={`data:image/png;base64,${preview}`}
-              alt={`Aperçu du CV de ${candidat.name}`}
+              alt={tt("Aperçu du CV de {{name}}", { name: candidat.name })}
               className="w-full rounded-md border border-ink-200 bg-white" />
             
             </motion.div>
@@ -154,16 +151,14 @@ export function CandidateCvPanel({
 
         {loading && !report ?
         <div className="flex items-center justify-center py-16 text-sm text-ink-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-600" />
-            Chargement du rapport…
-          </div> :
+            <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-600" />{tt("Chargement du rapport…")}</div> :
         report ?
         <ScoreCv data={report as ScoreData} /> :
 
         <EmptyState
           icon={FileText}
-          title="Rapport indisponible"
-          description="Aucun rapport pour ce candidat. Lancez le scoring depuis la liste." />
+          title={tt("Rapport indisponible")}
+          description={tt("Aucun rapport pour ce candidat. Lancez le scoring depuis la liste.")} />
 
         }
       </div>

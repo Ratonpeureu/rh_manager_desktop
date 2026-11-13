@@ -27,6 +27,7 @@ import { enumField, F } from "../../utils/fieldBuilders";
 import { fromEnum, optTemplatesCarte } from "../../utils/options";
 import { openFile, saveFile } from "../../utils/files";
 import { fullName, initials, resolveUrl, statusTone, str, valueLabel } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const carteFields = [
   enumField("face", "Face", fromEnum(FACE_CARTE), { defaultValue: "recto" }),
@@ -75,9 +76,7 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
                       <h2 className="truncate text-[20px] font-semibold leading-tight">{name}</h2>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <span className="ecole_m-muted inline-flex items-center gap-1 rounded-md border border-[var(--em-border)] px-2 py-0.5 font-mono text-[12px]">
-                          <HashIcon className="h-3 w-3" aria-hidden />
-                          Matricule {str(e.matricule)}
-                        </span>
+                          <HashIcon className="h-3 w-3" aria-hidden />{tt("Matricule {{str}}", { str: str(e.matricule) })}</span>
                         <Badge tone={statusTone(str(e.statut))}>{valueLabel(str(e.statut))}</Badge>
                       </div>
                     </div>
@@ -85,7 +84,7 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
 
                   <div className="flex flex-wrap gap-2">
                     <FormAction
-                      label="Modifier"
+                      label={tt("Modifier")}
                       icon={PencilIcon}
                       size="sm"
                       fields={eleveEditFields}
@@ -95,7 +94,7 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
                       onDone={refresh}
                     />
                     <FileAction
-                      label="Changer la photo"
+                      label={tt("Changer la photo")}
                       icon={CameraIcon}
                       accept="image/*"
                       onFile={(f) => uploaderPhotoEleve(eleveId, f)}
@@ -104,10 +103,10 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
                     />
                     {str(e.statut) === "actif" && (
                       <FormAction
-                        label="Enregistrer une sortie"
+                        label={tt("Enregistrer une sortie")}
                         icon={DoorOpenIcon}
                         size="sm"
-                        description="Transfert, exclusion, diplôme ou abandon."
+                        description={tt("Transfert, exclusion, diplôme ou abandon.")}
                         fields={sortieFields()}
                         onSubmit={(b) => enregistrerSortieEleve(eleveId, b)}
                         successMessage="Sortie enregistrée"
@@ -123,17 +122,17 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
             {/* ── Corps : informations + colonne latérale ───────── */}
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
               <StaggerItem>
-                <Section title="Informations">
+                <Section title={tt("Informations")}>
                   <ObjectView data={e} hide={["photo_url", "nom", "prenom", "matricule", "statut"]} />
                 </Section>
               </StaggerItem>
 
               <div className="space-y-5">
                 <StaggerItem>
-                  <Section title="Carte scolaire">
+                  <Section title={tt("Carte scolaire")}>
                     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                       <FormAction
-                        label="Aperçu de la carte"
+                        label={tt("Aperçu de la carte")}
                         icon={EyeIcon}
                         size="sm"
                         fields={carteFields}
@@ -149,7 +148,7 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
                         }}
                       />
                       <FormAction
-                        label="Télécharger la carte"
+                        label={tt("Télécharger la carte")}
                         icon={FileDownIcon}
                         size="sm"
                         fields={[
@@ -173,11 +172,11 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
 
                 <StaggerItem>
                   <Section
-                    title="Code d'accès pour les parents"
-                    description="Ce code permet à un parent de rattacher l'enfant à son compte."
+                    title={tt("Code d'accès pour les parents")}
+                    description={tt("Ce code permet à un parent de rattacher l'enfant à son compte.")}
                     actions={
                       <ConfirmAction
-                        label="Générer un code"
+                        label={tt("Générer un code")}
                         icon={KeyRoundIcon}
                         size="sm"
                         message="Un nouveau code d'accès sera créé pour cet élève."
@@ -192,7 +191,7 @@ export function EleveProfil({ eleveId, onChanged }: { eleveId: string; onChanged
                       load={() => getCodeAccesEleve(eleveId)}
                       deps={[eleveId, tick]}
                       isEmpty={(d) => !d}
-                      empty={<EmptyState compact title="Aucun code actif" />}
+                      empty={<EmptyState compact title={tt("Aucun code actif")} />}
                     >
                       {(c) => (
                         <div className="space-y-3">

@@ -8,6 +8,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIpresPension() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -42,7 +43,7 @@ export function CalculateurIpresPension() {
       
       <SectionChamps titre="Points acquis">
         <NumberSlider
-          label="Points régime général"
+          label={tt("Points régime général")}
           value={pointsGeneral}
           onChange={setPointsGeneral}
           min={0}
@@ -51,7 +52,7 @@ export function CalculateurIpresPension() {
           unite="pts" />
         
         <NumberSlider
-          label="Points régime cadre"
+          label={tt("Points régime cadre")}
           value={pointsCadre}
           onChange={setPointsCadre}
           min={0}
@@ -63,7 +64,7 @@ export function CalculateurIpresPension() {
 
       <SectionChamps titre="Carrière">
         <NumberSlider
-          label="Âge actuel"
+          label={tt("Âge actuel")}
           value={age}
           onChange={setAge}
           min={0}
@@ -72,7 +73,7 @@ export function CalculateurIpresPension() {
           unite="ans" />
         
         <NumberSlider
-          label="Ancienneté de cotisation"
+          label={tt("Ancienneté de cotisation")}
           value={anciennete}
           onChange={setAnciennete}
           min={0}
@@ -81,7 +82,7 @@ export function CalculateurIpresPension() {
           unite="ans" />
         
         <ToggleField
-          label="Travail pénible"
+          label={tt("Travail pénible")}
           checked={penible}
           onChange={setPenible}
           aide="Application de l'âge légal spécifique." />
@@ -90,7 +91,7 @@ export function CalculateurIpresPension() {
 
       <SectionChamps titre="Majorations et anticipation">
         <NumberSlider
-          label="Enfants à charge"
+          label={tt("Enfants à charge")}
           value={enfants}
           onChange={setEnfants}
           min={0}
@@ -98,7 +99,7 @@ export function CalculateurIpresPension() {
           step={1} />
         
         <NumberSlider
-          label="Trimestres d'anticipation"
+          label={tt("Trimestres d'anticipation")}
           value={anticipation}
           onChange={setAnticipation}
           min={0}

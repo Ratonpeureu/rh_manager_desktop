@@ -23,6 +23,7 @@ import { FormAction } from "../form/FormAction";
 import { Section } from "../layout/Section";
 import { useTick } from "../../hooks/useAsync";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;}) {
   const id = str(annee.id);
@@ -56,9 +57,7 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
 
               {annee.est_active ?
               <span className="inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--em-accent)_12%,transparent)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--em-accent)]">
-                  <CheckCircle2Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  Année active
-                </span> :
+                  <CheckCircle2Icon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Année active")}</span> :
               null}
 
               {statut ?
@@ -83,7 +82,7 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--em-border)] bg-[color-mix(in_srgb,var(--em-accent)_4%,transparent)] px-5 py-3">
           {!annee.est_active &&
           <ConfirmAction
-            label="Définir comme année active"
+            label={tt("Définir comme année active")}
             icon={PowerIcon}
             variant="primary"
             message={`L'année ${str(annee.libelle)} deviendra l'année de travail par défaut.`}
@@ -92,9 +91,9 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
             onDone={refresh} />
           }
           <FormAction
-            label="Passage en année supérieure"
+            label={tt("Passage en année supérieure")}
             icon={ArrowUpRightIcon}
-            description="Inscrivez automatiquement les élèves de cette année dans les classes de l'année suivante."
+            description={tt("Inscrivez automatiquement les élèves de cette année dans les classes de l'année suivante.")}
             fields={promotionFields(id)}
             modalSize="xl"
             submitLabel="Lancer le passage"
@@ -109,10 +108,10 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="min-w-0">
           <Section
-            title="Périodes"
+            title={tt("Périodes")}
             actions={
             <FormAction
-              label="Ajouter une période"
+              label={tt("Ajouter une période")}
               icon={CalendarPlusIcon}
               size="sm"
               fields={periodeFields}
@@ -122,12 +121,12 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
             }>
             <div className="mb-3 flex items-center gap-2">
               <LayersIcon className="ecole_m-muted h-4 w-4" aria-hidden="true" />
-              <p className="ecole_m-muted text-[13px]">Trimestres ou semestres qui découpent l'année scolaire.</p>
+              <p className="ecole_m-muted text-[13px]">{tt("Trimestres ou semestres qui découpent l'année scolaire.")}</p>
             </div>
             <AsyncBlock
               load={() => listerPeriodes(id)}
               deps={[id, tick]}
-              empty={<EmptyState compact title="Aucune période" text="Ajoutez les trimestres ou semestres de l'année." />}>
+              empty={<EmptyState compact title={tt("Aucune période")} text={tt("Ajoutez les trimestres ou semestres de l'année.")} />}>
               {(rows) =>
               <div className="overflow-hidden rounded-lg border border-[var(--em-border)]">
                   <MiniTable
@@ -143,7 +142,7 @@ export function AnneeDetail({ annee, reload }: {annee: Row;reload: () => void;})
           <div className="ecole_m-card p-5">
             <div className="mb-4 flex items-center gap-2">
               <InfoIcon className="h-4 w-4 text-[var(--em-accent)]" aria-hidden="true" />
-              <h3 className="text-[14px] font-semibold">Informations</h3>
+              <h3 className="text-[14px] font-semibold">{tt("Informations")}</h3>
             </div>
             <ObjectView data={annee} />
           </div>

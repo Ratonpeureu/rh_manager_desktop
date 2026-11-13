@@ -1,5 +1,6 @@
 import React from "react";
 import { CheckIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 export type EtapeOutil = "depot" | "correction" | "telechargement";
 
@@ -13,7 +14,7 @@ export function IndicateurEtapes({ etape }: { etape: EtapeOutil }) {
   const index = ETAPES.findIndex((e) => e.cle === etape);
 
   return (
-    <nav aria-label="Progression" className="w-full">
+    <nav aria-label={tt("Progression")} className="w-full">
       <ol className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         {ETAPES.map((e, i) => {
           const faite = i < index;

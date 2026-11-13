@@ -9,6 +9,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import type { CandidatResume } from '@/lib/scoring_rank_api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 const PROFILE_IMAGES = [
   'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=85',
   'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=85',
@@ -25,7 +27,7 @@ function getAvatar(name: string) {
 function getScoreMeta(score: number) {
   if (score >= 80) {
     return {
-      label: 'Excellent match',
+      label: tt("Excellent match"),
       text: 'text-emerald-700',
       bg: 'bg-emerald-50',
       border: 'border-emerald-200',
@@ -34,7 +36,7 @@ function getScoreMeta(score: number) {
   }
   if (score >= 60) {
     return {
-      label: 'Profil solide',
+      label: tt("Profil solide"),
       text: 'text-accent-800',
       bg: 'bg-accent-50',
       border: 'border-accent-200',
@@ -43,7 +45,7 @@ function getScoreMeta(score: number) {
   }
   if (score >= 45) {
     return {
-      label: 'À examiner',
+      label: tt("À examiner"),
       text: 'text-amber-800',
       bg: 'bg-amber-50',
       border: 'border-amber-200',
@@ -51,7 +53,7 @@ function getScoreMeta(score: number) {
     }
   }
   return {
-    label: 'Match faible',
+    label: tt("Match faible"),
     text: 'text-rose-800',
     bg: 'bg-rose-50',
     border: 'border-rose-200',
@@ -72,7 +74,7 @@ function formatDimension(dimension: string) {
 function formatDate(date: string) {
   const parsed = new Date(date)
   if (Number.isNaN(parsed.getTime())) return 'Date inconnue'
-  return parsed.toLocaleDateString('fr-FR', {
+  return parsed.toLocaleDateString(appLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -121,11 +123,11 @@ export function CandidateCard({
           <div className="relative shrink-0">
             <img
               src={avatar}
-              alt={`Portrait de ${candidat.name}`}
+              alt={tt("Portrait de {{name}}", { name: candidat.name })}
               className="h-14 w-14 rounded-xl border-2 border-white object-cover shadow-raise"
             />
             <span
-              className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white ${scoreMeta.dot}`}
+              className={`absolute -bottom-1 -end-1 h-4 w-4 rounded-full border-2 border-white ${scoreMeta.dot}`}
               aria-label={scoreMeta.label}
             />
           </div>
@@ -137,7 +139,7 @@ export function CandidateCard({
                   {candidat.name}
                 </h3>
                 <p className="mt-1 truncate text-sm text-ink-500">
-                  {candidat.category || 'Candidature spontanée'}
+                  {candidat.category || tt("Candidature spontanée")}
                 </p>
               </div>
 
@@ -156,33 +158,27 @@ export function CandidateCard({
         <div className="mt-5 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-1 rounded-md bg-ink-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-700">
             <CheckCircle2 size={12} />
-            {candidat.verdict || 'À analyser'}
+            {candidat.verdict || tt("À analyser")}
           </span>
 
           <span className="inline-flex items-center rounded-md border border-ink-200 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-600">
-            {candidat.decision || 'En attente'}
+            {candidat.decision || tt("En attente")}
           </span>
 
           {candidat.has_cv ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-accent-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-accent-800">
-              <FileText size={12} />
-              CV reçu
-            </span>
+              <FileText size={12} />{tt("CV reçu")}</span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-rose-800">
-              <CircleAlert size={12} />
-              Sans CV
-            </span>
+              <CircleAlert size={12} />{tt("Sans CV")}</span>
           )}
         </div>
 
         {dimensions.length > 0 && (
           <div className="mt-5 rounded-xl border border-ink-200 bg-ink-50 p-3">
             <div className="mb-3 flex items-center justify-between">
-              <span className="label-micro">Compatibilité du profil</span>
-              <span className="text-[10px] font-semibold text-ink-500">
-                Par dimension
-              </span>
+              <span className="label-micro">{tt("Compatibilité du profil")}</span>
+              <span className="text-[10px] font-semibold text-ink-500">{tt("Par dimension")}</span>
             </div>
 
             <div className="space-y-2.5">
@@ -218,9 +214,7 @@ export function CandidateCard({
         )}
 
         <div className="mt-4 flex items-center gap-1.5 text-xs text-ink-500">
-          <CalendarDays size={14} className="text-ink-400" />
-          Candidature reçue le {formatDate(candidat.date_postulation)}
-        </div>
+          <CalendarDays size={14} className="text-ink-400" />{tt("Candidature reçue le {{formatDate}}", { formatDate: formatDate(candidat.date_postulation) })}</div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 border-t border-ink-200 bg-ink-50/70 p-3">
@@ -232,14 +226,10 @@ export function CandidateCard({
         >
           {scoring ? (
             <>
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-300 border-t-accent-600" />
-              Scoring…
-            </>
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-300 border-t-accent-600" />{tt("Scoring…")}</>
           ) : (
             <>
-              <Sparkles size={15} />
-              Scorer
-            </>
+              <Sparkles size={15} />{tt("Scorer")}</>
           )}
         </button>
 
@@ -247,16 +237,14 @@ export function CandidateCard({
           type="button"
           onClick={onOpen}
           className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-ink-900 px-3 text-xs font-bold text-white transition-colors hover:bg-accent-700 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2"
-          aria-label={`Ouvrir le dossier de ${candidat.name}`}
-        >
-          Dossier
-          <ChevronRight size={16} strokeWidth={2.5} />
+          aria-label={tt("Ouvrir le dossier de {{name}}", { name: candidat.name })}
+        >{tt("Dossier")}<ChevronRight size={16} strokeWidth={2.5} />
         </button>
       </div>
 
       <ArrowUpRight
         size={16}
-        className="pointer-events-none absolute right-4 top-4 text-accent-500 opacity-0 transition-opacity group-hover:opacity-100"
+        className="pointer-events-none absolute end-4 top-4 text-accent-500 opacity-0 transition-opacity group-hover:opacity-100"
       />
     </article>
   )

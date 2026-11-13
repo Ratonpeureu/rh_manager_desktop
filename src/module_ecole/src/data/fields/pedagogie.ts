@@ -15,13 +15,14 @@ import {
 "../../utils/options";
 import { todayISO } from "../../utils/format";
 import { JOURS, MOTIF_CHANGEMENT, STATUT_PRESENCE } from "../enums";
+import { tt } from '@/i18n/translate';
 
 const jourField = (extra: Partial<FieldDef> = {}) => enumField("jour_semaine", "Jour", fromEnum(JOURS), { numeric: true, ...extra });
 
 export const classeCreateFields = (anneeId: string): FieldDef[] => [
 F.select("_cycle", "Cycle", { ...req, load: optCycles }),
-F.select("niveau_id", "Niveau", { ...req, load: optNiveauxFromField("_cycle"), dependsOn: ["_cycle"], placeholder: "Choisissez d'abord un cycle" }),
-F.text("libelle", "Nom de la classe", { ...req, placeholder: "Ex. : 6ème A" }),
+F.select("niveau_id", "Niveau", { ...req, load: optNiveauxFromField("_cycle"), dependsOn: ["_cycle"], placeholder: tt("Choisissez d'abord un cycle") }),
+F.text("libelle", "Nom de la classe", { ...req, placeholder: tt("Ex. : 6ème A") }),
 F.select("serie_id", "Série", { load: optSeries, help: "Uniquement pour les niveaux à séries" }),
 F.number("effectif_max", "Effectif maximum", { min: 1 }),
 anneeField(anneeId)];
@@ -57,7 +58,7 @@ F.time("heure_fin", "Fin", req),
 export const remplacerCreneauFields = (): FieldDef[] => [
 F.date("date_effet", "À partir du", { ...req, defaultValue: todayISO() }),
 F.text("motif", "Motif du changement", req),
-jourField({ label: "Nouveau jour" }),
+jourField({ label: tt("Nouveau jour") }),
 F.select("salle", "Nouvelle salle", { load: optSallesNom }),
 F.time("heure_debut", "Nouvelle heure de début"),
 F.time("heure_fin", "Nouvelle heure de fin")];
@@ -66,7 +67,7 @@ F.time("heure_fin", "Nouvelle heure de fin")];
 export const bulkFields = (matieres: OptionItem[]): FieldDef[] => [
 F.list("creneaux", "Créneaux à créer", {
   ...req,
-  addLabel: "Ajouter un créneau",
+  addLabel: tt("Ajouter un créneau"),
   itemFields: [
   F.select("matiere_classe_id", "Matière", { ...req, options: matieres }),
   jourField(req),
@@ -79,7 +80,7 @@ F.bool("forcer_malgre_conflits", "Enregistrer même en cas de conflit")];
 
 
 export const evaluationFields = (): FieldDef[] => [
-F.text("libelle", "Intitulé", { ...req, full: true, placeholder: "Ex. : Devoir surveillé n°1" }),
+F.text("libelle", "Intitulé", { ...req, full: true, placeholder: tt("Ex. : Devoir surveillé n°1") }),
 F.select("type_evaluation_id", "Type d'évaluation", { ...req, load: optTypesEvaluation }),
 F.date("date_evaluation", "Date", { ...req, defaultValue: todayISO() }),
 F.number("note_max", "Note maximale", { min: 1 }),
@@ -101,7 +102,7 @@ F.select("matiere_classe_id", "Matière", {
   ...req,
   load: optMatieresClasseFromField("_classe"),
   dependsOn: ["_classe"],
-  placeholder: "Choisissez d'abord une classe"
+  placeholder: tt("Choisissez d'abord une classe")
 }),
 F.text("titre", "Titre", { ...req, full: true }),
 F.area("consignes", "Consignes", req),
@@ -116,7 +117,7 @@ F.date("date_appel", "Date", { ...req, defaultValue: todayISO() }),
 F.time("heure_debut", "Heure du cours", req),
 F.list("presences", "Élèves", {
   ...req,
-  addLabel: "Ajouter un élève",
+  addLabel: tt("Ajouter un élève"),
   itemFields: [
   F.select("eleve_id", "Élève", { ...req, load: optEleves, searchable: true }),
   enumField("statut", "Présence", fromEnum(STATUT_PRESENCE), { defaultValue: "present" }),

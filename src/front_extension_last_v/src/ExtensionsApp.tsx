@@ -4,6 +4,7 @@ import { Loader2Icon } from 'lucide-react';
 import './index.css';
 import { useExtensionsData } from './hooks/useExtensionsData';
 import { Header } from './components/Header';
+import { tt } from '@/i18n/translate';
 
 /**
  * Coque du module Extensions : en-tête, pied de page et état de chargement du
@@ -23,26 +24,18 @@ export function ExtensionsApp() {
           {status === 'loading' &&
           <div className="flex min-h-[60vh] items-center justify-center gap-3 text-ash-500">
               <Loader2Icon className="h-5 w-5 animate-spin" aria-hidden="true" />
-              <p className="text-sm">Chargement du catalogue…</p>
+              <p className="text-sm">{tt("Chargement du catalogue…")}</p>
             </div>
           }
 
           {status === 'error' &&
           <div className="mx-auto max-w-md px-5 py-24 text-center">
-              <h1 className="font-display text-xl font-semibold text-ash-900">
-                Catalogue indisponible
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-ash-600">
-                Les extensions n’ont pas pu être récupérées. Vérifiez votre
-                connexion puis réessayez.
-              </p>
+              <h1 className="font-display text-xl font-semibold text-ash-900">{tt("Catalogue indisponible")}</h1>
+              <p className="mt-2 text-sm leading-6 text-ash-600">{tt("Les extensions n’ont pas pu être récupérées. Vérifiez votre connexion puis réessayez.")}</p>
               <button
               type="button"
               onClick={retry}
-              className="mt-6 rounded-xl bg-ash-900 px-4 py-2.5 text-sm font-semibold text-paper transition-opacity duration-150 ease-out hover:opacity-90">
-              
-                Réessayer
-              </button>
+              className="mt-6 rounded-xl bg-ash-900 px-4 py-2.5 text-sm font-semibold text-paper transition-opacity duration-150 ease-out hover:opacity-90">{tt("Réessayer")}</button>
             </div>
           }
 
@@ -51,7 +44,7 @@ export function ExtensionsApp() {
             fallback={
             <div className="flex min-h-[60vh] items-center justify-center gap-3 text-ash-500">
                   <Loader2Icon className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  <p className="text-sm">Chargement…</p>
+                  <p className="text-sm">{tt("Chargement…")}</p>
                 </div>
             }>
             

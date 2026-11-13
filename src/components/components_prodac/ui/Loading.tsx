@@ -16,7 +16,7 @@ export function Spinner({
   return (
     <div
       className={cn(
-        'inline-block border-ink-200 border-t-accent-400 border-r-accent-400 rounded-full animate-spin',
+        'inline-block border-ink-200 border-t-accent-400 border-e-accent-400 rounded-full animate-spin',
         sz,
         className
       )}

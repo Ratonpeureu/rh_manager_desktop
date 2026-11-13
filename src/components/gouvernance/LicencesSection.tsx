@@ -38,6 +38,8 @@ import {
   type LicenceEntrepriseItem,
 } from '@/lib/api/gouvernance_and_bank'
 import { formatFcfa } from './catalogue_outils'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* Backend seul — aucun endpoint ni champ inventé :
    - GET  /api/gouvernance/arbre                                  → catégories (arbre)
@@ -55,13 +57,13 @@ import { formatFcfa } from './catalogue_outils'
 
 /** Libellés d'affichage des clés renvoyées par `champs_requis`. */
 const LIBELLE_CHAMP: Record<string, { label: string; hint?: string; texte?: boolean }> = {
-  nb_licences_payees: { label: 'Nombre de licences payées', hint: 'Sièges facturés' },
-  cout_unitaire_mensuel_fcfa: { label: 'Coût par siège / mois (FCFA)' },
-  quota_usage_mensuel: { label: 'Quota d’usage mensuel' },
-  cout_par_unite_fcfa: { label: 'Coût par unité (FCFA)' },
-  usage_reel_mois_courant: { label: 'Usage réel du mois en cours' },
-  cout_forfait_mensuel_fcfa: { label: 'Forfait mensuel (FCFA)' },
-  reference_contrat: { label: 'Référence du contrat', texte: true },
+  nb_licences_payees: { label: tt("Nombre de licences payées"), hint: tt("Sièges facturés") },
+  cout_unitaire_mensuel_fcfa: { label: tt("Coût par siège / mois (FCFA)") },
+  quota_usage_mensuel: { label: tt("Quota d’usage mensuel") },
+  cout_par_unite_fcfa: { label: tt("Coût par unité (FCFA)") },
+  usage_reel_mois_courant: { label: tt("Usage réel du mois en cours") },
+  cout_forfait_mensuel_fcfa: { label: tt("Forfait mensuel (FCFA)") },
+  reference_contrat: { label: tt("Référence du contrat"), texte: true },
 }
 
 const DUREES_CONTRAT = [
@@ -88,7 +90,7 @@ function dateLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -192,7 +194,7 @@ export function LicencesSection() {
         setCategorieActive(liste[0].id)
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des catégories')
+      toast.error(e?.message || tt("Erreur de chargement des catégories"))
     } finally {
       setLoadingArbre(false)
     }
@@ -204,7 +206,7 @@ export function LicencesSection() {
       const data = await listerLicences()
       setLicences(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des licences')
+      toast.error(e?.message || tt("Erreur de chargement des licences"))
     } finally {
       setLoadingLicences(false)
     }
@@ -220,7 +222,7 @@ export function LicencesSection() {
       const data = await listerLogicielsCategorie(categorieId)
       setLogiciels(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des logiciels')
+      toast.error(e?.message || tt("Erreur de chargement des logiciels"))
     } finally {
       setLoadingLogiciels(false)
     }
@@ -231,7 +233,7 @@ export function LicencesSection() {
     try {
       setEtatCache(await getEtatCacheLogo())
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du cache de logos')
+      toast.error(e?.message || tt("Erreur de chargement du cache de logos"))
     } finally {
       setLoadingCache(false)
     }
@@ -263,7 +265,7 @@ export function LicencesSection() {
       setPlans(Array.isArray(p) ? p : [])
       setSchema(s)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du plan tarifaire')
+      toast.error(e?.message || tt("Erreur de chargement du plan tarifaire"))
     } finally {
       setLoadingSchema(false)
     }
@@ -321,7 +323,7 @@ export function LicencesSection() {
   /* ── Création ────────────────────────────────────────────────── */
   const soumettre = async () => {
     if (!logicielChoisi) {
-      toast.error('Sélectionnez un logiciel')
+      toast.error(tt("Sélectionnez un logiciel"))
       return
     }
     setSaving(true)
@@ -342,11 +344,11 @@ export function LicencesSection() {
       if (dateRenouvellement) body.date_renouvellement = dateRenouvellement
 
       await creerLicence(body)
-      toast.success(`Licence ${logicielChoisi.nom} enregistrée`)
+      toast.success(tt("Licence {{nom}} enregistrée", { nom: logicielChoisi.nom }))
       reinitialiser()
       await loadLicences()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la création de la licence')
+      toast.error(e?.message || tt("Erreur lors de la création de la licence"))
     } finally {
       setSaving(false)
     }
@@ -356,10 +358,10 @@ export function LicencesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Licences"
-        title="Licences logicielles"
+        eyebrow={tt("Gouvernance IT · Licences")}
+        title={tt("Licences logicielles")}
         highlight=""
-        subtitle="Choisissez un logiciel dans le catalogue ."
+        subtitle={tt("Choisissez un logiciel dans le catalogue .")}
         glow="rgba(245,197,24,0.4)"
         icon={Coins}
         actions={
@@ -378,9 +380,7 @@ export function LicencesSection() {
                 className={`h-3.5 w-3.5 ${
                   loadingArbre || loadingLicences ? 'animate-spin' : ''
                 }`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
           </div>
         }
       />
@@ -408,8 +408,8 @@ export function LicencesSection() {
             <Layers className="h-4 w-4" strokeWidth={2.4} />
           </div>
           <div className="section-rule mb-0 flex-1 pb-3">
-            <div className="label-micro mb-1">Étape 1</div>
-            <h2 className="section-title text-2xl">Choisir une catégorie</h2>
+            <div className="label-micro mb-1">{tt("Étape 1")}</div>
+            <h2 className="section-title text-2xl">{tt("Choisir une catégorie")}</h2>
           </div>
         </div>
 
@@ -420,14 +420,14 @@ export function LicencesSection() {
         ) : arbre.length === 0 ? (
           <EmptyState
             icon={Layers}
-            title="Catalogue indisponible"
-            text="Aucune catégorie de logiciels."
+            title={tt("Catalogue indisponible")}
+            text={tt("Aucune catégorie de logiciels.")}
           />
         ) : (
           <>
             <div
               role="tablist"
-              aria-label="Catégorie de logiciel"
+              aria-label={tt("Catégorie de logiciel")}
               className="flex flex-wrap items-center gap-1.5"
             >
               {racines.map((c) => (
@@ -457,9 +457,7 @@ export function LicencesSection() {
                       ? 'bg-ink-900 text-white'
                       : 'border border-ink-200 bg-white text-ink-700 hover:text-ink-900'
                   }`}
-                >
-                  Toutes
-                </button>
+                >{tt("Toutes")}</button>
                 {enfants.map((c) => (
                   <button
                     key={c.id}
@@ -489,16 +487,16 @@ export function LicencesSection() {
             <Boxes className="h-4 w-4" strokeWidth={2.4} />
           </div>
           <div className="section-rule mb-0 flex-1 pb-3">
-            <div className="label-micro mb-1">Étape 2</div>
-            <h2 className="section-title text-2xl">Choisir le logiciel</h2>
+            <div className="label-micro mb-1">{tt("Étape 2")}</div>
+            <h2 className="section-title text-2xl">{tt("Choisir le logiciel")}</h2>
           </div>
           <div className="relative hidden sm:block">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
             <Input
               value={rechercheLogiciel}
               onChange={(event) => setRechercheLogiciel(event.target.value)}
-              placeholder="Rechercher…"
-              className="w-56 pl-8"
+              placeholder={tt("Rechercher…")}
+              className="w-56 ps-8"
             />
           </div>
         </div>
@@ -510,14 +508,14 @@ export function LicencesSection() {
         ) : logiciels.length === 0 ? (
           <EmptyState
             icon={Package}
-            title="Aucun logiciel"
-            text="Aucun logiciel actif pour cette catégorie."
+            title={tt("Aucun logiciel")}
+            text={tt("Aucun logiciel actif pour cette catégorie.")}
           />
         ) : logicielsAffiches.length === 0 ? (
           <EmptyState
             icon={Search}
-            title="Aucun résultat"
-            text="Aucun logiciel ne correspond à cette recherche."
+            title={tt("Aucun résultat")}
+            text={tt("Aucun logiciel ne correspond à cette recherche.")}
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -530,7 +528,7 @@ export function LicencesSection() {
                   type="button"
                   aria-pressed={actif}
                   onClick={() => choisirLogiciel(l)}
-                  className={`flex flex-col rounded-2xl border bg-paper p-4 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                  className={`flex flex-col rounded-2xl border bg-paper p-4 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                     actif ? 'border-accent-400 shadow-raise' : 'border-ink-200/70'
                   }`}
                 >
@@ -570,11 +568,11 @@ export function LicencesSection() {
                     {l.a_connecteur_disponible && (
                       <span className="tag inline-flex items-center gap-1">
                         <Plug className="h-3 w-3" />
-                        {l.code_connecteur || 'Connectable'}
+                        {l.code_connecteur || tt("Connectable")}
                       </span>
                     )}
                     {possede && (
-                      <span className="tag-success">Déjà sous licence</span>
+                      <span className="tag-success">{tt("Déjà sous licence")}</span>
                     )}
                   </span>
                 </button>
@@ -594,27 +592,27 @@ export function LicencesSection() {
               nom={logicielChoisi.nom}
             />
             <div className="section-rule mb-0 flex-1 pb-3">
-              <div className="label-micro mb-1">Étape 3 · {logicielChoisi.editeur}</div>
+              <div className="label-micro mb-1">{tt("Étape 3 · {{editeur}}", { editeur: logicielChoisi.editeur })}</div>
               <h2 className="section-title text-2xl">{logicielChoisi.nom}</h2>
             </div>
           </div>
 
           {loadingSchema ? (
-            <LoadingBlock label="Chargement du modèle tarifaire…" />
+            <LoadingBlock label={tt("Chargement du modèle tarifaire…")} />
           ) : (
             <>
               <p className="-mt-2 mb-5 text-sm text-ink-600">
                 {schema?.libelle ??
-                  'Modèle de tarification non défini dans le configurateur.'}
+                  tt("Modèle de tarification non défini dans le configurateur.")}
                 {schema?.unite_mesure_usage
-                  ? ` · Unité : ${schema.unite_mesure_usage}`
+                  ? tt("· Unité : {{unite_mesure_usage}}", { unite_mesure_usage: schema.unite_mesure_usage })
                   : ''}
               </p>
 
               {plans.length > 0 && (
                 <div className="mb-6">
                   <div className="mb-2 flex items-center gap-2">
-                    <span className="label-micro">Plan ({plans.length})</span>
+                    <span className="label-micro">{tt("Plan ({{length}})", { length: plans.length })}</span>
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {plans.map((p) => {
@@ -625,7 +623,7 @@ export function LicencesSection() {
                           type="button"
                           aria-pressed={actif}
                           onClick={() => setPlanId(actif ? '' : p.id)}
-                          className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                          className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                             actif
                               ? 'border-accent-400 shadow-raise'
                               : 'border-ink-200/70'
@@ -682,13 +680,13 @@ export function LicencesSection() {
                             [cle]: event.target.value,
                           }))
                         }
-                        placeholder={meta?.texte ? 'Facultatif' : '0'}
+                        placeholder={meta?.texte ? tt("Facultatif") : '0'}
                       />
                     </Field>
                   )
                 })}
 
-                <Field label="Début du contrat">
+                <Field label={tt("Début du contrat")}>
                   <Input
                     type="date"
                     value={dateDebut}
@@ -699,14 +697,12 @@ export function LicencesSection() {
                     onClick={() => setDateDebut(aujourdHui())}
                     className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-ink-600 hover:text-ink-900"
                   >
-                    <CalendarDays className="h-3 w-3" />
-                    Aujourd'hui
-                  </button>
+                    <CalendarDays className="h-3 w-3" />{tt("Aujourd'hui")}</button>
                 </Field>
 
                 <Field
-                  label="Renouvellement"
-                  hint="Détermine le statut affiché"
+                  label={tt("Renouvellement")}
+                  hint={tt("Détermine le statut affiché")}
                 >
                   <Select
                     value=""
@@ -718,7 +714,7 @@ export function LicencesSection() {
                       )
                     }}
                   >
-                    <option value="">Calculer depuis le début…</option>
+                    <option value="">{tt("Calculer depuis le début…")}</option>
                     {DUREES_CONTRAT.map((d) => (
                       <option key={d.valeur} value={d.valeur}>
                         {d.libelle}
@@ -740,9 +736,7 @@ export function LicencesSection() {
                   onClick={reinitialiser}
                   className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 hover:text-ink-900"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Réinitialiser
-                </button>
+                  <RotateCcw className="h-3.5 w-3.5" />{tt("Réinitialiser")}</button>
                 <Button
                   variant="accent"
                   size="md"
@@ -750,9 +744,7 @@ export function LicencesSection() {
                   disabled={saving}
                   onClick={soumettre}
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  Enregistrer la licence
-                </Button>
+                  <Plus className="h-3.5 w-3.5" />{tt("Enregistrer la licence")}</Button>
               </div>
             </>
           )}
@@ -763,11 +755,9 @@ export function LicencesSection() {
       <section className="animate-slide-up">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Coins className="h-4 w-4 text-ink-700" />
-          <span className="label-micro">
-            Licences de l'entreprise ({licences.length})
-          </span>
+          <span className="label-micro">{tt("Licences de l'entreprise ({{length}})", { length: licences.length })}</span>
           {coutTotalInventaire > 0 && (
-            <span className="tag ml-auto inline-flex items-center gap-1">
+            <span className="tag ms-auto inline-flex items-center gap-1">
               <Coins className="h-3 w-3" />
               {formatFcfa(coutTotalInventaire)}/mois
             </span>
@@ -781,8 +771,8 @@ export function LicencesSection() {
         ) : licences.length === 0 ? (
           <EmptyState
             icon={Coins}
-            title="Aucune licence"
-            text="Aucune licence enregistrée pour cette entreprise."
+            title={tt("Aucune licence")}
+            text={tt("Aucune licence enregistrée pour cette entreprise.")}
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -810,19 +800,19 @@ export function LicencesSection() {
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
                   <span className="tag">{l.type_modele_tarification}</span>
                   {l.nb_licences_payees != null && (
-                    <span className="tag">{l.nb_licences_payees} sièges</span>
+                    <span className="tag">{tt("{{nb_licences_payees}} sièges", { nb_licences_payees: l.nb_licences_payees })}</span>
                   )}
                 </div>
 
                 <dl className="mt-4 space-y-1.5 text-[12px]">
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-ink-500">Coût mensuel</dt>
+                    <dt className="text-ink-500">{tt("Coût mensuel")}</dt>
                     <dd className="font-mono font-bold tabular-nums text-ink-900">
                       {formatFcfa(l.cout_mensuel_calcule_fcfa)}
                     </dd>
                   </div>
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-ink-500">Renouvellement</dt>
+                    <dt className="text-ink-500">{tt("Renouvellement")}</dt>
                     <dd className="font-semibold text-ink-800">
                       {dateLisible(l.date_renouvellement)}
                     </dd>

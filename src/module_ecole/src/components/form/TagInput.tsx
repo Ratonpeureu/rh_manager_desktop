@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { XIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 interface TagInputProps {
   id?: string;
@@ -35,12 +36,12 @@ export function TagInput({ id, value, onChange, placeholder = "Saisir puis EntrÃ
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
             transition={{ duration: 0.16, ease: EASE_OUT }}
-            className="inline-flex items-center gap-1 rounded-md bg-[var(--em-accent-soft)] py-0.5 pl-2 pr-1 text-[12.5px] font-medium text-[var(--em-accent)]"
+            className="inline-flex items-center gap-1 rounded-md bg-[var(--em-accent-soft)] py-0.5 ps-2 pe-1 text-[12.5px] font-medium text-[var(--em-accent)]"
           >
             {t}
             <button
               type="button"
-              aria-label={`Retirer ${t}`}
+              aria-label={tt("Retirer {{t}}", { t })}
               className="grid h-4 w-4 place-items-center rounded transition-colors duration-150 hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--em-accent)]"
               onClick={(e) => {
                 e.stopPropagation();

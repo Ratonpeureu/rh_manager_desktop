@@ -11,6 +11,7 @@ import {
 import { pdfApercuToObjectUrl }from '@/lib/api_routes/templating_api'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
+import { tt } from '@/i18n/translate';
 
 export function DocumentScanReview({ file, onValidated }: { file: File; onValidated: (docId: string) => void }) {
   const [loading, setLoading] = useState(true)
@@ -26,12 +27,12 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
       try {
         const r = await documentScan(file)
         if (!r.ok) {
-          toast.error(r.erreur ?? 'Échec du scan')
+          toast.error(r.erreur ?? tt("Échec du scan"))
           return
         }
         setScan(r)
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur lors du scan')
+        toast.error(e?.message ?? tt("Erreur lors du scan"))
       } finally {
         setLoading(false)
       }
@@ -80,7 +81,7 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
       if (r.avertissement) toast.error(r.avertissement)
       setInstruction('')
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur IA')
+      toast.error(e?.message ?? tt("Erreur IA"))
     } finally {
       setAiLoading(false)
     }
@@ -98,10 +99,10 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
         texte_integral: scan.texte_integral,
         structure_markdown: scan.structure_markdown,
       })
-      toast.success('Document enregistré')
+      toast.success(tt("Document enregistré"))
       onValidated(r.document_id)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur lors de la sauvegarde')
+      toast.error(e?.message ?? tt("Erreur lors de la sauvegarde"))
     } finally {
       setSaving(false)
     }
@@ -110,7 +111,7 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
   if (loading) {
     return (
       <div className="panel p-8 flex items-center justify-center">
-        <Spinner /> <span className="ml-2 text-sm text-ink-600">Analyse du document…</span>
+        <Spinner /> <span className="ms-2 text-sm text-ink-600">{tt("Analyse du document…")}</span>
       </div>
     )
   }
@@ -130,9 +131,7 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
           <span className="tag">{scan.format_recommande.toUpperCase()}</span>
         </div>
         <Button onClick={save} disabled={saving} className="btn-accent">
-          {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-          Enregistrer
-        </Button>
+          {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Enregistrer")}</Button>
       </div>
 
       {scan.avertissements?.length > 0 && (
@@ -144,13 +143,11 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
       <div className="grid lg:grid-cols-2 gap-4">
         {/* ─── Aperçu PDF du fichier généré ─── */}
         <div className="panel overflow-hidden">
-          <div className="p-3 border-b border-ink-200 bg-ink-50 label-micro">Aperçu</div>
+          <div className="p-3 border-b border-ink-200 bg-ink-50 label-micro">{tt("Aperçu")}</div>
           {pdfUrl ? (
-            <iframe src={pdfUrl} className="w-full h-[600px]" title="Aperçu du document" />
+            <iframe src={pdfUrl} className="w-full h-[600px]" title={tt("Aperçu du document")} />
           ) : (
-            <div className="p-8 text-center text-sm text-ink-500">
-              Aperçu indisponible — seul le texte est éditable.
-            </div>
+            <div className="p-8 text-center text-sm text-ink-500">{tt("Aperçu indisponible — seul le texte est éditable.")}</div>
           )}
         </div>
 
@@ -166,7 +163,7 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
                   editMode === m ? 'btn-accent' : 'text-ink-700 hover:bg-ink-50',
                 ].join(' ')}
               >
-                {m === 'structure' ? 'Document structuré' : 'Texte simple'}
+                {m === 'structure' ? tt("Document structuré") : tt("Texte simple")}
               </button>
             ))}
           </div>
@@ -182,13 +179,12 @@ export function DocumentScanReview({ file, onValidated }: { file: File; onValida
             <input
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
-              placeholder="Ex: résume cette section, ajoute un paragraphe sur..., corrige les fautes..."
+              placeholder={tt("Ex: résume cette section, ajoute un paragraphe sur..., corrige les fautes...")}
               className="flex-1 h-10 rounded-md border border-ink-200 bg-white px-3 text-sm"
             />
             <Button onClick={applyIA} disabled={aiLoading || !instruction.trim()} className="btn-outline">
               {aiLoading ? <Spinner className="h-4 w-4" /> : <Wand2 className="h-4 w-4" strokeWidth={2.6} />}
-              <Sparkles className="h-3.5 w-3.5" /> IA
-            </Button>
+              <Sparkles className="h-3.5 w-3.5" />{" "}{tt("IA")}</Button>
           </div>
         </div>
       </div>

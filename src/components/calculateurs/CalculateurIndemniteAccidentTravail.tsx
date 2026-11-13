@@ -11,6 +11,7 @@ import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIndemniteAccidentTravail() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -64,7 +65,7 @@ export function CalculateurIndemniteAccidentTravail() {
       
       <SectionChamps titre="Type de prestation">
         <OptionSelect
-          label="Type d'indemnité AT/MP"
+          label={tt("Type d'indemnité AT/MP")}
           value={type}
           onChange={setType}
           options={types.options}
@@ -77,7 +78,7 @@ export function CalculateurIndemniteAccidentTravail() {
       {type === "incapacite_temporaire" &&
       <SectionChamps titre="Incapacité temporaire">
           <NumberSlider
-          label="Salaire journalier"
+          label={tt("Salaire journalier")}
           value={salaireJournalier}
           onChange={setSalaireJournalier}
           min={0}
@@ -87,7 +88,7 @@ export function CalculateurIndemniteAccidentTravail() {
           aide="Le plafond journalier est appliqué." />
         
           <NumberSlider
-          label="Jours d'arrêt"
+          label={tt("Jours d'arrêt")}
           value={joursArret}
           onChange={setJoursArret}
           min={0}
@@ -101,7 +102,7 @@ export function CalculateurIndemniteAccidentTravail() {
       {type === "incapacite_permanente" &&
       <SectionChamps titre="Incapacité permanente">
           <NumberSlider
-          label="Salaire annuel de référence"
+          label={tt("Salaire annuel de référence")}
           value={salaireAnnuel}
           onChange={setSalaireAnnuel}
           min={0}
@@ -110,7 +111,7 @@ export function CalculateurIndemniteAccidentTravail() {
           unite="FCFA" />
         
           <NumberSlider
-          label="Taux d'incapacité"
+          label={tt("Taux d'incapacité")}
           value={tauxIncapacite}
           onChange={setTauxIncapacite}
           min={0}
@@ -119,7 +120,7 @@ export function CalculateurIndemniteAccidentTravail() {
           unite="%" />
         
           <ToggleField
-          label="Assistance d'une tierce personne"
+          label={tt("Assistance d'une tierce personne")}
           checked={tiercePersonne}
           onChange={setTiercePersonne} />
         
@@ -129,7 +130,7 @@ export function CalculateurIndemniteAccidentTravail() {
       {type === "deces" &&
       <SectionChamps titre="Rente aux ayants droit">
           <NumberSlider
-          label="Salaire annuel de référence"
+          label={tt("Salaire annuel de référence")}
           value={salaireAnnuel}
           onChange={setSalaireAnnuel}
           min={0}
@@ -138,7 +139,7 @@ export function CalculateurIndemniteAccidentTravail() {
           unite="FCFA" />
         
           <NumberSlider
-          label="Enfants"
+          label={tt("Enfants")}
           value={nbEnfants}
           onChange={setNbEnfants}
           min={0}
@@ -146,7 +147,7 @@ export function CalculateurIndemniteAccidentTravail() {
           step={1} />
         
           <NumberSlider
-          label="Ascendants à charge"
+          label={tt("Ascendants à charge")}
           value={nbAscendants}
           onChange={setNbAscendants}
           min={0}
@@ -154,7 +155,7 @@ export function CalculateurIndemniteAccidentTravail() {
           step={1} />
         
           <ToggleField
-          label="Remariage du conjoint avec enfants à charge"
+          label={tt("Remariage du conjoint avec enfants à charge")}
           checked={remariage}
           onChange={setRemariage} />
         

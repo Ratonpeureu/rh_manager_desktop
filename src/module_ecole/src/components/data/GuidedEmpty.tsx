@@ -2,6 +2,7 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckIcon } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 interface Step {
   label: string;
@@ -38,7 +39,7 @@ export function GuidedEmpty({ icon: Icon, title, text, steps = [], color = "var(
       {text ? <p className="ecole_m-muted mt-1 max-w-md text-[13px] leading-relaxed">{text}</p> : null}
 
       {steps.length > 0 &&
-      <ol className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label="Étapes">
+      <ol className="mt-6 flex flex-wrap items-center justify-center gap-2" aria-label={tt("Étapes")}>
           {steps.map((s, i) => {
           const isNext = i === nextIndex;
           return (
@@ -65,7 +66,7 @@ export function GuidedEmpty({ icon: Icon, title, text, steps = [], color = "var(
                   i + 1}
                   </span>
                   {s.label}
-                  <span className="sr-only">{s.done ? " (fait)" : " (à faire)"}</span>
+                  <span className="sr-only">{s.done ? tt(" (fait)") : tt(" (à faire)")}</span>
                 </span>
                 {i < steps.length - 1 ? <span className="ecole_m-muted text-[12px]" aria-hidden="true">→</span> : null}
               </li>);

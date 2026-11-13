@@ -60,6 +60,7 @@ import {
 } from '@/lib/api/contrat_api'
 import { saveBlob } from '@/lib/api/templating_contrat_api'
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
 
 const CREATED_BY = 'web'
 
@@ -107,7 +108,7 @@ function FormSection({
           }}
         >
           <Icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>
@@ -177,7 +178,7 @@ export function ContratsModule({
       setTemplates(toArray<TemplateContratItem>(res?.templates ?? res))
     } catch (e: any) {
       setError(
-        e?.message || 'Erreur lors du chargement des templates de contrats.',
+        e?.message || tt("Erreur lors du chargement des templates de contrats."),
       )
       setTemplates([])
     } finally {
@@ -221,31 +222,31 @@ export function ContratsModule({
       const res = await fn()
       saveBlob(res)
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible')
+      toast.error(e?.message || tt("Téléchargement impossible"))
     }
   }
 
   const deleteTemplate = async (id: string) => {
-    if (!window.confirm('Archiver ce template de contrat ?')) return
-    const t = toast.loading('Suppression…')
+    if (!window.confirm(tt("Archiver ce template de contrat ?"))) return
+    const t = toast.loading(tt("Suppression…"))
     try {
       await contratsTemplateDelete(id)
-      toast.success('Template archivé', { id: t })
+      toast.success(tt("Template archivé"), { id: t })
       if (detailId === id) setDetailId(null)
       loadTemplates()
     } catch (e: any) {
-      toast.error(e?.message || 'Suppression impossible', { id: t })
+      toast.error(e?.message || tt("Suppression impossible"), { id: t })
     }
   }
 
   const validateTemplate = async (id: string) => {
-    const t = toast.loading('Validation…')
+    const t = toast.loading(tt("Validation…"))
     try {
       await contratsTemplateValidate(id)
-      toast.success('Template validé', { id: t })
+      toast.success(tt("Template validé"), { id: t })
       loadTemplates()
     } catch (e: any) {
-      toast.error(e?.message || 'Validation impossible', { id: t })
+      toast.error(e?.message || tt("Validation impossible"), { id: t })
     }
   }
 
@@ -258,8 +259,8 @@ export function ContratsModule({
     <>
       <FormSection
         step="C"
-        eyebrow="Contrats"
-        title="Modèles de contrats"
+        eyebrow={tt("Contrats")}
+        title={tt("Modèles de contrats")}
         icon={FileSignature}
         action={
           <div className="flex items-center gap-2">
@@ -269,32 +270,29 @@ export function ContratsModule({
               size="sm"
               onClick={() => setTypesOpen(true)}
             >
-              <Layers size={14} /> Types
-            </Button>
+              <Layers size={14} />{" "}{tt("Types")}</Button>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setScanOpen(true)}
             >
-              <UploadCloud size={14} /> Scanner un modèle
-            </Button>
+              <UploadCloud size={14} />{" "}{tt("Scanner un modèle")}</Button>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={loadTemplates}
             >
-              <RefreshCw size={14} /> Rafraîchir
-            </Button>
+              <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
           </div>
         }
       >
         {/* Filtres backend */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-          <Field label="Type de contrat">
+          <Field label={tt("Type de contrat")}>
             <Select value={fType} onChange={(e) => setFType(e.target.value)}>
-              <option value="">Tous les types</option>
+              <option value="">{tt("Tous les types")}</option>
               {types.map((t) => (
                 <option key={t.code} value={t.code}>
                   {t.libelle || t.code}
@@ -302,12 +300,12 @@ export function ContratsModule({
               ))}
             </Select>
           </Field>
-          <Field label="Statut">
+          <Field label={tt("Statut")}>
             <Select
               value={fStatut}
               onChange={(e) => setFStatut(e.target.value)}
             >
-              <option value="">Tous les statuts</option>
+              <option value="">{tt("Tous les statuts")}</option>
               {STATUT_TEMPLATE_OPTIONS.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -318,27 +316,25 @@ export function ContratsModule({
         </div>
 
         {loading ? (
-          <LoadingBlock label="Chargement des modèles…" />
+          <LoadingBlock label={tt("Chargement des modèles…")} />
         ) : error ? (
           <EmptyState
             icon={X}
-            title="Erreur"
+            title={tt("Erreur")}
             description={error}
             action={
               <Button variant="outline" onClick={loadTemplates}>
-                <RefreshCw size={14} /> Réessayer
-              </Button>
+                <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
             }
           />
         ) : templates.length === 0 ? (
           <EmptyState
             icon={FileSignature}
-            title="Aucun modèle de contrat"
-            description="Scanne un modèle (image / PDF) pour démarrer."
+            title={tt("Aucun modèle de contrat")}
+            description={tt("Scanne un modèle (image / PDF) pour démarrer.")}
             action={
               <Button variant="accent" onClick={() => setScanOpen(true)}>
-                <UploadCloud size={16} /> Scanner un modèle
-              </Button>
+                <UploadCloud size={16} />{" "}{tt("Scanner un modèle")}</Button>
             }
           />
         ) : (
@@ -360,17 +356,13 @@ export function ContratsModule({
                       {tp.statut && <span className="tag">{tp.statut}</span>}
                       <span>v{tp.version}</span>
                       {typeof tp.confiance_scan === 'number' && (
-                        <span>
-                          {Math.round(tp.confiance_scan * 100)}% scan
-                        </span>
+                        <span>{tt("{{round}}% scan", { round: Math.round(tp.confiance_scan * 100) })}</span>
                       )}
                     </div>
                   </div>
                 </div>
                 {tp.avertissements && tp.avertissements.length > 0 && (
-                  <div className="text-[11px] text-accent-700">
-                    {tp.avertissements.length} avertissement(s)
-                  </div>
+                  <div className="text-[11px] text-accent-700">{tt("{{length}} avertissement(s)", { length: tp.avertissements.length })}</div>
                 )}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Button
@@ -379,21 +371,19 @@ export function ContratsModule({
                     size="sm"
                     onClick={() => setDetailId(tp.id)}
                   >
-                    <Settings2 size={14} /> Ouvrir
-                  </Button>
+                    <Settings2 size={14} />{" "}{tt("Ouvrir")}</Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => validateTemplate(tp.id)}
                   >
-                    <CheckCircle2 size={14} /> Valider
-                  </Button>
+                    <CheckCircle2 size={14} />{" "}{tt("Valider")}</Button>
                   <Button
                     type="button"
                     variant="danger"
                     size="sm"
-                    className="ml-auto"
+                    className="ms-auto"
                     onClick={() => deleteTemplate(tp.id)}
                   >
                     <Trash2 size={14} />
@@ -408,8 +398,8 @@ export function ContratsModule({
       {/* CONTRATS DE L'EMPLOYÉ */}
       <FormSection
         step="C2"
-        eyebrow="Dossier"
-        title={agentLabel ? `Contrats · ${agentLabel}` : 'Contrats de l’employé'}
+        eyebrow={tt("Dossier")}
+        title={agentLabel ? tt("Contrats · {{agentLabel}}", { agentLabel }) : tt("Contrats de l’employé")}
         icon={FileText}
         action={
           <Button
@@ -419,23 +409,22 @@ export function ContratsModule({
             onClick={loadContrats}
             disabled={!agentId}
           >
-            <RefreshCw size={14} /> Rafraîchir
-          </Button>
+            <RefreshCw size={14} />{" "}{tt("Rafraîchir")}</Button>
         }
       >
         {!agentId ? (
           <EmptyState
             icon={FileText}
-            title="Employé non enregistré"
-            description="Les contrats générés apparaîtront ici une fois l’agent créé."
+            title={tt("Employé non enregistré")}
+            description={tt("Les contrats générés apparaîtront ici une fois l’agent créé.")}
           />
         ) : contratsLoading ? (
-          <LoadingBlock label="Chargement des contrats…" />
+          <LoadingBlock label={tt("Chargement des contrats…")} />
         ) : contratsFlat.length === 0 ? (
           <EmptyState
             icon={FileText}
-            title="Aucun contrat"
-            description="Aucun contrat généré pour cet employé."
+            title={tt("Aucun contrat")}
+            description={tt("Aucun contrat généré pour cet employé.")}
           />
         ) : (
           <div className="space-y-5">
@@ -509,7 +498,7 @@ function ContratRow({
       const res = await fn()
       saveBlob(res)
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible')
+      toast.error(e?.message || tt("Téléchargement impossible"))
     }
   }
 
@@ -520,31 +509,31 @@ function ContratRow({
       window.open(url, '_blank', 'noopener,noreferrer')
       setTimeout(() => URL.revokeObjectURL(url), 60000)
     } catch (e: any) {
-      toast.error(e?.message || 'Aperçu impossible')
+      toast.error(e?.message || tt("Aperçu impossible"))
     }
   }
 
   const print = async () => {
-    const t = toast.loading('Préparation impression…')
+    const t = toast.loading(tt("Préparation impression…"))
     try {
       const res = await contratPrint(contrat.id)
-      toast.success(res?.instructions || 'Impression prête', { id: t })
+      toast.success(res?.instructions || tt("Impression prête"), { id: t })
       if (res?.print_url) {
         window.open(res.print_url, '_blank', 'noopener,noreferrer')
       }
     } catch (e: any) {
-      toast.error(e?.message || 'Impression impossible', { id: t })
+      toast.error(e?.message || tt("Impression impossible"), { id: t })
     }
   }
 
   const verify = async () => {
-    const t = toast.loading('Vérification intégrité…')
+    const t = toast.loading(tt("Vérification intégrité…"))
     try {
       const res = await contratVerifyIntegrity(contrat.id)
-      if (res.is_valid) toast.success(res.message || 'Intégrité valide', { id: t })
-      else toast.error(res.message || 'Intégrité invalide', { id: t })
+      if (res.is_valid) toast.success(res.message || tt("Intégrité valide"), { id: t })
+      else toast.error(res.message || tt("Intégrité invalide"), { id: t })
     } catch (e: any) {
-      toast.error(e?.message || 'Vérification impossible', { id: t })
+      toast.error(e?.message || tt("Vérification impossible"), { id: t })
     }
   }
 
@@ -558,7 +547,7 @@ function ContratRow({
       const res = await contratDetail(contrat.id)
       setDetail(res)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur détail contrat')
+      toast.error(e?.message || tt("Erreur détail contrat"))
     } finally {
       setBusy(false)
     }
@@ -569,7 +558,7 @@ function ContratRow({
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          className="min-w-0 text-left"
+          className="min-w-0 text-start"
           onClick={showDetail}
           disabled={busy}
         >
@@ -582,7 +571,7 @@ function ContratRow({
             {contrat.statut && <span>{contrat.statut}</span>}
             {contrat.date_generation && <span>{contrat.date_generation}</span>}
             {contrat.a_signer && (
-              <span className="text-accent-700">à signer</span>
+              <span className="text-accent-700">{tt("à signer")}</span>
             )}
           </div>
         </button>
@@ -593,45 +582,38 @@ function ContratRow({
             size="sm"
             onClick={() => dl(() => contratDownloadDocx(contrat.id))}
           >
-            <FileCode size={14} /> DOCX
-          </Button>
+            <FileCode size={14} />{" "}{tt("DOCX")}</Button>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => dl(() => contratDownloadPdf(contrat.id))}
           >
-            <FileText size={14} /> PDF
-          </Button>
+            <FileText size={14} />{" "}{tt("PDF")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={view}>
-            <Eye size={14} /> Voir
-          </Button>
+            <Eye size={14} />{" "}{tt("Voir")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={print}>
-            <Printer size={14} /> Imprimer
-          </Button>
+            <Printer size={14} />{" "}{tt("Imprimer")}</Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => setSignOpen(true)}
           >
-            <PenLine size={14} /> Signer
-          </Button>
+            <PenLine size={14} />{" "}{tt("Signer")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={verify}>
-            <ShieldCheck size={14} /> Intégrité
-          </Button>
+            <ShieldCheck size={14} />{" "}{tt("Intégrité")}</Button>
         </div>
       </div>
 
       {detail && (
         <div className="mt-3 space-y-3">
           <div className="text-[11px] text-ink-600 flex flex-wrap gap-x-3 gap-y-1">
-            <span>PDF : {detail.has_pdf ? 'oui' : 'non'}</span>
-            <span>DOCX : {detail.has_docx ? 'oui' : 'non'}</span>
-            <span>
-              Signé employé : {detail.has_signature_employe ? 'oui' : 'non'}
+            <span>{tt("PDF :")}{" "}{detail.has_pdf ? 'oui' : 'non'}</span>
+            <span>{tt("DOCX :")}{" "}{detail.has_docx ? 'oui' : 'non'}</span>
+            <span>{tt("Signé employé :")}{" "}{detail.has_signature_employe ? 'oui' : 'non'}
             </span>
-            <span>Signé RH : {detail.has_signature_rh ? 'oui' : 'non'}</span>
+            <span>{tt("Signé RH :")}{" "}{detail.has_signature_rh ? 'oui' : 'non'}</span>
             {detail.hash_contenu && <span>hash : {detail.hash_contenu}</span>}
           </div>
           <pre className="text-[11px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto max-h-[320px] overflow-y-auto">
@@ -668,7 +650,7 @@ function ContratHistoryBlock({ contratId }: { contratId: string }) {
       const res = await contratHistory(contratId)
       setTimeline(toArray(res?.timeline))
     } catch (e: any) {
-      toast.error(e?.message || 'Historique indisponible')
+      toast.error(e?.message || tt("Historique indisponible"))
     } finally {
       setBusy(false)
     }
@@ -677,12 +659,11 @@ function ContratHistoryBlock({ contratId }: { contratId: string }) {
   return (
     <div>
       <Button type="button" variant="ghost" size="sm" onClick={load} loading={busy}>
-        <History size={14} /> Historique
-      </Button>
+        <History size={14} />{" "}{tt("Historique")}</Button>
       {timeline && (
         <ul className="mt-2 space-y-1">
           {timeline.length === 0 ? (
-            <li className="text-[11px] text-ink-500">Aucun événement.</li>
+            <li className="text-[11px] text-ink-500">{tt("Aucun événement.")}</li>
           ) : (
             timeline.map((ev, i) => (
               <li key={i} className="text-[11px] text-ink-600 flex gap-2">
@@ -719,7 +700,7 @@ function ContratSignerModal({
       const res = await contratGetSignature(contratId, type)
       if (res?.signature_b64) setSignatureB64(res.signature_b64)
     } catch (e: any) {
-      toast.error(e?.message || 'Aucune signature existante')
+      toast.error(e?.message || tt("Aucune signature existante"))
     }
   }
 
@@ -731,21 +712,21 @@ function ContratSignerModal({
 
   const submit = async () => {
     if (!signatureB64) {
-      toast.error('Signature requise')
+      toast.error(tt("Signature requise"))
       return
     }
     setBusy(true)
-    const t = toast.loading('Signature…')
+    const t = toast.loading(tt("Signature…"))
     try {
       await contratSigner(contratId, {
         type_signature: type,
         signature_b64: signatureB64,
         date_signature: dateSignature || undefined,
       })
-      toast.success('Contrat signé', { id: t })
+      toast.success(tt("Contrat signé"), { id: t })
       onSigned()
     } catch (e: any) {
-      toast.error(e?.message || 'Signature impossible', { id: t })
+      toast.error(e?.message || tt("Signature impossible"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -755,23 +736,21 @@ function ContratSignerModal({
     <Modal
       open
       onClose={onClose}
-      title="Signer le contrat"
-      subtitle="Signature employé ou RH (base64)"
+      title={tt("Signer le contrat")}
+      subtitle={tt("Signature employé ou RH (base64)")}
       icon={PenLine}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            <X size={14} /> Annuler
-          </Button>
+            <X size={14} />{" "}{tt("Annuler")}</Button>
           <Button variant="accent" onClick={submit} loading={busy}>
-            <PenLine size={14} /> Signer
-          </Button>
+            <PenLine size={14} />{" "}{tt("Signer")}</Button>
         </>
       }
     >
       <div className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Type de signature">
+          <Field label={tt("Type de signature")}>
             <Select
               value={type}
               onChange={(e) => setType(e.target.value as 'employe' | 'rh')}
@@ -780,7 +759,7 @@ function ContratSignerModal({
               <option value="rh">rh</option>
             </Select>
           </Field>
-          <Field label="Date signature" hint="optionnel">
+          <Field label={tt("Date signature")} hint="optionnel">
             <Input
               type="date"
               value={dateSignature}
@@ -806,25 +785,23 @@ function ContratSignerModal({
             size="sm"
             onClick={() => fileRef.current?.click()}
           >
-            <UploadCloud size={14} /> Image de signature
-          </Button>
+            <UploadCloud size={14} />{" "}{tt("Image de signature")}</Button>
           <Button type="button" variant="ghost" size="sm" onClick={loadExisting}>
-            <Eye size={14} /> Charger l'existante
-          </Button>
+            <Eye size={14} />{" "}{tt("Charger l'existante")}</Button>
         </div>
 
-        <Field label="Signature (base64)" required>
+        <Field label={tt("Signature (base64)")} required>
           <Textarea
             value={signatureB64}
             onChange={(e) => setSignatureB64(e.target.value)}
-            placeholder="data:image/png;base64,…"
+            placeholder={tt("data:image/png;base64,…")}
           />
         </Field>
 
         {signatureB64 && signatureB64.startsWith('data:image') && (
           <img
             src={signatureB64}
-            alt="Aperçu signature"
+            alt={tt("Aperçu signature")}
             className="max-h-24 rounded border border-ink-200 bg-paper"
           />
         )}
@@ -851,25 +828,25 @@ function ScanContratModal({
 
   const submit = async () => {
     if (!file) {
-      toast.error('Sélectionne une image ou un PDF')
+      toast.error(tt("Sélectionne une image ou un PDF"))
       return
     }
     if (!nom.trim()) {
-      toast.error('Le nom est requis')
+      toast.error(tt("Le nom est requis"))
       return
     }
     setBusy(true)
-    const t = toast.loading('Scan du modèle…')
+    const t = toast.loading(tt("Scan du modèle…"))
     try {
       const res = await contratsTemplateScan({
         type_contrat_code: type,
         nom_template: nom.trim(),
         file,
       })
-      toast.success(res?.message || 'Scan lancé — analyse en cours', { id: t })
+      toast.success(res?.message || tt("Scan lancé — analyse en cours"), { id: t })
       onCreated()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec du scan', { id: t })
+      toast.error(e?.message || tt("Échec du scan"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -879,17 +856,15 @@ function ScanContratModal({
     <Modal
       open
       onClose={onClose}
-      title="Scanner un modèle de contrat"
-      subtitle="Image / PDF — analysé "
+      title={tt("Scanner un modèle de contrat")}
+      subtitle={tt("Image / PDF — analysé ")}
       icon={UploadCloud}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            <X size={14} /> Annuler
-          </Button>
+            <X size={14} />{" "}{tt("Annuler")}</Button>
           <Button variant="accent" onClick={submit} loading={busy}>
-            <UploadCloud size={14} /> Scanner
-          </Button>
+            <UploadCloud size={14} />{" "}{tt("Scanner")}</Button>
         </>
       }
     >
@@ -915,37 +890,33 @@ function ScanContratModal({
           {file ? (
             <div className="flex items-center justify-center gap-3">
               <FileCode className="h-8 w-8 text-accent-600" />
-              <div className="text-left">
+              <div className="text-start">
                 <div className="font-medium text-ink-900 truncate max-w-xs">
                   {file.name}
                 </div>
-                <div className="text-xs text-ink-500">
-                  {(file.size / 1024).toFixed(0)} Ko
-                </div>
+                <div className="text-xs text-ink-500">{tt("{{toFixed}} Ko", { toFixed: (file.size / 1024).toFixed(0) })}</div>
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 text-ink-500">
               <UploadCloud className="h-8 w-8 text-ink-400" />
-              <span className="text-sm">
-                Cliquer pour choisir une image ou un PDF
-              </span>
+              <span className="text-sm">{tt("Cliquer pour choisir une image ou un PDF")}</span>
             </div>
           )}
         </button>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Nom du modèle" required>
+          <Field label={tt("Nom du modèle")} required>
             <Input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
-              placeholder="Nom du modèle"
+              placeholder={tt("Nom du modèle")}
             />
           </Field>
-          <Field label="Type de contrat">
+          <Field label={tt("Type de contrat")}>
             <Select value={type} onChange={(e) => setType(e.target.value)}>
               {types.length === 0 ? (
-                <option value="CDI">CDI</option>
+                <option value="CDI">{tt("CDI")}</option>
               ) : (
                 types.map((t) => (
                   <option key={t.code} value={t.code}>
@@ -988,7 +959,7 @@ function ContratTemplateModal({
       const res = await contratsTemplateDetail(templateId)
       setTpl(res)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement template')
+      toast.error(e?.message || tt("Erreur chargement template"))
     } finally {
       setLoading(false)
     }
@@ -1001,14 +972,14 @@ function ContratTemplateModal({
 
   const validate = async () => {
     setBusy(true)
-    const t = toast.loading('Validation…')
+    const t = toast.loading(tt("Validation…"))
     try {
       await contratsTemplateValidate(templateId)
-      toast.success('Template validé', { id: t })
+      toast.success(tt("Template validé"), { id: t })
       await load()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Validation impossible', { id: t })
+      toast.error(e?.message || tt("Validation impossible"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -1020,33 +991,33 @@ function ContratTemplateModal({
     try {
       const parsed = JSON.parse(raw)
       if (parsed && typeof parsed === 'object') return parsed
-      toast.error('Les données personnalisées doivent être un objet JSON')
+      toast.error(tt("Les données personnalisées doivent être un objet JSON"))
       return null
     } catch {
-      toast.error('JSON invalide dans les données personnalisées')
+      toast.error(tt("JSON invalide dans les données personnalisées"))
       return null
     }
   }
 
   const generer = async () => {
     if (!agentId) {
-      toast.error('Un employé est requis pour générer le contrat')
+      toast.error(tt("Un employé est requis pour générer le contrat"))
       return
     }
     const donnees = parseDonnees()
     if (donnees === null) return
     setBusy(true)
-    const t = toast.loading('Génération du contrat…')
+    const t = toast.loading(tt("Génération du contrat…"))
     try {
       const res = await contratGenerer(agentId, {
         template_id: templateId,
         donnees_personnalisees: Object.keys(donnees).length ? donnees : undefined,
       })
       setGenererResult(res)
-      toast.success(res?.message || 'Génération lancée', { id: t })
+      toast.success(res?.message || tt("Génération lancée"), { id: t })
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec de la génération', { id: t })
+      toast.error(e?.message || tt("Échec de la génération"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -1074,19 +1045,17 @@ function ContratTemplateModal({
     <Modal
       open
       onClose={onClose}
-      title={tpl?.nom || 'Modèle de contrat'}
+      title={tpl?.nom || tt("Modèle de contrat")}
       subtitle={`${tpl?.type_contrat_code ?? ''}${tpl?.statut ? ' · ' + tpl.statut : ''}${tpl ? ' · v' + tpl.version : ''}`}
       icon={FileSignature}
       wide
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            <X size={14} /> Fermer
-          </Button>
+            <X size={14} />{" "}{tt("Fermer")}</Button>
           {tab === 'detail' && (
             <Button variant="accent" onClick={validate} loading={busy}>
-              <CheckCircle2 size={14} /> Valider le template
-            </Button>
+              <CheckCircle2 size={14} />{" "}{tt("Valider le template")}</Button>
           )}
           {tab === 'generation' && (
             <Button
@@ -1095,26 +1064,25 @@ function ContratTemplateModal({
               loading={busy}
               disabled={!agentId}
             >
-              <Wand2 size={14} /> Générer le contrat
-            </Button>
+              <Wand2 size={14} />{" "}{tt("Générer le contrat")}</Button>
           )}
         </>
       }
     >
       {loading ? (
-        <LoadingBlock label="Chargement…" />
+        <LoadingBlock label={tt("Chargement…")} />
       ) : (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            <TabBtn id="detail" icon={FileText} label="Détail" />
-            <TabBtn id="generation" icon={Wand2} label="Génération" />
+            <TabBtn id="detail" icon={FileText} label={tt("Détail")} />
+            <TabBtn id="generation" icon={Wand2} label={tt("Génération")} />
           </div>
 
           {tab === 'detail' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div className="panel p-3">
-                  <div className="label-micro mb-1">Confiance scan</div>
+                  <div className="label-micro mb-1">{tt("Confiance scan")}</div>
                   <div className="text-ink-900 font-medium">
                     {typeof tpl?.confiance_scan === 'number'
                       ? `${Math.round(tpl.confiance_scan * 100)}%`
@@ -1122,19 +1090,19 @@ function ContratTemplateModal({
                   </div>
                 </div>
                 <div className="panel p-3">
-                  <div className="label-micro mb-1">Pages</div>
+                  <div className="label-micro mb-1">{tt("Pages")}</div>
                   <div className="text-ink-900 font-medium">
                     {tpl?.nb_pages ?? '—'}
                   </div>
                 </div>
                 <div className="panel p-3">
-                  <div className="label-micro mb-1">Créé par</div>
+                  <div className="label-micro mb-1">{tt("Créé par")}</div>
                   <div className="text-ink-900 font-medium">
                     {tpl?.created_by ?? '—'}
                   </div>
                 </div>
                 <div className="panel p-3">
-                  <div className="label-micro mb-1">Validé par</div>
+                  <div className="label-micro mb-1">{tt("Validé par")}</div>
                   <div className="text-ink-900 font-medium">
                     {tpl?.validated_by ?? '—'}
                   </div>
@@ -1143,7 +1111,7 @@ function ContratTemplateModal({
 
               {tpl?.avertissements && tpl.avertissements.length > 0 && (
                 <div className="rounded-md border border-accent-300 bg-accent-50 px-3 py-2 text-xs text-accent-700">
-                  <ul className="list-disc pl-4 space-y-0.5">
+                  <ul className="list-disc ps-4 space-y-0.5">
                     {tpl.avertissements.map((a, i) => (
                       <li key={i}>{a}</li>
                     ))}
@@ -1152,33 +1120,33 @@ function ContratTemplateModal({
               )}
 
               {tpl?.notes_scan && (
-                <Field label="Notes du scan">
+                <Field label={tt("Notes du scan")}>
                   <pre className="text-[12px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto whitespace-pre-wrap">
                     {tpl.notes_scan}
                   </pre>
                 </Field>
               )}
 
-              <Field label="Champs détectés">
+              <Field label={tt("Champs détectés")}>
                 <pre className="text-[12px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto max-h-[300px] overflow-y-auto">
                   {JSON.stringify(tpl?.champs_detectes ?? {}, null, 2)}
                 </pre>
               </Field>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field label="Éléments graphiques">
+                <Field label={tt("Éléments graphiques")}>
                   <pre className="text-[12px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto max-h-[220px] overflow-y-auto">
                     {JSON.stringify(tpl?.elements_graphiques ?? {}, null, 2)}
                   </pre>
                 </Field>
-                <Field label="Style info">
+                <Field label={tt("Style info")}>
                   <pre className="text-[12px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto max-h-[220px] overflow-y-auto">
                     {JSON.stringify(tpl?.style_info ?? {}, null, 2)}
                   </pre>
                 </Field>
               </div>
 
-              <Field label="Auto-fill config">
+              <Field label={tt("Auto-fill config")}>
                 <pre className="text-[12px] font-mono text-ink-700 bg-ink-50 rounded-md p-3 overflow-x-auto max-h-[220px] overflow-y-auto">
                   {JSON.stringify(tpl?.auto_fill_config ?? {}, null, 2)}
                 </pre>
@@ -1188,23 +1156,21 @@ function ContratTemplateModal({
 
           {tab === 'generation' && (
             <div className="space-y-4">
-              <div className="rounded-md border border-ink-200 bg-ink-50/60 px-3 py-2 text-xs text-ink-600">
-                Employé cible :{' '}
-                <span className="font-semibold text-ink-900">
-                  {agentId || '— aucun —'}
+              <div className="rounded-md border border-ink-200 bg-ink-50/60 px-3 py-2 text-xs text-ink-600">{tt("Employé cible :")}{" "}<span className="font-semibold text-ink-900">
+                  {agentId || tt("— aucun —")}
                 </span>
                 {!agentId &&
-                  ' (enregistre l’agent d’abord pour générer)'}
+                  tt(" (enregistre l’agent d’abord pour générer)")}
               </div>
 
               <Field
-                label="Données personnalisées"
-                hint="Données personnels"
+                label={tt("Données personnalisées")}
+                hint={tt("Données personnels")}
               >
                 <Textarea
                   value={donneesStr}
                   onChange={(e) => setDonneesStr(e.target.value)}
-                  placeholder='{ "cle": "valeur" }'
+                  placeholder={tt("{ \"cle\": \"valeur\" }")}
                   className="font-mono text-[12px]"
                 />
               </Field>
@@ -1213,8 +1179,7 @@ function ContratTemplateModal({
                 <div className="space-y-2">
                   <div className="rounded-md border border-ink-200 bg-ink-50/60 px-3 py-2 text-xs text-ink-600 flex items-center gap-2">
                     <CheckCircle2 size={14} className="text-accent-600" />
-                    <span>
-                      Tâche : {genererResult.task_id || '—'} —{' '}
+                    <span>{tt("Tâche :")}{" "}{genererResult.task_id || '—'} —{' '}
                       {genererResult.estimated_duration || ''}
                     </span>
                   </div>
@@ -1255,7 +1220,7 @@ function TypesContratModal({
       const res = await typeContratsList()
       setTypes(toArray<TypeContratOut>(res))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement des types')
+      toast.error(e?.message || tt("Erreur chargement des types"))
       setTypes([])
     } finally {
       setLoading(false)
@@ -1283,47 +1248,47 @@ function TypesContratModal({
 
   const submit = async () => {
     if (!code.trim() || !libelle.trim()) {
-      toast.error('Code et libellé requis')
+      toast.error(tt("Code et libellé requis"))
       return
     }
     setBusy(true)
-    const t = toast.loading(editCode ? 'Mise à jour…' : 'Création…')
+    const t = toast.loading(editCode ? tt("Mise à jour…") : tt("Création…"))
     try {
       if (editCode) {
         await typeContratUpdate(editCode, {
           libelle: libelle.trim(),
           description: description.trim(),
         })
-        toast.success('Type mis à jour', { id: t })
+        toast.success(tt("Type mis à jour"), { id: t })
       } else {
         await typeContratCreate({
           code: code.trim(),
           libelle: libelle.trim(),
           description: description.trim() || undefined,
         })
-        toast.success('Type créé', { id: t })
+        toast.success(tt("Type créé"), { id: t })
       }
       resetForm()
       await load()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec', { id: t })
+      toast.error(e?.message || tt("Échec"), { id: t })
     } finally {
       setBusy(false)
     }
   }
 
   const remove = async (c: string) => {
-    if (!window.confirm(`Supprimer le type "${c}" ?`)) return
-    const t = toast.loading('Suppression…')
+    if (!window.confirm(tt("Supprimer le type \"{{c}}\" ?", { c }))) return
+    const t = toast.loading(tt("Suppression…"))
     try {
       await typeContratDelete(c)
-      toast.success('Type supprimé', { id: t })
+      toast.success(tt("Type supprimé"), { id: t })
       if (editCode === c) resetForm()
       await load()
       onChanged()
     } catch (e: any) {
-      toast.error(e?.message || 'Suppression impossible', { id: t })
+      toast.error(e?.message || tt("Suppression impossible"), { id: t })
     }
   }
 
@@ -1331,40 +1296,39 @@ function TypesContratModal({
     <Modal
       open
       onClose={onClose}
-      title="Types de contrat"
-      subtitle="Configuration des catégories de contrats"
+      title={tt("Types de contrat")}
+      subtitle={tt("Configuration des catégories de contrats")}
       icon={Layers}
       wide
       footer={
         <Button variant="outline" onClick={onClose} disabled={busy}>
-          <X size={14} /> Fermer
-        </Button>
+          <X size={14} />{" "}{tt("Fermer")}</Button>
       }
     >
       <div className="space-y-5">
         {/* Formulaire */}
         <div className="panel p-4 space-y-3">
           <div className="label-micro">
-            {editCode ? `Éditer · ${editCode}` : 'Nouveau type'}
+            {editCode ? tt("Éditer · {{editCode}}", { editCode }) : tt("Nouveau type")}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Code" required>
+            <Field label={tt("Code")} required>
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="CDI"
+                placeholder={tt("CDI")}
                 disabled={!!editCode}
               />
             </Field>
-            <Field label="Libellé" required>
+            <Field label={tt("Libellé")} required>
               <Input
                 value={libelle}
                 onChange={(e) => setLibelle(e.target.value)}
-                placeholder="Contrat à durée indéterminée"
+                placeholder={tt("Contrat à durée indéterminée")}
               />
             </Field>
           </div>
-          <Field label="Description">
+          <Field label={tt("Description")}>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -1373,24 +1337,23 @@ function TypesContratModal({
           <div className="flex items-center gap-2">
             <Button variant="accent" onClick={submit} loading={busy}>
               {editCode ? <CheckCircle2 size={14} /> : <Wand2 size={14} />}{' '}
-              {editCode ? 'Mettre à jour' : 'Créer'}
+              {editCode ? tt("Mettre à jour") : tt("Créer")}
             </Button>
             {editCode && (
               <Button variant="ghost" onClick={resetForm} disabled={busy}>
-                <X size={14} /> Annuler
-              </Button>
+                <X size={14} />{" "}{tt("Annuler")}</Button>
             )}
           </div>
         </div>
 
         {/* Liste */}
         {loading ? (
-          <LoadingBlock label="Chargement des types…" />
+          <LoadingBlock label={tt("Chargement des types…")} />
         ) : types.length === 0 ? (
           <EmptyState
             icon={Layers}
-            title="Aucun type"
-            description="Crée un premier type de contrat."
+            title={tt("Aucun type")}
+            description={tt("Crée un premier type de contrat.")}
           />
         ) : (
           <div className="space-y-2">
@@ -1420,8 +1383,7 @@ function TypesContratModal({
                     size="sm"
                     onClick={() => editType(t)}
                   >
-                    <Settings2 size={14} /> Éditer
-                  </Button>
+                    <Settings2 size={14} />{" "}{tt("Éditer")}</Button>
                   <Button
                     type="button"
                     variant="danger"

@@ -16,6 +16,7 @@ import { enseignantCreateFields } from "../../data/fields/personnel";
 import { AFFICHAGE_ACTIF } from "../../data/enums";
 import { fromEnum } from "../../utils/options";
 import { fullName, initials, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#8764B8";
 
@@ -28,15 +29,15 @@ export function Enseignants() {
 
   return (
     <div className="space-y-6">
-      <ModuleHero icon={PresentationIcon} color={COLOR} title="Enseignants" subtitle="Équipe pédagogique, affectations et charge horaire" />
+      <ModuleHero icon={PresentationIcon} color={COLOR} title={tt("Enseignants")} subtitle={tt("Équipe pédagogique, affectations et charge horaire")} />
 
       <PivotTabs
         layoutKey="enseignants"
-        label="Rubriques des enseignants"
+        label={tt("Rubriques des enseignants")}
         tabs={[
-        { id: "equipe", label: "Équipe", icon: UsersIcon },
-        { id: "matieres", label: "Par matière", icon: BookOpenIcon },
-        { id: "titulaires", label: "Titulaires de classe", icon: UserCheckIcon }]
+        { id: "equipe", label: tt("Équipe"), icon: UsersIcon },
+        { id: "matieres", label: tt("Par matière"), icon: BookOpenIcon },
+        { id: "titulaires", label: tt("Titulaires de classe"), icon: UserCheckIcon }]
         }
         value={tab}
         onChange={(t) => setParams({ tab: t })} />
@@ -51,7 +52,7 @@ export function Enseignants() {
             columns={[
             {
               key: "nom",
-              label: "Enseignant",
+              label: tt("Enseignant"),
               render: (r) =>
               <span className="flex items-center gap-3">
                       <span
@@ -62,32 +63,28 @@ export function Enseignants() {
                       <span className="font-medium">{fullName(r)}</span>
                     </span>
             },
-            { key: "specialite_principale", label: "Spécialité" },
+            { key: "specialite_principale", label: tt("Spécialité") },
             { key: "telephone" },
-            { key: "nb_affectations_actives", label: "Matières confiées" },
+            { key: "nb_affectations_actives", label: tt("Matières confiées") },
             {
               key: "actif",
               render: (r) =>
               Number(r.actif) === 1 ?
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--em-accent-soft)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--em-accent)]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--em-accent)]" aria-hidden="true" />
-                        Actif
-                      </span> :
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--em-accent)]" aria-hidden="true" />{tt("Actif")}</span> :
               <span className="ecole_m-muted inline-flex items-center gap-1.5 rounded-full border border-[var(--em-border)] px-2.5 py-0.5 text-[12px] font-medium">
-                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" aria-hidden="true" />
-                        Inactif
-                      </span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" aria-hidden="true" />{tt("Inactif")}</span>
             }]
             }
             toolbar={
             <>
-                    <SearchInput value={q} onChange={setQ} placeholder="Nom ou spécialité" />
-                    <LoadPicker label="Affichage" value={actif} onChange={setActif} options={fromEnum(AFFICHAGE_ACTIF)} width="sm:w-48" searchable={false} />
+                    <SearchInput value={q} onChange={setQ} placeholder={tt("Nom ou spécialité")} />
+                    <LoadPicker label={tt("Affichage")} value={actif} onChange={setActif} options={fromEnum(AFFICHAGE_ACTIF)} width="sm:w-48" searchable={false} />
                   </>
             }
             actions={(reload) =>
             <FormAction
-              label="Nouvel enseignant"
+              label={tt("Nouvel enseignant")}
               icon={UserPlusIcon}
               variant="primary"
               fields={enseignantCreateFields(anneeId)}

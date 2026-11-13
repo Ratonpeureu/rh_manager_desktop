@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
 
 export function LabelMicro({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`label-micro ${className}`}>{children}</div>;
@@ -28,7 +29,7 @@ export function IconTile({
         <Icon className={iconSize} strokeWidth={2.4} />
       </div>
       {badge && (
-        <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+        <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
           {badge}
         </span>
       )}
@@ -86,42 +87,42 @@ export function Callout({
       border: '#25f509',
       bar: 'linear-gradient(180deg, #25f509 0%, #1db807 100%)',
       label: '#14700a',
-      labelText: 'Conseil',
+      labelText: tt("Conseil"),
     },
     warning: {
       bg: '#FEF6EC',
       border: '#FBBF24',
       bar: 'linear-gradient(180deg, #FBBF24 0%, #D97706 100%)',
       label: '#92400E',
-      labelText: 'Attention',
+      labelText: tt("Attention"),
     },
     info: {
       bg: '#F0F6FE',
       border: '#93C5FD',
       bar: 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)',
       label: '#1E3A8A',
-      labelText: 'À savoir',
+      labelText: tt("À savoir"),
     },
     security: {
       bg: 'linear-gradient(135deg, #f0fff0 0%, #dcfce7 100%)',
       border: '#25f509',
       bar: 'linear-gradient(180deg, #25f509 0%, #1db807 100%)',
       label: '#14700a',
-      labelText: 'Sécurité',
+      labelText: tt("Sécurité"),
     },
     example: {
       bg: '#F7F5EC',
       border: '#D9D6C6',
       bar: 'linear-gradient(180deg, #928E7C 0%, #494638 100%)',
       label: '#494638',
-      labelText: 'Exemple',
+      labelText: tt("Exemple"),
     },
   }[variant];
 
   return (
     <div className="relative panel overflow-hidden" style={{ background: styles.bg, borderColor: styles.border }}>
-      <div className="absolute inset-y-0 left-0 w-1" style={{ background: styles.bar }} />
-      <div className="relative p-5 pl-6">
+      <div className="absolute inset-y-0 start-0 w-1" style={{ background: styles.bar }} />
+      <div className="relative p-5 ps-6">
         <div className="flex items-center gap-2 mb-2">
           {Icon && <Icon className="h-4 w-4" strokeWidth={2.4} style={{ color: styles.label }} />}
           <span className="label-micro" style={{ color: styles.label }}>
@@ -172,7 +173,7 @@ export function KV({
       <span className={`text-[13px] ${bold ? 'font-bold text-ink-900' : 'text-ink-600'}`}>
         {label}
       </span>
-      <span className={`text-[13px] tabular-nums text-right ${bold ? 'font-bold text-ink-900' : 'font-semibold text-ink-800'}`}>
+      <span className={`text-[13px] tabular-nums text-end ${bold ? 'font-bold text-ink-900' : 'font-semibold text-ink-800'}`}>
         {value}
       </span>
     </div>

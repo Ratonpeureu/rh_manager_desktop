@@ -36,6 +36,8 @@ import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { LoadingBlock, Spinner } from '@/components/ui/Spinner';
 import { EmptyState, PageHeader } from '@/components/Helper';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type FilterStatus = 'toutes' | NoteServiceStatut;
 
@@ -57,25 +59,25 @@ const PRIORITIES: Array<{
 }> = [
   {
     value: 'normale',
-    label: 'Normale',
+    label: tt("Normale"),
     color: '#494638',
     bg: '#F5F3E8',
   },
   {
     value: 'haute',
-    label: 'Haute',
+    label: tt("Haute"),
     color: '#9A3412',
     bg: '#FFEDD5',
   },
   {
     value: 'urgente',
-    label: 'Urgente',
+    label: tt("Urgente"),
     color: '#B91C1C',
     bg: '#FEE2E2',
   },
   {
     value: 'basse',
-    label: 'Faible',
+    label: tt("Faible"),
     color: '#475569',
     bg: '#E2E8F0',
   },
@@ -89,27 +91,27 @@ const CIBLES: Array<{
 }> = [
   {
     value: 'tous',
-    label: 'Tous les employés',
+    label: tt("Tous les employés"),
     helper: 'La note sera visible par l’ensemble des employés.',
     placeholder: '',
   },
   {
     value: 'departements',
-    label: 'Départements ciblés',
+    label: tt("Départements ciblés"),
     helper: 'Indiquez un ou plusieurs départements, séparés par une virgule.',
-    placeholder: 'Ex. Commercial, Informatique, Finance',
+    placeholder: tt("Ex. Commercial, Informatique, Finance"),
   },
   {
     value: 'postes',
-    label: 'Postes ciblés',
+    label: tt("Postes ciblés"),
     helper: 'Indiquez un ou plusieurs postes, séparés par une virgule.',
-    placeholder: 'Ex. Manager, Comptable, Développeur',
+    placeholder: tt("Ex. Manager, Comptable, Développeur"),
   },
   {
     value: 'employes',
-    label: 'Employés ciblés',
+    label: tt("Employés ciblés"),
     helper: 'Indiquez les identifiants employés, séparés par une virgule.',
-    placeholder: 'Ex. emp_001, emp_002, emp_003',
+    placeholder: tt("Ex. emp_001, emp_002, emp_003"),
   },
 ];
 
@@ -152,7 +154,7 @@ function formatDate(value?: string | null, withTime = true): string {
 
   if (Number.isNaN(date.getTime())) return '—';
 
-  return date.toLocaleDateString('fr-FR', {
+  return date.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
@@ -185,11 +187,11 @@ function getStatusStyle(status: string): {
 } {
   switch (status) {
     case 'active':
-      return { label: 'Active', color: '#047857', bg: '#D1FAE5' };
+      return { label: tt("Active"), color: '#047857', bg: '#D1FAE5' };
     case 'retiree':
-      return { label: 'Retirée', color: '#991B1B', bg: '#FEE2E2' };
+      return { label: tt("Retirée"), color: '#991B1B', bg: '#FEE2E2' };
     case 'expiree':
-      return { label: 'Expirée', color: '#475569', bg: '#E2E8F0' };
+      return { label: tt("Expirée"), color: '#475569', bg: '#E2E8F0' };
     default:
       return { label: status || '—', color: '#494638', bg: '#F5F3E8' };
   }
@@ -277,7 +279,7 @@ export function NoteServiceSection() {
 
   const removeNote = async (note: NoteService) => {
     const accepted = window.confirm(
-      `Retirer la note « ${note.titre} » ?\n\nElle ne sera plus visible par les employés.`,
+      tt("Retirer la note « {{titre}} » ?\n\nElle ne sera plus visible par les employés.", { titre: note.titre }),
     );
 
     if (!accepted) return;
@@ -287,13 +289,13 @@ export function NoteServiceSection() {
     try {
       await retirerNoteService(note.id);
 
-      toast.success('Note de service retirée');
+      toast.success(tt("Note de service retirée"));
       await loadNotes();
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Impossible de retirer cette note.',
+          : tt("Impossible de retirer cette note."),
       );
     } finally {
       setRemovingId(null);
@@ -303,10 +305,10 @@ export function NoteServiceSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Communication interne"
-        title="Notes de"
+        eyebrow={tt("Communication interne")}
+        title={tt("Notes de")}
         highlight="service"
-        subtitle="Créez, ciblez et suivez les communications visibles par les employés."
+        subtitle={tt("Créez, ciblez et suivez les communications visibles par les employés.")}
         glow="rgba(245,197,24,0.34)"
         icon={Megaphone}
         actions={
@@ -316,42 +318,38 @@ export function NoteServiceSection() {
                 <Spinner className="h-4 w-4" />
               ) : (
                 <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Actualiser
-            </Button>
+              )}{tt("Actualiser")}</Button>
 
             <Button onClick={openCreate} className="btn-accent">
-              <Plus className="h-4 w-4" strokeWidth={2.8} />
-              Nouvelle note
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.8} />{tt("Nouvelle note")}</Button>
           </div>
         }
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <NoteCounter
-          label="Toutes les notes"
+          label={tt("Toutes les notes")}
           value={counters.toutes}
           Icon={FileText}
           color="#494638"
           background="#F5F3E8"
         />
         <NoteCounter
-          label="Actives"
+          label={tt("Actives")}
           value={counters.active}
           Icon={BellRing}
           color="#047857"
           background="#D1FAE5"
         />
         <NoteCounter
-          label="Retirées"
+          label={tt("Retirées")}
           value={counters.retiree}
           Icon={Trash2}
           color="#991B1B"
           background="#FEE2E2"
         />
         <NoteCounter
-          label="Expirées"
+          label={tt("Expirées")}
           value={counters.expiree}
           Icon={Clock3}
           color="#475569"
@@ -360,42 +358,42 @@ export function NoteServiceSection() {
       </section>
 
       <section className="panel flex flex-col gap-3 p-4 lg:flex-row lg:items-end">
-        <Field label="État" className="lg:w-[210px]">
+        <Field label={tt("État")} className="lg:w-[210px]">
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as FilterStatus)}
             className="h-10 w-full rounded-md border-2 border-ink-200 bg-white px-3 text-sm font-semibold text-ink-900 shadow-flat focus:border-accent-400 focus:outline-none"
           >
-            <option value="toutes">Toutes les notes</option>
-            <option value="active">Notes actives</option>
-            <option value="retiree">Notes retirées</option>
-            <option value="expiree">Notes expirées</option>
+            <option value="toutes">{tt("Toutes les notes")}</option>
+            <option value="active">{tt("Notes actives")}</option>
+            <option value="retiree">{tt("Notes retirées")}</option>
+            <option value="expiree">{tt("Notes expirées")}</option>
           </select>
         </Field>
 
-        <Field label="Rechercher" className="flex-1">
+        <Field label={tt("Rechercher")} className="flex-1">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Titre, contenu, priorité…"
-              className="pl-9"
+              placeholder={tt("Titre, contenu, priorité…")}
+              className="ps-9"
             />
           </div>
         </Field>
       </section>
 
       {loading ? (
-        <LoadingBlock label="Chargement des notes de service…" />
+        <LoadingBlock label={tt("Chargement des notes de service…")} />
       ) : filteredNotes.length === 0 ? (
         <EmptyState
           icon={Megaphone}
-          title="Aucune note de service"
+          title={tt("Aucune note de service")}
           text={
             status === 'active'
-              ? 'Aucune note active ne sera affichée aux employés.'
-              : 'Créez votre première note de service pour communiquer avec vos équipes.'
+              ? tt("Aucune note active ne sera affichée aux employés.")
+              : tt("Créez votre première note de service pour communiquer avec vos équipes.")
           }
         />
       ) : (
@@ -458,7 +456,7 @@ function NoteCounter({
   return (
     <div className="panel relative overflow-hidden p-4">
       <div
-        className="absolute right-0 top-0 h-16 w-16 rounded-bl-[40px]"
+        className="absolute end-0 top-0 h-16 w-16 rounded-es-[40px]"
         style={{ background }}
       />
 
@@ -543,8 +541,7 @@ function NoteRow({
             </span>
 
             <span className="inline-flex items-center gap-1.5">
-              <CalendarIcon />
-              Du {formatDate(note.date_debut, false)} au{' '}
+              <CalendarIcon />{tt("Du")}{" "}{formatDate(note.date_debut, false)} au{' '}
               {formatDate(note.date_fin, false)}
             </span>
           </div>
@@ -556,9 +553,7 @@ function NoteRow({
             onClick={onPreview}
             className="inline-flex h-10 items-center gap-2 rounded-md border-2 border-ink-200 bg-white px-3 text-sm font-semibold text-ink-700 shadow-flat transition-colors hover:border-ink-400 hover:text-ink-900"
           >
-            <Eye className="h-4 w-4" />
-            Voir
-          </button>
+            <Eye className="h-4 w-4" />{tt("Voir")}</button>
 
           {note.statut === 'active' && (
             <>
@@ -566,8 +561,8 @@ function NoteRow({
                 type="button"
                 onClick={onEdit}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-md border-2 border-ink-200 bg-white text-ink-700 shadow-flat transition-colors hover:border-accent-400 hover:text-ink-900"
-                aria-label={`Modifier ${note.titre}`}
-                title="Modifier"
+                aria-label={tt("Modifier {{titre}}", { titre: note.titre })}
+                title={tt("Modifier")}
               >
                 <Edit3 className="h-4 w-4" />
               </button>
@@ -577,8 +572,8 @@ function NoteRow({
                 onClick={onRemove}
                 disabled={removing}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-md border-2 border-red-200 bg-white text-red-600 shadow-flat transition-colors hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
-                aria-label={`Retirer ${note.titre}`}
-                title="Retirer"
+                aria-label={tt("Retirer {{titre}}", { titre: note.titre })}
+                title={tt("Retirer")}
               >
                 {removing ? (
                   <Spinner className="h-4 w-4" />
@@ -633,17 +628,17 @@ function NoteServiceEditorModal({
     const content = form.contenu.trim();
 
     if (!title) {
-      toast.error('Le titre est obligatoire.');
+      toast.error(tt("Le titre est obligatoire."));
       return;
     }
 
     if (!content) {
-      toast.error('Le contenu est obligatoire.');
+      toast.error(tt("Le contenu est obligatoire."));
       return;
     }
 
     if (!form.date_fin) {
-      toast.error('La date de fin est obligatoire.');
+      toast.error(tt("La date de fin est obligatoire."));
       return;
     }
 
@@ -654,12 +649,12 @@ function NoteServiceEditorModal({
     const endAt = new Date(form.date_fin).getTime();
 
     if (Number.isNaN(endAt) || endAt <= Date.now()) {
-      toast.error('La date de fin doit être dans le futur.');
+      toast.error(tt("La date de fin doit être dans le futur."));
       return;
     }
 
     if (endAt <= startAt) {
-      toast.error('La date de fin doit être après la date de début.');
+      toast.error(tt("La date de fin doit être après la date de début."));
       return;
     }
 
@@ -669,7 +664,7 @@ function NoteServiceEditorModal({
         : parseTargets(form.cible_valeurs_text);
 
     if (form.cible_type !== 'tous' && targets.length === 0) {
-      toast.error('Ajoutez au moins une cible pour cette note.');
+      toast.error(tt("Ajoutez au moins une cible pour cette note."));
       return;
     }
 
@@ -686,7 +681,7 @@ function NoteServiceEditorModal({
           cible_valeurs: targets,
         });
 
-        toast.success('Note de service modifiée');
+        toast.success(tt("Note de service modifiée"));
       } else {
         const payload: NoteServiceCreatePayload = {
           titre: title,
@@ -700,7 +695,7 @@ function NoteServiceEditorModal({
 
         await createNoteService(payload);
 
-        toast.success('Note de service publiée');
+        toast.success(tt("Note de service publiée"));
       }
 
       await onSaved();
@@ -708,7 +703,7 @@ function NoteServiceEditorModal({
       toast.error(
         error instanceof Error
           ? error.message
-          : 'Impossible d’enregistrer la note.',
+          : tt("Impossible d’enregistrer la note."),
       );
     } finally {
       setSaving(false);
@@ -719,30 +714,30 @@ function NoteServiceEditorModal({
 
   return (
     <ModalFrame
-      title={isEditing ? 'Modifier la note de service' : 'Nouvelle note de service'}
+      title={isEditing ? tt("Modifier la note de service") : tt("Nouvelle note de service")}
       subtitle={
         isEditing
-          ? 'Modifiez le message, la période de diffusion ou les cibles.'
-          : 'La note apparaîtra dans le bandeau de communication des employés ciblés.'
+          ? tt("Modifiez le message, la période de diffusion ou les cibles.")
+          : tt("La note apparaîtra dans le bandeau de communication des employés ciblés.")
       }
       Icon={isEditing ? Edit3 : Megaphone}
       onClose={onClose}
     >
       <div className="space-y-5">
-        <Field label="Titre de la note">
+        <Field label={tt("Titre de la note")}>
           <Input
             value={form.titre}
             onChange={(event) => updateField('titre', event.target.value)}
-            placeholder="Ex. Fermeture exceptionnelle des bureaux"
+            placeholder={tt("Ex. Fermeture exceptionnelle des bureaux")}
             maxLength={180}
           />
         </Field>
 
-        <Field label="Contenu">
+        <Field label={tt("Contenu")}>
           <textarea
             value={form.contenu}
             onChange={(event) => updateField('contenu', event.target.value)}
-            placeholder="Rédigez la communication qui sera visible par les employés…"
+            placeholder={tt("Rédigez la communication qui sera visible par les employés…")}
             rows={6}
             maxLength={4000}
             className="w-full resize-y rounded-md border-2 border-ink-200 bg-white px-3 py-2.5 text-sm leading-6 text-ink-900 shadow-flat outline-none transition-colors placeholder:text-ink-400 focus:border-accent-400"
@@ -753,7 +748,7 @@ function NoteServiceEditorModal({
         </Field>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Field label="Priorité">
+          <Field label={tt("Priorité")}>
             <select
               value={form.priorite}
               onChange={(event) =>
@@ -773,7 +768,7 @@ function NoteServiceEditorModal({
           </Field>
 
           {!isEditing && (
-            <Field label="Début de diffusion">
+            <Field label={tt("Début de diffusion")}>
               <Input
                 type="datetime-local"
                 value={form.date_debut}
@@ -782,7 +777,7 @@ function NoteServiceEditorModal({
             </Field>
           )}
 
-          <Field label="Fin de diffusion">
+          <Field label={tt("Fin de diffusion")}>
             <Input
               type="datetime-local"
               value={form.date_fin}
@@ -794,9 +789,7 @@ function NoteServiceEditorModal({
         <section className="rounded-md border-2 border-ink-150 bg-ink-50 p-4">
           <div className="mb-3 flex items-center gap-2">
             <Users className="h-4 w-4 text-accent-600" />
-            <span className="text-sm font-bold text-ink-900">
-              Destinataires
-            </span>
+            <span className="text-sm font-bold text-ink-900">{tt("Destinataires")}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -814,7 +807,7 @@ function NoteServiceEditorModal({
                       updateField('cible_valeurs_text', '');
                     }
                   }}
-                  className="rounded-md border-2 p-3 text-left transition-colors"
+                  className="rounded-md border-2 p-3 text-start transition-colors"
                   style={{
                     background: active ? '#FFF8D6' : '#FFFFFF',
                     borderColor: active ? '#F5C518' : '#EAE7D8',
@@ -845,25 +838,17 @@ function NoteServiceEditorModal({
                 />
               </Field>
 
-              <p className="mt-2 text-[11px] text-ink-500">
-                Une valeur par ligne ou plusieurs valeurs séparées par une
-                virgule.
-              </p>
+              <p className="mt-2 text-[11px] text-ink-500">{tt("Une valeur par ligne ou plusieurs valeurs séparées par une virgule.")}</p>
             </div>
           )}
         </section>
 
         <div className="flex flex-col-reverse justify-between gap-3 border-t border-ink-150 pt-5 sm:flex-row sm:items-center">
-          <p className="text-[11px] leading-4 text-ink-500">
-            Les employés ciblés verront la note tant qu’elle est active et que
-            sa date de fin n’est pas dépassée.
-          </p>
+          <p className="text-[11px] leading-4 text-ink-500">{tt("Les employés ciblés verront la note tant qu’elle est active et que sa date de fin n’est pas dépassée.")}</p>
 
           <div className="flex items-center justify-end gap-2">
             <Button onClick={onClose} disabled={saving} className="btn-outline">
-              <X className="h-4 w-4" />
-              Annuler
-            </Button>
+              <X className="h-4 w-4" />{tt("Annuler")}</Button>
 
             <Button onClick={() => void save()} disabled={saving} className="btn-accent">
               {saving ? (
@@ -871,7 +856,7 @@ function NoteServiceEditorModal({
               ) : (
                 <Send className="h-4 w-4" strokeWidth={2.6} />
               )}
-              {isEditing ? 'Enregistrer' : 'Publier'}
+              {isEditing ? tt("Enregistrer") : tt("Publier")}
             </Button>
           </div>
         </div>
@@ -894,8 +879,8 @@ function NoteServicePreviewModal({
 
   return (
     <ModalFrame
-      title="Aperçu de la note"
-      subtitle="Voici le contenu que les employés ciblés recevront dans leur espace."
+      title={tt("Aperçu de la note")}
+      subtitle={tt("Voici le contenu que les employés ciblés recevront dans leur espace.")}
       Icon={Eye}
       onClose={onClose}
       maxWidth="max-w-2xl"
@@ -910,9 +895,7 @@ function NoteServicePreviewModal({
           <span
             className="rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wider"
             style={{ background: priority.color, color: '#FFFFFF' }}
-          >
-            Note de service
-          </span>
+          >{tt("Note de service")}</span>
 
           <span className="text-[11px] font-semibold" style={{ color: priority.color }}>
             {priority.label}
@@ -931,10 +914,7 @@ function NoteServicePreviewModal({
             </span>
           </div>
 
-          <p className="mt-2 text-[11px] text-ink-500">
-            Active du {formatDate(note.date_debut)} au{' '}
-            {formatDate(note.date_fin)}
-          </p>
+          <p className="mt-2 text-[11px] text-ink-500">{tt("Active du {{formatDate}} au {{formatDate2}}", { formatDate: formatDate(note.date_debut), formatDate2: formatDate(note.date_fin) })}</p>
 
           <div className="my-5 h-px bg-ink-150" />
 
@@ -943,22 +923,18 @@ function NoteServicePreviewModal({
           </p>
 
           <div className="mt-6 rounded-md border border-ink-150 bg-ink-50 p-3 text-[12px] text-ink-600">
-            <span className="font-bold text-ink-800">Visibilité : </span>
+            <span className="font-bold text-ink-800">{tt("Visibilité :")}{" "}</span>
             {getCibleLabel(note)}
           </div>
         </div>
       </article>
 
       <div className="mt-5 flex justify-end gap-2">
-        <Button onClick={onClose} className="btn-outline">
-          Fermer
-        </Button>
+        <Button onClick={onClose} className="btn-outline">{tt("Fermer")}</Button>
 
         {note.statut === 'active' && (
           <Button onClick={onEdit} className="btn-accent">
-            <Edit3 className="h-4 w-4" />
-            Modifier
-          </Button>
+            <Edit3 className="h-4 w-4" />{tt("Modifier")}</Button>
         )}
       </div>
     </ModalFrame>
@@ -1012,7 +988,7 @@ function ModalFrame({
               type="button"
               onClick={onClose}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border-2 border-ink-200 bg-white text-ink-500 shadow-flat transition-colors hover:text-ink-900"
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
             >
               <X className="h-4 w-4" />
             </button>

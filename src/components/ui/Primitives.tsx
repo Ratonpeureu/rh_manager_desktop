@@ -1,4 +1,5 @@
 import React from 'react'
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════
    LABEL MICRO — eyebrow réutilisable
    ════════════════════════════════════════════════════════════════ */
@@ -40,7 +41,7 @@ export function IconTile({
         <Icon className={iconSize} strokeWidth={2.4} />
       </div>
       {badge && (
-        <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+        <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
           {badge}
         </span>
       )}
@@ -100,35 +101,35 @@ export function Callout({
       border: '#F5C518',
       bar: 'linear-gradient(180deg, #F5C518 0%, #B88800 100%)',
       label: '#8A6500',
-      labelText: 'Conseil',
+      labelText: tt("Conseil"),
     },
     warning: {
       bg: '#FEF6EC',
       border: '#FBBF24',
       bar: 'linear-gradient(180deg, #FBBF24 0%, #D97706 100%)',
       label: '#92400E',
-      labelText: 'Attention',
+      labelText: tt("Attention"),
     },
     info: {
       bg: '#F0F6FE',
       border: '#93C5FD',
       bar: 'linear-gradient(180deg, #60A5FA 0%, #2563EB 100%)',
       label: '#1E3A8A',
-      labelText: 'À savoir',
+      labelText: tt("À savoir"),
     },
     security: {
       bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
       border: '#10B981',
       bar: 'linear-gradient(180deg, #34D399 0%, #047857 100%)',
       label: '#065F46',
-      labelText: 'Sécurité',
+      labelText: tt("Sécurité"),
     },
     example: {
       bg: '#F7F5EC',
       border: '#D9D6C6',
       bar: 'linear-gradient(180deg, #928E7C 0%, #494638 100%)',
       label: '#494638',
-      labelText: 'Exemple',
+      labelText: tt("Exemple"),
     },
   }[variant]
   return (
@@ -140,12 +141,12 @@ export function Callout({
       }}
     >
       <div
-        className="absolute inset-y-0 left-0 w-1"
+        className="absolute inset-y-0 start-0 w-1"
         style={{
           background: styles.bar,
         }}
       />
-      <div className="relative p-5 pl-6">
+      <div className="relative p-5 ps-6">
         <div className="flex items-center gap-2 mb-2">
           {Icon && (
             <Icon
@@ -216,7 +217,7 @@ export function KV({
         {label}
       </span>
       <span
-        className={`text-[13px] tabular-nums text-right ${bold ? 'font-bold text-ink-900' : 'font-semibold text-ink-800'}`}
+        className={`text-[13px] tabular-nums text-end ${bold ? 'font-bold text-ink-900' : 'font-semibold text-ink-800'}`}
       >
         {value}
       </span>

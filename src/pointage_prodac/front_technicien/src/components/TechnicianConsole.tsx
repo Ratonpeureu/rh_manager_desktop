@@ -8,6 +8,7 @@ import {
   Wifi,
   WifiOff } from
 'lucide-react';
+import { tt } from '@/i18n/translate';
 export function TechnicianConsole() {
   const [baseUrl, setBaseUrl] = useState('http://localhost:8000');
   const [wsUrl, setWsUrl] = useState('ws://localhost:8000/ws/pointages');
@@ -45,27 +46,27 @@ export function TechnicianConsole() {
   const tabs = [
   {
     id: 'config' as const,
-    label: 'Terminal Configurator',
+    label: tt("Terminal Configurator"),
     icon: Settings
   },
   {
     id: 'admin' as const,
-    label: 'Employee Admin',
+    label: tt("Employee Admin"),
     icon: Users
   },
   {
     id: 'stream' as const,
-    label: 'Live Stream',
+    label: tt("Live Stream"),
     icon: Activity
   },
   {
     id: 'suivi' as const,
-    label: 'Suivi',
+    label: tt("Suivi"),
     icon: Calendar
   },
   {
     id: 'simulator' as const,
-    label: 'Simulator',
+    label: tt("Simulator"),
     icon: Terminal
   }];
 
@@ -81,13 +82,11 @@ export function TechnicianConsole() {
               <WifiOff className="w-5 h-5 text-red-600" />
               }
               <span className="text-sm font-semibold select-text">
-                {isConnected ? 'Connected' : 'Disconnected'}
+                {isConnected ? tt("Connected") : tt("Disconnected")}
               </span>
             </div>
             <div className="flex-1 flex items-center gap-2">
-              <label className="text-sm font-medium select-text">
-                Base URL:
-              </label>
+              <label className="text-sm font-medium select-text">{tt("Base URL:")}</label>
               <input
                 type="text"
                 value={baseUrl}
@@ -96,10 +95,7 @@ export function TechnicianConsole() {
               
             </div>
             {serverConfig &&
-            <div className="text-xs text-gray-600 select-text">
-                Format: {serverConfig.terminal_format} | Pause:{' '}
-                {serverConfig.pause_mode}
-              </div>
+            <div className="text-xs text-gray-600 select-text">{tt("Format: {{terminal_format}} | Pause: {{pause_mode}}", { terminal_format: serverConfig.terminal_format, pause_mode: serverConfig.pause_mode })}</div>
             }
           </div>
         </div>
@@ -227,7 +223,7 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
         }
       );
       const data = await res.json();
-      alert(data.message || 'Configuration applied successfully');
+      alert(data.message || tt("Configuration applied successfully"));
     } catch (err) {
       alert('Error applying configuration: ' + err);
     }
@@ -247,12 +243,8 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded p-4">
-        <h2 className="text-lg font-bold text-blue-900 mb-2 select-text">
-          Terminal Configurator
-        </h2>
-        <p className="text-sm text-blue-800 select-text">
-          Search, select, and fully configure biometric terminal models.
-        </p>
+        <h2 className="text-lg font-bold text-blue-900 mb-2 select-text">{tt("Terminal Configurator")}</h2>
+        <p className="text-sm text-blue-800 select-text">{tt("Search, select, and fully configure biometric terminal models.")}</p>
       </div>
 
       {/* Selection Controls: Dropdown AND Search */}
@@ -260,15 +252,13 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
         <div className="flex flex-col md:flex-row gap-4">
           {/* Dropdown Select */}
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1 select-text text-gray-700">
-              Select Model from List:
-            </label>
+            <label className="block text-sm font-medium mb-1 select-text text-gray-700">{tt("Select Model from List:")}</label>
             <select
               value={selectedModel || ''}
               onChange={(e) => handleSelectModel(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded select-text focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
               
-              <option value="">-- Select a terminal model --</option>
+              <option value="">{tt("-- Select a terminal model --")}</option>
               {models?.models &&
               Object.entries(models.models).map(
                 ([key, model]: [string, any]) =>
@@ -282,24 +272,19 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
 
           {/* Search Input */}
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1 select-text text-gray-700">
-              Or Search Models:
-            </label>
+            <label className="block text-sm font-medium mb-1 select-text text-gray-700">{tt("Or Search Models:")}</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                placeholder="e.g. ZKTeco, Hikvision..."
+                placeholder={tt("e.g. ZKTeco, Hikvision...")}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded select-text focus:outline-none focus:ring-2 focus:ring-blue-500" />
               
               <button
                 onClick={handleSearch}
-                className="px-4 py-2 bg-gradient-to-b from-blue-500 to-blue-600 text-white rounded hover:from-blue-600 hover:to-blue-700 select-text">
-                
-                Search
-              </button>
+                className="px-4 py-2 bg-gradient-to-b from-blue-500 to-blue-600 text-white rounded hover:from-blue-600 hover:to-blue-700 select-text">{tt("Search")}</button>
             </div>
           </div>
         </div>
@@ -307,9 +292,7 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
         {/* Search Results */}
         {searchResults && searchResults.results &&
         <div className="mt-4 border-t border-gray-200 pt-4">
-            <h3 className="text-sm font-semibold mb-2 select-text text-gray-700">
-              Search Results ({searchResults.count})
-            </h3>
+            <h3 className="text-sm font-semibold mb-2 select-text text-gray-700">{tt("Search Results ({{v_count}})", { v_count: searchResults.count })}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {searchResults.results.map((r: any) =>
             <div
@@ -359,14 +342,12 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
               
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1 select-text">
-                  Image URL (override)
-                </label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1 select-text">{tt("Image URL (override)")}</label>
                 <input
                 type="text"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="Paste any image URL..."
+                placeholder={tt("Paste any image URL...")}
                 className="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-white select-text focus:outline-none focus:ring-2 focus:ring-blue-500" />
               
               </div>
@@ -377,25 +358,25 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
                 </h3>
                 <div className="mt-3 space-y-2 text-sm select-text">
                   <div className="flex justify-between border-b border-gray-100 pb-1">
-                    <span className="text-gray-500">Manufacturer</span>
+                    <span className="text-gray-500">{tt("Manufacturer")}</span>
                     <span className="font-medium">
                       {modelDetails.model.manufacturer}
                     </span>
                   </div>
                   <div className="flex justify-between border-b border-gray-100 pb-1">
-                    <span className="text-gray-500">Default Port</span>
+                    <span className="text-gray-500">{tt("Default Port")}</span>
                     <span className="font-medium">
                       {modelDetails.model.port}
                     </span>
                   </div>
                   <div className="flex justify-between border-b border-gray-100 pb-1">
-                    <span className="text-gray-500">Protocol</span>
+                    <span className="text-gray-500">{tt("Protocol")}</span>
                     <span className="font-medium">
                       {modelDetails.model.protocol}
                     </span>
                   </div>
                   <div className="flex justify-between border-b border-gray-100 pb-1">
-                    <span className="text-gray-500">Data Format</span>
+                    <span className="text-gray-500">{tt("Data Format")}</span>
                     <span className="font-medium uppercase">
                       {modelDetails.model.data_format}
                     </span>
@@ -405,9 +386,7 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
 
               {modelDetails.model.documentation_url &&
             <div className="pt-2">
-                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1 select-text">
-                    Documentation URL
-                  </label>
+                  <label className="block text-xs font-semibold text-gray-500 uppercase mb-1 select-text">{tt("Documentation URL")}</label>
                   <a
                 href={modelDetails.model.documentation_url}
                 target="_blank"
@@ -425,9 +404,7 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
               {/* Editable Env Config */}
               <div className="bg-gray-50 border border-gray-200 rounded p-4">
                 <h4 className="font-semibold text-gray-800 mb-3 select-text flex items-center gap-2">
-                  <Settings className="w-4 h-4" />
-                  Terminal Configuration (Editable)
-                </h4>
+                  <Settings className="w-4 h-4" />{tt("Terminal Configuration (Editable)")}</h4>
                 <div className="space-y-3">
                   {Object.entries(envOverrides).map(([key, value]) =>
                 <div
@@ -454,38 +431,28 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
                 <div className="mt-4 flex justify-end">
                   <button
                   onClick={handleApplyConfig}
-                  className="px-6 py-2 bg-gradient-to-b from-blue-500 to-blue-600 text-white font-medium rounded shadow-sm hover:from-blue-600 hover:to-blue-700 select-text">
-                  
-                    Apply Configuration
-                  </button>
+                  className="px-6 py-2 bg-gradient-to-b from-blue-500 to-blue-600 text-white font-medium rounded shadow-sm hover:from-blue-600 hover:to-blue-700 select-text">{tt("Apply Configuration")}</button>
                 </div>
               </div>
 
               {/* Connection Testing */}
               <div className="bg-gray-50 border border-gray-200 rounded p-4">
                 <h4 className="font-semibold text-gray-800 mb-3 select-text flex items-center gap-2">
-                  <Wifi className="w-4 h-4" />
-                  Test Connection
-                </h4>
+                  <Wifi className="w-4 h-4" />{tt("Test Connection")}</h4>
                 <div className="flex flex-col sm:flex-row gap-3 items-end">
                   <div className="flex-1 w-full">
-                    <label className="block text-sm font-medium text-gray-700 mb-1 select-text">
-                      Target Host / IP
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1 select-text">{tt("Target Host / IP")}</label>
                     <input
                     type="text"
                     value={testHost}
                     onChange={(e) => setTestHost(e.target.value)}
-                    placeholder="e.g. 192.168.1.100 or localhost"
+                    placeholder={tt("e.g. 192.168.1.100 or localhost")}
                     className="w-full px-3 py-2 text-sm border border-gray-300 rounded select-text focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
                   
                   </div>
                   <button
                   onClick={handleTestConnection}
-                  className="px-6 py-2 bg-gradient-to-b from-green-500 to-green-600 text-white font-medium rounded shadow-sm hover:from-green-600 hover:to-green-700 select-text whitespace-nowrap">
-                  
-                    Run Test
-                  </button>
+                  className="px-6 py-2 bg-gradient-to-b from-green-500 to-green-600 text-white font-medium rounded shadow-sm hover:from-green-600 hover:to-green-700 select-text whitespace-nowrap">{tt("Run Test")}</button>
                 </div>
 
                 {testResult &&
@@ -496,15 +463,15 @@ function TerminalConfiguratorTab({ baseUrl }: {baseUrl: string;}) {
                   className={`font-bold select-text ${testResult.connected ? 'text-green-800' : 'text-red-800'}`}>
                   
                       {testResult.connected ?
-                  '✓ Connection Successful' :
-                  '✗ Connection Failed'}
+                  tt("✓ Connection Successful") :
+                  tt("✗ Connection Failed")}
                     </div>
                     <div className="text-sm mt-1 text-gray-800 select-text">
                       {testResult.message}
                     </div>
                     {testResult.troubleshoot && !testResult.connected &&
                 <div className="mt-2 text-xs text-red-700 select-text">
-                        <strong>Troubleshooting:</strong>
+                        <strong>{tt("Troubleshooting:")}</strong>
                         <ul className="list-disc list-inside mt-1">
                           {testResult.troubleshoot.checklist?.map(
                       (item: string, i: number) =>
@@ -578,7 +545,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
         body: JSON.stringify(formData)
       });
       if (res.ok) {
-        alert(editingId ? 'Employee updated' : 'Employee registered');
+        alert(editingId ? tt("Employee updated") : tt("Employee registered"));
         setFormData({
           id_pointeuse: '',
           prenom: '',
@@ -596,7 +563,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
         loadSyncStatus();
       } else {
         const err = await res.json();
-        alert(err.detail || 'Error');
+        alert(err.detail || tt("Error"));
       }
     } catch (err) {
       alert('Error: ' + err);
@@ -618,7 +585,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
     setEditingId(emp.id);
   };
   const handleDelete = async (id: string) => {
-    if (!confirm('Deactivate this employee?')) return;
+    if (!confirm(tt("Deactivate this employee?"))) return;
     try {
       await fetch(`${baseUrl}/admin/employes/${id}`, {
         method: 'DELETE'
@@ -632,44 +599,38 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded p-4">
-        <h2 className="text-lg font-bold text-green-900 mb-2 select-text">
-          Employee Administration
-        </h2>
-        <p className="text-sm text-green-800 select-text">
-          Register and manage employees with pointeuse synchronization
-        </p>
+        <h2 className="text-lg font-bold text-green-900 mb-2 select-text">{tt("Employee Administration")}</h2>
+        <p className="text-sm text-green-800 select-text">{tt("Register and manage employees with pointeuse synchronization")}</p>
       </div>
 
       {/* Sync Status */}
       {syncStatus &&
       <div className="bg-white border border-gray-300 rounded p-4">
-          <h3 className="font-semibold mb-3 select-text">
-            Synchronization Status
-          </h3>
+          <h3 className="font-semibold mb-3 select-text">{tt("Synchronization Status")}</h3>
           <div className="grid grid-cols-4 gap-4">
             <div className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-4 rounded">
               <div className="text-2xl font-bold select-text">
                 {syncStatus.total_employes}
               </div>
-              <div className="text-sm select-text">Total Employees</div>
+              <div className="text-sm select-text">{tt("Total Employees")}</div>
             </div>
             <div className="bg-gradient-to-br from-green-500 to-green-600 text-white p-4 rounded">
               <div className="text-2xl font-bold select-text">
                 {syncStatus.avec_id_pointeuse}
               </div>
-              <div className="text-sm select-text">With ID Pointeuse</div>
+              <div className="text-sm select-text">{tt("With ID Pointeuse")}</div>
             </div>
             <div className="bg-gradient-to-br from-orange-500 to-orange-600 text-white p-4 rounded">
               <div className="text-2xl font-bold select-text">
                 {syncStatus.sans_id_pointeuse}
               </div>
-              <div className="text-sm select-text">Without ID</div>
+              <div className="text-sm select-text">{tt("Without ID")}</div>
             </div>
             <div className="bg-gradient-to-br from-purple-500 to-purple-600 text-white p-4 rounded">
               <div className="text-2xl font-bold select-text">
                 {syncStatus.sync_ratio_pct}%
               </div>
-              <div className="text-sm select-text">Sync Ratio</div>
+              <div className="text-sm select-text">{tt("Sync Ratio")}</div>
             </div>
           </div>
         </div>
@@ -679,13 +640,11 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
         {/* Form */}
         <div className="bg-white border border-gray-300 rounded p-4">
           <h3 className="font-semibold mb-3 select-text">
-            {editingId ? 'Edit Employee' : 'New Employee'}
+            {editingId ? tt("Edit Employee") : tt("New Employee")}
           </h3>
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-sm font-medium mb-1 select-text">
-                ID Pointeuse *
-              </label>
+              <label className="block text-sm font-medium mb-1 select-text">{tt("ID Pointeuse *")}</label>
               <input
                 type="text"
                 value={formData.id_pointeuse}
@@ -701,9 +660,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Prénom *
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Prénom *")}</label>
                 <input
                   type="text"
                   value={formData.prenom}
@@ -718,9 +675,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Nom *
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Nom *")}</label>
                 <input
                   type="text"
                   value={formData.nom}
@@ -737,9 +692,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Poste
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Poste")}</label>
                 <input
                   type="text"
                   value={formData.poste}
@@ -753,9 +706,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Département
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Département")}</label>
                 <input
                   type="text"
                   value={formData.departement}
@@ -771,9 +722,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Email
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Email")}</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -787,9 +736,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Téléphone
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Téléphone")}</label>
                 <input
                   type="tel"
                   value={formData.telephone}
@@ -805,9 +752,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
             </div>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Arrivée
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Arrivée")}</label>
                 <input
                   type="time"
                   value={formData.heure_arrivee_prevue}
@@ -821,9 +766,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Départ
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Départ")}</label>
                 <input
                   type="time"
                   value={formData.heure_depart_prevue}
@@ -837,9 +780,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Pause (min)
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Pause (min)")}</label>
                 <input
                   type="number"
                   value={formData.duree_pause_min}
@@ -858,7 +799,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                 type="submit"
                 className="flex-1 px-4 py-2 bg-gradient-to-b from-blue-500 to-blue-600 text-white rounded hover:from-blue-600 hover:to-blue-700 select-text">
                 
-                {editingId ? 'Update' : 'Register'}
+                {editingId ? tt("Update") : tt("Register")}
               </button>
               {editingId &&
               <button
@@ -878,10 +819,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                     duree_pause_min: 60
                   });
                 }}
-                className="px-4 py-2 bg-gradient-to-b from-gray-400 to-gray-500 text-white rounded hover:from-gray-500 hover:to-gray-600 select-text">
-                
-                  Cancel
-                </button>
+                className="px-4 py-2 bg-gradient-to-b from-gray-400 to-gray-500 text-white rounded hover:from-gray-500 hover:to-gray-600 select-text">{tt("Cancel")}</button>
               }
             </div>
           </form>
@@ -889,9 +827,7 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
 
         {/* List */}
         <div className="bg-white border border-gray-300 rounded p-4">
-          <h3 className="font-semibold mb-3 select-text">
-            Registered Employees ({employees.length})
-          </h3>
+          <h3 className="font-semibold mb-3 select-text">{tt("Registered Employees ({{length}})", { length: employees.length })}</h3>
           <div className="space-y-2 max-h-[500px] overflow-y-auto">
             {employees.map((emp) =>
             <div
@@ -903,26 +839,18 @@ function EmployeeAdminTab({ baseUrl }: {baseUrl: string;}) {
                     <div className="font-medium">
                       {emp.prenom} {emp.nom}
                     </div>
-                    <div className="text-sm text-gray-600">
-                      ID: {emp.id_pointeuse}
-                    </div>
+                    <div className="text-sm text-gray-600">{tt("ID: {{id_pointeuse}}", { id_pointeuse: emp.id_pointeuse })}</div>
                     <div className="text-xs text-gray-500">
-                      {emp.poste || 'No position'} | {emp.email || 'No email'}
+                      {emp.poste || tt("No position")} | {emp.email || tt("No email")}
                     </div>
                   </div>
                   <div className="flex gap-1">
                     <button
                     onClick={() => handleEdit(emp)}
-                    className="px-3 py-1 text-xs bg-gradient-to-b from-blue-400 to-blue-500 text-white rounded hover:from-blue-500 hover:to-blue-600 select-text">
-                    
-                      Edit
-                    </button>
+                    className="px-3 py-1 text-xs bg-gradient-to-b from-blue-400 to-blue-500 text-white rounded hover:from-blue-500 hover:to-blue-600 select-text">{tt("Edit")}</button>
                     <button
                     onClick={() => handleDelete(emp.id)}
-                    className="px-3 py-1 text-xs bg-gradient-to-b from-red-400 to-red-500 text-white rounded hover:from-red-500 hover:to-red-600 select-text">
-                    
-                      Delete
-                    </button>
+                    className="px-3 py-1 text-xs bg-gradient-to-b from-red-400 to-red-500 text-white rounded hover:from-red-500 hover:to-red-600 select-text">{tt("Delete")}</button>
                   </div>
                 </div>
               </div>
@@ -963,33 +891,27 @@ function LiveStreamTab({ wsUrl }: {wsUrl: string;}) {
       <div className="bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded p-4">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-lg font-bold text-purple-900 mb-2 select-text">
-              Live Pointage Stream
-            </h2>
-            <p className="text-sm text-purple-800 select-text">
-              Real-time events from biometric terminal
-            </p>
+            <h2 className="text-lg font-bold text-purple-900 mb-2 select-text">{tt("Live Pointage Stream")}</h2>
+            <p className="text-sm text-purple-800 select-text">{tt("Real-time events from biometric terminal")}</p>
           </div>
           <div
             className={`px-4 py-2 rounded font-semibold select-text ${isConnected ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
             
-            {isConnected ? '● LIVE' : '○ DISCONNECTED'}
+            {isConnected ? tt("● LIVE") : tt("○ DISCONNECTED")}
           </div>
         </div>
       </div>
 
       {config &&
       <div className="bg-white border border-gray-300 rounded p-4">
-          <h3 className="font-semibold mb-2 select-text">
-            Current Configuration
-          </h3>
+          <h3 className="font-semibold mb-2 select-text">{tt("Current Configuration")}</h3>
           <div className="grid grid-cols-2 gap-4 text-sm select-text">
             <div>
-              <span className="font-medium">Pause Mode:</span>{' '}
+              <span className="font-medium">{tt("Pause Mode:")}</span>{' '}
               {config.pause_mode}
             </div>
             <div>
-              <span className="font-medium">Pointage Mode:</span>{' '}
+              <span className="font-medium">{tt("Pointage Mode:")}</span>{' '}
               {config.pointage_mode}
             </div>
           </div>
@@ -997,14 +919,10 @@ function LiveStreamTab({ wsUrl }: {wsUrl: string;}) {
       }
 
       <div className="bg-white border border-gray-300 rounded p-4">
-        <h3 className="font-semibold mb-3 select-text">
-          Recent Events ({events.length})
-        </h3>
+        <h3 className="font-semibold mb-3 select-text">{tt("Recent Events ({{length}})", { length: events.length })}</h3>
         <div className="space-y-2 max-h-[500px] overflow-y-auto">
           {events.length === 0 ?
-          <div className="text-gray-500 text-center py-8 select-text">
-              No events yet. Waiting for pointages...
-            </div> :
+          <div className="text-gray-500 text-center py-8 select-text">{tt("No events yet. Waiting for pointages...")}</div> :
 
           events.map((event, idx) =>
           <div
@@ -1017,9 +935,7 @@ function LiveStreamTab({ wsUrl }: {wsUrl: string;}) {
                       <span className="text-blue-600">{event.action}</span> -{' '}
                       {event.employe_name}
                     </div>
-                    <div className="text-sm text-gray-600 select-text">
-                      {event.heure} | Status: {event.statut}
-                    </div>
+                    <div className="text-sm text-gray-600 select-text">{tt("{{heure}} | Status: {{statut}}", { heure: event.heure, statut: event.statut })}</div>
                     {event.warning &&
                 <div className="text-sm text-orange-600 mt-1 select-text">
                         ⚠️ {event.warning}
@@ -1060,13 +976,13 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
         url = `${baseUrl}/suivi/jour${dateStr ? `?date_str=${dateStr}` : ''}`;
       } else if (view === 'semaine') {
         if (!employeeId) {
-          alert('Select an employee for weekly view');
+          alert(tt("Select an employee for weekly view"));
           return;
         }
         url = `${baseUrl}/suivi/employe/${employeeId}/semaine${dateStr ? `?date_ref=${dateStr}` : ''}`;
       } else {
         if (!employeeId) {
-          alert('Select an employee for monthly view');
+          alert(tt("Select an employee for monthly view"));
           return;
         }
         url = `${baseUrl}/suivi/employe/${employeeId}/mois?annee=${annee}&mois=${mois}`;
@@ -1076,18 +992,14 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
       setData(result);
     } catch (err) {
       console.error(err);
-      alert('Error fetching data');
+      alert(tt("Error fetching data"));
     }
   };
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 rounded p-4">
-        <h2 className="text-lg font-bold text-indigo-900 mb-2 select-text">
-          Suivi (Tracking)
-        </h2>
-        <p className="text-sm text-indigo-800 select-text">
-          View attendance tracking by day, week, or month
-        </p>
+        <h2 className="text-lg font-bold text-indigo-900 mb-2 select-text">{tt("Suivi (Tracking)")}</h2>
+        <p className="text-sm text-indigo-800 select-text">{tt("View attendance tracking by day, week, or month")}</p>
       </div>
 
       {/* Controls */}
@@ -1107,15 +1019,13 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
         <div className="grid grid-cols-4 gap-3">
           {(view === 'semaine' || view === 'mois') &&
           <div>
-              <label className="block text-sm font-medium mb-1 select-text">
-                Employee
-              </label>
+              <label className="block text-sm font-medium mb-1 select-text">{tt("Employee")}</label>
               <select
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded select-text focus:outline-none focus:ring-2 focus:ring-blue-500">
               
-                <option value="">Select...</option>
+                <option value="">{tt("Select...")}</option>
                 {employees.map((emp) =>
               <option key={emp.id} value={emp.id}>
                     {emp.prenom} {emp.nom}
@@ -1127,9 +1037,7 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
 
           {view !== 'mois' &&
           <div>
-              <label className="block text-sm font-medium mb-1 select-text">
-                Date (YYYY-MM-DD)
-              </label>
+              <label className="block text-sm font-medium mb-1 select-text">{tt("Date (YYYY-MM-DD)")}</label>
               <input
               type="date"
               value={dateStr}
@@ -1142,9 +1050,7 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
           {view === 'mois' &&
           <>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Year
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Year")}</label>
                 <input
                 type="number"
                 value={annee}
@@ -1153,9 +1059,7 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
               
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1 select-text">
-                  Month
-                </label>
+                <label className="block text-sm font-medium mb-1 select-text">{tt("Month")}</label>
                 <input
                 type="number"
                 min="1"
@@ -1171,10 +1075,7 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
           <div className="flex items-end">
             <button
               onClick={handleFetch}
-              className="w-full px-4 py-2 bg-gradient-to-b from-green-500 to-green-600 text-white rounded hover:from-green-600 hover:to-green-700 select-text">
-              
-              Fetch Data
-            </button>
+              className="w-full px-4 py-2 bg-gradient-to-b from-green-500 to-green-600 text-white rounded hover:from-green-600 hover:to-green-700 select-text">{tt("Fetch Data")}</button>
           </div>
         </div>
       </div>
@@ -1182,7 +1083,7 @@ function SuiviTab({ baseUrl }: {baseUrl: string;}) {
       {/* Results */}
       {data &&
       <div className="bg-white border border-gray-300 rounded p-4">
-          <h3 className="font-semibold mb-3 select-text">Results</h3>
+          <h3 className="font-semibold mb-3 select-text">{tt("Results")}</h3>
           <pre className="bg-gray-100 p-4 rounded text-xs overflow-auto max-h-[500px] select-text">
             {JSON.stringify(data, null, 2)}
           </pre>
@@ -1219,43 +1120,28 @@ function SimulatorTab({ baseUrl, wsUrl }: {baseUrl: string;wsUrl: string;}) {
   return (
     <div className="space-y-4">
       <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 border border-yellow-200 rounded p-4">
-        <h2 className="text-lg font-bold text-yellow-900 mb-2 select-text">
-          Terminal Simulator
-        </h2>
-        <p className="text-sm text-yellow-800 select-text">
-          Run the biometric terminal simulator to test the system
-        </p>
+        <h2 className="text-lg font-bold text-yellow-900 mb-2 select-text">{tt("Terminal Simulator")}</h2>
+        <p className="text-sm text-yellow-800 select-text">{tt("Run the biometric terminal simulator to test the system")}</p>
       </div>
 
       {/* Instructions */}
       <div className="bg-white border border-gray-300 rounded p-4">
-        <h3 className="font-semibold mb-3 select-text">
-          How to Run the Simulator
-        </h3>
+        <h3 className="font-semibold mb-3 select-text">{tt("How to Run the Simulator")}</h3>
         <ol className="list-decimal list-inside space-y-2 text-sm select-text">
-          <li>Ensure the backend server is running on {baseUrl}</li>
-          <li>
-            Register the 3 simulated employees below (if not already done)
-          </li>
-          <li>
-            Open a terminal and run:{' '}
-            <code className="bg-gray-100 px-2 py-1 rounded select-text">
+          <li>{tt("Ensure the backend server is running on {{baseUrl}}", { baseUrl })}</li>
+          <li>{tt("Register the 3 simulated employees below (if not already done)")}</li>
+          <li>{tt("Open a terminal and run:")}{" "}<code className="bg-gray-100 px-2 py-1 rounded select-text">
               python -m pointage_prodac.terminal_simulator
             </code>
           </li>
-          <li>
-            The simulator will connect to localhost:9999 and send pointage
-            events
-          </li>
-          <li>Watch the Live Stream tab for real-time events</li>
+          <li>{tt("The simulator will connect to localhost:9999 and send pointage events")}</li>
+          <li>{tt("Watch the Live Stream tab for real-time events")}</li>
         </ol>
       </div>
 
       {/* Simulated Employees Reference */}
       <div className="bg-white border border-gray-300 rounded p-4">
-        <h3 className="font-semibold mb-3 select-text">
-          Simulated Employees (Hardcoded in Simulator)
-        </h3>
+        <h3 className="font-semibold mb-3 select-text">{tt("Simulated Employees (Hardcoded in Simulator)")}</h3>
         <div className="space-y-2">
           {simulatedEmployees.map((emp) =>
           <div
@@ -1265,31 +1151,21 @@ function SimulatorTab({ baseUrl, wsUrl }: {baseUrl: string;wsUrl: string;}) {
               <div className="font-medium">
                 {emp.prenom} {emp.nom}
               </div>
-              <div className="text-sm text-gray-600">
-                ID Pointeuse: {emp.id_pointeuse}
-              </div>
-              <div className="text-xs text-gray-500">
-                Schedule: {emp.horaire_arrivee} - {emp.horaire_depart}
-              </div>
+              <div className="text-sm text-gray-600">{tt("ID Pointeuse: {{id_pointeuse}}", { id_pointeuse: emp.id_pointeuse })}</div>
+              <div className="text-xs text-gray-500">{tt("Schedule: {{horaire_arrivee}} - {{horaire_depart}}", { horaire_arrivee: emp.horaire_arrivee, horaire_depart: emp.horaire_depart })}</div>
             </div>
           )}
         </div>
         <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
           <p className="text-sm text-blue-800 select-text">
-            <strong>Important:</strong> These employees must be registered in
-            the Employee Admin tab with the exact same ID Pointeuse values
-            before running the simulator.
-          </p>
+            <strong>{tt("Important:")}</strong>{" "}{tt("These employees must be registered in the Employee Admin tab with the exact same ID Pointeuse values before running the simulator.")}</p>
         </div>
       </div>
 
       {/* Live Preview */}
       <div className="bg-white border border-gray-300 rounded p-4">
-        <h3 className="font-semibold mb-3 select-text">Live Stream Preview</h3>
-        <p className="text-sm text-gray-600 mb-3 select-text">
-          Once the simulator is running, events will appear in the Live Stream
-          tab. You can also monitor them here:
-        </p>
+        <h3 className="font-semibold mb-3 select-text">{tt("Live Stream Preview")}</h3>
+        <p className="text-sm text-gray-600 mb-3 select-text">{tt("Once the simulator is running, events will appear in the Live Stream tab. You can also monitor them here:")}</p>
         <div className="border border-gray-300 rounded p-3 bg-gray-50">
           <LiveStreamTab wsUrl={wsUrl} />
         </div>

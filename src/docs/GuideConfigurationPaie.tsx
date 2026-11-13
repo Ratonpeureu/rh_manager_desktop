@@ -38,6 +38,8 @@ import imgChiffrement from "../assets/images_home/chiffrement_messagerie.webp";
 import imgCreerBulletin from "../assets/images_home/creer_bulletin.webp";
 import imgFinalBulletin from "../assets/images_home/final_bulletin_pai.webp";
 import imgExcel from "../assets/last/tableaur_exel.webp";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const ENDPOINT =
     "https://rhmanager.site/api/legal/guide-configuration-paie";
@@ -173,17 +175,15 @@ const MONEY_FIELDS = new Set([
     "montant",
 ]);
 
-const fmtNumber = (n: number) => n.toLocaleString("fr-FR");
+const fmtNumber = (n: number) => n.toLocaleString(appLocale());
 
 function BoolBadge({ value }: { value: boolean }) {
     return value ? (
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-2 py-0.5">
-            <Check className="h-3 w-3" /> Oui
-        </span>
+            <Check className="h-3 w-3" />{" "}{tt("Oui")}</span>
     ) : (
         <span className="inline-flex items-center gap-1 rounded-full bg-ink-100 border border-ink-200 text-ink-500 text-xs font-semibold px-2 py-0.5">
-            <X className="h-3 w-3" /> Non
-        </span>
+            <X className="h-3 w-3" />{" "}{tt("Non")}</span>
     );
 }
 
@@ -210,7 +210,7 @@ function FieldValue({ field, value }: { field: string; value: unknown }) {
             return <span className="font-semibold">{value} %</span>;
         if (MONEY_FIELDS.has(field))
             return (
-                <span className="font-semibold">{fmtNumber(value)} FCFA</span>
+                <span className="font-semibold">{tt("{{fmtNumber}} FCFA", { fmtNumber: fmtNumber(value) })}</span>
             );
         if (field === "anciennete_min_mois" || field === "anciennete_max_mois")
             return <span className="font-semibold">{value} mois</span>;
@@ -254,9 +254,7 @@ function ConditionsList({
         <div className="mt-1">
             <div className="flex items-center gap-2 mb-2">
                 <ListChecks className="h-4 w-4 text-accent-600" />
-                <span className="font-semibold text-ink-900 text-sm">
-                    Conditions d'attribution
-                </span>
+                <span className="font-semibold text-ink-900 text-sm">{tt("Conditions d'attribution")}</span>
             </div>
             <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
                 {entries.map(([k, v]) => (
@@ -301,9 +299,7 @@ function RuleCard({ data }: { data: Record<string, unknown> }) {
                     <p className="font-display text-base text-ink-900 leading-tight truncate">
                         {title}
                     </p>
-                    <p className="text-xs text-ink-500">
-                        Exemple de configuration
-                    </p>
+                    <p className="text-xs text-ink-500">{tt("Exemple de configuration")}</p>
                 </div>
             </div>
             <div className="p-5 space-y-5">
@@ -326,9 +322,7 @@ function RuleCard({ data }: { data: Record<string, unknown> }) {
                     <div>
                         <div className="flex items-center gap-2 mb-2">
                             <Clock className="h-4 w-4 text-accent-600" />
-                            <span className="font-semibold text-ink-900 text-sm">
-                                Tranches d'heures supplémentaires
-                            </span>
+                            <span className="font-semibold text-ink-900 text-sm">{tt("Tranches d'heures supplémentaires")}</span>
                         </div>
                         <div className="space-y-2">
                             {tranches.map((t, i) => (
@@ -339,11 +333,9 @@ function RuleCard({ data }: { data: Record<string, unknown> }) {
                                     <span className="font-medium text-ink-900">
                                         {t.libelle}
                                     </span>
-                                    <span className="text-ink-600">
-                                        {t.de_heure}h →{" "}
-                                        {t.a_heure
+                                    <span className="text-ink-600">{tt("{{de_heure}}h →", { de_heure: t.de_heure })}{" "}{t.a_heure
                                             ? `${t.a_heure}h`
-                                            : "illimité"}
+                                            : tt("illimité")}
                                     </span>
                                     <span className="font-semibold text-accent-800">
                                         {t.pourcentage} %
@@ -440,7 +432,7 @@ function ContentBlock({ block }: { block: string }) {
                             {headers.map((h, i) => (
                                 <th
                                     key={i}
-                                    className="text-left font-semibold px-4 py-3"
+                                    className="text-start font-semibold px-4 py-3"
                                 >
                                     {h.trim()}
                                 </th>
@@ -479,7 +471,7 @@ function ContentBlock({ block }: { block: string }) {
         const isExample = /exemple/i.test(first);
         if (isExample) {
             return (
-                <div className="my-4 rounded-xl border-l-4 border-accent-400 bg-accent-50 p-4">
+                <div className="my-4 rounded-xl border-s-4 border-accent-400 bg-accent-50 p-4">
                     <h3 className="flex items-center gap-2 font-semibold text-ink-900 mb-2">
                         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-400 text-ink-900">
                             <Lightbulb className="h-3.5 w-3.5" />
@@ -528,7 +520,7 @@ function ContentBlock({ block }: { block: string }) {
     }
     if (/^exemple\s*:/i.test(trimmed)) {
         return (
-            <div className="my-4 flex gap-3 rounded-xl border-l-4 border-accent-400 bg-accent-50 p-4">
+            <div className="my-4 flex gap-3 rounded-xl border-s-4 border-accent-400 bg-accent-50 p-4">
                 <Lightbulb className="h-5 w-5 shrink-0 text-accent-600" />
                 <p className="text-ink-700 leading-relaxed">
                     {withBreaks(block)}
@@ -597,7 +589,7 @@ function SectionCard({
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.3) }}
             whileHover={{ y: -4 }}
-            className="group flex flex-col text-left rounded-2xl border border-ink-200 bg-white shadow-flat hover:shadow-raise hover:border-accent-300 transition-all overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+            className="group flex flex-col text-start rounded-2xl border border-ink-200 bg-white shadow-flat hover:shadow-raise hover:border-accent-300 transition-all overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
         >
             {/* Miniature ou bandeau icône */}
             {meta.image ? (
@@ -608,7 +600,7 @@ function SectionCard({
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <span className="absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-lg bg-ink-900/90 backdrop-blur text-accent-400">
+                    <span className="absolute top-3 start-3 flex h-9 w-9 items-center justify-center rounded-lg bg-ink-900/90 backdrop-blur text-accent-400">
                         <Icon className="h-4.5 w-4.5" />
                     </span>
                 </div>
@@ -626,9 +618,7 @@ function SectionCard({
                         {excerpt}
                     </p>
                 )}
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700">
-                    Lire l'étape
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700">{tt("Lire l'étape")}<ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
             </div>
         </motion.button>
@@ -665,7 +655,7 @@ function SectionDrawer({
                 duration: 0.32,
                 ease: [0.32, 0.72, 0, 1],
             }}
-            className="fixed top-0 right-0 z-[100] h-full w-full max-w-xl bg-ink-50 shadow-raise border-l border-ink-200 flex flex-col"
+            className="fixed top-0 end-0 z-[100] h-full w-full max-w-xl bg-ink-50 shadow-raise border-s border-ink-200 flex flex-col"
             role="dialog"
             aria-modal="false"
             aria-label={section.title}
@@ -680,7 +670,7 @@ function SectionDrawer({
                 </h2>
                 <button
                     onClick={onClose}
-                    aria-label="Fermer"
+                    aria-label={tt("Fermer")}
                     className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition-colors"
                 >
                     <X className="h-5 w-5" />
@@ -766,14 +756,12 @@ export default function GuideConfigurationPaie() {
                     />
                     <div className="max-w-7xl mx-auto px-6 relative z-10">
                         <div className="label-micro mb-3 flex items-center gap-2">
-                            <BookOpen className="h-3.5 w-3.5" />
-                            Documentation
-                        </div>
+                            <BookOpen className="h-3.5 w-3.5" />{tt("Documentation")}</div>
                         <h1 className="section-title text-4xl md:text-5xl max-w-3xl">
                             {data?.title ??
                                 (loading
-                                    ? "Chargement…"
-                                    : "Guide de configuration de la paie")}
+                                    ? tt("Chargement…")
+                                    : tt("Guide de configuration de la paie"))}
                         </h1>
                         {data?.description && (
                             <p className="text-ink-600 text-lg leading-relaxed max-w-3xl mt-4">
@@ -810,21 +798,13 @@ export default function GuideConfigurationPaie() {
                                 <div className="h-12 w-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center mx-auto mb-4">
                                     <ShieldAlert className="h-6 w-6 text-danger" />
                                 </div>
-                                <h2 className="font-display text-2xl text-ink-900 mb-2">
-                                    Impossible de charger le guide
-                                </h2>
-                                <p className="text-sm text-ink-600 mb-6">
-                                    Une erreur est survenue lors de la
-                                    récupération du document. Vérifiez votre
-                                    connexion et réessayez.
-                                </p>
+                                <h2 className="font-display text-2xl text-ink-900 mb-2">{tt("Impossible de charger le guide")}</h2>
+                                <p className="text-sm text-ink-600 mb-6">{tt("Une erreur est survenue lors de la récupération du document. Vérifiez votre connexion et réessayez.")}</p>
                                 <button
                                     onClick={load}
                                     className="btn-outline inline-flex items-center gap-2"
                                 >
-                                    <RefreshCw className="h-4 w-4" />
-                                    Réessayer
-                                </button>
+                                    <RefreshCw className="h-4 w-4" />{tt("Réessayer")}</button>
                             </div>
                         </div>
                     )}
@@ -834,9 +814,7 @@ export default function GuideConfigurationPaie() {
                         <div className="max-w-xl mx-auto text-center py-16">
                             <div className="panel p-8">
                                 <Loader2 className="h-8 w-8 text-ink-400 mx-auto mb-3" />
-                                <p className="text-ink-600">
-                                    Aucune section disponible pour le moment.
-                                </p>
+                                <p className="text-ink-600">{tt("Aucune section disponible pour le moment.")}</p>
                             </div>
                         </div>
                     )}

@@ -25,6 +25,7 @@ import {
     ChevronRight,
     CheckCircle2,
 } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 type Page =
     | "dashboard"
@@ -54,25 +55,17 @@ export function DemoEmpApp() {
                             >
                                 <div className="mb-8 flex items-center justify-between">
                                     <div>
-                                        <h2 className="font-display text-3xl text-ink-900">
-                                            Démo en direct
-                                        </h2>
-                                        <p className="text-sm text-ink-500 mt-1">
-                                            Interagissez avec l'espace employé
-                                            comme si vous y étiez. Les données
-                                            sont fictives.
-                                        </p>
+                                        <h2 className="font-display text-3xl text-ink-900">{tt("Démo en direct")}</h2>
+                                        <p className="text-sm text-ink-500 mt-1">{tt("Interagissez avec l'espace employé comme si vous y étiez. Les données sont fictives.")}</p>
                                     </div>
                                     <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
-                                        <CheckCircle2 className="w-4 h-4" />{" "}
-                                        Mode Démo Actif
-                                    </div>
+                                        <CheckCircle2 className="w-4 h-4" />{" "}{tt("Mode Démo Actif")}</div>
                                 </div>
 
                                 {/* THE EMBEDDED APP */}
                                 <div className="rounded-2xl border border-ink-200 bg-ink-50 shadow-raise-lg overflow-hidden flex flex-col md:flex-row h-[800px]">
                                     {/* Sidebar */}
-                                    <aside className="w-full md:w-64 bg-white border-r border-ink-200 shrink-0 flex flex-col">
+                                    <aside className="w-full md:w-64 bg-white border-e border-ink-200 shrink-0 flex flex-col">
                                         <div className="p-5 border-b border-ink-150">
                                             <div className="flex items-center gap-3">
                                                 <div
@@ -81,23 +74,17 @@ export function DemoEmpApp() {
                                                         background:
                                                             "linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)",
                                                     }}
-                                                >
-                                                    FD
-                                                </div>
+                                                >{tt("FD")}</div>
                                                 <div>
-                                                    <div className="text-sm font-bold text-ink-900">
-                                                        Fatou Diop
-                                                    </div>
-                                                    <div className="text-[11px] text-ink-500">
-                                                        Espace Employé
-                                                    </div>
+                                                    <div className="text-sm font-bold text-ink-900">{tt("Fatou Diop")}</div>
+                                                    <div className="text-[11px] text-ink-500">{tt("Espace Employé")}</div>
                                                 </div>
                                             </div>
                                         </div>
                                         <nav className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1">
                                             <NavItem
                                                 icon={LayoutDashboard}
-                                                label="Tableau de bord"
+                                                label={tt("Tableau de bord")}
                                                 active={page === "dashboard"}
                                                 onClick={() => {
                                                     setPage("dashboard");
@@ -106,7 +93,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={Clock}
-                                                label="Pointages & HS"
+                                                label={tt("Pointages & HS")}
                                                 active={page === "pointages"}
                                                 onClick={() => {
                                                     setPage("pointages");
@@ -115,7 +102,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={Wallet}
-                                                label="Rémunération"
+                                                label={tt("Rémunération")}
                                                 active={page === "bulletins"}
                                                 onClick={() => {
                                                     setPage("bulletins");
@@ -124,7 +111,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={FileText}
-                                                label="Demandes"
+                                                label={tt("Demandes")}
                                                 active={page === "demandes"}
                                                 onClick={() => {
                                                     setPage("demandes");
@@ -133,7 +120,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={FileSpreadsheet}
-                                                label="Formulaires"
+                                                label={tt("Formulaires")}
                                                 active={page === "formulaires"}
                                                 onClick={() => {
                                                     setPage("formulaires");
@@ -142,7 +129,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={Mail}
-                                                label="Messagerie"
+                                                label={tt("Messagerie")}
                                                 active={page === "messagerie"}
                                                 onClick={() => {
                                                     setPage("messagerie");
@@ -151,7 +138,7 @@ export function DemoEmpApp() {
                                             />
                                             <NavItem
                                                 icon={Video}
-                                                label="Réunions"
+                                                label={tt("Réunions")}
                                                 active={page === "reunions"}
                                                 onClick={() => {
                                                     setPage("reunions");
@@ -163,7 +150,7 @@ export function DemoEmpApp() {
                                         <div className="p-3 border-t border-ink-150">
                                             <NavItem
                                                 icon={User}
-                                                label="Mon Profil"
+                                                label={tt("Mon Profil")}
                                                 active={page === "profil"}
                                                 onClick={() => {
                                                     setPage("profil");
@@ -245,7 +232,7 @@ function NavItem({
         <button
             type="button"
             onClick={onClick}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all text-left ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all text-start ${
                 active
                     ? "bg-accent-50/80 text-ink-900 font-bold shadow-flat"
                     : "text-ink-600 font-medium hover:bg-ink-50 hover:text-ink-900"
@@ -280,9 +267,7 @@ function FormulairesView({
         const assignment = assignments?.find((a) => a.assignment_id === formId);
         if (!assignment) {
             return (
-                <div className="p-8 text-center text-ink-500">
-                    Chargement ou introuvable...
-                </div>
+                <div className="p-8 text-center text-ink-500">{tt("Chargement ou introuvable...")}</div>
             );
         }
         return (

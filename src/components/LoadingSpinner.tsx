@@ -14,7 +14,7 @@ export default function LoadingSpinner({ fullScreen = false, message }: LoadingS
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-accent-400/30 blur-xl animate-pulse" />
           <div className="relative w-12 h-12 rounded-full bg-white border border-ink-200 shadow-raise flex items-center justify-center">
-            <div className="w-6 h-6 border-[3px] border-ink-200 border-t-accent-500 border-r-accent-500 rounded-full animate-spin" />
+            <div className="w-6 h-6 border-[3px] border-ink-200 border-t-accent-500 border-e-accent-500 rounded-full animate-spin" />
           </div>
         </div>
         {message && (

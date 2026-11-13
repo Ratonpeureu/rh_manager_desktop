@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type PointageAction = 'arrivee' | 'pause' | 'fin_pause' | 'depart';
 
@@ -59,8 +61,8 @@ type ActionMeta = {
 
 const ACTION_META: Record<PointageAction, ActionMeta> = {
   arrivee: {
-    label: 'Arrivée',
-    sub: 'Entrée du jour',
+    label: tt("Arrivée"),
+    sub: tt("Entrée du jour"),
     icon: LogIn,
     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
     solid: '#10B981',
@@ -69,8 +71,8 @@ const ACTION_META: Record<PointageAction, ActionMeta> = {
     key: '1',
   },
   pause: {
-    label: 'Pause',
-    sub: 'Début de pause',
+    label: tt("Pause"),
+    sub: tt("Début de pause"),
     icon: Coffee,
     gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
     solid: '#F59E0B',
@@ -79,8 +81,8 @@ const ACTION_META: Record<PointageAction, ActionMeta> = {
     key: '2',
   },
   fin_pause: {
-    label: 'Fin pause',
-    sub: 'Reprise du travail',
+    label: tt("Fin pause"),
+    sub: tt("Reprise du travail"),
     icon: Play,
     gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)',
     solid: '#3B82F6',
@@ -89,8 +91,8 @@ const ACTION_META: Record<PointageAction, ActionMeta> = {
     key: '3',
   },
   depart: {
-    label: 'Départ',
-    sub: 'Sortie du jour',
+    label: tt("Départ"),
+    sub: tt("Sortie du jour"),
     icon: LogOut,
     gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)',
     solid: '#EF4444',
@@ -107,10 +109,10 @@ const ACTIONS_LIST: PointageAction[] = ['arrivee', 'pause', 'fin_pause', 'depart
    ════════════════════════════════════════════════════════════════════════ */
 
 function formatClock(d: Date) {
-  return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 function formatDate(d: Date) {
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
 }
@@ -173,7 +175,7 @@ export default function PointagePage() {
       setAllEmps(emps);
       setStats(st);
     } catch (e: any) {
-      toast.error(e.message ?? 'Erreur de chargement');
+      toast.error(e.message ?? tt("Erreur de chargement"));
     } finally {
       setLoading(false);
     }
@@ -250,7 +252,7 @@ export default function PointagePage() {
       refresh();
       // Reset clavier-friendly : on garde l'action sélectionnée, l'opérateur enchaîne
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de pointage');
+      toast.error(e?.message ?? tt("Erreur de pointage"));
     } finally {
       // léger délai pour laisser l'anim se voir
       setTimeout(() => setPendingId(null), 600);
@@ -262,7 +264,7 @@ export default function PointagePage() {
     return allEmps.slice(0, 60);
   }, [search, results, allEmps]);
 
-  if (loading) return <LoadingBlock label="Chargement du pointage…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement du pointage…")} />;
 
   const currentMeta = ACTION_META[action];
 
@@ -281,7 +283,7 @@ export default function PointagePage() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none transition-all duration-500"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none transition-all duration-500"
           style={{ background: `radial-gradient(circle, ${currentMeta.glow} 0%, transparent 70%)` }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -289,23 +291,17 @@ export default function PointagePage() {
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Activity className="h-3 w-3 text-accent-600" />
-              Station de badgeage · Temps réel
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Pointage{' '}
-              <em className="not-italic relative inline-block">
-                <span className="relative z-10 text-gradient-y">temps réel</span>
+              <Activity className="h-3 w-3 text-accent-600" />{tt("Station de badgeage · Temps réel")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Pointage")}{" "}<em className="not-italic relative inline-block">
+                <span className="relative z-10 text-gradient-y">{tt("temps réel")}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
                 />
               </em>
             </h1>
             <p className="mt-2 max-w-xl text-sm text-ink-600">
-              <span className="font-semibold text-ink-900">1.</span> Choisis l'action ·{' '}
-              <span className="font-semibold text-ink-900">2.</span> Sélectionne l'employé ·
-            </p>
+              <span className="font-semibold text-ink-900">1.</span>{" "}{tt("Choisis l'action ·")}{" "}<span className="font-semibold text-ink-900">2.</span>{" "}{tt("Sélectionne l'employé ·")}</p>
           </div>
           <div className="flex flex-col items-end gap-1 rounded-md border border-ink-200 bg-white px-5 py-3 shadow-raise">
             <div className="label-micro">{formatDate(now)}</div>
@@ -317,10 +313,10 @@ export default function PointagePage() {
       {/* ═══════ STATS ═══════ */}
       {stats && (
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <StatPill icon={Users}        label="Effectif"  value={stats.total_employes ?? stats.total ?? '—'} tone="ink" />
-          <StatPill icon={CheckCircle2} label="En service" value={stats.en_service ?? stats.presents ?? '—'} tone="emerald" />
-          <StatPill icon={Pause}        label="En pause"   value={stats.en_pause ?? '—'} tone="amber" />
-          <StatPill icon={TrendingUp}   label="Absents"    value={stats.absents ?? '—'} tone="rose" />
+          <StatPill icon={Users}        label={tt("Effectif")}  value={stats.total_employes ?? stats.total ?? '—'} tone="ink" />
+          <StatPill icon={CheckCircle2} label={tt("En service")} value={stats.en_service ?? stats.presents ?? '—'} tone="emerald" />
+          <StatPill icon={Pause}        label={tt("En pause")}   value={stats.en_pause ?? '—'} tone="amber" />
+          <StatPill icon={TrendingUp}   label={tt("Absents")}    value={stats.absents ?? '—'} tone="rose" />
         </section>
       )}
 
@@ -336,10 +332,10 @@ export default function PointagePage() {
             1
           </div>
           <div>
-            <div className="label-micro">Étape 1</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Choisis l'action à pointer</div>
+            <div className="label-micro">{tt("Étape 1")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Choisis l'action à pointer")}</div>
           </div>
-          <div className="ml-auto hidden sm:flex items-center gap-1.5 text-[11px] text-ink-500 font-mono font-semibold">
+          <div className="ms-auto hidden sm:flex items-center gap-1.5 text-[11px] text-ink-500 font-mono font-semibold">
             <kbd className="px-1.5 py-0.5 bg-white border border-ink-300 rounded shadow-flat">1</kbd>
             <kbd className="px-1.5 py-0.5 bg-white border border-ink-300 rounded shadow-flat">2</kbd>
             <kbd className="px-1.5 py-0.5 bg-white border border-ink-300 rounded shadow-flat">3</kbd>
@@ -371,11 +367,9 @@ export default function PointagePage() {
             2
           </div>
           <div>
-            <div className="label-micro">Étape 2</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">
-              Sélectionne l'employé pour pointer{' '}
-              <span
-                className="px-2 py-0.5 rounded-md text-white text-base font-bold inline-flex items-center gap-1.5 ml-1 shadow-flat"
+            <div className="label-micro">{tt("Étape 2")}</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Sélectionne l'employé pour pointer")}{" "}<span
+                className="px-2 py-0.5 rounded-md text-white text-base font-bold inline-flex items-center gap-1.5 ms-1 shadow-flat"
                 style={{ background: currentMeta.gradient }}
               >
                 <currentMeta.icon className="h-4 w-4" strokeWidth={2.6} />
@@ -383,32 +377,30 @@ export default function PointagePage() {
               </span>
             </div>
           </div>
-          <div className="ml-auto text-xs text-ink-500 font-semibold">
-            {displayList.length} affiché{displayList.length > 1 ? 's' : ''}
-          </div>
+          <div className="ms-auto text-xs text-ink-500 font-semibold">{tt("{{count}} affiché(s)", { count: displayList.length })}</div>
         </div>
 
         <div className="panel overflow-hidden">
           {/* Barre de recherche */}
           <div className="p-4 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <Input
                 ref={searchInputRef}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher par nom, prénom, matricule…    [ / ]"
-                className="pl-9 pr-9 h-12 text-base"
+                placeholder={tt("Rechercher par nom, prénom, matricule…    [ / ]")}
+                className="ps-9 pe-9 h-12 text-base"
               />
               {searching && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <div className="absolute end-3 top-1/2 -translate-y-1/2">
                   <Spinner className="h-4 w-4" />
                 </div>
               )}
               {search && !searching && (
                 <button
                   onClick={() => setSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -424,7 +416,7 @@ export default function PointagePage() {
                   <Users className="h-6 w-6 text-ink-400" />
                 </div>
                 <div className="text-sm text-ink-600 font-medium">
-                  {search ? 'Aucun résultat' : 'Aucun employé'}
+                  {search ? tt("Aucun résultat") : tt("Aucun employé")}
                 </div>
               </div>
             ) : (
@@ -475,7 +467,7 @@ function ActionPicker({
     <button
       onClick={onClick}
       className={[
-        'group relative overflow-hidden rounded-xl text-left transition-all duration-200',
+        'group relative overflow-hidden rounded-xl text-start transition-all duration-200',
         'active:translate-y-px',
         active
           ? 'scale-[1.02] -translate-y-1'
@@ -492,7 +484,7 @@ function ActionPicker({
       {/* halo lumineux quand actif */}
       {active && (
         <div
-          className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none animate-pulse"
+          className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none animate-pulse"
           style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%)' }}
         />
       )}
@@ -500,7 +492,7 @@ function ActionPicker({
       {/* Touche clavier en coin */}
       <span
         className={[
-          'absolute top-2 right-2 h-6 w-6 rounded inline-flex items-center justify-center font-mono text-[11px] font-bold border transition-all',
+          'absolute top-2 end-2 h-6 w-6 rounded inline-flex items-center justify-center font-mono text-[11px] font-bold border transition-all',
           active ? 'bg-white/95 text-ink-900 border-white shadow-flat' : 'bg-ink-50 text-ink-600 border-ink-200',
         ].join(' ')}
       >
@@ -541,9 +533,7 @@ function ActionPicker({
 
         {active && (
           <div className="mt-3 inline-flex items-center gap-1.5 px-2 py-1 rounded bg-white/95 text-[11px] font-bold uppercase tracking-wider shadow-flat" style={{ color: m.dark }}>
-            <Check className="h-3 w-3" strokeWidth={3} />
-            Sélectionné
-          </div>
+            <Check className="h-3 w-3" strokeWidth={3} />{tt("Sélectionné")}</div>
         )}
       </div>
     </button>
@@ -568,7 +558,7 @@ function EmployeeCard({
       onClick={onClick}
       disabled={pending || disabled}
       className={[
-        'group relative overflow-hidden rounded-lg text-left transition-all duration-200',
+        'group relative overflow-hidden rounded-lg text-start transition-all duration-200',
         'border-2 bg-white p-3',
         pending ? 'scale-[1.04] z-10' : 'hover:-translate-y-0.5 hover:shadow-raise',
         disabled ? 'opacity-40 cursor-not-allowed' : '',
@@ -642,12 +632,12 @@ function BadgeConfirmCard({ feedback }: { feedback: BadgeFeedback }) {
       >
         {/* halo */}
         <div
-          className="absolute -top-16 -right-16 h-48 w-48 rounded-full pointer-events-none"
+          className="absolute -top-16 -end-16 h-48 w-48 rounded-full pointer-events-none"
           style={{ background: m.gradient, filter: 'blur(40px)', opacity: 0.4 }}
         />
 
         {/* progress bar 2s */}
-        <div className="absolute left-0 top-0 h-1.5 w-full overflow-hidden bg-ink-100">
+        <div className="absolute start-0 top-0 h-1.5 w-full overflow-hidden bg-ink-100">
           <div
             className="h-full"
             style={{
@@ -665,7 +655,7 @@ function BadgeConfirmCard({ feedback }: { feedback: BadgeFeedback }) {
                 style={{ background: m.gradient }}
               >
                 <Icon className="h-7 w-7" strokeWidth={2.6} />
-                <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5">
+                <span className="absolute -end-1 -top-1 flex h-3.5 w-3.5">
                   <span
                     className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
                     style={{ background: m.solid }}
@@ -683,8 +673,8 @@ function BadgeConfirmCard({ feedback }: { feedback: BadgeFeedback }) {
                 </div>
               </div>
             </div>
-            <div className="text-right">
-              <div className="label-micro">Heure</div>
+            <div className="text-end">
+              <div className="label-micro">{tt("Heure")}</div>
               <div className="font-mono text-base font-bold tabular-nums text-ink-900">
                 {formatClock(timestamp)}
               </div>
@@ -711,9 +701,7 @@ function BadgeConfirmCard({ feedback }: { feedback: BadgeFeedback }) {
             className="mt-4 flex items-center justify-center gap-2 py-2 rounded-md font-bold text-sm text-white uppercase tracking-wider"
             style={{ background: m.gradient, boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3)` }}
           >
-            <Check className="h-4 w-4" strokeWidth={3} />
-            Pointage enregistré
-          </div>
+            <Check className="h-4 w-4" strokeWidth={3} />{tt("Pointage enregistré")}</div>
         </div>
       </div>
 
@@ -750,8 +738,8 @@ function AfkOverlay() {
           </div>
         </div>
         <div className="text-center">
-          <div className="font-display text-3xl text-ink-900">En veille</div>
-          <p className="mt-1 text-sm text-ink-600">Touchez l'écran ou bougez la souris pour reprendre.</p>
+          <div className="font-display text-3xl text-ink-900">{tt("En veille")}</div>
+          <p className="mt-1 text-sm text-ink-600">{tt("Touchez l'écran ou bougez la souris pour reprendre.")}</p>
         </div>
         <div className="font-mono text-5xl font-bold tabular-nums text-ink-900">{formatClock(t)}</div>
       </div>
@@ -820,7 +808,7 @@ function ManualEntry({
         (x) => x.matricule?.toLowerCase() === matricule.trim().toLowerCase()
       );
       if (!emp) {
-        toast.error('Matricule introuvable');
+        toast.error(tt("Matricule introuvable"));
         return;
       }
       // On envoie via presenceQuickPointage avec l'ID
@@ -829,7 +817,7 @@ function ManualEntry({
       setMatricule('');
       onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur saisie manuelle');
+      toast.error(e?.message ?? tt("Erreur saisie manuelle"));
     } finally {
       setBusy(false);
     }
@@ -839,16 +827,16 @@ function ManualEntry({
     <details className="panel group animate-slide-up">
       <summary className="px-5 py-3 cursor-pointer flex items-center gap-2 list-none border-b border-transparent group-open:border-ink-200">
         <Clock className="h-3.5 w-3.5 text-ink-500" />
-        <span className="label-micro">Saisie manuelle par matricule</span>
-        <span className="ml-auto text-[11px] text-ink-500 font-medium group-open:hidden">Cliquer pour ouvrir</span>
+        <span className="label-micro">{tt("Saisie manuelle par matricule")}</span>
+        <span className="ms-auto text-[11px] text-ink-500 font-medium group-open:hidden">{tt("Cliquer pour ouvrir")}</span>
       </summary>
       <form onSubmit={handle} className="p-5">
         <div className="flex flex-col sm:flex-row gap-3 items-end">
-          <Field label="Matricule" className="flex-1 w-full">
+          <Field label={tt("Matricule")} className="flex-1 w-full">
             <Input
               value={matricule}
               onChange={(e) => setMatricule(e.target.value)}
-              placeholder="Ex : EMP-001"
+              placeholder={tt("Ex : EMP-001")}
               required
             />
           </Field>
@@ -865,9 +853,7 @@ function ManualEntry({
           >
             {busy ? <Spinner className="h-4 w-4" /> : (
               <>
-                <meta.icon className="h-3.5 w-3.5" strokeWidth={2.6} />
-                Pointer · {meta.label}
-              </>
+                <meta.icon className="h-3.5 w-3.5" strokeWidth={2.6} />{tt("Pointer · {{label}}", { label: meta.label })}</>
             )}
           </Button>
         </div>

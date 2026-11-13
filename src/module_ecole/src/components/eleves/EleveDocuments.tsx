@@ -18,6 +18,7 @@ import { Section } from "../layout/Section";
 import { CommandBar, Stagger, StaggerItem } from "./EleveMotion";
 import { saveFile } from "../../utils/files";
 import { formatNumber, num, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function EleveDocuments({ eleveId }: { eleveId: string }) {
   const [tick, bump] = useTick();
@@ -25,9 +26,9 @@ export function EleveDocuments({ eleveId }: { eleveId: string }) {
   return (
     <Stagger className="space-y-5">
       <StaggerItem>
-        <CommandBar hint="Acte de naissance, certificat médical, pièces des parents…">
+        <CommandBar hint={tt("Acte de naissance, certificat médical, pièces des parents…")}>
           <FormAction
-            label="Ajouter un document"
+            label={tt("Ajouter un document")}
             icon={FileUpIcon}
             size="sm"
             variant="primary"
@@ -40,15 +41,15 @@ export function EleveDocuments({ eleveId }: { eleveId: string }) {
       </StaggerItem>
 
       <StaggerItem>
-        <Section title="Dossier numérique">
+        <Section title={tt("Dossier numérique")}>
           <AsyncBlock
             load={() => listerDocumentsEleve(eleveId)}
             deps={[eleveId, tick]}
             empty={
               <EmptyState
                 compact
-                title="Aucun document"
-                text="Acte de naissance, certificat médical, pièces des parents…"
+                title={tt("Aucun document")}
+                text={tt("Acte de naissance, certificat médical, pièces des parents…")}
               />
             }
           >
@@ -56,19 +57,19 @@ export function EleveDocuments({ eleveId }: { eleveId: string }) {
               <MiniTable
                 rows={rows}
                 columns={[
-                  { key: "type_document", label: "Type" },
-                  { key: "nom_fichier_original", label: "Fichier" },
+                  { key: "type_document", label: tt("Type") },
+                  { key: "nom_fichier_original", label: tt("Fichier") },
                   {
                     key: "taille_octets",
-                    label: "Taille",
+                    label: tt("Taille"),
                     render: (r) => `${formatNumber(Math.round((num(r.taille_octets) ?? 0) / 1024))} Ko`,
                   },
-                  { key: "created_at", label: "Ajouté le" },
+                  { key: "created_at", label: tt("Ajouté le") },
                 ]}
                 rowActions={(r) => (
                   <div className="flex items-center gap-0.5">
                     <AsyncButton
-                      label="Télécharger"
+                      label={tt("Télécharger")}
                       icon={DownloadIcon}
                       iconOnly
                       size="sm"
@@ -76,7 +77,7 @@ export function EleveDocuments({ eleveId }: { eleveId: string }) {
                       onClick={async () => saveFile(await telechargerDocumentEleve(eleveId, str(r.id)))}
                     />
                     <ConfirmAction
-                      label="Supprimer"
+                      label={tt("Supprimer")}
                       icon={Trash2Icon}
                       iconOnly
                       size="sm"

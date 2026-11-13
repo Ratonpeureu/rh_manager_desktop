@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Extension } from '../../types/extension';
 import { MediaGallery } from './MediaGallery';
+import { tt } from '@/i18n/translate';
 
 interface MediaShowcaseProps {
   extension: Extension;
@@ -43,22 +44,17 @@ export function MediaShowcase({ extension }: MediaShowcaseProps) {
   'font-jakarta text-[13px] text-ash-500';
 
   return (
-    <section className={wrapper} aria-label={`Illustrations de ${extension.name}`}>
+    <section className={wrapper} aria-label={tt("Illustrations de {{name}}", { name: extension.name })}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className={heading}>Les fonctionnalités en images</h2>
-        <p className={meta}>
-          {photos} captures · {gifs} animations · {videos} vidéos
-        </p>
+        <h2 className={heading}>{tt("Les fonctionnalités en images")}</h2>
+        <p className={meta}>{tt("{{photos}} captures · {{gifs}} animations · {{videos}} vidéos", { photos, gifs, videos })}</p>
       </div>
       <p
         className={
         slug === 'interfacio' || slug === 'fleetcar' ?
         'mt-3 max-w-3xl text-[14px] leading-7 text-ash-600' :
         'mt-3 max-w-3xl font-jakarta text-[15px] leading-7 text-ash-600'
-        }>
-        Chaque média illustre une fonctionnalité décrite dans le guide utilisateur, et se retrouve
-        dans la section correspondante de la documentation.
-      </p>
+        }>{tt("Chaque média illustre une fonctionnalité décrite dans le guide utilisateur, et se retrouve dans la section correspondante de la documentation.")}</p>
       <div className="mt-7">
         <MediaGallery slug={slug} items={media} />
       </div>

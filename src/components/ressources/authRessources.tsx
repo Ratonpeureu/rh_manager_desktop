@@ -11,6 +11,7 @@ import {
   registerRessources,
   setTokenRessources,
 } from "@/lib/api/ressources_api";
+import { tt } from '@/i18n/translate';
 
 const CLE_STOCKAGE = "rh_manager.ressources.token";
 
@@ -71,7 +72,7 @@ export function useAuthRessources(): AuthRessourcesValue {
   const ctx = useContext(AuthRessourcesContext);
   if (!ctx) {
     throw new Error(
-      "useAuthRessources doit être utilisé dans <AuthRessourcesProvider>",
+      tt("useAuthRessources doit être utilisé dans <AuthRessourcesProvider>"),
     );
   }
   return ctx;

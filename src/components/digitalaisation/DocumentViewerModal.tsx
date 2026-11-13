@@ -33,6 +33,8 @@ import { messageHumain } from './docxRender'
 
 import { SignaturePlacementModal } from './SignaturePlacementModal'
 import type { SignataireOption } from './SignaturesOptionsEditor'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 interface DocumentViewerModalProps {
   documentId: string
@@ -46,7 +48,7 @@ type Action = 'pdf' | 'docx' | 'integrite' | 'suppression' | 'signature'
 type Signataire = 'employe' | 'rh'
 
 const formaterDate = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : null
+  d ? new Date(d).toLocaleDateString(appLocale(), { day: '2-digit', month: 'long', year: 'numeric' }) : null
 
 export function DocumentViewerModal({ documentId, onClose, onChanged, signataires }: DocumentViewerModalProps) {
   const [meta, setMeta] = useState<DocumentGenere | null>(null)
@@ -138,10 +140,10 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
     })
 
   const supprimer = () => {
-    if (!window.confirm('Supprimer définitivement ce document ?')) return
+    if (!window.confirm(tt("Supprimer définitivement ce document ?"))) return
     void executer('suppression', async () => {
       await documentDelete(documentId)
-      toast.success('Document supprimé')
+      toast.success(tt("Document supprimé"))
       onChanged?.()
       onClose()
     })
@@ -151,7 +153,7 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
     executer('signature', async () => {
       if (!signataire) return
       await documentSigner(documentId, { type_signature: signataire, signature_b64 })
-      toast.success(signataire === 'employe' ? "Signature de l'employé enregistrée" : 'Signature RH enregistrée')
+      toast.success(signataire === 'employe' ? tt("Signature de l'employé enregistrée") : tt("Signature RH enregistrée"))
       setSignataire(null)
       setIntegrite(null)
       onChanged?.()
@@ -171,16 +173,16 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
       >
         <div className="flex items-start justify-between gap-3 border-b border-ink-200 px-6 py-4">
           <div className="min-w-0">
-            <div className="label-micro mb-1">{meta?.categorie_document || 'Document'}</div>
+            <div className="label-micro mb-1">{meta?.categorie_document || tt("Document")}</div>
             <h2 id="doc-viewer-titre" className="truncate font-serif text-xl text-ink-900">
-              {meta?.nom_document || 'Document'}
+              {meta?.nom_document || tt("Document")}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -193,15 +195,13 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
         ) : !meta ? (
           <div className="flex h-[50vh] flex-col items-center justify-center gap-3 px-6 text-center text-sm text-ink-600">
             <FolderOpen className="h-8 w-8 text-ink-300" />
-            {erreur || 'Document introuvable.'}
-            <Button variant="outline" onClick={() => void charger()}>
-              Réessayer
-            </Button>
+            {erreur || tt("Document introuvable.")}
+            <Button variant="outline" onClick={() => void charger()}>{tt("Réessayer")}</Button>
           </div>
         ) : (
           <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
             {/* Aperçu */}
-            <section className="min-h-0 bg-ink-50 p-4 lg:overflow-hidden" aria-label="Aperçu du document">
+            <section className="min-h-0 bg-ink-50 p-4 lg:overflow-hidden" aria-label={tt("Aperçu du document")}>
               {previewLoading ? (
                 <div className="flex h-[70vh] items-center justify-center rounded-md border border-ink-200 bg-white">
                   <Loader2 className="h-6 w-6 animate-spin text-ink-400" />
@@ -209,7 +209,7 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
               ) : previewUrl ? (
                 <iframe
                   src={previewUrl}
-                  title={meta.nom_document || 'Aperçu du document'}
+                  title={meta.nom_document || tt("Aperçu du document")}
                   className="h-[70vh] w-full rounded-md border border-ink-200 bg-white"
                 />
               ) : (
@@ -217,34 +217,33 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
                   <FolderOpen className="h-8 w-8 text-ink-300" />
                   <span className="max-w-sm">
                     {previewErreur ||
-                      "Aucune version PDF n'a été créée pour ce document. Vous pouvez télécharger la version Word."}
+                      tt("Aucune version PDF n'a été créée pour ce document. Vous pouvez télécharger la version Word.")}
                   </span>
                   {aDocx && (
                     <Button variant="outline" onClick={() => void telechargerDocx()} loading={action === 'docx'}>
-                      <FileCode className="h-4 w-4" /> Télécharger la version Word
-                    </Button>
+                      <FileCode className="h-4 w-4" />{" "}{tt("Télécharger la version Word")}</Button>
                   )}
                 </div>
               )}
             </section>
 
             {/* Informations & actions */}
-            <aside className="space-y-5 border-t border-ink-200 p-5 lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <aside className="space-y-5 border-t border-ink-200 p-5 lg:overflow-y-auto lg:border-s lg:border-t-0">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-ink-900">État</span>
+                <span className="text-sm font-semibold text-ink-900">{tt("État")}</span>
                 <StatutBadge statut={meta.statut} type="document" />
               </div>
 
               <dl className="space-y-2 text-sm">
                 {meta.employe_nom && (
                   <div className="flex justify-between gap-3">
-                    <dt className="text-ink-500">Employé</dt>
-                    <dd className="truncate text-right font-medium text-ink-900">{meta.employe_nom}</dd>
+                    <dt className="text-ink-500">{tt("Employé")}</dt>
+                    <dd className="truncate text-end font-medium text-ink-900">{meta.employe_nom}</dd>
                   </div>
                 )}
                 <div className="flex justify-between gap-3">
-                  <dt className="text-ink-500">Créé le</dt>
-                  <dd className="text-right text-ink-900">{formaterDate(meta.date_generation) ?? '—'}</dd>
+                  <dt className="text-ink-500">{tt("Créé le")}</dt>
+                  <dd className="text-end text-ink-900">{formaterDate(meta.date_generation) ?? '—'}</dd>
                 </div>
               </dl>
 
@@ -256,8 +255,7 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
                     onClick={() => void telechargerPdf()}
                     loading={action === 'pdf'}
                   >
-                    <Download className="h-4 w-4" /> Télécharger le PDF
-                  </Button>
+                    <Download className="h-4 w-4" />{" "}{tt("Télécharger le PDF")}</Button>
                 )}
                 {aDocx && (
                   <Button
@@ -266,14 +264,13 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
                     onClick={() => void telechargerDocx()}
                     loading={action === 'docx'}
                   >
-                    <FileCode className="h-4 w-4" /> Télécharger la version Word
-                  </Button>
+                    <FileCode className="h-4 w-4" />{" "}{tt("Télécharger la version Word")}</Button>
                 )}
               </div>
 
               {/* Signatures */}
               <div className="space-y-3 border-t border-ink-200 pt-4">
-                <h3 className="text-sm font-semibold text-ink-900">Signatures</h3>
+                <h3 className="text-sm font-semibold text-ink-900">{tt("Signatures")}</h3>
                 <LigneSignature
                   libelle="Employé"
                   date={meta.date_signature_employe}
@@ -294,8 +291,7 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
                     onClick={() => setPlacement(true)}
                     disabled={!signataires || signataires.length === 0}
                   >
-                    <PenTool className="h-4 w-4" /> Placer les signatures sur le PDF
-                  </Button>
+                    <PenTool className="h-4 w-4" />{" "}{tt("Placer les signatures sur le PDF")}</Button>
                 )}
 
                 {signataire && (
@@ -310,23 +306,18 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
 
               {/* Authenticité */}
               <div className="space-y-2 border-t border-ink-200 pt-4">
-                <h3 className="text-sm font-semibold text-ink-900">Authenticité</h3>
+                <h3 className="text-sm font-semibold text-ink-900">{tt("Authenticité")}</h3>
                 {integrite === null ? (
-                  <p className="text-xs text-ink-500">Vérifiez que le document n&apos;a pas été modifié depuis sa création.</p>
+                  <p className="text-xs text-ink-500">{tt("Vérifiez que le document n'a pas été modifié depuis sa création.")}</p>
                 ) : integrite ? (
                   <div className="flex items-start gap-2 rounded-md border border-accent-300 bg-accent-50 px-3 py-2 text-xs text-accent-700">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-                    Le document est identique à l&apos;original.
-                  </div>
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />{tt("Le document est identique à l'original.")}</div>
                 ) : (
                   <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-                    Le contenu ne correspond plus à l&apos;original.
-                  </div>
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />{tt("Le contenu ne correspond plus à l'original.")}</div>
                 )}
                 <Button variant="outline" size="sm" onClick={() => void verifier()} loading={action === 'integrite'}>
-                  <ShieldCheck className="h-4 w-4" /> Vérifier
-                </Button>
+                  <ShieldCheck className="h-4 w-4" />{" "}{tt("Vérifier")}</Button>
               </div>
 
               {erreur && (
@@ -335,8 +326,7 @@ export function DocumentViewerModal({ documentId, onClose, onChanged, signataire
 
               <div className="border-t border-ink-200 pt-4">
                 <Button variant="danger" size="sm" onClick={supprimer} loading={action === 'suppression'}>
-                  <Trash2 className="h-4 w-4" /> Supprimer le document
-                </Button>
+                  <Trash2 className="h-4 w-4" />{" "}{tt("Supprimer le document")}</Button>
               </div>
             </aside>
           </div>
@@ -379,16 +369,14 @@ function LigneSignature({
         <div className="text-sm text-ink-800">{libelle}</div>
         {date ? (
           <div className="flex items-center gap-1 text-[11px] text-accent-700">
-            <CheckCircle2 className="h-3 w-3" /> Signé le {formaterDate(date)}
-          </div>
+            <CheckCircle2 className="h-3 w-3" />{" "}{tt("Signé le {{formaterDate}}", { formaterDate: formaterDate(date) })}</div>
         ) : (
-          <div className="text-[11px] text-ink-500">Pas encore signé</div>
+          <div className="text-[11px] text-ink-500">{tt("Pas encore signé")}</div>
         )}
       </div>
       {!actif && (
         <Button variant="ghost" size="sm" onClick={onSigner}>
-          <PenLine className="h-4 w-4" /> Signer
-        </Button>
+          <PenLine className="h-4 w-4" />{" "}{tt("Signer")}</Button>
       )}
     </div>
   )
@@ -480,12 +468,11 @@ function PadSignature({
           onClick={effacer}
           className="inline-flex items-center gap-1 text-[11px] text-ink-500 transition-colors hover:text-ink-900"
         >
-          <Eraser className="h-3 w-3" /> Effacer
-        </button>
+          <Eraser className="h-3 w-3" />{" "}{tt("Effacer")}</button>
       </div>
       <canvas
         ref={canvasRef}
-        aria-label="Zone de signature"
+        aria-label={tt("Zone de signature")}
         className="h-32 w-full cursor-crosshair rounded border border-dashed border-ink-300 bg-white"
         style={{ touchAction: 'none' }}
         onPointerDown={debut}
@@ -493,14 +480,11 @@ function PadSignature({
         onPointerUp={fin}
         onPointerLeave={fin}
       />
-      <p className="text-[11px] text-ink-500">Signez dans le cadre avec la souris ou le doigt.</p>
+      <p className="text-[11px] text-ink-500">{tt("Signez dans le cadre avec la souris ou le doigt.")}</p>
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={onAnnuler} disabled={busy}>
-          Annuler
-        </Button>
+        <Button variant="ghost" size="sm" onClick={onAnnuler} disabled={busy}>{tt("Annuler")}</Button>
         <Button variant="accent" size="sm" onClick={valider} loading={busy} disabled={vide}>
-          <FileText className="h-4 w-4" /> Valider la signature
-        </Button>
+          <FileText className="h-4 w-4" />{" "}{tt("Valider la signature")}</Button>
       </div>
     </div>
   )

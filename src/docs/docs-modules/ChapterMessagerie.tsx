@@ -13,6 +13,7 @@ import {
   Procedure,
   Messages } from
 './DocBlocks';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 27 — MESSAGERIE INTERNE & ENVOI SÉCURISÉ
@@ -23,9 +24,9 @@ export function Chapter27Messagerie() {
       <ChapterShell id="ch-27">
         <SectionTitle
           step="27"
-          eyebrow="Messagerie interne · Chiffrée"
-          title="Échanger avec vos employés en toute confidentialité"
-          description="Une boîte mail RH isolée et chiffrée pour les échanges courants, plus un canal SecureSend chiffré de bout en bout pour les documents sensibles : code à usage unique, expiration, nombre d'ouvertures limité, révocation."
+          eyebrow={tt("Messagerie interne · Chiffrée")}
+          title={tt("Échanger avec vos employés en toute confidentialité")}
+          description={tt("Une boîte mail RH isolée et chiffrée pour les échanges courants, plus un canal SecureSend chiffré de bout en bout pour les documents sensibles : code à usage unique, expiration, nombre d'ouvertures limité, révocation.")}
           Icon={Mail}
           gradient={GRAD.blue} />
         
@@ -33,25 +34,21 @@ export function Chapter27Messagerie() {
         <WhereToFind path={['Menu', 'Messagerie']} route="/app/emails" />
 
         <div className="doc-prose">
-          <p>
-            Chaque entreprise dispose d'une adresse RH interne (affichée « Boîte … — isolée, chiffrée à la
-            volée ») et chaque employé d'une adresse du type <code>employe_xxxxx@internal.rh</code>. Si le
-            message « Adresse RH non configurée » apparaît, contactez le support pour activer la boîte.
-          </p>
+          <p>{tt("Chaque entreprise dispose d'une adresse RH interne (affichée « Boîte … — isolée, chiffrée à la volée ») et chaque employé d'une adresse du type")}{" "}<code>employe_xxxxx@internal.rh</code>{tt(". Si le message « Adresse RH non configurée » apparaît, contactez le support pour activer la boîte.")}</p>
         </div>
 
         <EnumList
-          title="Indicateurs & dossiers"
+          title={tt("Indicateurs & dossiers")}
           columns={4}
           items={[
-          { label: 'Reçus', desc: 'Messages entrants.' },
-          { label: 'Non lus', desc: 'À lire (point + gras).' },
-          { label: 'Envoyés', desc: 'Messages sortants.' },
-          { label: 'Total', desc: 'Tous les messages.' }]
+          { label: tt("Reçus"), desc: tt("Messages entrants.") },
+          { label: tt("Non lus"), desc: tt("À lire (point + gras).") },
+          { label: tt("Envoyés"), desc: tt("Messages sortants.") },
+          { label: tt("Total"), desc: tt("Tous les messages.") }]
           } />
         
 
-        <DocSection letter="A" Icon={Inbox} eyebrow="Boîte standard" title="Lire, chercher, trier" gradient={GRAD.yellow}>
+        <DocSection letter="A" Icon={Inbox} eyebrow={tt("Boîte standard")} title={tt("Lire, chercher, trier")} gradient={GRAD.yellow}>
           <ActionTable
             rows={[
             { action: 'Dossiers', effect: 'Boîte de réception, Non lus, Envoyés, Tous les messages (avec compteurs).' },
@@ -63,10 +60,10 @@ export function Chapter27Messagerie() {
             { action: 'Supprimer', effect: 'Un message (« Supprimer ce message ? ») ou plusieurs via les cases à cocher.', danger: true }]
             } />
           
-          <p className="text-[13px] text-ink-600">La boîte se rafraîchit automatiquement environ toutes les 100 secondes quand l'onglet est visible. Les liens dans les messages sont cliquables.</p>
+          <p className="text-[13px] text-ink-600">{tt("La boîte se rafraîchit automatiquement environ toutes les 100 secondes quand l'onglet est visible. Les liens dans les messages sont cliquables.")}</p>
         </DocSection>
 
-        <DocSection letter="B" Icon={PenSquare} eyebrow="Bouton Composer" title="Envoyer un message standard" gradient={GRAD.green}>
+        <DocSection letter="B" Icon={PenSquare} eyebrow={tt("Bouton Composer")} title={tt("Envoyer un message standard")} gradient={GRAD.green}>
           <FieldTable
             rows={[
             { field: 'Destinataire', type: 'Email + suggestions', required: true, detail: 'Autocomplétion des contacts ; raccourcis « RH (moi) » et « Système ».' },
@@ -80,8 +77,8 @@ export function Chapter27Messagerie() {
         <DocSection
           letter="C"
           Icon={ShieldCheck}
-          eyebrow="Bouton Sécurisé · SecureSend"
-          title="Envoyer un paquet chiffré de bout en bout"
+          eyebrow={tt("Bouton Sécurisé · SecureSend")}
+          title={tt("Envoyer un paquet chiffré de bout en bout")}
           gradient={GRAD.ink}
           intro="Pour un bulletin, un contrat, une sanction : le destinataire ne peut ouvrir le paquet qu'avec un code que vous lui transmettez par un autre canal.">
           
@@ -96,26 +93,26 @@ export function Chapter27Messagerie() {
             } />
           
           <div className="panel p-4">
-            <div className="label-micro mb-2">Après l'envoi — « Paquet sécurisé envoyé »</div>
-            <KV label="Code de déchiffrement" value="XXXX-XXXX-XXXX-XXXX · affiché une seule fois" bold />
-            <KV label="Expire le" value="Date limite d’ouverture" />
-            <KV label="Ouvertures max" value="Nombre autorisé" />
-            <KV label="Pièces jointes" value="Nombre de documents" />
+            <div className="label-micro mb-2">{tt("Après l'envoi — « Paquet sécurisé envoyé »")}</div>
+            <KV label={tt("Code de déchiffrement")} value="XXXX-XXXX-XXXX-XXXX · affiché une seule fois" bold />
+            <KV label={tt("Expire le")} value="Date limite d’ouverture" />
+            <KV label={tt("Ouvertures max")} value="Nombre autorisé" />
+            <KV label={tt("Pièces jointes")} value="Nombre de documents" />
           </div>
-          <Callout variant="warning" title="Transmettez le code hors-bande" Icon={KeyRound}>
-            <p>SMS, téléphone ou en personne — jamais par email ou messagerie. Copiez-le avec le bouton copie avant de cliquer <Ui>Terminé</Ui>.</p>
+          <Callout variant="warning" title={tt("Transmettez le code hors-bande")} Icon={KeyRound}>
+            <p>{tt("SMS, téléphone ou en personne — jamais par email ou messagerie. Copiez-le avec le bouton copie avant de cliquer")}{" "}<Ui>{tt("Terminé")}</Ui>.</p>
           </Callout>
         </DocSection>
 
-        <DocSection letter="D" Icon={Lock} eyebrow="Bouton Boîte sécurisée" title="Ouvrir ou révoquer un paquet" gradient={GRAD.violet}>
+        <DocSection letter="D" Icon={Lock} eyebrow={tt("Bouton Boîte sécurisée")} title={tt("Ouvrir ou révoquer un paquet")} gradient={GRAD.violet}>
           <StatusFlow
-            title="Statuts d'un paquet"
+            title={tt("Statuts d'un paquet")}
             states={[
-            { label: 'ouvert', tone: 'success', desc: 'Déchiffré par le destinataire.' },
-            { label: 'verrouillé', tone: 'accent', desc: '5 codes erronés : verrouillage automatique.' },
-            { label: 'révoqué', tone: 'danger', desc: 'Annulé par l’expéditeur.' },
-            { label: 'expiré', tone: 'neutral', desc: 'Délai dépassé.' },
-            { label: 'épuisé', tone: 'neutral', desc: 'Nombre d’ouvertures atteint.' }]
+            { label: 'ouvert', tone: 'success', desc: tt("Déchiffré par le destinataire.") },
+            { label: tt("verrouillé"), tone: 'accent', desc: tt("5 codes erronés : verrouillage automatique.") },
+            { label: tt("révoqué"), tone: 'danger', desc: tt("Annulé par l’expéditeur.") },
+            { label: tt("expiré"), tone: 'neutral', desc: tt("Délai dépassé.") },
+            { label: tt("épuisé"), tone: 'neutral', desc: tt("Nombre d’ouvertures atteint.") }]
             } />
           
           <ActionTable
@@ -128,32 +125,30 @@ export function Chapter27Messagerie() {
         </DocSection>
 
         <Procedure
-          title="Exemple : envoyer un contrat confidentiel"
+          title={tt("Exemple : envoyer un contrat confidentiel")}
           steps={[
-          <>Cliquez <Ui>Sécurisé</Ui>. Destinataire : l'adresse interne de l'employé ; Sujet « Votre contrat CDI ».</>,
-          <>Saisissez la phrase secrète de l'entreprise, Expiration <strong>48</strong> h, Ouvertures max <strong>2</strong>.</>,
-          <><Ui>Charger mes documents</Ui>, cochez le contrat.</>,
-          <>Envoyez. Copiez le <strong>Code de déchiffrement</strong>, puis <Ui>Terminé</Ui>.</>,
-          <>Appelez l'employé et dictez-lui le code.</>]
+          <>{tt("Cliquez")}{" "}<Ui>{tt("Sécurisé")}</Ui>{tt(". Destinataire : l'adresse interne de l'employé ; Sujet « Votre contrat CDI ».")}</>,
+          <>{tt("Saisissez la phrase secrète de l'entreprise, Expiration")}{" "}<strong>48</strong>{" "}{tt("h, Ouvertures max")}{" "}<strong>2</strong>.</>,
+          <><Ui>{tt("Charger mes documents")}</Ui>{tt(", cochez le contrat.")}</>,
+          <>{tt("Envoyez. Copiez le")}{" "}<strong>{tt("Code de déchiffrement")}</strong>{tt(", puis")}{" "}<Ui>{tt("Terminé")}</Ui>.</>,
+          <>{tt("Appelez l'employé et dictez-lui le code.")}</>]
           }
           result="l'employé ouvre le paquet avec le code ; vous voyez le statut passer à « ouvert » dans la Boîte sécurisée." />
         
 
         <Messages
           items={[
-          { tone: 'success', text: 'Message envoyé', when: 'Envoi standard.' },
-          { tone: 'success', text: 'Message sécurisé envoyé', when: 'Paquet E2E créé.' },
-          { tone: 'error', text: 'Phrase secrète requise', when: 'SecureSend sans phrase secrète.' },
-          { tone: 'error', text: 'Format de code invalide (XXXX-XXXX-XXXX-XXXX)', when: 'Code mal saisi.' },
-          { tone: 'error', text: 'Code incorrect', when: 'Mauvais code : une tentative est consommée.' },
-          { tone: 'success', text: 'Paquet révoqué', when: 'Révocation réussie.' }]
+          { tone: 'success', text: tt("Message envoyé"), when: 'Envoi standard.' },
+          { tone: 'success', text: tt("Message sécurisé envoyé"), when: 'Paquet E2E créé.' },
+          { tone: 'error', text: tt("Phrase secrète requise"), when: 'SecureSend sans phrase secrète.' },
+          { tone: 'error', text: tt("Format de code invalide (XXXX-XXXX-XXXX-XXXX)"), when: 'Code mal saisi.' },
+          { tone: 'error', text: tt("Code incorrect"), when: 'Mauvais code : une tentative est consommée.' },
+          { tone: 'success', text: tt("Paquet révoqué"), when: 'Révocation réussie.' }]
           } />
         
 
-        <Callout variant="security" title="Toutes les pièces jointes sont chiffrées" Icon={Paperclip}>
-          <p>
-            Messages standards : chiffrés au repos. SecureSend : chiffrés de bout en bout, le serveur ne
-            peut pas lire le contenu sans le code. Voir aussi le chapitre 13 <Pill tone="info">Sécurité</Pill>.
+        <Callout variant="security" title={tt("Toutes les pièces jointes sont chiffrées")} Icon={Paperclip}>
+          <p>{tt("Messages standards : chiffrés au repos. SecureSend : chiffrés de bout en bout, le serveur ne peut pas lire le contenu sans le code. Voir aussi le chapitre 13")}{" "}<Pill tone="info">{tt("Sécurité")}</Pill>.
           </p>
         </Callout>
       </ChapterShell>

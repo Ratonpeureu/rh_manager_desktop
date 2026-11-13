@@ -19,6 +19,7 @@ import { Panel } from '../components/ui/Panel';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { cn, formatEUR, formatFCFA, fcfaToEur } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
 
 type Method = 'paypal' | 'virement';
 
@@ -40,7 +41,7 @@ export default function AbonnementUpgradePage() {
         setTarif(t);
         setFormule(t.formule_active);
       } catch (e: any) {
-        setError(e?.message || 'Impossible de charger les tarifs');
+        setError(e?.message || tt("Impossible de charger les tarifs"));
       } finally {
         setLoading(false);
       }
@@ -123,7 +124,7 @@ export default function AbonnementUpgradePage() {
         navigate(`/app/abonnement/virement?${qs.toString()}`);
       }
     } catch (e: any) {
-      setError(e?.message || 'Une erreur est survenue. Réessayez.');
+      setError(e?.message || tt("Une erreur est survenue. Réessayez."));
     } finally {
       setSubmitting(false);
     }
@@ -134,11 +135,11 @@ export default function AbonnementUpgradePage() {
       {/* HERO */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
         />
         <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51844 0%, transparent 60%)' }}
         />
         <div className="pointer-events-none absolute inset-0 bg-dotted opacity-40" />
@@ -146,25 +147,18 @@ export default function AbonnementUpgradePage() {
           <Link
             to="/app/abonnement"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900 mb-4">
-            <ArrowLeft className="w-3.5 h-3.5" /> Retour à l'abonnement
-          </Link>
+            <ArrowLeft className="w-3.5 h-3.5" />{" "}{tt("Retour à l'abonnement")}</Link>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-            Activation · Étape 1 sur 2
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-            Choisissez votre{' '}
-            <span className="relative inline-block">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Activation · Étape 1 sur 2")}</div>
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Choisissez votre")}{" "}<span className="relative inline-block">
               <span className="relative z-10">formule</span>
               <span
-                className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                 style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
               />
             </span>
           </h1>
-          <p className="mt-2 text-sm text-ink-500 max-w-2xl">
-            Forfait illimité ou facturation par employé · 1, 3, 6 ou 12 mois prépayés · paiement carte ou virement.
-          </p>
+          <p className="mt-2 text-sm text-ink-500 max-w-2xl">{tt("Forfait illimité ou facturation par employé · 1, 3, 6 ou 12 mois prépayés · paiement carte ou virement.")}</p>
         </div>
       </div>
 
@@ -172,8 +166,8 @@ export default function AbonnementUpgradePage() {
         <div className="lg:col-span-2 space-y-6">
           {/* Sélection de la formule */}
           <Panel
-            title="Type de formule"
-            subtitle="Choisissez le modèle qui vous convient"
+            title={tt("Type de formule")}
+            subtitle={tt("Choisissez le modèle qui vous convient")}
             icon={<Layers className="w-4 h-4" strokeWidth={2.4} />}>
             {loading || !tarif ? (
               <div className="grid sm:grid-cols-2 gap-3">
@@ -207,8 +201,8 @@ export default function AbonnementUpgradePage() {
           {/* PALIER — uniquement pour par_employe */}
           {formule === 'par_employe' && (
             <Panel
-              title="Nombre d'employés"
-              subtitle={tarif?.formules.par_employe.etape_1 ?? "Choisissez votre palier"}
+              title={tt("Nombre d'employés")}
+              subtitle={tarif?.formules.par_employe.etape_1 ?? tt("Choisissez votre palier")}
               icon={<Users className="w-4 h-4" strokeWidth={2.4} />}>
               {loading ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -238,11 +232,11 @@ export default function AbonnementUpgradePage() {
 
           {/* Durée */}
           <Panel
-            title="Durée d'engagement"
+            title={tt("Durée d'engagement")}
             subtitle={
               formule === 'par_employe'
-                ? (tarif?.formules.par_employe.etape_2 ?? "Choisissez votre durée d'engagement")
-                : 'Plus la durée est longue, mieux vous êtes couvert'
+                ? (tarif?.formules.par_employe.etape_2 ?? tt("Choisissez votre durée d'engagement"))
+                : tt("Plus la durée est longue, mieux vous êtes couvert")
             }
             icon={<Sparkles className="w-4 h-4" strokeWidth={2.4} />}>
             {loading ? (
@@ -279,16 +273,16 @@ export default function AbonnementUpgradePage() {
 
           {/* Méthode */}
           <Panel
-            title="Mode de paiement"
-            subtitle="Choisissez votre méthode préférée"
+            title={tt("Mode de paiement")}
+            subtitle={tt("Choisissez votre méthode préférée")}
             icon={<CreditCard className="w-4 h-4" strokeWidth={2.4} />}>
             <div className="grid sm:grid-cols-2 gap-3">
               <MethodCard
                 active={method === 'virement'}
                 onClick={() => setMethod('virement')}
                 Icon={Wallet}
-                title="Virement bancaire"
-                subtitle="Local · Devise FCFA"
+                title={tt("Virement bancaire")}
+                subtitle={tt("Local · Devise FCFA")}
                 bullets={['Téléchargez le RIB', 'Joindre une preuve', 'Validation sous 24h ouvrées']}
                 gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)"
                 solid="#F5C518"
@@ -302,32 +296,32 @@ export default function AbonnementUpgradePage() {
         <div>
           <div className="lg:sticky lg:top-24 space-y-4">
             <Panel
-              title="Récapitulatif"
-              subtitle="Vérifiez avant de payer"
+              title={tt("Récapitulatif")}
+              subtitle={tt("Vérifiez avant de payer")}
               icon={<Check className="w-4 h-4" strokeWidth={2.4} />}>
               <div className="space-y-3">
                 <Row
-                  label="Formule"
+                  label={tt("Formule")}
                   value={
                     formule === 'forfait'
                       ? 'Forfait illimité'
                       : `Par employé · ${selectedPalier} max`
                   }
                 />
-                <Row label="Durée" value={hasSelection ? `${selectedMois} mois` : '—'} small />
+                <Row label={tt("Durée")} value={hasSelection ? `${selectedMois} mois` : '—'} small />
                 <Row
-                  label="Tarif mensuel"
+                  label={tt("Tarif mensuel")}
                   value={hasSelection ? formatFCFA(prixMensuelEffectif) : '—'}
                   small
                 />
                 <Row
-                  label="Méthode"
+                  label={tt("Méthode")}
                   value={method === 'paypal' ? 'Carte bancaire' : 'Virement bancaire'}
                   small
                 />
                 {method === 'paypal' && hasSelection && (
                   <Row
-                    label="Équivalent EUR"
+                    label={tt("Équivalent EUR")}
                     value={formatEUR(fcfaToEur(totalFcfa))}
                     small
                     muted
@@ -335,9 +329,7 @@ export default function AbonnementUpgradePage() {
                 )}
                 <div className="border-t border-ink-200/60 pt-3 mt-2">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-[11px] uppercase tracking-[.14em] font-semibold text-ink-500">
-                      Total à régler
-                    </span>
+                    <span className="text-[11px] uppercase tracking-[.14em] font-semibold text-ink-500">{tt("Total à régler")}</span>
                     <span className="font-display text-2xl font-black text-ink-900 tabular-nums">
                       {hasSelection ? formatFCFA(totalFcfa) : '—'}
                     </span>
@@ -366,25 +358,20 @@ export default function AbonnementUpgradePage() {
                   rightIcon={!submitting ? <ArrowRight className="w-4 h-4" /> : undefined}
                   onClick={handleSubmit}
                   disabled={!hasSelection || loading || !!depassement}>
-                  {method === 'paypal' ? 'Payer par carte' : 'Procéder au virement'}
+                  {method === 'paypal' ? tt("Payer par carte") : tt("Procéder au virement")}
                 </Button>
                 <Link to="/app/abonnement">
-                  <Button variant="ghost" fullWidth size="sm">
-                    Annuler
-                  </Button>
+                  <Button variant="ghost" fullWidth size="sm">{tt("Annuler")}</Button>
                 </Link>
               </div>
 
               <div className="mt-5 pt-5 border-t border-ink-200/60 space-y-2 text-[11px] text-ink-500">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Paiement sécurisé
-                </div>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{" "}{tt("Paiement sécurisé")}</div>
                 <div className="flex items-center gap-2">
-                  <Globe2 className="w-3.5 h-3.5 text-blue-600" /> Conversion EUR au taux BCEAO fixe
-                </div>
+                  <Globe2 className="w-3.5 h-3.5 text-blue-600" />{" "}{tt("Conversion EUR au taux BCEAO fixe")}</div>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-accent-600" /> Accès immédiat après confirmation
-                </div>
+                  <Sparkles className="w-3.5 h-3.5 text-accent-600" />{" "}{tt("Accès immédiat après confirmation")}</div>
               </div>
             </Panel>
           </div>
@@ -406,7 +393,7 @@ function FormuleCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative text-left rounded-2xl p-5 border-2 transition-all duration-200',
+        'group relative text-start rounded-2xl p-5 border-2 transition-all duration-200',
         'hover:-translate-y-0.5',
         active
           ? 'border-accent-500 bg-gradient-to-b from-accent-100/80 to-paper shadow-glow-y'
@@ -414,7 +401,7 @@ function FormuleCard({
       )}>
       {active && (
         <span
-          className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
+          className="absolute top-3 end-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
           style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #D9A60D 100%)' }}>
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </span>
@@ -440,7 +427,7 @@ function PalierCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative text-left rounded-2xl p-4 border-2 transition-all duration-200',
+        'group relative text-start rounded-2xl p-4 border-2 transition-all duration-200',
         'hover:-translate-y-0.5',
         selected
           ? 'border-accent-500 bg-gradient-to-b from-accent-100/80 to-paper shadow-glow-y'
@@ -448,13 +435,13 @@ function PalierCard({
       )}>
       {selected && (
         <span
-          className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center text-white"
+          className="absolute top-2 end-2 w-5 h-5 rounded-full flex items-center justify-center text-white"
           style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #D9A60D 100%)' }}>
           <Check className="w-3 h-3" strokeWidth={3} />
         </span>
       )}
       {palier.populaire && !selected && (
-        <Badge tone="info" className="absolute -top-2 right-2">Populaire</Badge>
+        <Badge tone="info" className="absolute -top-2 end-2">{tt("Populaire")}</Badge>
       )}
       <p className="font-display text-2xl font-black text-ink-900 leading-none">
         {palier.nb_employes}
@@ -463,9 +450,7 @@ function PalierCard({
         {palier.label}
       </p>
       {depasse && (
-        <p className="mt-2 text-[10px] font-semibold text-amber-700 inline-flex items-start gap-1">
-          ⚠︎ Quota dépassé
-        </p>
+        <p className="mt-2 text-[10px] font-semibold text-amber-700 inline-flex items-start gap-1">{tt("⚠︎ Quota dépassé")}</p>
       )}
     </button>
   );
@@ -483,7 +468,7 @@ function ForfaitPackCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative text-left rounded-2xl p-5 border-2 transition-all duration-200',
+        'group relative text-start rounded-2xl p-5 border-2 transition-all duration-200',
         'hover:-translate-y-0.5',
         selected
           ? 'border-accent-500 bg-gradient-to-b from-accent-100/80 to-paper shadow-glow-y'
@@ -491,29 +476,26 @@ function ForfaitPackCard({
       )}>
       {selected && (
         <span
-          className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
+          className="absolute top-3 end-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
           style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #D9A60D 100%)' }}>
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </span>
       )}
       {isBest && !selected && (
-        <Badge tone="accent" className="absolute -top-2 right-3">
-          <TrendingDown className="w-2.5 h-2.5" /> Meilleure couverture
-        </Badge>
+        <Badge tone="accent" className="absolute -top-2 end-3">
+          <TrendingDown className="w-2.5 h-2.5" />{" "}{tt("Meilleure couverture")}</Badge>
       )}
       {isPopular && !isBest && !selected && (
-        <Badge tone="info" className="absolute -top-2 right-3">Populaire</Badge>
+        <Badge tone="info" className="absolute -top-2 end-3">{tt("Populaire")}</Badge>
       )}
       <p className="text-[11px] uppercase tracking-[.14em] font-bold text-ink-500">
-        {pack.label || 'Pack'}
+        {pack.label || tt("Pack")}
       </p>
       <p className="font-display text-3xl font-black text-ink-900 mt-1 leading-none">
         {pack.mois} <span className="text-base font-bold text-ink-500">mois</span>
       </p>
       {hasOffert && (
-        <p className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-flex items-center gap-1">
-          🎁 {pack.mois_offerts} mois offert{pack.mois_offerts > 1 ? 's' : ''}
-        </p>
+        <p className="text-[11px] font-semibold text-emerald-700 mt-1.5 inline-flex items-center gap-1">{tt("🎁 {{count}} mois offert(s)", { count: pack.mois_offerts })}</p>
       )}
       <p className="mt-3 text-xl font-black tabular-nums text-ink-900">
         {formatFCFA(pack.total_fcfa)}
@@ -542,7 +524,7 @@ function DureeCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative text-left rounded-2xl p-5 border-2 transition-all duration-200',
+        'group relative text-start rounded-2xl p-5 border-2 transition-all duration-200',
         'hover:-translate-y-0.5',
         selected
           ? 'border-accent-500 bg-gradient-to-b from-accent-100/80 to-paper shadow-glow-y'
@@ -550,28 +532,24 @@ function DureeCard({
       )}>
       {selected && (
         <span
-          className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
+          className="absolute top-3 end-3 w-6 h-6 rounded-full flex items-center justify-center text-white"
           style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #D9A60D 100%)' }}>
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </span>
       )}
       {isBest && !selected && (
-        <Badge tone="accent" className="absolute -top-2 right-3">
-          <TrendingDown className="w-2.5 h-2.5" /> Meilleur tarif
-        </Badge>
+        <Badge tone="accent" className="absolute -top-2 end-3">
+          <TrendingDown className="w-2.5 h-2.5" />{" "}{tt("Meilleur tarif")}</Badge>
       )}
       {isPopular && !isBest && !selected && (
-        <Badge tone="info" className="absolute -top-2 right-3">Populaire</Badge>
+        <Badge tone="info" className="absolute -top-2 end-3">{tt("Populaire")}</Badge>
       )}
-      <p className="text-[11px] uppercase tracking-[.14em] font-bold text-ink-500">
-        Engagement {duree.mois} mois
-      </p>
+      <p className="text-[11px] uppercase tracking-[.14em] font-bold text-ink-500">{tt("Engagement {{mois}} mois", { mois: duree.mois })}</p>
       <p className="font-display text-3xl font-black text-ink-900 mt-1 leading-none">
         {duree.mois} <span className="text-base font-bold text-ink-500">mois</span>
       </p>
       <p className="text-[11px] font-semibold text-ink-700 mt-1.5 inline-flex items-center gap-1">
-        <Users className="w-3 h-3" /> {nbEmployes} employé{nbEmployes > 1 ? 's' : ''} max
-      </p>
+        <Users className="w-3 h-3" />{" "}{tt("{{count}} employé(s) max", { count: nbEmployes })}</p>
       <p className="mt-3 text-xl font-black tabular-nums text-ink-900">
         {formatFCFA(duree.total_fcfa)}
       </p>
@@ -596,14 +574,14 @@ function MethodCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group relative text-left rounded-2xl p-5 border-2 transition-all duration-200',
+        'group relative text-start rounded-2xl p-5 border-2 transition-all duration-200',
         'hover:-translate-y-0.5',
         active
           ? 'border-accent-500 bg-gradient-to-b from-accent-100/60 to-paper shadow-glow-y'
           : 'border-ink-200 bg-paper hover:border-ink-300 shadow-flat',
       )}>
       {tag && (
-        <Badge tone="success" className="absolute -top-2 right-3">
+        <Badge tone="success" className="absolute -top-2 end-3">
           {tag}
         </Badge>
       )}

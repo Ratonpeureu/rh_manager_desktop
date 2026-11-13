@@ -14,6 +14,7 @@ import {
   Messages,
   Shortcuts } from
 './DocBlocks';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 22 — DESIGNER DE BADGES
@@ -24,9 +25,9 @@ export function Chapter22Badges() {
       <ChapterShell id="ch-22">
         <SectionTitle
           step="22"
-          eyebrow="Outils · Générateur"
-          title="Concevoir et imprimer les badges employés"
-          description="Un éditeur visuel en trois colonnes : choisissez l'employé, ajustez le design, téléchargez un PNG haute définition. L'aperçu est exactement ce qui sera imprimé."
+          eyebrow={tt("Outils · Générateur")}
+          title={tt("Concevoir et imprimer les badges employés")}
+          description={tt("Un éditeur visuel en trois colonnes : choisissez l'employé, ajustez le design, téléchargez un PNG haute définition. L'aperçu est exactement ce qui sera imprimé.")}
           Icon={IdCard}
           gradient={GRAD.gold} />
         
@@ -34,40 +35,35 @@ export function Chapter22Badges() {
         <WhereToFind path={['Menu', 'Badges']} route="/app/badge" />
 
         <div className="doc-prose">
-          <p>
-            La configuration (template, couleurs, police, contenu, logo) est <strong>commune à toute
-            l'entreprise</strong> : vous la réglez une fois, puis vous téléchargez le badge de chaque
-            employé. Depuis une fiche employé, le bouton <Ui>Badge</Ui> ouvre directement l'éditeur sur
-            la bonne personne.
-          </p>
+          <p>{tt("La configuration (template, couleurs, police, contenu, logo) est")}{" "}<strong>{tt("commune à toute l'entreprise")}</strong>{" "}{tt(": vous la réglez une fois, puis vous téléchargez le badge de chaque employé. Depuis une fiche employé, le bouton")}{" "}<Ui>{tt("Badge")}</Ui>{" "}{tt("ouvre directement l'éditeur sur la bonne personne.")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="panel p-4">
-            <div className="label-micro mb-1">Colonne 1</div>
-            <div className="font-display text-[15px] text-ink-900">Employés</div>
-            <p className="text-[13px] text-ink-600 mt-1">Recherche par prénom, nom, identifiant ou poste. Cliquez pour sélectionner (barre jaune + coche).</p>
+            <div className="label-micro mb-1">{tt("Colonne 1")}</div>
+            <div className="font-display text-[15px] text-ink-900">{tt("Employés")}</div>
+            <p className="text-[13px] text-ink-600 mt-1">{tt("Recherche par prénom, nom, identifiant ou poste. Cliquez pour sélectionner (barre jaune + coche).")}</p>
           </div>
           <div className="panel p-4">
-            <div className="label-micro mb-1">Colonne 2</div>
-            <div className="font-display text-[15px] text-ink-900">Aperçu</div>
-            <p className="text-[13px] text-ink-600 mt-1">Rendu en direct, zoom de 50 % à 200 % (pas de 25 %), bouton <Ui>Re-rendre</Ui>. Pied : template · format · police et « PNG · HD ×2 ».</p>
+            <div className="label-micro mb-1">{tt("Colonne 2")}</div>
+            <div className="font-display text-[15px] text-ink-900">{tt("Aperçu")}</div>
+            <p className="text-[13px] text-ink-600 mt-1">{tt("Rendu en direct, zoom de 50 % à 200 % (pas de 25 %), bouton")}{" "}<Ui>{tt("Re-rendre")}</Ui>{tt(". Pied : template · format · police et « PNG · HD ×2 ».")}</p>
           </div>
           <div className="panel p-4">
-            <div className="label-micro mb-1">Colonne 3</div>
-            <div className="font-display text-[15px] text-ink-900">Personnalisation</div>
-            <p className="text-[13px] text-ink-600 mt-1">Tous les réglages, détaillés ci-dessous.</p>
+            <div className="label-micro mb-1">{tt("Colonne 3")}</div>
+            <div className="font-display text-[15px] text-ink-900">{tt("Personnalisation")}</div>
+            <p className="text-[13px] text-ink-600 mt-1">{tt("Tous les réglages, détaillés ci-dessous.")}</p>
           </div>
         </div>
 
-        <DocSection letter="A" Icon={LayoutTemplate} eyebrow="Structure" title="Template & format" gradient={GRAD.blue}>
+        <DocSection letter="A" Icon={LayoutTemplate} eyebrow={tt("Structure")} title={tt("Template & format")} gradient={GRAD.blue}>
           <EnumList
-            title="Templates"
+            title={tt("Templates")}
             columns={3}
             items={[
-            { label: 'Corporate', desc: 'Bandeau d’en-tête, style professionnel (par défaut).' },
-            { label: 'Modern', desc: 'Barre latérale et diagonale.' },
-            { label: 'Minimal', desc: 'Ligne fine, épuré.' }]
+            { label: tt("Corporate"), desc: tt("Bandeau d’en-tête, style professionnel (par défaut).") },
+            { label: tt("Modern"), desc: tt("Barre latérale et diagonale.") },
+            { label: tt("Minimal"), desc: tt("Ligne fine, épuré.") }]
             } />
           
           <FieldTable
@@ -78,8 +74,8 @@ export function Chapter22Badges() {
           
         </DocSection>
 
-        <DocSection letter="B" Icon={Palette} eyebrow="Apparence" title="Palettes, couleurs, typographie" gradient={GRAD.violet}>
-          <EnumList title="6 palettes prêtes" columns={3} items={[{ label: 'Bleu nuit' }, { label: 'Émeraude' }, { label: 'Graphite' }, { label: 'Bordeaux' }, { label: 'Or pâle' }, { label: 'Olive' }]} />
+        <DocSection letter="B" Icon={Palette} eyebrow={tt("Apparence")} title={tt("Palettes, couleurs, typographie")} gradient={GRAD.violet}>
+          <EnumList title={tt("6 palettes prêtes")} columns={3} items={[{ label: tt("Bleu nuit") }, { label: tt("Émeraude") }, { label: tt("Graphite") }, { label: tt("Bordeaux") }, { label: tt("Or pâle") }, { label: tt("Olive") }]} />
           <FieldTable
             rows={[
             { field: 'Accent / Fond / Texte / Secondaire', type: 'Couleur (hex)', detail: 'Pastille cliquable ou saisie du code. Défaut : accent #1B3A6B, fond #FFFFFF.' },
@@ -89,23 +85,23 @@ export function Chapter22Badges() {
           
         </DocSection>
 
-        <DocSection letter="C" Icon={Eye} eyebrow="Contenu" title="Informations affichées & médias" gradient={GRAD.green}>
+        <DocSection letter="C" Icon={Eye} eyebrow={tt("Contenu")} title={tt("Informations affichées & médias")} gradient={GRAD.green}>
           <EnumList
-            title="8 interrupteurs « Contenu affiché »"
+            title={tt("8 interrupteurs « Contenu affiché »")}
             columns={4}
             items={[
-            { label: 'Nom', tone: 'success' },
-            { label: 'Poste', tone: 'success' },
-            { label: 'Entreprise', tone: 'success' },
-            { label: 'Département', tone: 'success' },
-            { label: 'Email', tone: 'success' },
-            { label: 'Téléphone', tone: 'success' },
-            { label: 'Matricule', tone: 'success' },
-            { label: 'QR Code', tone: 'neutral', desc: 'Désactivé par défaut.' }]
+            { label: tt("Nom"), tone: 'success' },
+            { label: tt("Poste"), tone: 'success' },
+            { label: tt("Entreprise"), tone: 'success' },
+            { label: tt("Département"), tone: 'success' },
+            { label: tt("Email"), tone: 'success' },
+            { label: tt("Téléphone"), tone: 'success' },
+            { label: tt("Matricule"), tone: 'success' },
+            { label: tt("QR Code"), tone: 'neutral', desc: tt("Désactivé par défaut.") }]
             } />
           
           <ActionTable
-            title="Médias"
+            title={tt("Médias")}
             rows={[
             { action: 'Logo entreprise · Téléverser', effect: 'Image (tout format image). Devient « Remplacer » une fois chargé, « Retirer » pour l’enlever.' },
             { action: 'Image de fond · Téléverser', effect: 'Image de fond. Fait apparaître le curseur « Opacité fond » (0–100 %, 25 % par défaut).' }]
@@ -114,19 +110,19 @@ export function Chapter22Badges() {
         </DocSection>
 
         <StatusFlow
-          title="Indicateur de synchronisation (en-tête)"
+          title={tt("Indicateur de synchronisation (en-tête)")}
           linear
           states={[
-          { label: 'Modifié', tone: 'danger', desc: 'Des réglages ne sont pas encore sauvegardés.' },
-          { label: 'Sauvegarde…', tone: 'accent', desc: 'Enregistrement en cours.' },
-          { label: 'Synchro', tone: 'success', desc: 'La configuration est à jour sur le serveur.' }]
+          { label: tt("Modifié"), tone: 'danger', desc: tt("Des réglages ne sont pas encore sauvegardés.") },
+          { label: tt("Sauvegarde…"), tone: 'accent', desc: tt("Enregistrement en cours.") },
+          { label: tt("Synchro"), tone: 'success', desc: tt("La configuration est à jour sur le serveur.") }]
           } />
         
 
         <ActionTable
           rows={[
-          { action: 'Sauvegarder', effect: <>Enregistre la configuration. Grisé (« Sauvegardé » / « À jour ») s'il n'y a rien à enregistrer.</> },
-          { action: 'Télécharger HD / Exporter le PNG HD', effect: <>Télécharge <code className="inline">badge_prenom_nom.png</code> en haute définition (×2), prêt pour l'impression.</> },
+          { action: 'Sauvegarder', effect: <>{tt("Enregistre la configuration. Grisé (« Sauvegardé » / « À jour ») s'il n'y a rien à enregistrer.")}</> },
+          { action: 'Télécharger HD / Exporter le PNG HD', effect: <>{tt("Télécharge")}{" "}<code className="inline">badge_prenom_nom.png</code>{" "}{tt("en haute définition (×2), prêt pour l'impression.")}</> },
           { action: 'Réinitialiser', effect: 'Revient à la configuration d’usine (Corporate, Standard, Arial 13…).', danger: true }]
           } />
         
@@ -134,30 +130,30 @@ export function Chapter22Badges() {
         <Shortcuts items={[{ keys: ['Ctrl', 'S'], action: 'Sauvegarder la configuration' }]} />
 
         <Procedure
-          title="Exemple : produire les badges d'une nouvelle promotion"
+          title={tt("Exemple : produire les badges d'une nouvelle promotion")}
           steps={[
-          <>Choisissez le template <strong>Corporate</strong>, format <strong>Standard 85x54 mm</strong>.</>,
-          <>Cliquez la palette <strong>Bleu nuit</strong>, puis téléversez le logo de l'entreprise.</>,
-          <>Activez <strong>QR Code</strong> et <strong>Matricule</strong>, désactivez <strong>Téléphone</strong>.</>,
-          <>Appuyez sur <Pill tone="accent">Ctrl + S</Pill> : l'indicateur passe à « Synchro ».</>,
-          <>Pour chaque nouvel employé : sélectionnez-le à gauche, vérifiez l'aperçu, cliquez <Ui>Télécharger HD</Ui>.</>]
+          <>{tt("Choisissez le template")}{" "}<strong>{tt("Corporate")}</strong>{tt(", format")}{" "}<strong>{tt("Standard 85x54 mm")}</strong>.</>,
+          <>{tt("Cliquez la palette")}{" "}<strong>{tt("Bleu nuit")}</strong>{tt(", puis téléversez le logo de l'entreprise.")}</>,
+          <>{tt("Activez")}{" "}<strong>{tt("QR Code")}</strong> et <strong>{tt("Matricule")}</strong>{tt(", désactivez")}{" "}<strong>{tt("Téléphone")}</strong>.</>,
+          <>{tt("Appuyez sur")}{" "}<Pill tone="accent">{tt("Ctrl + S")}</Pill>{" "}{tt(": l'indicateur passe à « Synchro ».")}</>,
+          <>{tt("Pour chaque nouvel employé : sélectionnez-le à gauche, vérifiez l'aperçu, cliquez")}{" "}<Ui>{tt("Télécharger HD")}</Ui>.</>]
           }
           result="un PNG par employé, homogène, à envoyer à l'imprimeur de cartes." />
         
 
         <Messages
           items={[
-          { tone: 'success', text: 'Config sauvegardée', when: 'Configuration enregistrée.' },
-          { tone: 'success', text: 'Badge HD téléchargé', when: 'Le fichier PNG est dans vos téléchargements.' },
-          { tone: 'success', text: 'Logo intégré', when: 'Logo chargé.' },
-          { tone: 'success', text: 'Config réinitialisée', when: 'Retour aux valeurs par défaut.' },
-          { tone: 'error', text: 'Erreur preview', when: 'Aperçu non généré : cliquez « Re-rendre ».' },
-          { tone: 'error', text: 'Erreur téléchargement HD', when: 'Réessayez ; vérifiez qu’un employé est sélectionné.' }]
+          { tone: 'success', text: tt("Config sauvegardée"), when: 'Configuration enregistrée.' },
+          { tone: 'success', text: tt("Badge HD téléchargé"), when: 'Le fichier PNG est dans vos téléchargements.' },
+          { tone: 'success', text: tt("Logo intégré"), when: 'Logo chargé.' },
+          { tone: 'success', text: tt("Config réinitialisée"), when: 'Retour aux valeurs par défaut.' },
+          { tone: 'error', text: tt("Erreur preview"), when: 'Aperçu non généré : cliquez « Re-rendre ».' },
+          { tone: 'error', text: tt("Erreur téléchargement HD"), when: 'Réessayez ; vérifiez qu’un employé est sélectionné.' }]
           } />
         
 
-        <Callout variant="tip" title="Vous quittez la page avec des réglages non sauvegardés ?" Icon={Save}>
-          <p>Le navigateur vous demande confirmation avant de partir. Sauvegardez d'abord pour ne rien perdre.</p>
+        <Callout variant="tip" title={tt("Vous quittez la page avec des réglages non sauvegardés ?")} Icon={Save}>
+          <p>{tt("Le navigateur vous demande confirmation avant de partir. Sauvegardez d'abord pour ne rien perdre.")}</p>
         </Callout>
       </ChapterShell>
     </div>);

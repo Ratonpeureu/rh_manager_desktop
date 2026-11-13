@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { EASE_OUT } from "../eleves/EleveMotion";
+import { tt } from '@/i18n/translate';
 
 interface FeuilleOngletsProps {
   feuilles: string[];
@@ -21,7 +22,7 @@ export function FeuilleOnglets({ feuilles, valeur, onChange }: FeuilleOngletsPro
   };
 
   return (
-    <div role="tablist" aria-label="Feuilles du classeur" className="ecole_m-scroll flex min-w-0 flex-1 items-end gap-0.5 overflow-x-auto px-2 [scrollbar-width:none]">
+    <div role="tablist" aria-label={tt("Feuilles du classeur")} className="ecole_m-scroll flex min-w-0 flex-1 items-end gap-0.5 overflow-x-auto px-2 [scrollbar-width:none]">
       {feuilles.map((f, i) => {
         const actif = f === valeur;
         return (

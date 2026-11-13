@@ -67,6 +67,8 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/Helper";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ════════════════════════════════════════════════════════════════════════
    CONSTANTES
@@ -85,27 +87,27 @@ const JOURS_SEMAINE = [
 ];
 
 const STATUTS = [
-  { value: "", label: "Tous les statuts" },
-  { value: "en_attente", label: "En attente" },
-  { value: "approuve", label: "Approuvé" },
-  { value: "en_cours", label: "En cours" },
-  { value: "termine", label: "Terminé" },
-  { value: "rejete", label: "Rejeté" },
-  { value: "annule", label: "Annulé" },
+  { value: "", label: tt("Tous les statuts") },
+  { value: "en_attente", label: tt("En attente") },
+  { value: "approuve", label: tt("Approuvé") },
+  { value: "en_cours", label: tt("En cours") },
+  { value: "termine", label: tt("Terminé") },
+  { value: "rejete", label: tt("Rejeté") },
+  { value: "annule", label: tt("Annulé") },
 ];
 
 const MODES_ACQUISITION = [
-  { value: "mensuel", label: "Mensuel" },
-  { value: "annuel", label: "Annuel" },
-  { value: "manuel", label: "Manuel" },
-  { value: "aucun", label: "Aucun" },
+  { value: "mensuel", label: tt("Mensuel") },
+  { value: "annuel", label: tt("Annuel") },
+  { value: "manuel", label: tt("Manuel") },
+  { value: "aucun", label: tt("Aucun") },
 ];
 
 const IMPACTS_PAIE = [
-  { value: "conge_paye", label: "Congé payé" },
-  { value: "sans_solde", label: "Sans solde" },
-  { value: "maintien_complet", label: "Maintien complet" },
-  { value: "indemnise", label: "Indemnisé" },
+  { value: "conge_paye", label: tt("Congé payé") },
+  { value: "sans_solde", label: tt("Sans solde") },
+  { value: "maintien_complet", label: tt("Maintien complet") },
+  { value: "indemnise", label: tt("Indemnisé") },
 ];
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -142,7 +144,7 @@ function toIsoDate(annee: number, mois: number, jour: number) {
 }
 
 function formatMois(annee: number, mois: number) {
-  return new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat(appLocale(), {
     month: "long",
     year: "numeric",
   }).format(new Date(annee, mois - 1, 1));
@@ -155,7 +157,7 @@ function formatDateLongue(date: string) {
     return date;
   }
 
-  return parsed.toLocaleDateString("fr-FR", {
+  return parsed.toLocaleDateString(appLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -220,7 +222,7 @@ function PanelHeader({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Fermer le panneau"
+        aria-label={tt("Fermer le panneau")}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-accent-400"
       >
         <X className="h-5 w-5" />
@@ -239,7 +241,7 @@ function DetailRow({
   return (
     <div className="flex items-center justify-between gap-4 border-b border-dashed border-ink-200 py-2.5 last:border-b-0">
       <span className="text-sm text-ink-600">{label}</span>
-      <div className="text-right">{children}</div>
+      <div className="text-end">{children}</div>
     </div>
   );
 }
@@ -285,16 +287,16 @@ function KpiCard({
       style={{ borderColor: tones.border }}
     >
       <span
-        className="absolute bottom-0 left-0 top-0 w-1"
+        className="absolute bottom-0 start-0 top-0 w-1"
         style={{ background: tones.fill }}
       />
 
       <div
-        className="absolute -right-6 -top-8 h-24 w-24 rounded-full opacity-80 blur-2xl"
+        className="absolute -end-6 -top-8 h-24 w-24 rounded-full opacity-80 blur-2xl"
         style={{ background: tones.soft }}
       />
 
-      <div className="relative pl-2">
+      <div className="relative ps-2">
         <div className={`label-micro ${tones.label}`}>{label}</div>
         <div className={`mt-1 font-display text-3xl ${tones.value}`}>
           {value}
@@ -333,8 +335,8 @@ const MODES: {
   label: string;
   icon: React.ElementType;
 }[] = [
-  { key: "demandes", label: "Calendrier & demandes", icon: CalendarDays },
-  { key: "gestion", label: "Gestion congé", icon: Settings2 },
+  { key: "demandes", label: tt("Calendrier & demandes"), icon: CalendarDays },
+  { key: "gestion", label: tt("Gestion congé"), icon: Settings2 },
 ];
 
 export function CongesSection() {
@@ -343,10 +345,10 @@ export function CongesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="RH · Congés & absences"
-        title="Gestion des"
-        highlight="congés"
-        subtitle="Planifiez, visualisez et traitez les demandes de congé depuis une seule vue."
+        eyebrow={tt("RH · Congés & absences")}
+        title={tt("Gestion des")}
+        highlight={tt("congés")}
+        subtitle={tt("Planifiez, visualisez et traitez les demandes de congé depuis une seule vue.")}
         glow="rgba(245,197,24,0.32)"
         icon={Palmtree}
         actions={
@@ -482,7 +484,7 @@ function DemandesCalendrierView() {
         Array.isArray(typesResult) ? typesResult : [],
       );
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur de chargement");
+      toast.error(error?.message ?? tt("Erreur de chargement"));
 
       setDashboard(null);
       setEvents([]);
@@ -591,13 +593,13 @@ function DemandesCalendrierView() {
     try {
       await congesApprouverDemande(demandeId, { commentaire });
 
-      toast.success("Demande approuvée");
+      toast.success(tt("Demande approuvée"));
 
       setOpenId(null);
 
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors de l'approbation");
+      toast.error(error?.message ?? tt("Erreur lors de l'approbation"));
     } finally {
       setBusyId("");
     }
@@ -612,13 +614,13 @@ function DemandesCalendrierView() {
     try {
       await congesRejeterDemande(demandeId, commentaire);
 
-      toast.success("Demande rejetée");
+      toast.success(tt("Demande rejetée"));
 
       setOpenId(null);
 
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors du rejet");
+      toast.error(error?.message ?? tt("Erreur lors du rejet"));
     } finally {
       setBusyId("");
     }
@@ -633,13 +635,13 @@ function DemandesCalendrierView() {
     try {
       await congesAnnulerDemande(demandeId, { commentaire });
 
-      toast.success("Demande annulée");
+      toast.success(tt("Demande annulée"));
 
       setOpenId(null);
 
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors de l'annulation");
+      toast.error(error?.message ?? tt("Erreur lors de l'annulation"));
     } finally {
       setBusyId("");
     }
@@ -655,7 +657,7 @@ function DemandesCalendrierView() {
 
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors de la clôture");
+      toast.error(error?.message ?? tt("Erreur lors de la clôture"));
     } finally {
       setClotureBusy(false);
     }
@@ -672,7 +674,7 @@ function DemandesCalendrierView() {
 
     if (!demande) {
       toast.error(
-        "La demande correspondante n'est pas disponible .",
+        tt("La demande correspondante n'est pas disponible ."),
       );
       return;
     }
@@ -702,25 +704,18 @@ function DemandesCalendrierView() {
           <div className="relative flex flex-wrap items-end justify-between gap-5 px-6 py-6 lg:px-8">
             <div>
               <div className="label-micro mb-3 flex items-center gap-2">
-                <CalendarDays className="h-3.5 w-3.5 text-accent-600" />
-                Calendrier des congés 
-              </div>
+                <CalendarDays className="h-3.5 w-3.5 text-accent-600" />{tt("Calendrier des congés")}</div>
 
-              <h2 className="font-display text-4xl leading-[1.04] tracking-tight text-ink-900 md:text-5xl">
-                Planning des{" "}
-                <span className="relative inline-block">
+              <h2 className="font-display text-4xl leading-[1.04] tracking-tight text-ink-900 md:text-5xl">{tt("Planning des")}{" "}<span className="relative inline-block">
                   <span className="relative z-10 text-gradient-y">
                     absences
                   </span>
 
-                  <span className="absolute bottom-1 left-0 right-0 -z-0 h-3 rounded-sm bg-accent-200/70" />
+                  <span className="absolute bottom-1 start-0 end-0 -z-0 h-3 rounded-sm bg-accent-200/70" />
                 </span>
               </h2>
 
-              <p className="mt-2 max-w-2xl text-sm text-ink-600">
-                Les états visibles sont retournés  :
-                en attente, approuvé, en cours, terminé, rejeté ou annulé.
-              </p>
+              <p className="mt-2 max-w-2xl text-sm text-ink-600">{tt("Les états visibles sont retournés  : en attente, approuvé, en cours, terminé, rejeté ou annulé.")}</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -733,9 +728,7 @@ function DemandesCalendrierView() {
                   <Spinner className="h-4 w-4" />
                 ) : (
                   <CalendarCheck className="h-4 w-4" strokeWidth={2.6} />
-                )}
-                Clôturer les terminés
-              </Button>
+                )}{tt("Clôturer les terminés")}</Button>
 
               <Button
                 onClick={load}
@@ -746,9 +739,7 @@ function DemandesCalendrierView() {
                   <Spinner className="h-4 w-4" />
                 ) : (
                   <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-                )}
-                Actualiser
-              </Button>
+                )}{tt("Actualiser")}</Button>
             </div>
           </div>
         </section>
@@ -756,21 +747,21 @@ function DemandesCalendrierView() {
         {!loading && (
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 animate-slide-up">
             <KpiCard
-              label="Demandes en attente"
+              label={tt("Demandes en attente")}
               value={compteurs.en_attente ?? 0}
               sub="à approuver ou rejeter"
               tone="amber"
             />
 
             <KpiCard
-              label="Congés en cours"
+              label={tt("Congés en cours")}
               value={compteurs.en_cours ?? 0}
               sub="selon l'état retourné "
               tone="rose"
             />
 
             <KpiCard
-              label="Congés à venir"
+              label={tt("Congés à venir")}
               value={compteurs.a_venir ?? 0}
               sub="planifiés "
               tone="emerald"
@@ -785,15 +776,13 @@ function DemandesCalendrierView() {
             </span>
 
             <div>
-              <div className="label-micro">Demandes</div>
-              <div className="text-[11px] text-ink-500">
-                Tous les filtres sont transmis.
-              </div>
+              <div className="label-micro">{tt("Demandes")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Tous les filtres sont transmis.")}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Field label="Mois affiché">
+            <Field label={tt("Mois affiché")}>
               <select
                 value={`${annee}-${String(mois).padStart(2, "0")}`}
                 onChange={(event) => selectMonth(event.target.value)}
@@ -810,7 +799,7 @@ function DemandesCalendrierView() {
               </select>
             </Field>
 
-            <Field label="Statut de la demande">
+            <Field label={tt("Statut de la demande")}>
               <select
                 value={statut}
                 onChange={(event) => setStatut(event.target.value)}
@@ -824,13 +813,13 @@ function DemandesCalendrierView() {
               </select>
             </Field>
 
-            <Field label="Type de congé">
+            <Field label={tt("Type de congé")}>
               <select
                 value={typeConge}
                 onChange={(event) => setTypeConge(event.target.value)}
                 className="input-base"
               >
-                <option value="">Tous les types</option>
+                <option value="">{tt("Tous les types")}</option>
 
                 {types.map((type) => (
                   <option key={type.id ?? type.code} value={type.code}>
@@ -840,13 +829,13 @@ function DemandesCalendrierView() {
               </select>
             </Field>
 
-            <Field label="Collaborateur">
+            <Field label={tt("Collaborateur")}>
               <select
                 value={employeId}
                 onChange={(event) => setEmployeId(event.target.value)}
                 className="input-base"
               >
-                <option value="">Tous les collaborateurs</option>
+                <option value="">{tt("Tous les collaborateurs")}</option>
 
                 {employes.map((employe) => (
                   <option key={employe.id} value={String(employe.id)}>
@@ -860,7 +849,7 @@ function DemandesCalendrierView() {
         </section>
 
         {loading ? (
-          <LoadingBlock label="Chargement du calendrier des congés…" />
+          <LoadingBlock label={tt("Chargement du calendrier des congés…")} />
         ) : (
           <>
             <section className="overflow-hidden panel animate-slide-up">
@@ -871,7 +860,7 @@ function DemandesCalendrierView() {
                   </div>
 
                   <div>
-                    <div className="label-micro">Vue mensuelle</div>
+                    <div className="label-micro">{tt("Vue mensuelle")}</div>
 
                     <div className="font-display text-2xl capitalize text-ink-900">
                       {formatMois(annee, mois)}
@@ -883,7 +872,7 @@ function DemandesCalendrierView() {
                   <button
                     type="button"
                     onClick={() => changeMonth(-1)}
-                    aria-label="Mois précédent"
+                    aria-label={tt("Mois précédent")}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-accent-400"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -893,14 +882,12 @@ function DemandesCalendrierView() {
                     type="button"
                     onClick={goToToday}
                     className="inline-flex h-10 items-center rounded-md border border-ink-200 bg-white px-3 text-[12px] font-semibold text-ink-700 transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-accent-400"
-                  >
-                    Aujourd&apos;hui
-                  </button>
+                  >{tt("Aujourd'hui")}</button>
 
                   <button
                     type="button"
                     onClick={() => changeMonth(1)}
-                    aria-label="Mois suivant"
+                    aria-label={tt("Mois suivant")}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-700 transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-accent-400"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -910,34 +897,22 @@ function DemandesCalendrierView() {
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-ink-200 bg-ink-50/60 px-5 py-3 text-[11px] font-semibold text-ink-600">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  En attente
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />{tt("En attente")}</span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  Approuvé
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />{tt("Approuvé")}</span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-                  En cours
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />{tt("En cours")}</span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                  Rejeté
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />{tt("Rejeté")}</span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
-                  Terminé / annulé
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />{tt("Terminé / annulé")}</span>
 
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-700" />
-                  Jour férié
-                </span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-700" />{tt("Jour férié")}</span>
               </div>
 
               <div className="overflow-x-auto">
@@ -959,7 +934,7 @@ function DemandesCalendrierView() {
                         return (
                           <div
                             key={`empty-${index}`}
-                            className="min-h-[142px] border-b border-r border-ink-150 bg-ink-50/35"
+                            className="min-h-[142px] border-b border-e border-ink-150 bg-ink-50/35"
                           />
                         );
                       }
@@ -982,14 +957,14 @@ function DemandesCalendrierView() {
                           type="button"
                           onClick={() => setSelectedDate(date)}
                           className={[
-                            "group relative min-h-[142px] border-b border-r border-ink-150 p-2.5 text-left transition-all duration-200 focus:z-10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-400",
+                            "group relative min-h-[142px] border-b border-e border-ink-150 p-2.5 text-start transition-all duration-200 focus:z-10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-400",
                             isSelected
                               ? "bg-accent-50/80"
                               : "bg-white hover:bg-ink-50/90",
                           ].join(" ")}
                         >
                           {isSelected && (
-                            <span className="absolute inset-y-0 left-0 w-[3px] bg-accent-500" />
+                            <span className="absolute inset-y-0 start-0 w-[3px] bg-accent-500" />
                           )}
 
                           <div className="mb-2 flex items-center justify-between">
@@ -1036,14 +1011,14 @@ function DemandesCalendrierView() {
                                   }
                                 >
                                   <span
-                                    className="mr-1 inline-block h-1.5 w-1.5 rounded-full"
+                                    className="me-1 inline-block h-1.5 w-1.5 rounded-full"
                                     style={{ background: style.dot }}
                                   />
 
                                   {event.titre}
 
                                   {event.type === "conge" && eventStatut && (
-                                    <span className="ml-1 opacity-75">
+                                    <span className="ms-1 opacity-75">
                                       · {libelleStatut(eventStatut)}
                                     </span>
                                   )}
@@ -1052,9 +1027,7 @@ function DemandesCalendrierView() {
                             })}
 
                             {dayEvents.length > 3 && (
-                              <div className="px-1 text-[10px] font-semibold text-ink-500">
-                                + {dayEvents.length - 3} autre(s)
-                              </div>
+                              <div className="px-1 text-[10px] font-semibold text-ink-500">{tt("+ {{v}} autre(s)", { v: dayEvents.length - 3 })}</div>
                             )}
                           </div>
                         </button>
@@ -1090,7 +1063,7 @@ function DemandesCalendrierView() {
         onClose={() => setOpenId(null)}
         width={PANEL_WIDTH}
         zIndex={50}
-        className="border-l border-ink-200 bg-paper"
+        className="border-s border-ink-200 bg-paper"
       >
         {selectedDemande && (
           <DemandePanel
@@ -1137,14 +1110,9 @@ function DemandesQueue({
       <div className="flex items-center justify-between border-b border-ink-200 bg-paper px-5 py-4">
         <div>
           <div className="label-micro flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-accent-600" />
-            Demandes de congé
-          </div>
+            <Layers className="h-3.5 w-3.5 text-accent-600" />{tt("Demandes de congé")}</div>
 
-          <p className="mt-1 text-[11px] text-ink-500">
-            Résultats retournés  pour{" "}
-            {formatMois(annee, mois)}.
-          </p>
+          <p className="mt-1 text-[11px] text-ink-500">{tt("Résultats retournés  pour {{formatMois}}.", { formatMois: formatMois(annee, mois) })}</p>
         </div>
 
         <button
@@ -1171,14 +1139,9 @@ function DemandesQueue({
                 <CalendarCheck className="h-6 w-6" />
               </div>
 
-              <h3 className="mt-4 font-display text-xl text-ink-900">
-                Aucune demande
-              </h3>
+              <h3 className="mt-4 font-display text-xl text-ink-900">{tt("Aucune demande")}</h3>
 
-              <p className="mt-1 max-w-sm text-sm text-ink-500">
-                Aucune demande pour cette période et
-                ces filtres.
-              </p>
+              <p className="mt-1 max-w-sm text-sm text-ink-500">{tt("Aucune demande pour cette période et ces filtres.")}</p>
             </div>
           ) : (
             <div className="divide-y divide-ink-150">
@@ -1191,7 +1154,7 @@ function DemandesQueue({
                     key={demande.id}
                     type="button"
                     onClick={() => onOpen(String(demande.id))}
-                    className="group flex w-full items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-400"
+                    className="group flex w-full items-center gap-3 px-5 py-4 text-start transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-400"
                   >
                     {employe ? (
                       <Avatar emp={employe} />
@@ -1262,9 +1225,7 @@ function SelectedDayPanel({
     <aside className="h-fit overflow-hidden panel animate-slide-up">
       <div className="border-b border-ink-200 bg-paper px-5 py-4">
         <div className="label-micro flex items-center gap-1.5">
-          <CalendarDays className="h-3.5 w-3.5 text-accent-600" />
-          Événements du jour
-        </div>
+          <CalendarDays className="h-3.5 w-3.5 text-accent-600" />{tt("Événements du jour")}</div>
 
         <div className="mt-1 font-display text-xl capitalize text-ink-900">
           {formatDateLongue(date)}
@@ -1277,13 +1238,9 @@ function SelectedDayPanel({
             <CalendarRange className="h-5 w-5" />
           </div>
 
-          <p className="mt-3 text-sm font-semibold text-ink-700">
-            Aucun événement
-          </p>
+          <p className="mt-3 text-sm font-semibold text-ink-700">{tt("Aucun événement")}</p>
 
-          <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
-            Aucun congé ni jour férié à cette date.
-          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink-500">{tt("Aucun congé ni jour férié à cette date.")}</p>
         </div>
       ) : (
         <div className="divide-y divide-ink-150">
@@ -1299,7 +1256,7 @@ function SelectedDayPanel({
                 onClick={() => onOpenDemande(event)}
                 disabled={!isDemande}
                 className={[
-                  "flex w-full items-start gap-3 px-5 py-4 text-left",
+                  "flex w-full items-start gap-3 px-5 py-4 text-start",
                   isDemande
                     ? "transition-colors hover:bg-ink-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent-400"
                     : "cursor-default",
@@ -1323,9 +1280,7 @@ function SelectedDayPanel({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {event.type === "ferie" ? (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-400">
-                        Jour férié
-                      </span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-400">{tt("Jour férié")}</span>
                     ) : (
                       <CalendarStatusBadge statut={statut} />
                     )}
@@ -1366,33 +1321,33 @@ function StatutCongeBadge({
     }
   > = {
     en_attente: {
-      label: "En attente",
+      label: tt("En attente"),
       className: "border-amber-300 bg-amber-50 text-amber-700",
     },
     approuve: {
-      label: "Approuvé",
+      label: tt("Approuvé"),
       className: "border-emerald-300 bg-emerald-50 text-emerald-700",
     },
     en_cours: {
-      label: "En cours",
+      label: tt("En cours"),
       className: "border-blue-300 bg-blue-50 text-blue-700",
     },
     termine: {
-      label: "Terminé",
+      label: tt("Terminé"),
       className: "border-slate-300 bg-slate-50 text-slate-600",
     },
     rejete: {
-      label: "Rejeté",
+      label: tt("Rejeté"),
       className: "border-rose-300 bg-rose-50 text-rose-700",
     },
     annule: {
-      label: "Annulé",
+      label: tt("Annulé"),
       className: "border-stone-300 bg-stone-50 text-stone-600",
     },
   };
 
   const config = configs[statut ?? ""] ?? {
-    label: statut ?? "Non renseigné",
+    label: statut ?? tt("Non renseigné"),
     className: "border-ink-200 bg-ink-50 text-ink-600",
   };
 
@@ -1451,12 +1406,12 @@ function DemandePanel({
           <div className="h-1" style={{ background: couleur }} />
 
           <div className="p-4">
-            <DetailRow label="Statut">
+            <DetailRow label={tt("Statut")}>
               <StatutCongeBadge statut={demande.statut} />
 
             </DetailRow>
 
-            <DetailRow label="Type de congé">
+            <DetailRow label={tt("Type de congé")}>
               <span className="text-sm font-semibold text-ink-900">
                 {type?.libelle ??
                   demande.type_conge_libelle ??
@@ -1464,43 +1419,39 @@ function DemandePanel({
               </span>
             </DetailRow>
 
-            <DetailRow label="Date de début">
+            <DetailRow label={tt("Date de début")}>
               <span className="font-mono text-[12px] text-ink-900">
                 {demande.date_debut}
               </span>
             </DetailRow>
 
-            <DetailRow label="Date de fin">
+            <DetailRow label={tt("Date de fin")}>
               <span className="font-mono text-[12px] text-ink-900">
                 {demande.date_fin}
               </span>
             </DetailRow>
 
-            <DetailRow label="Jours ouvrés">
+            <DetailRow label={tt("Jours ouvrés")}>
               <span className="font-mono text-[12px] font-semibold text-ink-900">
                 {fmtJours(demande.nb_jours_ouvres)}
               </span>
             </DetailRow>
 
             {demande.demi_journee_debut && (
-              <DetailRow label="Début">
-                <span className="text-[12px] font-semibold text-ink-700">
-                  Demi-journée
-                </span>
+              <DetailRow label={tt("Début")}>
+                <span className="text-[12px] font-semibold text-ink-700">{tt("Demi-journée")}</span>
               </DetailRow>
             )}
 
             {demande.demi_journee_fin && (
-              <DetailRow label="Fin">
-                <span className="text-[12px] font-semibold text-ink-700">
-                  Demi-journée
-                </span>
+              <DetailRow label={tt("Fin")}>
+                <span className="text-[12px] font-semibold text-ink-700">{tt("Demi-journée")}</span>
               </DetailRow>
             )}
 
             {demande.motif && (
               <div className="pt-4">
-                <p className="label-micro mb-1">Motif déclaré</p>
+                <p className="label-micro mb-1">{tt("Motif déclaré")}</p>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-700">
                   {demande.motif}
                 </p>
@@ -1511,22 +1462,17 @@ function DemandePanel({
 
         <section className="panel p-4">
           <div className="label-micro mb-3 flex items-center gap-1.5">
-            <FileText className="h-3.5 w-3.5 text-accent-600" />
-            Réponse RH
-          </div>
+            <FileText className="h-3.5 w-3.5 text-accent-600" />{tt("Réponse RH")}</div>
 
           <textarea
             value={commentaire}
             onChange={(event) => setCommentaire(event.target.value)}
             rows={4}
-            placeholder="Commentaire transmis à l'employé…"
+            placeholder={tt("Commentaire transmis à l'employé…")}
             className="input-base h-auto resize-none py-2.5 leading-relaxed"
           />
 
-          <p className="mt-2 text-[11px] leading-relaxed text-ink-500">
-            Infos: votre configurateur de conge reste la seule source de vérité pour les règles de
-            traitement et les champs requis.
-          </p>
+          <p className="mt-2 text-[11px] leading-relaxed text-ink-500">{tt("Infos: votre configurateur de conge reste la seule source de vérité pour les règles de traitement et les champs requis.")}</p>
         </section>
 
         {enAttente ? (
@@ -1540,18 +1486,14 @@ function DemandePanel({
                 <Spinner className="h-4 w-4" />
               ) : (
                 <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Approuver
-            </Button>
+              )}{tt("Approuver")}</Button>
 
             <Button
               onClick={() => onReject(commentaire)}
               disabled={busy}
               className="btn-outline"
             >
-              <XCircle className="h-4 w-4" strokeWidth={2.6} />
-              Rejeter
-            </Button>
+              <XCircle className="h-4 w-4" strokeWidth={2.6} />{tt("Rejeter")}</Button>
           </div>
         ) : (
           <Button
@@ -1563,9 +1505,7 @@ function DemandePanel({
               <Spinner className="h-4 w-4" />
             ) : (
               <Ban className="h-4 w-4" strokeWidth={2.6} />
-            )}
-            Annuler la demande
-          </Button>
+            )}{tt("Annuler la demande")}</Button>
         )}
       </div>
     </>
@@ -1583,8 +1523,8 @@ const GESTION_TABS: {
   label: string;
   icon: React.ElementType;
 }[] = [
-  { key: "soldes", label: "Soldes", icon: Wallet },
-  { key: "params", label: "Paramètres congé", icon: Settings2 },
+  { key: "soldes", label: tt("Soldes"), icon: Wallet },
+  { key: "params", label: tt("Paramètres congé"), icon: Settings2 },
 ];
 
 function GestionView() {
@@ -1664,7 +1604,7 @@ function SoldesView() {
       setRows(Array.isArray(soldesResult) ? soldesResult : []);
       setEmployes(Array.isArray(employesResult) ? employesResult : []);
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur de chargement");
+      toast.error(error?.message ?? tt("Erreur de chargement"));
       setRows([]);
     } finally {
       setLoading(false);
@@ -1703,19 +1643,17 @@ function SoldesView() {
       >
         <section className="panel flex flex-wrap items-end justify-between gap-3 p-4 animate-slide-up">
           <div className="label-micro flex items-center gap-1.5">
-            <Users className="h-3 w-3 text-accent-600" />
-            Soldes de tous les collaborateurs
-          </div>
+            <Users className="h-3 w-3 text-accent-600" />{tt("Soldes de tous les collaborateurs")}</div>
 
           <div className="flex flex-wrap items-end gap-3">
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Rechercher un employé…"
+              placeholder={tt("Rechercher un employé…")}
               className="w-[220px]"
             />
 
-            <Field label="Année" className="w-[140px]">
+            <Field label={tt("Année")} className="w-[140px]">
               <select
                 value={annee}
                 onChange={(event) => setAnnee(Number(event.target.value))}
@@ -1734,19 +1672,17 @@ function SoldesView() {
                 <Spinner className="h-4 w-4" />
               ) : (
                 <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Actualiser
-            </Button>
+              )}{tt("Actualiser")}</Button>
           </div>
         </section>
 
         {loading ? (
-          <LoadingBlock label="Chargement des soldes…" />
+          <LoadingBlock label={tt("Chargement des soldes…")} />
         ) : filteredRows.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="Aucun solde"
-            text="Aucun solde disponible pour cette année."
+            title={tt("Aucun solde")}
+            text={tt("Aucun solde disponible pour cette année.")}
           />
         ) : (
           <section className="panel overflow-hidden animate-slide-up">
@@ -1754,11 +1690,11 @@ function SoldesView() {
               <table className="table-base">
                 <thead>
                   <tr>
-                    <th>Employé</th>
-                    <th>Droits</th>
-                    <th>Pris</th>
-                    <th>Disponible</th>
-                    <th className="text-right">Détail</th>
+                    <th>{tt("Employé")}</th>
+                    <th>{tt("Droits")}</th>
+                    <th>{tt("Pris")}</th>
+                    <th>{tt("Disponible")}</th>
+                    <th className="text-end">{tt("Détail")}</th>
                   </tr>
                 </thead>
 
@@ -1798,7 +1734,7 @@ function SoldesView() {
                           {fmtJours(row.solde_disponible)}
                         </td>
 
-                        <td className="text-right">
+                        <td className="text-end">
                           <button
                             type="button"
                             onClick={() =>
@@ -1806,9 +1742,7 @@ function SoldesView() {
                             }
                             className="inline-flex h-8 items-center gap-1.5 rounded-md border border-ink-200 bg-white px-2.5 text-[11px] font-semibold text-ink-700 transition-colors hover:bg-ink-50"
                           >
-                            <Wallet className="h-3.5 w-3.5" />
-                            Voir
-                          </button>
+                            <Wallet className="h-3.5 w-3.5" />{tt("Voir")}</button>
                         </td>
                       </tr>
                     );
@@ -1825,7 +1759,7 @@ function SoldesView() {
         onClose={() => setOpenEmployeeId(null)}
         width={PANEL_WIDTH}
         zIndex={50}
-        className="border-l border-ink-200"
+        className="border-s border-ink-200"
       >
         {openEmployeeId && (
           <SoldeSlideContent
@@ -1875,7 +1809,7 @@ function SoldeSlideContent({
         setAdjType(codes[0]);
       }
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur de chargement");
+      toast.error(error?.message ?? tt("Erreur de chargement"));
       setDetail(null);
     } finally {
       setLoading(false);
@@ -1894,12 +1828,12 @@ function SoldeSlideContent({
     const nombre = Number(adjJours);
 
     if (!adjJours || Number.isNaN(nombre)) {
-      toast.error("Nombre de jours invalide");
+      toast.error(tt("Nombre de jours invalide"));
       return;
     }
 
     if (!adjMotif.trim()) {
-      toast.error("Motif obligatoire");
+      toast.error(tt("Motif obligatoire"));
       return;
     }
 
@@ -1915,13 +1849,13 @@ function SoldeSlideContent({
 
       await congesAjusterSolde(employeId, body);
 
-      toast.success("Solde ajusté");
+      toast.success(tt("Solde ajusté"));
       setAdjJours("");
       setAdjMotif("");
 
       await Promise.all([load(), onUpdated()]);
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors de l'ajustement");
+      toast.error(error?.message ?? tt("Erreur lors de l'ajustement"));
     } finally {
       setSaving(false);
     }
@@ -1932,20 +1866,20 @@ function SoldeSlideContent({
       <PanelHeader
         icon={Wallet}
         title={employe ? empLabel(employe) : employeId}
-        subtitle={`Soldes et historique · ${annee}`}
+        subtitle={tt("Soldes et historique · {{annee}}", { annee })}
         onClose={onClose}
       />
 
       {loading ? (
         <div className="p-5">
-          <LoadingBlock label="Chargement du solde…" />
+          <LoadingBlock label={tt("Chargement du solde…")} />
         </div>
       ) : !detail ? (
         <div className="p-5">
           <EmptyState
             icon={Wallet}
-            title="Aucune donnée"
-            text="Aucun solde disponible pour cette année."
+            title={tt("Aucune donnée")}
+            text={tt("Aucun solde disponible pour cette année.")}
           />
         </div>
       ) : (
@@ -1976,33 +1910,32 @@ function SoldeSlideContent({
                       {fmtJours(solde.solde_disponible)}
                     </div>
 
-                    <div className="mt-1 text-[11px] text-ink-500">
-                      disponible · {solde.mode_acquisition ?? "—"}
+                    <div className="mt-1 text-[11px] text-ink-500">{tt("disponible ·")}{" "}{solde.mode_acquisition ?? "—"}
                     </div>
 
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <SoldeStat
-                        label="Droits"
+                        label={tt("Droits")}
                         value={fmtJours(solde.droits_ouverts)}
                       />
                       <SoldeStat
-                        label="Acquis"
+                        label={tt("Acquis")}
                         value={fmtJours(solde.acquis_cumul)}
                       />
                       <SoldeStat
-                        label="Pris"
+                        label={tt("Pris")}
                         value={fmtJours(solde.pris_cumul)}
                       />
                       <SoldeStat
-                        label="Réservé"
+                        label={tt("Réservé")}
                         value={fmtJours(solde.reserve)}
                       />
                       <SoldeStat
-                        label="Reporté"
+                        label={tt("Reporté")}
                         value={fmtJours(solde.reporte)}
                       />
                       <SoldeStat
-                        label="Ajust."
+                        label={tt("Ajust.")}
                         value={fmtJours(solde.ajustements)}
                       />
                     </div>
@@ -2014,17 +1947,13 @@ function SoldeSlideContent({
 
           <section className="panel p-4">
             <div className="label-micro mb-4 flex items-center gap-1.5">
-              <Sparkles className="h-3 w-3 text-accent-600" />
-              Ajustement RH
-            </div>
+              <Sparkles className="h-3 w-3 text-accent-600" />{tt("Ajustement RH")}</div>
 
             {codes.length === 0 ? (
-              <p className="text-sm text-ink-500">
-                Aucun solde à ajuster pour cette année.
-              </p>
+              <p className="text-sm text-ink-500">{tt("Aucun solde à ajuster pour cette année.")}</p>
             ) : (
               <div className="space-y-3">
-                <Field label="Type de congé">
+                <Field label={tt("Type de congé")}>
                   <select
                     value={adjType}
                     onChange={(event) => setAdjType(event.target.value)}
@@ -2038,21 +1967,21 @@ function SoldeSlideContent({
                   </select>
                 </Field>
 
-                <Field label="Jours (+ crédit / − débit)">
+                <Field label={tt("Jours (+ crédit / − débit)")}>
                   <Input
                     type="number"
                     step="0.5"
                     value={adjJours}
                     onChange={(event) => setAdjJours(event.target.value)}
-                    placeholder="Ex : 2 ou -1.5"
+                    placeholder={tt("Ex : 2 ou -1.5")}
                   />
                 </Field>
 
-                <Field label="Motif *">
+                <Field label={tt("Motif *")}>
                   <Input
                     value={adjMotif}
                     onChange={(event) => setAdjMotif(event.target.value)}
-                    placeholder="Raison de l'ajustement"
+                    placeholder={tt("Raison de l'ajustement")}
                   />
                 </Field>
 
@@ -2065,9 +1994,7 @@ function SoldeSlideContent({
                     <Spinner className="h-4 w-4" />
                   ) : (
                     <Wallet className="h-4 w-4" strokeWidth={2.6} />
-                  )}
-                  Appliquer l'ajustement
-                </Button>
+                  )}{tt("Appliquer l'ajustement")}</Button>
               </div>
             )}
           </section>
@@ -2075,24 +2002,22 @@ function SoldeSlideContent({
           <section className="panel overflow-hidden">
             <div className="flex items-center gap-1.5 border-b border-ink-200 px-4 py-3">
               <History className="h-3 w-3 text-accent-600" />
-              <span className="label-micro">Historique des mouvements</span>
+              <span className="label-micro">{tt("Historique des mouvements")}</span>
             </div>
 
             {historique.length === 0 ? (
-              <div className="py-8 text-center text-sm text-ink-500">
-                Aucun mouvement.
-              </div>
+              <div className="py-8 text-center text-sm text-ink-500">{tt("Aucun mouvement.")}</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="table-base">
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Type</th>
-                      <th>Congé</th>
-                      <th>Jours</th>
-                      <th>Avant</th>
-                      <th>Après</th>
+                      <th>{tt("Date")}</th>
+                      <th>{tt("Type")}</th>
+                      <th>{tt("Congé")}</th>
+                      <th>{tt("Jours")}</th>
+                      <th>{tt("Avant")}</th>
+                      <th>{tt("Après")}</th>
                     </tr>
                   </thead>
 
@@ -2181,7 +2106,7 @@ function TypesView() {
       const result = await congesListTypes(false);
       setTypes(Array.isArray(result) ? result : []);
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur de chargement");
+      toast.error(error?.message ?? tt("Erreur de chargement"));
       setTypes([]);
     } finally {
       setLoading(false);
@@ -2240,10 +2165,10 @@ function TypesView() {
 
     try {
       await congesSeedTypes();
-      toast.success("Types légaux sénégalais initialisés");
+      toast.success(tt("Types légaux sénégalais initialisés"));
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur");
+      toast.error(error?.message ?? tt("Erreur"));
     } finally {
       setSeedBusy(false);
     }
@@ -2251,12 +2176,12 @@ function TypesView() {
 
   const save = async () => {
     if (!form.code.trim()) {
-      toast.error("Code obligatoire");
+      toast.error(tt("Code obligatoire"));
       return;
     }
 
     if (!form.libelle.trim()) {
-      toast.error("Libellé obligatoire");
+      toast.error(tt("Libellé obligatoire"));
       return;
     }
 
@@ -2271,23 +2196,23 @@ function TypesView() {
 
       if (editingId) {
         await congesUpdateType(editingId, body);
-        toast.success("Type mis à jour");
+        toast.success(tt("Type mis à jour"));
       } else {
         await congesCreateType(body);
-        toast.success("Type créé");
+        toast.success(tt("Type créé"));
       }
 
       cancel();
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur lors de l'enregistrement");
+      toast.error(error?.message ?? tt("Erreur lors de l'enregistrement"));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async (type: any) => {
-    if (!window.confirm(`Supprimer / archiver le type « ${type.libelle} » ?`)) {
+    if (!window.confirm(tt("Supprimer / archiver le type « {{libelle}} » ?", { libelle: type.libelle }))) {
       return;
     }
 
@@ -2295,10 +2220,10 @@ function TypesView() {
 
     try {
       await congesDeleteType(type.id);
-      toast.success("Type supprimé");
+      toast.success(tt("Type supprimé"));
       await load();
     } catch (error: any) {
-      toast.error(error?.message ?? "Erreur");
+      toast.error(error?.message ?? tt("Erreur"));
     } finally {
       setBusyId("");
     }
@@ -2309,43 +2234,35 @@ function TypesView() {
       <section className="space-y-4 lg:col-span-3 animate-slide-up">
         <div className="panel flex flex-wrap items-center justify-between gap-2 p-4">
           <div className="label-micro flex items-center gap-1.5">
-            <Tag className="h-3 w-3 text-accent-600" />
-            Types de congé configurés
-          </div>
+            <Tag className="h-3 w-3 text-accent-600" />{tt("Types de congé configurés")}</div>
 
           <div className="flex flex-wrap gap-2">
             <Button onClick={openCreate} className="btn-accent">
-              <PlusCircle className="h-4 w-4" strokeWidth={2.6} />
-              Nouveau type
-            </Button>
+              <PlusCircle className="h-4 w-4" strokeWidth={2.6} />{tt("Nouveau type")}</Button>
 
             <Button onClick={seed} disabled={seedBusy} className="btn-outline">
               {seedBusy ? (
                 <Spinner className="h-4 w-4" />
               ) : (
                 <Sparkles className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Référentiel légal
-            </Button>
+              )}{tt("Référentiel légal")}</Button>
 
             <Button onClick={load} disabled={loading} className="btn-outline">
               {loading ? (
                 <Spinner className="h-4 w-4" />
               ) : (
                 <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Actualiser
-            </Button>
+              )}{tt("Actualiser")}</Button>
           </div>
         </div>
 
         {loading ? (
-          <LoadingBlock label="Chargement des types…" />
+          <LoadingBlock label={tt("Chargement des types…")} />
         ) : types.length === 0 ? (
           <EmptyState
             icon={Settings2}
-            title="Aucun type de congé"
-            text="Créez un type ou initialisez le référentiel légal."
+            title={tt("Aucun type de congé")}
+            text={tt("Créez un type ou initialisez le référentiel légal.")}
           />
         ) : (
           <div className="panel overflow-hidden">
@@ -2353,12 +2270,12 @@ function TypesView() {
               <table className="table-base">
                 <thead>
                   <tr>
-                    <th>Type</th>
-                    <th>Acquisition</th>
-                    <th>Droits/an</th>
-                    <th>Impact paie</th>
-                    <th>État</th>
-                    <th className="text-right">Actions</th>
+                    <th>{tt("Type")}</th>
+                    <th>{tt("Acquisition")}</th>
+                    <th>{tt("Droits/an")}</th>
+                    <th>{tt("Impact paie")}</th>
+                    <th>{tt("État")}</th>
+                    <th className="text-end">{tt("Actions")}</th>
                   </tr>
                 </thead>
 
@@ -2405,7 +2322,7 @@ function TypesView() {
                               : "border-ink-200 bg-ink-50 text-ink-500",
                           ].join(" ")}
                         >
-                          {type.actif ? "Actif" : "Archivé"}
+                          {type.actif ? tt("Actif") : tt("Archivé")}
                         </span>
                       </td>
 
@@ -2416,9 +2333,7 @@ function TypesView() {
                             onClick={() => openEdit(type)}
                             className="inline-flex h-7 items-center gap-1 rounded-md border border-ink-200 bg-white px-2 text-[11px] font-semibold text-ink-700 hover:bg-ink-50"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Éditer
-                          </button>
+                            <Pencil className="h-3.5 w-3.5" />{tt("Éditer")}</button>
 
                           <button
                             type="button"
@@ -2426,9 +2341,7 @@ function TypesView() {
                             disabled={busyId === type.id}
                             className="inline-flex h-7 items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Supprimer
-                          </button>
+                            <Trash2 className="h-3.5 w-3.5" />{tt("Supprimer")}</button>
                         </div>
                       </td>
                     </tr>
@@ -2442,9 +2355,7 @@ function TypesView() {
 
       <aside className="lg:col-span-2 animate-slide-up">
         {editingId === null ? (
-          <div className="panel p-6 text-center text-sm text-ink-500">
-            Sélectionnez « Éditer » sur un type ou créez un nouveau type.
-          </div>
+          <div className="panel p-6 text-center text-sm text-ink-500">{tt("Sélectionnez « Éditer » sur un type ou créez un nouveau type.")}</div>
         ) : (
           <TypeCongeForm
             form={form}
@@ -2489,13 +2400,13 @@ function TypeCongeForm({
       <div className="flex items-center justify-between">
         <div className="label-micro flex items-center gap-1.5">
           <Settings2 className="h-3 w-3 text-accent-600" />
-          {editing ? "Modifier le type" : "Nouveau type"}
+          {editing ? tt("Modifier le type") : tt("Nouveau type")}
         </div>
 
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Fermer"
+          aria-label={tt("Fermer")}
           className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-ink-200 bg-white text-ink-600 hover:bg-ink-50"
         >
           <X className="h-4 w-4" />
@@ -2503,18 +2414,18 @@ function TypeCongeForm({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Code *">
+        <Field label={tt("Code *")}>
           <Input
             value={form.code}
             disabled={editing}
             onChange={(event) =>
               onChange("code", event.target.value.toUpperCase())
             }
-            placeholder="Ex : RTT"
+            placeholder={tt("Ex : RTT")}
           />
         </Field>
 
-        <Field label="Couleur">
+        <Field label={tt("Couleur")}>
           <input
             type="color"
             value={form.couleur ?? "#3B82F6"}
@@ -2524,24 +2435,24 @@ function TypeCongeForm({
         </Field>
       </div>
 
-      <Field label="Libellé *">
+      <Field label={tt("Libellé *")}>
         <Input
           value={form.libelle}
           onChange={(event) => onChange("libelle", event.target.value)}
-          placeholder="Ex : Congé annuel payé"
+          placeholder={tt("Ex : Congé annuel payé")}
         />
       </Field>
 
-      <Field label="Description">
+      <Field label={tt("Description")}>
         <Input
           value={form.description ?? ""}
           onChange={(event) => onChange("description", event.target.value)}
-          placeholder="Optionnel"
+          placeholder={tt("Optionnel")}
         />
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Mode d'acquisition">
+        <Field label={tt("Mode d'acquisition")}>
           <select
             value={form.mode_acquisition}
             onChange={(event) =>
@@ -2557,7 +2468,7 @@ function TypeCongeForm({
           </select>
         </Field>
 
-        <Field label="Impact paie">
+        <Field label={tt("Impact paie")}>
           <select
             value={form.impact_paie}
             onChange={(event) => onChange("impact_paie", event.target.value)}
@@ -2573,7 +2484,7 @@ function TypeCongeForm({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Taux mensuel (j)">
+        <Field label={tt("Taux mensuel (j)")}>
           <Input
             type="number"
             step="0.1"
@@ -2584,7 +2495,7 @@ function TypeCongeForm({
           />
         </Field>
 
-        <Field label="Droits annuels (j)">
+        <Field label={tt("Droits annuels (j)")}>
           <Input
             type="number"
             step="0.5"
@@ -2597,7 +2508,7 @@ function TypeCongeForm({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Plafond cumul (j)">
+        <Field label={tt("Plafond cumul (j)")}>
           <Input
             type="number"
             step="0.5"
@@ -2608,11 +2519,11 @@ function TypeCongeForm({
                 event.target.value === "" ? null : Number(event.target.value),
               )
             }
-            placeholder="Illimité"
+            placeholder={tt("Illimité")}
           />
         </Field>
 
-        <Field label="Plafond report (j)">
+        <Field label={tt("Plafond report (j)")}>
           <Input
             type="number"
             step="0.5"
@@ -2623,13 +2534,13 @@ function TypeCongeForm({
                 event.target.value === "" ? null : Number(event.target.value),
               )
             }
-            placeholder="Illimité"
+            placeholder={tt("Illimité")}
           />
         </Field>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Durée min (j)">
+        <Field label={tt("Durée min (j)")}>
           <Input
             type="number"
             step="0.5"
@@ -2640,7 +2551,7 @@ function TypeCongeForm({
           />
         </Field>
 
-        <Field label="Durée max (j)">
+        <Field label={tt("Durée max (j)")}>
           <Input
             type="number"
             step="0.5"
@@ -2651,13 +2562,13 @@ function TypeCongeForm({
                 event.target.value === "" ? null : Number(event.target.value),
               )
             }
-            placeholder="Illimité"
+            placeholder={tt("Illimité")}
           />
         </Field>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Préavis (jours)">
+        <Field label={tt("Préavis (jours)")}>
           <Input
             type="number"
             value={form.delai_preavis_jours ?? 0}
@@ -2667,7 +2578,7 @@ function TypeCongeForm({
           />
         </Field>
 
-        <Field label="Ancienneté min (mois)">
+        <Field label={tt("Ancienneté min (mois)")}>
           <Input
             type="number"
             value={form.anciennete_min_mois ?? 0}
@@ -2678,7 +2589,7 @@ function TypeCongeForm({
         </Field>
       </div>
 
-      <Field label="Ordre d'affichage">
+      <Field label={tt("Ordre d'affichage")}>
         <Input
           type="number"
           value={form.ordre_affichage ?? 10}
@@ -2689,13 +2600,13 @@ function TypeCongeForm({
       </Field>
 
       {form.justificatif_requis && (
-        <Field label="Libellé du justificatif">
+        <Field label={tt("Libellé du justificatif")}>
           <Input
             value={form.justificatif_libelle ?? ""}
             onChange={(event) =>
               onChange("justificatif_libelle", event.target.value)
             }
-            placeholder="Ex : Certificat médical"
+            placeholder={tt("Ex : Certificat médical")}
           />
         </Field>
       )}
@@ -2727,13 +2638,9 @@ function TypeCongeForm({
             <Spinner className="h-4 w-4" />
           ) : (
             <Save className="h-4 w-4" strokeWidth={2.6} />
-          )}
-          Enregistrer
-        </Button>
+          )}{tt("Enregistrer")}</Button>
 
-        <Button onClick={onCancel} className="btn-outline">
-          Annuler
-        </Button>
+        <Button onClick={onCancel} className="btn-outline">{tt("Annuler")}</Button>
       </div>
     </div>
   );

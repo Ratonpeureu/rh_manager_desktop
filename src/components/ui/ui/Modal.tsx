@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/Button'
+import { tt } from '@/i18n/translate';
 
 /** Pile des dialogues ouverts : seul celui du dessus réagit à Échap / Tab. */
 const modalStack: string[] = []
@@ -158,7 +159,7 @@ export function Modal({
                     {subtitle && <p className="truncate text-xs text-ink-500">{subtitle}</p>}
                   </div>
                 </div>
-                <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Fermer" shortcut="Échap">
+                <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={tt("Fermer")} shortcut="Échap">
                   <X size={16} />
                 </Button>
               </div>

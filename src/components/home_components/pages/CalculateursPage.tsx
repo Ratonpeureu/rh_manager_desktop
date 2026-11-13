@@ -11,6 +11,7 @@ import {
 } from "@/components/calculateurs/registry";
 import { MascotteMor } from "@/components/calculateurs/MascotteMor";
 import { getMascotte } from "@/components/mascotte_rh/utils/getMascotte";
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -91,9 +92,7 @@ function CarteCalculateur({
               {calc.chapo}
             </p>
 
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-ink-800">
-              Ouvrir le calculateur
-              <ArrowRight
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-ink-800">{tt("Ouvrir le calculateur")}<ArrowRight
                 className="h-3.5 w-3.5 text-accent-600"
                 aria-hidden="true"
               />
@@ -138,14 +137,9 @@ export function CalculateursPage() {
 
       <main className="mx-auto max-w-7xl px-6 py-20">
         <div className="mb-12 max-w-3xl">
-          <div className="label-micro">Outils RH</div>
-          <h1 className="mb-4 font-display text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-6xl">
-            Calculateurs de paie et d'indemnités
-          </h1>
-          <p className="text-base leading-relaxed text-ink-600 md:text-lg">
-            Barèmes, plafonds et taux sont lus directement côté serveur : chaque
-            résultat est accompagné du détail du calcul et de ses références.
-          </p>
+          <div className="label-micro">{tt("Outils RH")}</div>
+          <h1 className="mb-4 font-display text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-6xl">{tt("Calculateurs de paie et d'indemnités")}</h1>
+          <p className="text-base leading-relaxed text-ink-600 md:text-lg">{tt("Barèmes, plafonds et taux sont lus directement côté serveur : chaque résultat est accompagné du détail du calcul et de ses références.")}</p>
         </div>
 
         {principal && (

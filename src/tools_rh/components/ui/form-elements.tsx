@@ -30,7 +30,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     <select
       ref={ref}
       className={cn(
-        'input-base appearance-none cursor-pointer pr-9',
+        'input-base appearance-none cursor-pointer pe-9',
         "bg-[url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20' fill='none' stroke='%23C8A028' stroke-width='2'><path d='M6 8l4 4 4-4'/></svg>\")]",
         'bg-no-repeat bg-[right_12px_center]',
         className
@@ -63,7 +63,7 @@ export function Field({
       {label && (
         <Label>
           {label}
-          {required && <span className="text-accent-600 ml-1">*</span>}
+          {required && <span className="text-accent-600 ms-1">*</span>}
         </Label>
       )}
       {children}

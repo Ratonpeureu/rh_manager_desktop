@@ -3,12 +3,14 @@ import { AlertCircleIcon, Loader2Icon, PlayIcon, RefreshCwIcon } from 'lucide-re
 
 import type { ExtensionSyncLogEntry, TriggerSyncResult } from '../../lib/extensions';
 import type { BrandTheme } from './ConnectionSection';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function formatDate(value: string | null): string {
   if (!value) return '—';
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return value;
-  return parsed.toLocaleString('fr-FR');
+  return parsed.toLocaleString(appLocale());
 }
 
 interface SyncSectionProps {
@@ -32,7 +34,7 @@ export function SyncSection({ history, loading, error, brand, onReload, onRun }:
     try {
       setRunResult(await onRun());
     } catch (err) {
-      setRunError(err instanceof Error ? err.message : 'Lancement impossible.');
+      setRunError(err instanceof Error ? err.message : tt("Lancement impossible."));
     } finally {
       setRunning(false);
     }
@@ -42,21 +44,15 @@ export function SyncSection({ history, loading, error, brand, onReload, onRun }:
     <section aria-labelledby="config-sync" className="px-6 py-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id="config-sync" className="font-display text-lg font-semibold text-ash-900">
-            Synchronisation
-          </h3>
-          <p className="mt-1 text-sm leading-6 text-ash-600">
-            Déclenchement manuel et 50 dernières exécutions enregistrées.
-          </p>
+          <h3 id="config-sync" className="font-display text-lg font-semibold text-ash-900">{tt("Synchronisation")}</h3>
+          <p className="mt-1 text-sm leading-6 text-ash-600">{tt("Déclenchement manuel et 50 dernières exécutions enregistrées.")}</p>
         </div>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={onReload}
             className="inline-flex items-center gap-1.5 rounded-xl border border-ash-300 px-3 py-2 text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">
-            <RefreshCwIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Historique
-          </button>
+            <RefreshCwIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />{tt("Historique")}</button>
           <button
             type="button"
             onClick={handleRun}
@@ -67,17 +63,14 @@ export function SyncSection({ history, loading, error, brand, onReload, onRun }:
             <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> :
 
             <PlayIcon className="h-4 w-4" aria-hidden="true" />
-            }
-            Lancer maintenant
-          </button>
+            }{tt("Lancer maintenant")}</button>
         </div>
       </div>
 
       {runResult &&
       <p
         className="mt-4 rounded-xl px-4 py-3 text-sm"
-        style={{ backgroundColor: brand.signatureSoft, color: brand.signature }}>
-          {runResult.status} · tâche <span className="font-mono">{runResult.task_id}</span>
+        style={{ backgroundColor: brand.signatureSoft, color: brand.signature }}>{tt("{{status}} · tâche", { status: runResult.status })}{" "}<span className="font-mono">{runResult.task_id}</span>
         </p>
       }
 
@@ -95,9 +88,7 @@ export function SyncSection({ history, loading, error, brand, onReload, onRun }:
         )}
         </div> :
       history.length === 0 ?
-      <p className="mt-5 rounded-xl bg-ash-100/70 px-4 py-3 text-sm text-ash-600">
-          Aucune synchronisation enregistrée pour l’instant.
-        </p> :
+      <p className="mt-5 rounded-xl bg-ash-100/70 px-4 py-3 text-sm text-ash-600">{tt("Aucune synchronisation enregistrée pour l’instant.")}</p> :
 
       <ol className="mt-5 grid gap-2">
           {history.map((entry, index) =>
@@ -113,10 +104,7 @@ export function SyncSection({ history, loading, error, brand, onReload, onRun }:
               <p className="mt-1.5 text-xs text-ash-600">
                 {formatDate(entry.started_at)} → {formatDate(entry.finished_at)}
               </p>
-              <p className="mt-1.5 text-xs text-ash-600">
-                {entry.items_created} créés · {entry.items_updated} mis à jour · {entry.items_failed} en
-                échec
-              </p>
+              <p className="mt-1.5 text-xs text-ash-600">{tt("{{items_created}} créés · {{items_updated}} mis à jour · {{items_failed}} en échec", { items_created: entry.items_created, items_updated: entry.items_updated, items_failed: entry.items_failed })}</p>
               {entry.error_summary && <p className="mt-1.5 text-xs text-ash-900">{entry.error_summary}</p>}
             </li>
         )}

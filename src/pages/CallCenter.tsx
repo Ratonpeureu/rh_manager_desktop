@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS PARTAGÉS
@@ -29,20 +31,20 @@ function currentPeriode() {
 
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 
 function formatNum(n: any) {
   if (n === null || n === undefined) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Number(n));
+  return new Intl.NumberFormat(appLocale()).format(Number(n));
 }
 
 const TYPES_ELEMENT = [
-  { v: 'avance',                 l: 'Avance' },
-  { v: 'acompte',                l: 'Acompte' },
-  { v: 'rappel',                 l: 'Rappel' },
-  { v: 'retenue_exceptionnelle', l: 'Retenue exceptionnelle' },
-  { v: 'autre',                  l: 'Autre' },
+  { v: 'avance',                 l: tt("Avance") },
+  { v: 'acompte',                l: tt("Acompte") },
+  { v: 'rappel',                 l: tt("Rappel") },
+  { v: 'retenue_exceptionnelle', l: tt("Retenue exceptionnelle") },
+  { v: 'autre',                  l: tt("Autre") },
 ];
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -56,13 +58,13 @@ export default function PaiePage() {
 
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
-      <BackLink to="/app/paie" label="Retour au module paie" />
+      <BackLink to="/app/paie" label={tt("Retour au module paie")} />
 
       {/* ═══════ TABS ═══════ */}
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
-        <TabBtn active={tab === 'config'}   onClick={() => setTab('config')}   icon={SlidersHorizontal} label="Configuration" />
-        <TabBtn active={tab === 'masse'}    onClick={() => setTab('masse')}    icon={PiggyBank}         label="Masse salariale" />
-        <TabBtn active={tab === 'elements'} onClick={() => setTab('elements')} icon={FileText}          label="Éléments manuels" />
+        <TabBtn active={tab === 'config'}   onClick={() => setTab('config')}   icon={SlidersHorizontal} label={tt("Configuration")} />
+        <TabBtn active={tab === 'masse'}    onClick={() => setTab('masse')}    icon={PiggyBank}         label={tt("Masse salariale")} />
+        <TabBtn active={tab === 'elements'} onClick={() => setTab('elements')} icon={FileText}          label={tt("Éléments manuels")} />
       </div>
 
       {tab === 'config'   && <ConfigSection />}
@@ -112,7 +114,7 @@ function ConfigSection() {
       setRegimes(Array.isArray(rgs) ? rgs : []);
       setRegimeDefautLocal(c?.regime_defaut_id ?? '');
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
     } finally {
       setLoading(false);
     }
@@ -129,30 +131,30 @@ function ConfigSection() {
     try {
       const { id, regime_defaut_id, updated_at, ...payload } = cfg;
       await updateConfigPaie(payload);
-      toast.success('Configuration enregistrée');
+      toast.success(tt("Configuration enregistrée"));
       await refresh();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur sauvegarde');
+      toast.error(e?.message ?? tt("Erreur sauvegarde"));
     } finally {
       setSaving(false);
     }
   };
 
   const handleSaveRegimeDefaut = async () => {
-    if (!regimeDefaut) { toast.error('Choisis un régime'); return; }
+    if (!regimeDefaut) { toast.error(tt("Choisis un régime")); return; }
     setSavingRegime(true);
     try {
       await setRegimeDefaut(regimeDefaut);
-      toast.success('Régime par défaut enregistré');
+      toast.success(tt("Régime par défaut enregistré"));
       await refresh();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur sauvegarde');
+      toast.error(e?.message ?? tt("Erreur sauvegarde"));
     } finally {
       setSavingRegime(false);
     }
   };
 
-  if (loading || !cfg) return <LoadingBlock label="Chargement de la configuration…" />;
+  if (loading || !cfg) return <LoadingBlock label={tt("Chargement de la configuration…")} />;
 
   return (
     <div className="space-y-6">
@@ -161,109 +163,97 @@ function ConfigSection() {
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.45) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.45) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
 
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <SlidersHorizontal className="h-3 w-3 text-accent-600" />
-              Paie · Paramètres légaux
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Configuration{' '}
-              <em className="not-italic relative inline-block">
+              <SlidersHorizontal className="h-3 w-3 text-accent-600" />{tt("Paie · Paramètres légaux")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Configuration")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">paie</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Taux IPRES, CSS, barèmes TRIMF & IR, heures normales et majorations. Modifiable à tout moment.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Taux IPRES, CSS, barèmes TRIMF & IR, heures normales et majorations. Modifiable à tout moment.")}</p>
           </div>
           <Button onClick={handleSave} disabled={saving} className="btn-primary">
-            {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-            Enregistrer la configuration
-          </Button>
+            {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Enregistrer la configuration")}</Button>
         </div>
       </header>
 
-      <SectionNum number="A" title="Régime de paiement par défaut" tone="ink">
+      <SectionNum number="A" title={tt("Régime de paiement par défaut")} tone="ink">
         <div className="panel p-5 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-          <Field label="Régime appliqué quand l'employé n'a pas de régime spécifique" className="flex-1">
+          <Field label={tt("Régime appliqué quand l'employé n'a pas de régime spécifique")} className="flex-1">
             <select value={regimeDefaut} onChange={(e) => setRegimeDefautLocal(e.target.value)} className="input-base">
-              <option value="">— Aucun régime par défaut —</option>
+              <option value="">{tt("— Aucun régime par défaut —")}</option>
               {regimes.filter(r => r.actif).map((r: any) => (
                 <option key={r.id} value={r.id}>{r.libelle || r.code}</option>
               ))}
             </select>
           </Field>
           <Button onClick={handleSaveRegimeDefaut} disabled={savingRegime} className="btn-accent">
-            {savingRegime ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-            Définir
-          </Button>
+            {savingRegime ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Définir")}</Button>
         </div>
       </SectionNum>
 
-      <SectionNum number="B" title="IPRES — Cotisations retraite" tone="emerald" icon={Percent}>
+      <SectionNum number="B" title={tt("IPRES — Cotisations retraite")} tone="emerald" icon={Percent}>
         <div className="panel p-5 grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-5">
           <div>
-            <div className="label-micro mb-3">Tranche A (jusqu'à plafond A)</div>
+            <div className="label-micro mb-3">{tt("Tranche A (jusqu'à plafond A)")}</div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Salarié %"><Input type="number" step="0.01" value={cfg.taux_ipres_a_sal ?? ''} onChange={(e) => setNum('taux_ipres_a_sal', e.target.value)} /></Field>
-              <Field label="Patronal %"><Input type="number" step="0.01" value={cfg.taux_ipres_a_pat ?? ''} onChange={(e) => setNum('taux_ipres_a_pat', e.target.value)} /></Field>
+              <Field label={tt("Salarié %")}><Input type="number" step="0.01" value={cfg.taux_ipres_a_sal ?? ''} onChange={(e) => setNum('taux_ipres_a_sal', e.target.value)} /></Field>
+              <Field label={tt("Patronal %")}><Input type="number" step="0.01" value={cfg.taux_ipres_a_pat ?? ''} onChange={(e) => setNum('taux_ipres_a_pat', e.target.value)} /></Field>
             </div>
-            <Field label="Plafond A (FCFA)" className="mt-3"><Input type="number" value={cfg.plafond_ipres_a ?? ''} onChange={(e) => setNum('plafond_ipres_a', e.target.value)} /></Field>
+            <Field label={tt("Plafond A (FCFA)")} className="mt-3"><Input type="number" value={cfg.plafond_ipres_a ?? ''} onChange={(e) => setNum('plafond_ipres_a', e.target.value)} /></Field>
           </div>
           <div>
-            <div className="label-micro mb-3">Tranche B (cadres, jusqu'à plafond B)</div>
+            <div className="label-micro mb-3">{tt("Tranche B (cadres, jusqu'à plafond B)")}</div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Salarié %"><Input type="number" step="0.01" value={cfg.taux_ipres_b_sal ?? ''} onChange={(e) => setNum('taux_ipres_b_sal', e.target.value)} /></Field>
-              <Field label="Patronal %"><Input type="number" step="0.01" value={cfg.taux_ipres_b_pat ?? ''} onChange={(e) => setNum('taux_ipres_b_pat', e.target.value)} /></Field>
+              <Field label={tt("Salarié %")}><Input type="number" step="0.01" value={cfg.taux_ipres_b_sal ?? ''} onChange={(e) => setNum('taux_ipres_b_sal', e.target.value)} /></Field>
+              <Field label={tt("Patronal %")}><Input type="number" step="0.01" value={cfg.taux_ipres_b_pat ?? ''} onChange={(e) => setNum('taux_ipres_b_pat', e.target.value)} /></Field>
             </div>
-            <Field label="Plafond B (FCFA)" className="mt-3"><Input type="number" value={cfg.plafond_ipres_b ?? ''} onChange={(e) => setNum('plafond_ipres_b', e.target.value)} /></Field>
+            <Field label={tt("Plafond B (FCFA)")} className="mt-3"><Input type="number" value={cfg.plafond_ipres_b ?? ''} onChange={(e) => setNum('plafond_ipres_b', e.target.value)} /></Field>
           </div>
         </div>
       </SectionNum>
 
-      <SectionNum number="C" title="CSS — Caisse de Sécurité Sociale" tone="amber" icon={Percent}>
+      <SectionNum number="C" title={tt("CSS — Caisse de Sécurité Sociale")} tone="amber" icon={Percent}>
         <div className="panel p-5 grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-5">
           <div>
-            <div className="label-micro mb-3">Maladie</div>
+            <div className="label-micro mb-3">{tt("Maladie")}</div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Salarié %"><Input type="number" step="0.01" value={cfg.taux_css_sal ?? ''} onChange={(e) => setNum('taux_css_sal', e.target.value)} /></Field>
-              <Field label="Patronal %"><Input type="number" step="0.01" value={cfg.taux_css_pat ?? ''} onChange={(e) => setNum('taux_css_pat', e.target.value)} /></Field>
+              <Field label={tt("Salarié %")}><Input type="number" step="0.01" value={cfg.taux_css_sal ?? ''} onChange={(e) => setNum('taux_css_sal', e.target.value)} /></Field>
+              <Field label={tt("Patronal %")}><Input type="number" step="0.01" value={cfg.taux_css_pat ?? ''} onChange={(e) => setNum('taux_css_pat', e.target.value)} /></Field>
             </div>
-            <Field label="Plafond CSS (FCFA)" className="mt-3"><Input type="number" value={cfg.plafond_css ?? ''} onChange={(e) => setNum('plafond_css', e.target.value)} /></Field>
+            <Field label={tt("Plafond CSS (FCFA)")} className="mt-3"><Input type="number" value={cfg.plafond_css ?? ''} onChange={(e) => setNum('plafond_css', e.target.value)} /></Field>
           </div>
           <div>
-            <div className="label-micro mb-3">Accidents du travail / Prestations familiales</div>
-            <Field label="Patronal AT/PF %"><Input type="number" step="0.01" value={cfg.taux_css_at_pat ?? ''} onChange={(e) => setNum('taux_css_at_pat', e.target.value)} /></Field>
+            <div className="label-micro mb-3">{tt("Accidents du travail / Prestations familiales")}</div>
+            <Field label={tt("Patronal AT/PF %")}><Input type="number" step="0.01" value={cfg.taux_css_at_pat ?? ''} onChange={(e) => setNum('taux_css_at_pat', e.target.value)} /></Field>
           </div>
         </div>
       </SectionNum>
 
-      <SectionNum number="D" title="TRIMF — Barème mensuel" tone="rose" icon={Calculator}>
+      <SectionNum number="D" title={tt("TRIMF — Barème mensuel")} tone="rose" icon={Calculator}>
         <BaremeEditor rows={cfg.bareme_trimf ?? []} onChange={(rows) => set('bareme_trimf', rows)} />
       </SectionNum>
 
-      <SectionNum number="E" title="IR — Impôt sur le revenu mensuel" tone="indigo" icon={Calculator}>
+      <SectionNum number="E" title={tt("IR — Impôt sur le revenu mensuel")} tone="indigo" icon={Calculator}>
         <BaremeEditor rows={cfg.bareme_ir ?? []} onChange={(rows) => set('bareme_ir', rows)} />
       </SectionNum>
 
-      <SectionNum number="F" title="Heures normales & majorations" tone="cyan" icon={Clock}>
+      <SectionNum number="F" title={tt("Heures normales & majorations")} tone="cyan" icon={Clock}>
         <div className="panel p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Field label="Heures normales / semaine"><Input type="number" value={cfg.heures_normales_semaine ?? ''} onChange={(e) => setNum('heures_normales_semaine', e.target.value)} /></Field>
-          <Field label="Majoration HS niveau 1 (%)"><Input type="number" step="0.01" value={cfg.majoration_hs_25 ?? ''} onChange={(e) => setNum('majoration_hs_25', e.target.value)} /></Field>
-          <Field label="Majoration HS niveau 2 (%)"><Input type="number" step="0.01" value={cfg.majoration_hs_50 ?? ''} onChange={(e) => setNum('majoration_hs_50', e.target.value)} /></Field>
+          <Field label={tt("Heures normales / semaine")}><Input type="number" value={cfg.heures_normales_semaine ?? ''} onChange={(e) => setNum('heures_normales_semaine', e.target.value)} /></Field>
+          <Field label={tt("Majoration HS niveau 1 (%)")}><Input type="number" step="0.01" value={cfg.majoration_hs_25 ?? ''} onChange={(e) => setNum('majoration_hs_25', e.target.value)} /></Field>
+          <Field label={tt("Majoration HS niveau 2 (%)")}><Input type="number" step="0.01" value={cfg.majoration_hs_50 ?? ''} onChange={(e) => setNum('majoration_hs_50', e.target.value)} /></Field>
         </div>
       </SectionNum>
 
       <div className="sticky bottom-4 z-10 flex justify-end animate-slide-up">
         <Button onClick={handleSave} disabled={saving} className="btn-primary shadow-raise-lg">
-          {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-          Enregistrer la configuration
-        </Button>
+          {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Enregistrer la configuration")}</Button>
       </div>
     </div>
   );
@@ -284,21 +274,21 @@ function BaremeEditor({ rows, onChange }: { rows: any[]; onChange: (rows: any[])
         <table className="table-base">
           <thead>
             <tr>
-              <th>De (FCFA)</th>
-              <th>À (FCFA) <span className="font-normal text-ink-400">— vide = illimité</span></th>
-              <th>Taux %</th>
-              <th aria-label="Actions" />
+              <th>{tt("De (FCFA)")}</th>
+              <th>{tt("À (FCFA)")}{" "}<span className="font-normal text-ink-400">{tt("— vide = illimité")}</span></th>
+              <th>{tt("Taux %")}</th>
+              <th aria-label={tt("Actions")} />
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
-              <tr><td colSpan={4} className="text-center text-sm text-ink-500 py-6">Barème vide</td></tr>
+              <tr><td colSpan={4} className="text-center text-sm text-ink-500 py-6">{tt("Barème vide")}</td></tr>
             ) : rows.map((row, i) => (
               <tr key={i}>
                 <td><Input type="number" value={row.de ?? ''} onChange={(e) => update(i, 'de', e.target.value)} /></td>
                 <td><Input type="number" value={row.a ?? ''} onChange={(e) => update(i, 'a', e.target.value)} placeholder="∞" /></td>
                 <td><Input type="number" step="0.01" value={row.taux ?? ''} onChange={(e) => update(i, 'taux', e.target.value)} /></td>
-                <td className="text-right">
+                <td className="text-end">
                   <button onClick={() => remove(i)} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:border-red-300 hover:bg-red-50 inline-flex items-center justify-center">
                     <Trash2 className="h-3.5 w-3.5 text-danger" />
                   </button>
@@ -310,9 +300,7 @@ function BaremeEditor({ rows, onChange }: { rows: any[]; onChange: (rows: any[])
       </div>
       <div className="p-3 border-t border-ink-200 bg-gradient-to-t from-ink-50/40 to-transparent">
         <Button onClick={add} className="btn-outline">
-          <Plus className="h-4 w-4" strokeWidth={2.6} />
-          Ajouter une tranche
-        </Button>
+          <Plus className="h-4 w-4" strokeWidth={2.6} />{tt("Ajouter une tranche")}</Button>
       </div>
     </div>
   );
@@ -340,7 +328,7 @@ function SectionNum({
           {Icon ? <Icon className="h-4 w-4" strokeWidth={2.6} /> : number}
         </div>
         <div>
-          <div className="label-micro">Bloc {number}</div>
+          <div className="label-micro">{tt("Bloc {{number}}", { number })}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">{title}</div>
         </div>
       </div>
@@ -365,7 +353,7 @@ function MasseSection() {
       const r = await getMasseSalariale(periode);
       setData(r);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setData(null);
     } finally {
       setLoading(false);
@@ -394,87 +382,81 @@ function MasseSection() {
     <div className="space-y-6">
       <header className="relative panel overflow-hidden animate-slide-up" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}>
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(239,68,68,0.4) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(239,68,68,0.4) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <PiggyBank className="h-3 w-3 text-accent-600" />
-              Paie · Vue comptable
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Masse{' '}
-              <em className="not-italic relative inline-block">
+              <PiggyBank className="h-3 w-3 text-accent-600" />{tt("Paie · Vue comptable")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Masse")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">salariale</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">Vue agrégée des bulletins de la période sélectionnée. Lecture seule.</p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Vue agrégée des bulletins de la période sélectionnée. Lecture seule.")}</p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <Field label="Période" className="w-[140px]">
-              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+            <Field label={tt("Période")} className="w-[140px]">
+              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
             </Field>
             <Button onClick={refresh} disabled={loading} className="btn-outline">
-              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}
-              Actualiser
-            </Button>
+              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}{tt("Actualiser")}</Button>
           </div>
         </div>
       </header>
 
       {loading ? (
-        <LoadingBlock label="Calcul de la masse salariale…" />
+        <LoadingBlock label={tt("Calcul de la masse salariale…")} />
       ) : !data ? (
         <div className="panel py-20 text-center">
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
             <PiggyBank className="h-6 w-6 text-ink-400" />
           </div>
-          <div className="text-sm text-ink-600 font-medium">Aucune donnée pour {periode}</div>
+          <div className="text-sm text-ink-600 font-medium">{tt("Aucune donnée pour {{periode}}", { periode })}</div>
         </div>
       ) : (
         <>
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <BigKpi label="Brut total"        value={formatFcfa(totalBrut)}     tone="ink"     icon={Wallet} />
-            <BigKpi label="Net total versé"   value={formatFcfa(totalNet)}      tone="emerald" icon={Wallet} />
-            <BigKpi label="Cotis. patronales" value={formatFcfa(totalCotisPat)} tone="amber"   icon={Building2} />
-            <BigKpi label="Coût employeur"    value={formatFcfa(totalCoutEmp)}  tone="rose"    icon={TrendingUp} highlight />
+            <BigKpi label={tt("Brut total")}        value={formatFcfa(totalBrut)}     tone="ink"     icon={Wallet} />
+            <BigKpi label={tt("Net total versé")}   value={formatFcfa(totalNet)}      tone="emerald" icon={Wallet} />
+            <BigKpi label={tt("Cotis. patronales")} value={formatFcfa(totalCotisPat)} tone="amber"   icon={Building2} />
+            <BigKpi label={tt("Coût employeur")}    value={formatFcfa(totalCoutEmp)}  tone="rose"    icon={TrendingUp} highlight />
           </section>
 
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Counter label="Bulletins de la période" value={formatNum(nbBulletins)}    tone="ink" />
-            <Counter label="Employés concernés"      value={formatNum(nbEmployes)}     tone="emerald" />
-            <Counter label="Total cotisations sal."  value={formatFcfa(totalCotisSal)} tone="amber" />
-            <Counter label="Total avances déduites"  value={formatFcfa(totalAvances)}  tone="rose" />
+            <Counter label={tt("Bulletins de la période")} value={formatNum(nbBulletins)}    tone="ink" />
+            <Counter label={tt("Employés concernés")}      value={formatNum(nbEmployes)}     tone="emerald" />
+            <Counter label={tt("Total cotisations sal.")}  value={formatFcfa(totalCotisSal)} tone="amber" />
+            <Counter label={tt("Total avances déduites")}  value={formatFcfa(totalAvances)}  tone="rose" />
           </section>
 
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-3 animate-slide-up">
             <div className="panel p-5">
-              <div className="label-micro mb-3">Composantes brutes</div>
+              <div className="label-micro mb-3">{tt("Composantes brutes")}</div>
               <div className="space-y-2">
-                <KVRow label="Total primes imposables"    value={formatFcfa(totalPrimes)} />
-                <KVRow label="Total indemnités exonérées" value={formatFcfa(totalIndemnites)} />
+                <KVRow label={tt("Total primes imposables")}    value={formatFcfa(totalPrimes)} />
+                <KVRow label={tt("Total indemnités exonérées")} value={formatFcfa(totalIndemnites)} />
                 <div className="rule-y my-2" />
-                <KVRow label="Salaire brut total" value={formatFcfa(totalBrut)} bold />
+                <KVRow label={tt("Salaire brut total")} value={formatFcfa(totalBrut)} bold />
               </div>
             </div>
             <div className="panel p-5">
-              <div className="label-micro mb-3">Impôts retenus</div>
+              <div className="label-micro mb-3">{tt("Impôts retenus")}</div>
               <div className="space-y-2">
-                <KVRow label="TRIMF total" value={formatFcfa(totalTrimf)} />
-                <KVRow label="IR total"    value={formatFcfa(totalIR)} />
+                <KVRow label={tt("TRIMF total")} value={formatFcfa(totalTrimf)} />
+                <KVRow label={tt("IR total")}    value={formatFcfa(totalIR)} />
                 <div className="rule-y my-2" />
-                <KVRow label="Total cotis. salariales" value={formatFcfa(totalCotisSal)} bold />
+                <KVRow label={tt("Total cotis. salariales")} value={formatFcfa(totalCotisSal)} bold />
               </div>
             </div>
           </section>
 
           {Array.isArray(byCategorie) && byCategorie.length > 0 && (
-            <SectionPlain title="Ventilation par catégorie de règle" icon={Receipt}>
+            <SectionPlain title={tt("Ventilation par catégorie de règle")} icon={Receipt}>
               <div className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="table-base">
-                    <thead><tr><th>Catégorie</th><th>Nombre</th><th>Total</th></tr></thead>
+                    <thead><tr><th>{tt("Catégorie")}</th><th>{tt("Nombre")}</th><th>{tt("Total")}</th></tr></thead>
                     <tbody>
                       {byCategorie.map((row: any, i: number) => (
                         <tr key={i}>
@@ -491,11 +473,11 @@ function MasseSection() {
           )}
 
           {Array.isArray(byDepartement) && byDepartement.length > 0 && (
-            <SectionPlain title="Ventilation par département" icon={Building2}>
+            <SectionPlain title={tt("Ventilation par département")} icon={Building2}>
               <div className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="table-base">
-                    <thead><tr><th>Département</th><th>Employés</th><th>Brut</th><th>Net</th><th>Coût employeur</th></tr></thead>
+                    <thead><tr><th>{tt("Département")}</th><th>{tt("Employés")}</th><th>{tt("Brut")}</th><th>{tt("Net")}</th><th>{tt("Coût employeur")}</th></tr></thead>
                     <tbody>
                       {byDepartement.map((row: any, i: number) => (
                         <tr key={i}>
@@ -514,7 +496,7 @@ function MasseSection() {
           )}
 
           {Array.isArray(byStatut) && byStatut.length > 0 && (
-            <SectionPlain title="Statuts du workflow" icon={Calendar}>
+            <SectionPlain title={tt("Statuts du workflow")} icon={Calendar}>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {byStatut.map((row: any, i: number) => (
                   <Counter
@@ -554,7 +536,7 @@ function RawExtras({ data, known }: { data: any; known: string[] }) {
   const extras = Object.entries(data || {}).filter(([k]) => !known.includes(k));
   if (extras.length === 0) return null;
   return (
-    <SectionPlain title="Autres données" icon={TrendingUp}>
+    <SectionPlain title={tt("Autres données")} icon={TrendingUp}>
       <div className="panel p-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {extras.map(([k, v]) => (
@@ -608,7 +590,7 @@ function SectionPlain({ title, icon: Icon, children }: { title: string; icon: an
           <Icon className="h-4 w-4 text-ink-900" strokeWidth={2.6} />
         </div>
         <div>
-          <div className="label-micro">Détail</div>
+          <div className="label-micro">{tt("Détail")}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">{title}</div>
         </div>
       </div>
@@ -638,7 +620,7 @@ function ElementsSection() {
         const emps = await getEmployes(true);
         setEmployes(Array.isArray(emps) ? emps : []);
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur de chargement');
+        toast.error(e?.message ?? tt("Erreur de chargement"));
       } finally {
         setLoading(false);
       }
@@ -652,7 +634,7 @@ function ElementsSection() {
       const els = await listElementsPaie(selectedEmp.id, periode);
       setElements(Array.isArray(els) ? els : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur');
+      toast.error(e?.message ?? tt("Erreur"));
       setElements([]);
     } finally {
       setLoadingEls(false);
@@ -687,39 +669,33 @@ function ElementsSection() {
     setDeleting(el.id);
     try {
       await deleteElementPaie(selectedEmp.id, periode, el.id);
-      toast.success('Élément supprimé');
+      toast.success(tt("Élément supprimé"));
       await fetchElements();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur suppression');
+      toast.error(e?.message ?? tt("Erreur suppression"));
     } finally {
       setDeleting(null);
     }
   };
 
-  if (loading) return <LoadingBlock label="Chargement…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement…")} />;
 
   return (
     <div className="space-y-6">
       <header className="relative panel overflow-hidden animate-slide-up" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}>
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.45) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.45) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <FileText className="h-3 w-3 text-accent-600" />
-              Paie · Éléments manuels
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Avances{' '}
-              <em className="not-italic relative inline-block">
-                <span className="relative z-10 text-gradient-y">& rappels</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+              <FileText className="h-3 w-3 text-accent-600" />{tt("Paie · Éléments manuels")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Avances")}{" "}<em className="not-italic relative inline-block">
+                <span className="relative z-10 text-gradient-y">{tt("& rappels")}</span>
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Saisie ponctuelle d'avances, acomptes, rappels ou retenues exceptionnelles par employé et par période.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Saisie ponctuelle d'avances, acomptes, rappels ou retenues exceptionnelles par employé et par période.")}</p>
           </div>
         </div>
       </header>
@@ -727,12 +703,12 @@ function ElementsSection() {
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4 animate-slide-up">
         <div className="panel overflow-hidden h-fit lg:sticky lg:top-4">
           <div className="p-4 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
-            <div className="label-micro mb-2">Choisir un employé</div>
+            <div className="label-micro mb-2">{tt("Choisir un employé")}</div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, prénom, matricule…" className="pl-9" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tt("Nom, prénom, matricule…")} className="ps-9" />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
+                <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -740,7 +716,7 @@ function ElementsSection() {
           </div>
           <div className="p-3 max-h-[520px] overflow-y-auto space-y-1.5">
             {empFiltered.length === 0 ? (
-              <div className="py-8 text-center text-sm text-ink-500">Aucun employé</div>
+              <div className="py-8 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
             ) : (
               empFiltered.map((e: any) => {
                 const active = selectedEmp?.id === e.id;
@@ -748,7 +724,7 @@ function ElementsSection() {
                   <button
                     key={e.id}
                     onClick={() => setSelectedEmp(e)}
-                    className="w-full text-left p-2.5 rounded-md border transition-all flex items-center gap-3"
+                    className="w-full text-start p-2.5 rounded-md border transition-all flex items-center gap-3"
                     style={{
                       borderColor: active ? '#F5C518' : '#D9D6C6',
                       background: active ? 'linear-gradient(180deg, #FFFDF2 0%, #FFF8D6 100%)' : '#FFFFFF',
@@ -769,21 +745,19 @@ function ElementsSection() {
 
         <div className="space-y-4">
           <div className="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-            <Field label="Période" className="w-[140px]">
-              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+            <Field label={tt("Période")} className="w-[140px]">
+              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
             </Field>
             {selectedEmp && (
               <div className="flex-1 min-w-0">
-                <div className="label-micro">Employé sélectionné</div>
+                <div className="label-micro">{tt("Employé sélectionné")}</div>
                 <div className="font-display text-xl text-ink-900 leading-tight truncate">
                   {selectedEmp.nom} {selectedEmp.prenom}
                 </div>
               </div>
             )}
             <Button onClick={() => setShowAdd(true)} disabled={!selectedEmp} className="btn-accent">
-              <Plus className="h-4 w-4" strokeWidth={2.6} />
-              Ajouter un élément
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.6} />{tt("Ajouter un élément")}</Button>
           </div>
 
           {!selectedEmp ? (
@@ -791,16 +765,14 @@ function ElementsSection() {
               <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                 <User className="h-6 w-6 text-ink-400" />
               </div>
-              <div className="text-sm text-ink-600 font-medium">
-                Sélectionne un employé pour gérer ses éléments
-              </div>
+              <div className="text-sm text-ink-600 font-medium">{tt("Sélectionne un employé pour gérer ses éléments")}</div>
             </div>
           ) : (
             <>
               <div className="grid grid-cols-3 gap-3">
-                <Counter label="Ajouts (rappels)"   value={formatFcfa(totals.additions)}  tone="emerald" />
-                <Counter label="Retenues / avances" value={formatFcfa(totals.deductions)} tone="rose" />
-                <Counter label="Solde net"          value={formatFcfa(totals.net)}        tone={totals.net >= 0 ? 'ink' : 'amber'} />
+                <Counter label={tt("Ajouts (rappels)")}   value={formatFcfa(totals.additions)}  tone="emerald" />
+                <Counter label={tt("Retenues / avances")} value={formatFcfa(totals.deductions)} tone="rose" />
+                <Counter label={tt("Solde net")}          value={formatFcfa(totals.net)}        tone={totals.net >= 0 ? 'ink' : 'amber'} />
               </div>
 
               <div className="panel overflow-hidden">
@@ -811,15 +783,15 @@ function ElementsSection() {
                     <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                       <FileText className="h-6 w-6 text-ink-400" />
                     </div>
-                    <div className="text-sm text-ink-600 font-medium">Aucun élément pour cette période</div>
+                    <div className="text-sm text-ink-600 font-medium">{tt("Aucun élément pour cette période")}</div>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="table-base">
                       <thead>
                         <tr>
-                          <th>Type</th><th>Libellé</th><th>Montant</th>
-                          <th>Nature</th><th>Créé le</th><th aria-label="Actions" />
+                          <th>{tt("Type")}</th><th>{tt("Libellé")}</th><th>{tt("Montant")}</th>
+                          <th>{tt("Nature")}</th><th>{tt("Créé le")}</th><th aria-label={tt("Actions")} />
                         </tr>
                       </thead>
                       <tbody>
@@ -830,15 +802,15 @@ function ElementsSection() {
                             <td className="num font-mono font-semibold">{formatFcfa(el.montant)}</td>
                             <td>
                               {el.est_deduction
-                                ? <span className="tag-danger">Retenue</span>
+                                ? <span className="tag-danger">{tt("Retenue")}</span>
                                 : el.imposable
-                                  ? <span className="tag-accent">Imposable</span>
-                                  : <span className="tag-success">Exonéré</span>}
+                                  ? <span className="tag-accent">{tt("Imposable")}</span>
+                                  : <span className="tag-success">{tt("Exonéré")}</span>}
                             </td>
                             <td className="text-[12px] text-ink-500">
                               {el.created_at ? String(el.created_at).slice(0, 10) : '—'}
                             </td>
-                            <td className="text-right">
+                            <td className="text-end">
                               <button
                                 onClick={() => handleDelete(el)}
                                 disabled={deleting === el.id}
@@ -886,15 +858,15 @@ function AddElementModal({
   const set = (k: string, v: any) => setData((d: any) => ({ ...d, [k]: v }));
 
   const handleSave = async () => {
-    if (!data.libelle?.trim()) { toast.error('Libellé obligatoire'); return; }
-    if (!data.montant || Number(data.montant) <= 0) { toast.error('Montant invalide'); return; }
+    if (!data.libelle?.trim()) { toast.error(tt("Libellé obligatoire")); return; }
+    if (!data.montant || Number(data.montant) <= 0) { toast.error(tt("Montant invalide")); return; }
     setBusy(true);
     try {
       await addElementPaie(employe.id, periode, { ...data, montant: Number(data.montant) });
-      toast.success('Élément ajouté');
+      toast.success(tt("Élément ajouté"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur ajout');
+      toast.error(e?.message ?? tt("Erreur ajout"));
     } finally {
       setBusy(false);
     }
@@ -909,7 +881,7 @@ function AddElementModal({
           </div>
           <div className="flex-1 min-w-0">
             <div className="label-micro">{employe.nom} {employe.prenom} · {periode}</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Nouvel élément manuel</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Nouvel élément manuel")}</div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center">
             <X className="h-4 w-4" />
@@ -917,41 +889,39 @@ function AddElementModal({
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <Field label="Type *">
+          <Field label={tt("Type *")}>
             <select value={data.type_element} onChange={(e) => set('type_element', e.target.value)} className="input-base">
               {TYPES_ELEMENT.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
             </select>
           </Field>
-          <Field label="Libellé *">
-            <Input value={data.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder="Ex : Avance de janvier" />
+          <Field label={tt("Libellé *")}>
+            <Input value={data.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder={tt("Ex : Avance de janvier")} />
           </Field>
-          <Field label="Montant (FCFA) *">
+          <Field label={tt("Montant (FCFA) *")}>
             <Input type="number" value={data.montant} onChange={(e) => set('montant', e.target.value)} />
           </Field>
 
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
             <input type="checkbox" checked={!!data.est_deduction} onChange={(e) => set('est_deduction', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Est une retenue (déduit du net)</div>
-              <div className="text-[11px] text-ink-500">Coche pour avance, acompte, retenue. Décoche pour rappel à ajouter.</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Est une retenue (déduit du net)")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Coche pour avance, acompte, retenue. Décoche pour rappel à ajouter.")}</div>
             </div>
           </label>
 
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
             <input type="checkbox" checked={!!data.imposable} onChange={(e) => set('imposable', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Imposable</div>
-              <div className="text-[11px] text-ink-500">Soumis aux cotisations</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Imposable")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Soumis aux cotisations")}</div>
             </div>
           </label>
         </div>
 
         <div className="px-6 py-4 border-t border-ink-200 flex justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-            Ajouter
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Ajouter")}</Button>
         </div>
       </div>
     </div>

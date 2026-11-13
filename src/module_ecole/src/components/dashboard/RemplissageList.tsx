@@ -4,6 +4,7 @@ import { getTauxRemplissage } from "../../lib/api_ecole";
 import { AsyncBlock } from "../data/AsyncBlock";
 import { EmptyState } from "../data/States";
 import { formatNumber, formatPct, num, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 function barColor(t: number) {
   if (t >= 100) return "var(--em-danger, #C42B1C)";
@@ -16,7 +17,7 @@ export function RemplissageList({ anneeId }: { anneeId: string }) {
     <AsyncBlock
       load={() => getTauxRemplissage(anneeId)}
       deps={[anneeId]}
-      empty={<EmptyState compact title="Aucune classe pour cette année" />}>
+      empty={<EmptyState compact title={tt("Aucune classe pour cette année")} />}>
       {(rows) => (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((r, i) => {
@@ -48,7 +49,7 @@ export function RemplissageList({ anneeId }: { anneeId: string }) {
                   <span className="tabular-nums text-[#5D5D5D]">
                     {formatNumber(r.effectif_actuel)} / {formatNumber(r.effectif_max)} élèves
                   </span>
-                  <span className="text-[#8A8A8A]">{formatNumber(r.places_restantes)} place(s) restante(s)</span>
+                  <span className="text-[#8A8A8A]">{tt("{{formatNumber}} place(s) restante(s)", { formatNumber: formatNumber(r.places_restantes) })}</span>
                 </div>
               </motion.li>
             );

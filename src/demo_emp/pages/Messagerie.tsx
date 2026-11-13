@@ -48,6 +48,8 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { PageHeader } from '../components/PageHeader';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 /* ─────────────────────────────────────────────────────────────────
    HELPERS
    ───────────────────────────────────────────────────────────────── */
@@ -57,13 +59,12 @@ function fmtTime(iso?: string) {
     const d = new Date(iso);
     const now = new Date();
     if (d.toDateString() === now.toDateString())
-    return d.toLocaleTimeString('fr-FR', {
+    return d.toLocaleTimeString(appLocale(), {
       hour: '2-digit',
       minute: '2-digit'
     });
     const sameYear = d.getFullYear() === now.getFullYear();
-    return d.toLocaleDateString(
-      'fr-FR',
+    return d.toLocaleDateString(appLocale(),
       sameYear ?
       {
         day: '2-digit',
@@ -82,7 +83,7 @@ function fmtTime(iso?: string) {
 function fmtFull(iso?: string) {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleString('fr-FR', {
+    return new Date(iso).toLocaleString(appLocale(), {
       weekday: 'long',
       day: '2-digit',
       month: 'long',
@@ -127,28 +128,28 @@ const FOLDERS: {
 }[] = [
 {
   id: 'inbox',
-  label: 'Boîte de réception',
+  label: tt("Boîte de réception"),
   Icon: Inbox,
   gradient: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)',
   solid: '#F5C518'
 },
 {
   id: 'unread',
-  label: 'Non lus',
+  label: tt("Non lus"),
   Icon: MailOpen,
   gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)',
   solid: '#EF4444'
 },
 {
   id: 'sent',
-  label: 'Envoyés',
+  label: tt("Envoyés"),
   Icon: Send,
   gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
   solid: '#10B981'
 },
 {
   id: 'all',
-  label: 'Tous',
+  label: tt("Tous"),
   Icon: Mail,
   gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
   solid: '#64748B'
@@ -278,26 +279,26 @@ export function Messagerie({
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Messagerie"
-        subtitle={`${counts.inbox} reçus · ${counts.unread} non lus · ${counts.sent} envoyés`}
+        title={tt("Messagerie")}
+        subtitle={tt("{{inbox}} reçus · {{unread}} non lus · {{sent}} envoyés", { inbox: counts.inbox, unread: counts.unread, sent: counts.sent })}
         right={
         <div className="flex items-center gap-2">
             <button
             onClick={onRefresh}
             className="btn-outline"
-            title="Actualiser">
+            title={tt("Actualiser")}>
             
               <RefreshCw className="w-4 h-4" />
             </button>
             <button
             onClick={() => setSecureInboxOpen(true)}
             className="btn-outline relative"
-            title="Boîte sécurisée">
+            title={tt("Boîte sécurisée")}>
             
               <Lock className="w-4 h-4" />
-              <span className="hidden sm:inline">Sécurisée</span>
+              <span className="hidden sm:inline">{tt("Sécurisée")}</span>
               {securePending > 0 &&
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold flex items-center justify-center">
                   {securePending}
                 </span>
             }
@@ -306,8 +307,7 @@ export function Messagerie({
             onClick={() => setSecureComposerOpen(true)}
             className="btn-outline border-ink-900 text-ink-900 hover:bg-ink-900 hover:text-white">
             
-              <ShieldCheck className="w-4 h-4" strokeWidth={2.4} /> Chiffré
-            </button>
+              <ShieldCheck className="w-4 h-4" strokeWidth={2.4} />{" "}{tt("Chiffré")}</button>
             <button
             onClick={() =>
             setComposer({
@@ -316,8 +316,7 @@ export function Messagerie({
             }
             className="btn-accent">
             
-              <Plus className="w-4 h-4" /> Composer
-            </button>
+              <Plus className="w-4 h-4" />{" "}{tt("Composer")}</button>
           </div>
         } />
       
@@ -337,7 +336,7 @@ export function Messagerie({
                     setFolder(f.id);
                     setSelectedId(null);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all ${active ? 'bg-accent-50/80 shadow-flat' : 'hover:bg-ink-50'}`}>
+                  className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-start transition-all ${active ? 'bg-accent-50/80 shadow-flat' : 'hover:bg-ink-50'}`}>
                   
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0 shadow-flat"
@@ -368,7 +367,7 @@ export function Messagerie({
 
           <button
             onClick={() => setSecureInboxOpen(true)}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all hover:bg-ink-50">
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-start transition-all hover:bg-ink-50">
             
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0 shadow-flat"
@@ -378,9 +377,7 @@ export function Messagerie({
               
               <ShieldCheck className="w-4 h-4" strokeWidth={2.4} />
             </div>
-            <span className="text-sm flex-1 truncate font-medium text-ink-700">
-              Boîte sécurisée
-            </span>
+            <span className="text-sm flex-1 truncate font-medium text-ink-700">{tt("Boîte sécurisée")}</span>
             {securePending > 0 &&
             <span className="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded bg-danger text-white">
                 {securePending}
@@ -390,8 +387,7 @@ export function Messagerie({
 
           <div className="mt-3 px-3 py-2.5 rounded-xl bg-ink-50/60 border border-ink-150">
             <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-ink-500 font-semibold">
-              <Crown className="w-3 h-3 text-accent-600" /> Mon adresse
-            </div>
+              <Crown className="w-3 h-3 text-accent-600" />{" "}{tt("Mon adresse")}</div>
             <p className="text-[11px] font-mono text-ink-700 truncate mt-1">
               {myEmail || '—'}
             </p>
@@ -402,12 +398,12 @@ export function Messagerie({
         <div className="panel overflow-hidden flex flex-col max-h-[78vh]">
           <div className="p-3 border-b border-ink-150 bg-ink-50/30">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400 pointer-events-none" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400 pointer-events-none" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Rechercher…"
-                className="input-base pl-9 h-9 text-sm" />
+                placeholder={tt("Rechercher…")}
+                className="input-base ps-9 h-9 text-sm" />
               
             </div>
           </div>
@@ -426,13 +422,11 @@ export function Messagerie({
                 <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <MailOpen className="w-6 h-6 text-ink-400" />
                 </div>
-                <div className="text-sm font-semibold text-ink-700">
-                  Aucun message
-                </div>
+                <div className="text-sm font-semibold text-ink-700">{tt("Aucun message")}</div>
                 <p className="text-xs text-ink-500 mt-1">
                   {search ?
-                'Aucun résultat pour cette recherche.' :
-                'Cette boîte est vide.'}
+                tt("Aucun résultat pour cette recherche.") :
+                tt("Cette boîte est vide.")}
                 </p>
               </div> :
 
@@ -445,11 +439,11 @@ export function Messagerie({
                 <button
                   key={e.id}
                   onClick={() => setSelectedId(e.id)}
-                  className={`group relative w-full text-left px-3 py-3 transition-all border-b border-ink-150 ${active ? 'bg-accent-50/70' : unread ? 'bg-white' : 'bg-paper-plain'} hover:bg-accent-50/50`}>
+                  className={`group relative w-full text-start px-3 py-3 transition-all border-b border-ink-150 ${active ? 'bg-accent-50/70' : unread ? 'bg-white' : 'bg-paper-plain'} hover:bg-accent-50/50`}>
                   
                     {active &&
                   <span
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r"
+                    className="absolute start-0 top-2 bottom-2 w-[3px] rounded-e"
                     style={{
                       background:
                       'linear-gradient(180deg, #FFD43B 0%, #B88800 100%)'
@@ -474,16 +468,16 @@ export function Messagerie({
                           <span
                           className={`truncate text-[13px] ${unread ? 'font-bold text-ink-900' : 'font-semibold text-ink-700'}`}>
                           
-                            {isSent ? `À ${partner}` : partner}
+                            {isSent ? tt("À {{partner}}", { partner }) : partner}
                           </span>
-                          <span className="ml-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
+                          <span className="ms-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
                             {fmtTime(e.timestamp)}
                           </span>
                         </div>
                         <div
                         className={`truncate text-[12.5px] mt-0.5 ${unread ? 'font-semibold text-ink-900' : 'text-ink-700'}`}>
                         
-                          {e.subject || '(sans objet)'}
+                          {e.subject || tt("(sans objet)")}
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           {e.has_attachments &&
@@ -510,12 +504,8 @@ export function Messagerie({
                 <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <Mail className="w-7 h-7 text-ink-400" />
                 </div>
-                <div className="font-display text-xl text-ink-900">
-                  Sélectionnez un message
-                </div>
-                <p className="text-sm text-ink-500 mt-1">
-                  Le contenu apparaîtra ici.
-                </p>
+                <div className="font-display text-xl text-ink-900">{tt("Sélectionnez un message")}</div>
+                <p className="text-sm text-ink-500 mt-1">{tt("Le contenu apparaîtra ici.")}</p>
               </div>
             </div> :
 
@@ -523,24 +513,24 @@ export function Messagerie({
               <header className="px-6 pt-5 pb-3 border-b border-ink-150">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <h2 className="font-display text-2xl text-ink-900 leading-tight flex-1">
-                    {selected.subject || '(sans objet)'}
+                    {selected.subject || tt("(sans objet)")}
                   </h2>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                     onClick={openReply}
                     className="btn-ghost h-9 px-3 text-xs"
-                    title="Répondre">
+                    title={tt("Répondre")}>
                     
                       <Reply className="w-4 h-4" />{' '}
-                      <span className="hidden sm:inline">Répondre</span>
+                      <span className="hidden sm:inline">{tt("Répondre")}</span>
                     </button>
                     <button
                     onClick={openForward}
                     className="btn-ghost h-9 px-3 text-xs"
-                    title="Transférer">
+                    title={tt("Transférer")}>
                     
                       <Forward className="w-4 h-4" />{' '}
-                      <span className="hidden sm:inline">Transférer</span>
+                      <span className="hidden sm:inline">{tt("Transférer")}</span>
                     </button>
                   </div>
                 </div>
@@ -576,13 +566,11 @@ export function Messagerie({
                 {selected.has_attachments &&
               <div className="mt-7 pt-5 border-t border-ink-150">
                     <div className="text-[11px] uppercase tracking-wider font-semibold text-ink-600 mb-3 flex items-center gap-1.5">
-                      <Paperclip className="w-3.5 h-3.5" />
-                      Pièces jointes
-                    </div>
+                      <Paperclip className="w-3.5 h-3.5" />{tt("Pièces jointes")}</div>
                     {attachments === null ?
-                <div className="text-sm text-ink-500">Chargement…</div> :
+                <div className="text-sm text-ink-500">{tt("Chargement…")}</div> :
                 attachments.length === 0 ?
-                <div className="text-sm text-ink-500">Aucune</div> :
+                <div className="text-sm text-ink-500">{tt("Aucune")}</div> :
 
                 <div className="space-y-2">
                         {attachments.map((att) =>
@@ -668,13 +656,13 @@ function AttachmentItem({ att }: {att: AttachmentMeta;}) {
       <div className="w-9 h-9 rounded-lg bg-ink-100 text-ink-700 flex items-center justify-center shrink-0">
         <Paperclip className="w-4 h-4" />
       </div>
-      <div className="min-w-0 flex-1 text-left">
+      <div className="min-w-0 flex-1 text-start">
         <div className="text-sm font-semibold text-ink-900 truncate">
           {att.filename}
         </div>
         <div className="text-[11px] text-ink-500 font-mono">
           {att.size_human || (
-          att.size ? `${(att.size / 1024).toFixed(1)} Ko` : '—')}
+          att.size ? tt("{{toFixed}} Ko", { toFixed: (att.size / 1024).toFixed(1) }) : '—')}
         </div>
       </div>
       <Download className="w-4 h-4 text-accent-600 shrink-0" />
@@ -767,10 +755,8 @@ function ComposerModal({
             <Mail className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Composer un message</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">
-              Nouveau message
-            </h2>
+            <div className="label-micro">{tt("Composer un message")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Nouveau message")}</h2>
           </div>
           <button onClick={onClose} className="btn-ghost h-9 w-9 p-0">
             <X className="h-4 w-4" />
@@ -779,11 +765,11 @@ function ComposerModal({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div>
-            <label className="label-base">Destinataire</label>
+            <label className="label-base">{tt("Destinataire")}</label>
             <div className="relative">
-              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
-                className="input-base pl-9"
+                className="input-base ps-9"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 placeholder="prenom.nom@interne.rh" />
@@ -796,13 +782,12 @@ function ComposerModal({
                 onClick={() => setTo(rhEmail)}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold bg-ink-50 hover:bg-accent-50 border border-ink-200 text-ink-700">
                 
-                  <Crown className="w-3 h-3 text-accent-600" /> RH ({rhEmail})
-                </button>
+                  <Crown className="w-3 h-3 text-accent-600" />{" "}{tt("RH ({{rhEmail}})", { rhEmail })}</button>
               </div>
             }
           </div>
           <div>
-            <label className="label-base">Sujet</label>
+            <label className="label-base">{tt("Sujet")}</label>
             <input
               className="input-base"
               value={subject}
@@ -810,7 +795,7 @@ function ComposerModal({
             
           </div>
           <div>
-            <label className="label-base">Message</label>
+            <label className="label-base">{tt("Message")}</label>
             <textarea
               className="input-base min-h-[180px] py-3 leading-relaxed resize-y"
               value={body}
@@ -818,7 +803,7 @@ function ComposerModal({
             
           </div>
           <div>
-            <label className="label-base">Pièces jointes</label>
+            <label className="label-base">{tt("Pièces jointes")}</label>
             <div className="flex flex-wrap gap-2 mt-2">
               {files.map((f, i) =>
               <span
@@ -826,9 +811,7 @@ function ComposerModal({
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-ink-50 border border-ink-200">
                 
                   <span className="truncate max-w-[140px]">{f.name}</span>
-                  <span className="text-[10px] text-ink-500">
-                    ({(f.size / 1024).toFixed(0)} Ko)
-                  </span>
+                  <span className="text-[10px] text-ink-500">{tt("({{toFixed}} Ko)", { toFixed: (f.size / 1024).toFixed(0) })}</span>
                   <button
                   type="button"
                   onClick={() =>
@@ -845,8 +828,7 @@ function ComposerModal({
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold border border-dashed border-ink-300 hover:bg-accent-50 text-ink-700">
                 
-                <Plus className="h-3.5 w-3.5" /> Ajouter
-              </button>
+                <Plus className="h-3.5 w-3.5" />{" "}{tt("Ajouter")}</button>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -863,16 +845,12 @@ function ComposerModal({
                 }} />
               
             </div>
-            <p className="text-[11px] text-ink-500 mt-1.5">
-              Max. 50 Mo par fichier. Pièces chiffrées au stockage.
-            </p>
+            <p className="text-[11px] text-ink-500 mt-1.5">{tt("Max. 50 Mo par fichier. Pièces chiffrées au stockage.")}</p>
           </div>
         </div>
 
         <footer className="px-6 py-4 border-t border-ink-200 bg-ink-50/40 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-outline">
-            Annuler
-          </button>
+          <button type="button" onClick={onClose} className="btn-outline">{tt("Annuler")}</button>
           <button
             type="button"
             onClick={submit}
@@ -883,9 +861,7 @@ function ComposerModal({
             <Loader2 className="h-4 w-4 animate-spin" /> :
 
             <Send className="h-4 w-4" />
-            }
-            Envoyer
-          </button>
+            }{tt("Envoyer")}</button>
         </footer>
       </div>
     </div>);
@@ -965,10 +941,8 @@ function SecureComposerModal({
             <ShieldCheck className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Envoi chiffré de bout en bout</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">
-              Message sécurisé
-            </h2>
+            <div className="label-micro">{tt("Envoi chiffré de bout en bout")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Message sécurisé")}</h2>
           </div>
           <button onClick={onClose} className="btn-ghost h-9 w-9 p-0">
             <X className="h-4 w-4" />
@@ -981,9 +955,7 @@ function SecureComposerModal({
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-ink-900">
-                    Paquet sécurisé envoyé
-                  </p>
+                  <p className="text-sm font-bold text-ink-900">{tt("Paquet sécurisé envoyé")}</p>
                   <p className="text-[12px] text-ink-700 mt-1">
                     {result.warning}
                   </p>
@@ -993,8 +965,7 @@ function SecureComposerModal({
 
             <div>
               <label className="label-base flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5" /> Code de déchiffrement
-              </label>
+                <Lock className="h-3.5 w-3.5" />{" "}{tt("Code de déchiffrement")}</label>
               <div className="flex items-center gap-2">
                 <code className="flex-1 font-mono text-lg font-bold text-ink-900 tracking-widest bg-ink-50 border border-ink-200 rounded-md px-4 py-3 select-all">
                   {result.decrypt_code}
@@ -1002,34 +973,30 @@ function SecureComposerModal({
                 <button
                 onClick={copyCode}
                 className="btn-outline h-12 px-3"
-                title="Copier">
+                title={tt("Copier")}>
                 
                   <Copy className="h-4 w-4" />
                 </button>
               </div>
               <p className="text-[11px] text-ink-500 mt-2 leading-relaxed">
-                <AlertTriangle className="inline h-3 w-3 text-amber-600 mr-1" />
-                Transmettez ce code <strong>hors-bande</strong> (SMS, téléphone,
-                en personne).
-                <strong> Jamais</strong> par email. Affiché une seule fois.
-              </p>
+                <AlertTriangle className="inline h-3 w-3 text-amber-600 me-1" />{tt("Transmettez ce code")}{" "}<strong>hors-bande</strong>{" "}{tt("(SMS, téléphone, en personne).")}<strong>{" "}{tt("Jamais")}</strong>{" "}{tt("par email. Affiché une seule fois.")}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-[12px]">
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Expire le</div>
+                <div className="label-micro">{tt("Expire le")}</div>
                 <div className="font-semibold text-ink-900 mt-1">
                   {fmtFull(result.expires_at)}
                 </div>
               </div>
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Ouvertures max</div>
+                <div className="label-micro">{tt("Ouvertures max")}</div>
                 <div className="font-semibold text-ink-900 mt-1 tabular-nums">
                   {result.max_downloads}
                 </div>
               </div>
               <div className="rounded-md border border-ink-200 p-3">
-                <div className="label-micro">Package ID</div>
+                <div className="label-micro">{tt("Package ID")}</div>
                 <div className="font-mono text-[10px] text-ink-700 mt-1 truncate">
                   {result.package_id}
                 </div>
@@ -1038,8 +1005,7 @@ function SecureComposerModal({
 
             <div className="flex justify-end pt-2">
               <button onClick={onClose} className="btn-accent">
-                <CheckCircle2 className="h-4 w-4" /> Terminé
-              </button>
+                <CheckCircle2 className="h-4 w-4" />{" "}{tt("Terminé")}</button>
             </div>
           </div> :
 
@@ -1047,19 +1013,15 @@ function SecureComposerModal({
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="rounded-xl border border-ink-300 bg-ink-50/40 p-3 flex items-start gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-ink-700 shrink-0 mt-0.5" />
-                <p className="text-[12px] text-ink-700 leading-relaxed">
-                  Le message est chiffré AES-256-GCM. Le serveur ne voit jamais
-                  le code. Vous le recevrez après envoi — à transmettre{' '}
-                  <strong>hors-bande</strong> au destinataire.
-                </p>
+                <p className="text-[12px] text-ink-700 leading-relaxed">{tt("Le message est chiffré AES-256-GCM. Le serveur ne voit jamais le code. Vous le recevrez après envoi — à transmettre")}{" "}<strong>hors-bande</strong>{" "}{tt("au destinataire.")}</p>
               </div>
 
               <div>
-                <label className="label-base">Destinataire</label>
+                <label className="label-base">{tt("Destinataire")}</label>
                 <div className="relative">
-                  <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                  <AtSign className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                   <input
-                  className="input-base pl-9"
+                  className="input-base ps-9"
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
                   placeholder="prenom.nom@interne.rh" />
@@ -1068,32 +1030,29 @@ function SecureComposerModal({
               </div>
 
               <div>
-                <label className="label-base">Sujet</label>
+                <label className="label-base">{tt("Sujet")}</label>
                 <input
                 className="input-base"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)} />
               
-                <p className="text-[11px] text-ink-500 mt-1">
-                  Le sujet reste partiellement visible côté serveur (hint).
-                </p>
+                <p className="text-[11px] text-ink-500 mt-1">{tt("Le sujet reste partiellement visible côté serveur (hint).")}</p>
               </div>
 
               <div>
-                <label className="label-base">Message (chiffré)</label>
+                <label className="label-base">{tt("Message (chiffré)")}</label>
                 <textarea
                 className="input-base min-h-[160px] py-3 leading-relaxed resize-y"
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder="Contenu confidentiel…" />
+                placeholder={tt("Contenu confidentiel…")} />
               
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="label-base flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" /> Expiration (heures)
-                  </label>
+                    <Clock className="h-3.5 w-3.5" />{" "}{tt("Expiration (heures)")}</label>
                   <input
                   type="number"
                   min={1}
@@ -1109,8 +1068,7 @@ function SecureComposerModal({
                 </div>
                 <div>
                   <label className="label-base flex items-center gap-1.5">
-                    <Eye className="h-3.5 w-3.5" /> Ouvertures max
-                  </label>
+                    <Eye className="h-3.5 w-3.5" />{" "}{tt("Ouvertures max")}</label>
                   <input
                   type="number"
                   min={1}
@@ -1128,9 +1086,7 @@ function SecureComposerModal({
             </div>
 
             <footer className="px-6 py-4 border-t border-ink-200 bg-ink-50/40 flex justify-end gap-2">
-              <button onClick={onClose} className="btn-outline" disabled={busy}>
-                Annuler
-              </button>
+              <button onClick={onClose} className="btn-outline" disabled={busy}>{tt("Annuler")}</button>
               <button
               onClick={submit}
               disabled={busy || !to.trim() || !subject.trim()}
@@ -1140,9 +1096,7 @@ function SecureComposerModal({
               <Loader2 className="h-4 w-4 animate-spin" /> :
 
               <ShieldCheck className="h-4 w-4" />
-              }
-                Envoyer chiffré
-              </button>
+              }{tt("Envoyer chiffré")}</button>
             </footer>
           </>
         }
@@ -1213,7 +1167,7 @@ function SecureInboxModal({
   };
   const handleRevoke = async (pkgId: string) => {
     if (
-    !confirm("Révoquer ce paquet ? Le destinataire ne pourra plus l'ouvrir."))
+    !confirm(tt("Révoquer ce paquet ? Le destinataire ne pourra plus l'ouvrir.")))
 
     return;
     try {
@@ -1304,15 +1258,13 @@ function SecureInboxModal({
             <Lock className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Messagerie chiffrée E2E</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">
-              Boîte sécurisée
-            </h2>
+            <div className="label-micro">{tt("Messagerie chiffrée E2E")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Boîte sécurisée")}</h2>
           </div>
           <button
             onClick={refresh}
             className="btn-ghost h-9 w-9 p-0"
-            title="Actualiser">
+            title={tt("Actualiser")}>
             
             <RefreshCw className="h-4 w-4" />
           </button>
@@ -1334,15 +1286,15 @@ function SecureInboxModal({
             className={`px-4 py-2 text-[12.5px] font-semibold rounded-t-md transition-colors ${tab === k ? 'bg-white text-ink-900 border border-ink-200 border-b-white -mb-px' : 'text-ink-500 hover:text-ink-900'}`}>
             
               {k === 'received' ?
-            `Reçus (${received.length})` :
-            `Envoyés (${sent.length})`}
+            tt("Reçus ({{length}})", { length: received.length }) :
+            tt("Envoyés ({{length}})", { length: sent.length })}
             </button>
           )}
         </div>
 
         <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(280px,360px)_1fr]">
           {/* Liste */}
-          <div className="border-r border-ink-200 overflow-y-auto">
+          <div className="border-e border-ink-200 overflow-y-auto">
             {loading ?
             <div className="p-3 space-y-2">
                 {[0, 1, 2].map((i) =>
@@ -1357,9 +1309,7 @@ function SecureInboxModal({
                 <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                   <Lock className="h-6 w-6 text-ink-400" />
                 </div>
-                <div className="text-sm text-ink-600 font-medium">
-                  Aucun paquet
-                </div>
+                <div className="text-sm text-ink-600 font-medium">{tt("Aucun paquet")}</div>
               </div> :
 
             list.map((p) => {
@@ -1372,21 +1322,21 @@ function SecureInboxModal({
                     setOpened(null);
                     setCode('');
                   }}
-                  className={`w-full text-left px-3 py-3 border-b border-ink-150 transition-colors ${active ? 'bg-accent-50/70' : 'hover:bg-accent-50/40'}`}>
+                  className={`w-full text-start px-3 py-3 border-b border-ink-150 transition-colors ${active ? 'bg-accent-50/70' : 'hover:bg-accent-50/40'}`}>
                   
                     <div className="flex items-start gap-2.5">
                       <ShieldCheck className="h-4 w-4 text-ink-700 shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <span className="truncate text-[13px] font-semibold text-ink-900">
-                            {tab === 'received' ? p.sender : `À ${p.recipient}`}
+                            {tab === 'received' ? p.sender : tt("À {{recipient}}", { recipient: p.recipient })}
                           </span>
-                          <span className="ml-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
+                          <span className="ms-auto text-[10px] font-mono text-ink-500 tabular-nums shrink-0">
                             {fmtTime(p.sent_at)}
                           </span>
                         </div>
                         <div className="truncate text-[12px] text-ink-700 mt-0.5">
-                          {p.subject_hint || '(sans objet)'}
+                          {p.subject_hint || tt("(sans objet)")}
                         </div>
                         <div className="mt-1.5 flex items-center gap-1.5">
                           <span
@@ -1414,9 +1364,7 @@ function SecureInboxModal({
                   <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                     <Lock className="h-7 w-7 text-ink-400" />
                   </div>
-                  <div className="font-display text-xl text-ink-900">
-                    Sélectionnez un paquet
-                  </div>
+                  <div className="font-display text-xl text-ink-900">{tt("Sélectionnez un paquet")}</div>
                 </div>
               </div> :
             opened ?
@@ -1441,25 +1389,20 @@ function SecureInboxModal({
                 {opened.attachments.length > 0 &&
               <div>
                     <div className="label-base flex items-center gap-1.5">
-                      <Paperclip className="h-3.5 w-3.5" /> Pièces jointes (
-                      {opened.attachments.length})
-                    </div>
+                      <Paperclip className="h-3.5 w-3.5" />{" "}{tt("Pièces jointes ({{length}})", { length: opened.attachments.length })}</div>
                     <div className="space-y-2 mt-1">
                       {opened.attachments.map((att, i) =>
                   <button
                     key={i}
                     onClick={() => downloadAttachment(att)}
-                    className="flex items-center gap-2 w-full text-left p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors">
+                    className="flex items-center gap-2 w-full text-start p-2 rounded-md hover:bg-white border border-ink-200 hover:border-accent-300 transition-colors">
                     
                           <Paperclip className="h-4 w-4 text-ink-400 shrink-0" />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm text-ink-900 truncate font-medium">
                               {att.filename}
                             </p>
-                            <p className="text-[11px] text-ink-500">
-                              {(att.size_bytes / 1024).toFixed(0)} Ko ·{' '}
-                              {att.mime_type}
-                            </p>
+                            <p className="text-[11px] text-ink-500">{tt("{{toFixed}} Ko · {{mime_type}}", { toFixed: (att.size_bytes / 1024).toFixed(0), mime_type: att.mime_type })}</p>
                           </div>
                           <Download className="h-4 w-4 text-accent-600 shrink-0" />
                         </button>
@@ -1473,9 +1416,7 @@ function SecureInboxModal({
                     <p className="text-[12px] text-ink-800">{opened.warning}</p>
                   </div>
               }
-                <div className="text-[11px] text-ink-500">
-                  Ouvertures restantes :{' '}
-                  <span className="font-bold tabular-nums">
+                <div className="text-[11px] text-ink-500">{tt("Ouvertures restantes :")}{" "}<span className="font-bold tabular-nums">
                     {opened.downloads_remaining}
                   </span>
                 </div>
@@ -1494,21 +1435,17 @@ function SecureInboxModal({
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-display text-xl text-ink-900 leading-tight truncate">
-                      {selected.subject_hint || '(sans objet)'}
+                      {selected.subject_hint || tt("(sans objet)")}
                     </h3>
                     <div className="mt-1 text-[12px] text-ink-600">
                       <div className="flex items-center gap-1.5">
-                        <User2 className="h-3 w-3" /> De :{' '}
-                        <span className="font-semibold">{selected.sender}</span>
+                        <User2 className="h-3 w-3" />{" "}{tt("De :")}{" "}<span className="font-semibold">{selected.sender}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <AtSign className="h-3 w-3" /> À :{' '}
-                        <span className="font-mono">{selected.recipient}</span>
+                        <AtSign className="h-3 w-3" />{" "}{tt("À :")}{" "}<span className="font-mono">{selected.recipient}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-ink-500">
-                        Envoyé le {fmtFull(selected.sent_at)}
-                        {selected.expires_at &&
-                      <> · Expire le {fmtFull(selected.expires_at)}</>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-ink-500">{tt("Envoyé le {{fmtFull}}", { fmtFull: fmtFull(selected.sent_at) })}{selected.expires_at &&
+                      <>{" "}{tt("· Expire le {{fmtFull}}", { fmtFull: fmtFull(selected.expires_at) })}</>
                       }
                       </div>
                     </div>
@@ -1517,13 +1454,13 @@ function SecureInboxModal({
 
                 <div className="grid grid-cols-3 gap-2 text-[11px]">
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Ouvertures</div>
+                    <div className="label-micro">{tt("Ouvertures")}</div>
                     <div className="font-bold text-ink-900 tabular-nums">
                       {selected.downloads_remaining}/{selected.max_downloads}
                     </div>
                   </div>
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Statut</div>
+                    <div className="label-micro">{tt("Statut")}</div>
                     <div
                     className={`inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${statusTone(selected.status)}`}>
                     
@@ -1531,7 +1468,7 @@ function SecureInboxModal({
                     </div>
                   </div>
                   <div className="rounded-md border border-ink-200 p-2">
-                    <div className="label-micro">Tentatives</div>
+                    <div className="label-micro">{tt("Tentatives")}</div>
                     <div className="font-bold text-ink-900 tabular-nums">
                       {selected.failed_attempts}
                     </div>
@@ -1545,21 +1482,17 @@ function SecureInboxModal({
               <div className="rounded-xl border border-ink-300 bg-ink-50/40 p-4 space-y-3">
                     <div className="flex items-center gap-2">
                       <Lock className="h-4 w-4 text-ink-700" />
-                      <span className="text-sm font-semibold text-ink-900">
-                        Code de déchiffrement requis
-                      </span>
+                      <span className="text-sm font-semibold text-ink-900">{tt("Code de déchiffrement requis")}</span>
                     </div>
                     <input
                   className="input-base font-mono uppercase tracking-widest text-center text-base"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  placeholder="XXXX-XXXX-XXXX-XXXX"
+                  placeholder={tt("XXXX-XXXX-XXXX-XXXX")}
                   maxLength={19} />
                 
                     <p className="text-[11px] text-ink-500">
-                      <AlertTriangle className="inline h-3 w-3 text-amber-600 mr-1" />
-                      5 tentatives maximum avant verrouillage automatique.
-                    </p>
+                      <AlertTriangle className="inline h-3 w-3 text-amber-600 me-1" />{tt("5 tentatives maximum avant verrouillage automatique.")}</p>
                     <button
                   onClick={handleOpen}
                   disabled={opening || !validateDecryptCode(code)}
@@ -1569,9 +1502,7 @@ function SecureInboxModal({
                   <Loader2 className="h-4 w-4 animate-spin" /> :
 
                   <Unlock className="h-4 w-4" />
-                  }
-                      Déchiffrer et ouvrir
-                    </button>
+                  }{tt("Déchiffrer et ouvrir")}</button>
                   </div> :
               tab === 'sent' &&
               !selected.is_revoked &&
@@ -1580,12 +1511,9 @@ function SecureInboxModal({
                 onClick={() => handleRevoke(selected.id)}
                 className="btn-outline w-full text-danger border-red-200 hover:bg-red-50">
                 
-                    <Ban className="h-4 w-4" /> Révoquer ce paquet
-                  </button> :
+                    <Ban className="h-4 w-4" />{" "}{tt("Révoquer ce paquet")}</button> :
 
-              <div className="rounded-md border border-ink-200 bg-ink-50/40 p-3 text-[12px] text-ink-600 text-center">
-                    Ce paquet n'est plus accessible.
-                  </div>
+              <div className="rounded-md border border-ink-200 bg-ink-50/40 p-3 text-[12px] text-ink-600 text-center">{tt("Ce paquet n'est plus accessible.")}</div>
               }
               </div>
             }

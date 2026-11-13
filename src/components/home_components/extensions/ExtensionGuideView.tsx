@@ -3,6 +3,7 @@ import { ChevronDownIcon, ClockIcon } from 'lucide-react';
 import type { Extension } from '../types/extension';
 import { DocBlocks } from './DocBlocks';
 import { parseMarkdownBlocks } from '../utils/markdown';
+import { tt } from '@/i18n/translate';
 
 interface ExtensionGuideViewProps {
   extension: Extension;
@@ -47,20 +48,17 @@ export function ExtensionGuideView({ extension }: ExtensionGuideViewProps) {
   if (!guide || sections.length === 0) {
     return (
       <div className="panel p-8">
-        <h2 className="font-display text-2xl text-ink-900">Guide indisponible</h2>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-ink-600">
-          rh_manager n’a pas renvoyé de guide pour {extension.name}. Rechargez la page une fois le
-          guide publié côté backend.
-        </p>
+        <h2 className="font-display text-2xl text-ink-900">{tt("Guide indisponible")}</h2>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-ink-600">{tt("rh_manager n’a pas renvoyé de guide pour {{name}}. Rechargez la page une fois le guide publié côté backend.", { name: extension.name })}</p>
       </div>);
 
   }
 
   return (
     <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
-      <nav aria-label="Sommaire du guide" className="lg:sticky lg:top-28 lg:self-start">
-        <p className="label-micro">Sommaire</p>
-        <div className="rail mt-4 max-h-[60vh] space-y-0.5 overflow-y-auto pr-2">
+      <nav aria-label={tt("Sommaire du guide")} className="lg:sticky lg:top-28 lg:self-start">
+        <p className="label-micro">{tt("Sommaire")}</p>
+        <div className="rail mt-4 max-h-[60vh] space-y-0.5 overflow-y-auto pe-2">
           {sections.map((section) => {
             const isActive = activeId === section.id;
             return (
@@ -91,9 +89,7 @@ export function ExtensionGuideView({ extension }: ExtensionGuideViewProps) {
               fontWeight: activeId === 'faq' ? 700 : 500
             }}>
             
-              <span className="w-4 shrink-0 font-mono text-ink-400">?</span>
-              Foire aux questions
-            </a>
+              <span className="w-4 shrink-0 font-mono text-ink-400">?</span>{tt("Foire aux questions")}</a>
           }
         </div>
       </nav>
@@ -101,9 +97,7 @@ export function ExtensionGuideView({ extension }: ExtensionGuideViewProps) {
       <div className="min-w-0">
         <div className="panel p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-display text-3xl tracking-tight text-ink-900">
-              Guide utilisateur {extension.name}
-            </h2>
+            <h2 className="font-display text-3xl tracking-tight text-ink-900">{tt("Guide utilisateur {{name}}", { name: extension.name })}</h2>
             {guide.readingTime &&
             <span className="inline-flex items-center gap-1.5 rounded-md bg-ink-100 px-2 py-1 text-xs font-semibold text-ink-600">
                 <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,9 +130,7 @@ export function ExtensionGuideView({ extension }: ExtensionGuideViewProps) {
 
           {faq.length > 0 &&
           <section id="faq" className="doc-scroll">
-              <h2 className="font-display text-[28px] tracking-tight text-ink-900">
-                Foire aux questions
-              </h2>
+              <h2 className="font-display text-[28px] tracking-tight text-ink-900">{tt("Foire aux questions")}</h2>
               <div className="mt-5 max-w-3xl divide-y divide-ink-200 overflow-hidden rounded-xl border border-ink-200 bg-white">
                 {faq.map((item, index) => {
                 const isOpen = openFaq === index;
@@ -148,7 +140,7 @@ export function ExtensionGuideView({ extension }: ExtensionGuideViewProps) {
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : index)}
                       aria-expanded={isOpen}
-                      className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-150 ease-out hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink-900">
+                      className="flex w-full items-center gap-4 px-5 py-4 text-start transition-colors duration-150 ease-out hover:bg-ink-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink-900">
                       
                         <span className="flex-1 text-[15px] font-semibold text-ink-900">
                           {item.question}
