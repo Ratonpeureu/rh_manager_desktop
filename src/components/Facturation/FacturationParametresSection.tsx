@@ -240,7 +240,7 @@ function genererHtmlFacture(
         </div>
         <div class="bloc" style="text-align:right">
           <h4>Détails</h4>
-          ${achat ? Réf. fournisseur : ${esc((facture as any).numero_fournisseur) || ‘-’}<br> : ''}
+          ${achat ? `Réf. fournisseur : ${esc((facture as any).numero_fournisseur) || '-'}<br>` : ''}
           Date d’émission : ${esc(facture.date_emission)}<br>
           Date d’échéance : ${esc(facture.date_echeance) || '-'}<br>
           Statut : ${esc(facture.statut).toUpperCase()}<br>
@@ -726,7 +726,7 @@ export function FacturationParametresSection() {
 
         {/* ─────────── COLONNE DROITE : APERÇU WYSIWYG (sticky) ─────────── */}
         <aside className="xl:sticky xl:top-4">
-          <ApercuFacture html={apercuHtml} zoom={zoom} onZoomIn={() => setZoom(z => Math.min(150, z + 10))} onZoomOut={() => setZoom(z => Math.max(50, z - 10))} onExportHD={exporterApercuHD} police={config.police} />
+          <ApercuFacture html={apercuHtml} zoom={zoom} onZoomIn={() => setZoom(z => Math.min(150, z + 10))} onZoomOut={() => setZoom(z => Math.max(50, z - 10))} onExportHD={exporterApercuHD} police={config.police} sensApercu={sensApercu} onSens={setSensApercu} />
         </aside>
       </div>
 
@@ -760,7 +760,9 @@ function ApercuFacture({
   onZoomIn,
   onZoomOut,
   onExportHD,
-  police
+  police,
+  sensApercu,
+  onSens
 }: {
   html: string;
   zoom: number;
@@ -768,6 +770,8 @@ function ApercuFacture({
   onZoomOut: () => void;
   onExportHD: () => void;
   police: string;
+  sensApercu: 'vente' | 'achat';
+  onSens: (s: 'vente' | 'achat') => void;
 }) {
   return <section className="panel flex flex-col overflow-hidden animate-slide-up">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
@@ -851,6 +855,13 @@ function ApercuFacture({
       </div>
     </section>;
 }
+
+
+
+
+
+
+
 /* ════════════════════════════════════════════════════════════════════════
    COMPOSANTS UI — locaux, calqués sur le module Facturation / Badge
    ════════════════════════════════════════════════════════════════════════ */

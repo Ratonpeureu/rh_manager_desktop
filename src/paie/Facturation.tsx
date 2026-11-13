@@ -395,6 +395,7 @@ function PayeRetardTag() {
 /* ════════════════════════════════════════════════════════════════════════
    MODALE SCAN
    ════════════════════════════════════════════════════════════════════════ */
+
 function ScanModal({
   sens,tiers, onTiersCreated, onClose, onSaved,
 }: {
@@ -404,6 +405,8 @@ function ScanModal({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  const labelTiers = sens === 'achat' ? 'Fournisseur' : 'Client';
+  const labelTiersMin = sens === 'achat' ? 'fournisseur' : 'client';
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -466,16 +469,16 @@ function ScanModal({
       const ninea = detecte?.ninea ?? champs?.ninea ?? null;
       if (corr?.trouve && corr?.tiers_id && tiers.some((t) => t.id === String(corr.tiers_id))) {
         setTiersId(String(corr.tiers_id));
-        setTiersStatusLabel('Client identifié automatiquement.');
+        setTiersStatusLabel(`${labelTiers} identifié automatiquement.`);
       } else {
         const existing = findTiersByNinea(ninea);
         if (existing) {
           setTiersId(existing.id);
-          setTiersStatusLabel(`Client existant retrouvé : ${existing.nom || existing.raison_sociale || existing.id}.`);
+          setTiersStatusLabel(`${labelTiers} existant retrouvé : ${existing.nom || existing.raison_sociale || existing.id}.`);
         } else {
           const body: TiersCreateBody = {
             type_tiers: sens === 'achat' ? 'fournisseur' : 'client',
-            nom: String(detecte?.nom ?? champs?.nom_fournisseur ?? 'Client scanné'),
+            nom: String(detecte?.nom ?? champs?.nom_fournisseur ?? `${labelTiers} scanné`),
             ninea: ninea ? String(ninea) : undefined,
             adresse: detecte?.adresse ? String(detecte.adresse) : (champs?.adresse ? String(champs.adresse) : ''),
             telephone: detecte?.telephone ? String(detecte.telephone) : (champs?.telephone ? String(champs.telephone) : ''),
@@ -485,10 +488,10 @@ function ScanModal({
             const created = await facturationTiersCreate(body);
             onTiersCreated(created);
             setTiersId(created.id);
-            setTiersStatusLabel(`Nouveau client créé : ${created.nom || created.raison_sociale || created.id}.`);
+            setTiersStatusLabel(`Nouveau ${labelTiersMin} créé : ${created.nom || created.raison_sociale || created.id}.`);
           } catch (e: any) {
-            setTiersStatusLabel('Client non identifié — sélectionne-le ou crée-le ci-dessous.');
-            toast.error(e?.message ?? 'Impossible de créer le client détecté');
+            setTiersStatusLabel(`${labelTiers} non identifié — sélectionne-le ou crée-le ci-dessous.`);
+            toast.error(e?.message ?? `Impossible de créer le ${labelTiersMin} détecté`);
           }
         }
       }
@@ -506,7 +509,7 @@ function ScanModal({
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tiersId) { toast.error('Sélectionne ou crée un client'); return; }
+    if (!tiersId) { toast.error(`Sélectionne ou crée un ${labelTiersMin}`); return; }
     setConfirming(true);
     const body: ConfirmerScanBody = {
       tiers_id: tiersId,
@@ -590,10 +593,10 @@ function ScanModal({
         {analysed && (
           <form onSubmit={handleConfirm} className="space-y-5 pt-1">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <FieldBox label="Client" full>
+              <FieldBox label={labelTiers} full>
                 <div className="flex items-center gap-2">
                   <select value={tiersId} onChange={(e) => setTiersId(e.target.value)} className={selectCls}>
-                    <option value="">{tiers.length === 0 ? '— Aucun client, créez-en un —' : '— Sélectionner —'}</option>
+                    <option value="">{tiers.length === 0 ? `— Aucun ${labelTiersMin}, créez-en un —` : '— Sélectionner —'}</option>
                     {tiers.map((t) => (
                       <option key={t.id} value={t.id}>{t.nom || t.raison_sociale || t.id}</option>
                     ))}
@@ -601,7 +604,7 @@ function ScanModal({
                   <button
                     type="button"
                     onClick={() => setShowNewTiers((v) => !v)}
-                    title="Nouveau client"
+                    title={`Nouveau ${labelTiersMin}`}
                     className="h-9 shrink-0 rounded-md border border-ink-200 bg-white px-2.5 inline-flex items-center gap-1.5 text-sm text-ink-700 hover:bg-ink-50 transition-colors"
                   >
                     <UserPlus className="h-4 w-4" /> Nouveau
@@ -891,6 +894,7 @@ function NewTiersInline({ onCreated, onCancel, defaultType = 'client' }: { onCre
           <select value={typeTiers} onChange={(e) => setTypeTiers(e.target.value)} className={selectCls} disabled={!!createdTiers}>
             <option value="client">Client</option>
             <option value="fournisseur">Fournisseur</option>
+            <option value="mixte">Client & fournisseur</option>
           </select>
         </FieldBox>
         <FieldBox label="Secteur" full>
@@ -1253,16 +1257,7 @@ function AvoirModal({
 /* ════════════════════════════════════════════════════════════════════════
    COMPOSANTS UI
    ════════════════════════════════════════════════════════════════════════ */
-function BackLink({ to, label }: { to: string; label: string }) {
-  return (
-    <Link to={to} className="inline-flex items-center gap-2 text-sm font-semibold text-ink-600 hover:text-ink-900 group">
-      <span className="h-8 w-8 rounded-md bg-white border border-ink-200 shadow-flat flex items-center justify-center transition-all group-hover:border-ink-300 group-hover:-translate-x-0.5">
-        <ArrowLeft className="h-4 w-4" strokeWidth={2.4} />
-      </span>
-      {label}
-    </Link>
-  );
-}
+
 
 const COUNTER_TONE: Record<string, { grad: string; ring: string }> = {
   neutral: { grad: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)', ring: 'border-ink-200' },

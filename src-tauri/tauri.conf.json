@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "RH Manager",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "identifier": "site.rhmanager.desktop",
   "build": {
     "frontendDist": "../dist-desktop",
