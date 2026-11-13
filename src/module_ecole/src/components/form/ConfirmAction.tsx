@@ -6,6 +6,7 @@ import { errorMessage } from "../../utils/errors";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { ObjectView } from "../data/ObjectView";
+import { tt } from '@/i18n/translate';
 
 interface ConfirmActionProps {
   label: string;
@@ -121,9 +122,7 @@ export function ConfirmAction({
               {renderResult ? renderResult(result.value) : <ObjectView data={result.value} />}
 
               <div className="flex justify-end border-t border-[var(--em-border)] pt-4">
-                <Button variant="primary" onClick={close}>
-                  Terminer
-                </Button>
+                <Button variant="primary" onClick={close}>{tt("Terminer")}</Button>
               </div>
             </motion.div>
           ) : (
@@ -170,9 +169,7 @@ export function ConfirmAction({
               </AnimatePresence>
 
               <div className="flex justify-end gap-2 border-t border-[var(--em-border)] pt-4">
-                <Button variant="secondary" onClick={close} disabled={busy}>
-                  Annuler
-                </Button>
+                <Button variant="secondary" onClick={close} disabled={busy}>{tt("Annuler")}</Button>
                 <Button variant={danger ? "danger" : "primary"} onClick={confirm} loading={busy}>
                   {confirmLabel}
                 </Button>

@@ -8,6 +8,8 @@ import toast from 'react-hot-toast';
 import { getTemplateDetail, type TemplateContratDetail } from '@/lib/api_contrat';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ────────────────────────────────────────────────────────────────────────
    Helpers de présentation (alignés au reste du site, rien d'inventé côté data)
@@ -17,7 +19,7 @@ function formatDate(d?: string | null) {
   if (!d) return '—';
   const date = new Date(d);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+  return date.toLocaleDateString(appLocale(), { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function StatutTag({ statut }: { statut: string }) {
@@ -127,25 +129,23 @@ function DocumentPreview({
       {/* Barre de pagination */}
       <div className="mb-3 flex items-center justify-between">
         <span className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-          <FileStack className="h-4 w-4 text-accent-600" />
-          Aperçu du document
-        </span>
+          <FileStack className="h-4 w-4 text-accent-600" />{tt("Aperçu du document")}</span>
         {totalPages > 1 && (
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
               className="flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 disabled:opacity-40"
-              aria-label="Page précédente"
+              aria-label={tt("Page précédente")}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="px-1 text-xs text-ink-600">Page {page} / {totalPages}</span>
+            <span className="px-1 text-xs text-ink-600">{tt("Page {{page}} / {{totalPages}}", { page, totalPages })}</span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
               className="flex h-7 w-7 items-center justify-center rounded-md text-ink-500 hover:bg-ink-100 disabled:opacity-40"
-              aria-label="Page suivante"
+              aria-label={tt("Page suivante")}
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -176,19 +176,15 @@ function DocumentPreview({
               className="font-semibold uppercase tracking-wide"
               style={{ fontSize: titleSize + 4, color: accent }}
             >
-              {detail.nom || 'Template'}
+              {detail.nom || tt("Template")}
             </h3>
-            <p className="mt-0.5 text-[10px] uppercase tracking-wider" style={{ color: style.couleur_secondaire || '#6B6655' }}>
-              {detail.type_contrat_code} · v{detail.version} · Page {page}/{totalPages}
-            </p>
+            <p className="mt-0.5 text-[10px] uppercase tracking-wider" style={{ color: style.couleur_secondaire || '#6B6655' }}>{tt("{{type_contrat_code}} · v{{version}} · Page {{page}}/{{totalPages}}", { type_contrat_code: detail.type_contrat_code, version: detail.version, page, totalPages })}</p>
           </div>
 
           {/* Corps : les variables détectées, rendues comme du contenu de contrat */}
           <div className="flex-1 space-y-3" style={{ fontSize: bodySize + 2 }}>
             {champsPage.length === 0 && elementsPage.length === 0 ? (
-              <p className="text-center text-[11px] italic" style={{ color: '#9C9784' }}>
-                Aucun contenu détecté sur cette page.
-              </p>
+              <p className="text-center text-[11px] italic" style={{ color: '#9C9784' }}>{tt("Aucun contenu détecté sur cette page.")}</p>
             ) : (
               champsPage.map((c, i) => {
                 const Icon = champIcon(c.type);
@@ -214,7 +210,7 @@ function DocumentPreview({
                 >
                   {cb.checked ? <span className="h-2 w-2" style={{ background: accent }} /> : null}
                 </span>
-                <span className="text-[0.95em]">{cb.label || `Case ${i + 1}`}</span>
+                <span className="text-[0.95em]">{cb.label || tt("Case {{v}}", { v: i + 1 })}</span>
               </p>
             ))}
           </div>
@@ -235,7 +231,7 @@ function DocumentPreview({
                 <div key={`sig-${i}`}>
                   <div className="h-10 rounded-sm border border-dashed" style={{ borderColor: textColor }} />
                   <p className="mt-1 text-[9px] uppercase tracking-wider" style={{ color: '#9C9784' }}>
-                    {s.label || `Signature ${i + 1}`}
+                    {s.label || tt("Signature {{v}}", { v: i + 1 })}
                   </p>
                 </div>
               ))}
@@ -264,7 +260,7 @@ export default function TemplateDetailContrat({
   const load = useCallback(async () => {
     setLoading(true); setError(false);
     try { setDetail(await getTemplateDetail(templateId)); }
-    catch (e: any) { setError(true); toast.error(e?.message ?? 'Erreur de chargement'); }
+    catch (e: any) { setError(true); toast.error(e?.message ?? tt("Erreur de chargement")); }
     finally { setLoading(false); }
   }, [templateId]);
 
@@ -292,8 +288,8 @@ export default function TemplateDetailContrat({
       key="template-detail-drawer"
       initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
       transition={{ type: 'tween', duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
-      className="fixed top-0 right-0 z-[100] h-full w-full max-w-2xl bg-ink-50 shadow-raise-lg border-l border-ink-200 flex flex-col"
-      role="dialog" aria-modal="false" aria-label="Détail du template"
+      className="fixed top-0 end-0 z-[100] h-full w-full max-w-2xl bg-ink-50 shadow-raise-lg border-s border-ink-200 flex flex-col"
+      role="dialog" aria-modal="false" aria-label={tt("Détail du template")}
     >
       {/* Header */}
       <div className="flex items-center gap-3 bg-ink-50/95 backdrop-blur border-b border-ink-200 px-5 py-4 shrink-0">
@@ -302,13 +298,13 @@ export default function TemplateDetailContrat({
           <ScanLine className="h-5 w-5" />
         </span>
         <div className="flex-1 min-w-0">
-          <h2 className="font-display text-xl text-ink-900 leading-tight truncate">{detail?.nom || 'Template'}</h2>
+          <h2 className="font-display text-xl text-ink-900 leading-tight truncate">{detail?.nom || tt("Template")}</h2>
           {detail && (
-            <p className="text-[11px] text-ink-500">{detail.type_contrat_code} · v{detail.version} · {detail.nb_pages} page(s)</p>
+            <p className="text-[11px] text-ink-500">{tt("{{type_contrat_code}} · v{{version}} · {{nb_pages}} page(s)", { type_contrat_code: detail.type_contrat_code, version: detail.version, nb_pages: detail.nb_pages })}</p>
           )}
         </div>
         {detail && <StatutTag statut={detail.statut} />}
-        <button onClick={onClose} aria-label="Fermer"
+        <button onClick={onClose} aria-label={tt("Fermer")}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition-colors">
           <X className="h-5 w-5" />
         </button>
@@ -319,8 +315,8 @@ export default function TemplateDetailContrat({
 
         {!loading && error && (
           <div className="panel p-6 text-center">
-            <p className="text-sm text-ink-600 mb-4">Impossible de charger le template.</p>
-            <Button variant="outline" onClick={load}><RefreshCw className="h-4 w-4" /> Réessayer</Button>
+            <p className="text-sm text-ink-600 mb-4">{tt("Impossible de charger le template.")}</p>
+            <Button variant="outline" onClick={load}><RefreshCw className="h-4 w-4" />{" "}{tt("Réessayer")}</Button>
           </div>
         )}
 
@@ -331,10 +327,9 @@ export default function TemplateDetailContrat({
 
             {/* Avertissements du scan */}
             {avertissements.length > 0 && (
-              <div className="rounded-xl border-l-4 border-accent-400 bg-accent-50 p-4">
+              <div className="rounded-xl border-s-4 border-accent-400 bg-accent-50 p-4">
                 <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-900">
-                  <AlertTriangle className="h-4 w-4 text-accent-600" /> Avertissements
-                </p>
+                  <AlertTriangle className="h-4 w-4 text-accent-600" />{" "}{tt("Avertissements")}</p>
                 <ul className="space-y-1.5">
                   {avertissements.map((a, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-ink-700">
@@ -349,7 +344,7 @@ export default function TemplateDetailContrat({
             {champs.length > 0 && (
               <div className="rounded-xl border border-ink-200 bg-white shadow-flat overflow-hidden">
                 <div className="flex items-center gap-2 bg-ink-50 border-b border-ink-150 px-5 py-3">
-                  <span className="text-sm font-semibold text-ink-900">Variables du template ({champs.length})</span>
+                  <span className="text-sm font-semibold text-ink-900">{tt("Variables du template ({{length}})", { length: champs.length })}</span>
                 </div>
                 <ul className="divide-y divide-ink-100">
                   {champs.map((c, i) => {
@@ -385,7 +380,7 @@ export default function TemplateDetailContrat({
             {/* Éléments graphiques détectés */}
             {elements.length > 0 && (
               <div className="rounded-xl border border-ink-200 bg-white shadow-flat p-5">
-                <p className="mb-3 text-sm font-semibold text-ink-900">Éléments graphiques ({elements.length})</p>
+                <p className="mb-3 text-sm font-semibold text-ink-900">{tt("Éléments graphiques ({{length}})", { length: elements.length })}</p>
                 <div className="flex flex-wrap gap-2">
                   {elements.map((e, i) => {
                     const t = (e.type || '').toLowerCase();
@@ -393,8 +388,8 @@ export default function TemplateDetailContrat({
                     return (
                       <span key={i} className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-ink-50 px-2.5 py-1 text-[11px] text-ink-600">
                         <Icon className="h-3.5 w-3.5 text-ink-400" />
-                        {e.label || e.type || 'élément'}
-                        {typeof e.page === 'number' && <span className="text-ink-400">· p.{e.page}</span>}
+                        {e.label || e.type || tt("élément")}
+                        {typeof e.page === 'number' && <span className="text-ink-400">{tt("· p.{{page}}", { page: e.page })}</span>}
                       </span>
                     );
                   })}
@@ -405,7 +400,7 @@ export default function TemplateDetailContrat({
             {/* Métadonnées du scan */}
             <div className="rounded-xl border border-ink-200 bg-white shadow-flat overflow-hidden">
               <div className="flex items-center gap-2 bg-ink-50 border-b border-ink-150 px-5 py-3">
-                <span className="text-sm font-semibold text-ink-900">Métadonnées</span>
+                <span className="text-sm font-semibold text-ink-900">{tt("Métadonnées")}</span>
               </div>
               <dl className="p-5 space-y-3">
                 {[
@@ -419,7 +414,7 @@ export default function TemplateDetailContrat({
                 ].map(([label, value]) => (
                   <div key={String(label)} className="flex items-center justify-between gap-3 border-b border-dashed border-ink-150 pb-1.5">
                     <span className="text-sm text-ink-600">{label}</span>
-                    <span className="text-sm font-medium text-ink-800 text-right">{value}</span>
+                    <span className="text-sm font-medium text-ink-800 text-end">{value}</span>
                   </div>
                 ))}
               </dl>
@@ -428,7 +423,7 @@ export default function TemplateDetailContrat({
             {/* Notes du scan */}
             {detail.notes_scan && (
               <div className="rounded-xl border border-ink-200 bg-white shadow-flat p-5">
-                <p className="mb-2 text-sm font-semibold text-ink-900">Notes du scan</p>
+                <p className="mb-2 text-sm font-semibold text-ink-900">{tt("Notes du scan")}</p>
                 <p className="text-sm text-ink-700 leading-relaxed">{String(detail.notes_scan)}</p>
               </div>
             )}

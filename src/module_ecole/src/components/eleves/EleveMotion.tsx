@@ -56,7 +56,7 @@ export function CommandBar({ children, className = "", hint }: WithChildren & { 
       className={`flex flex-wrap items-center gap-2 rounded-lg border border-[var(--em-border)] bg-[var(--em-surface,#ffffff)]/80 px-2.5 py-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-md ${className}`}
     >
       <div className="flex flex-wrap items-center gap-2">{children}</div>
-      {hint && <p className="ecole_m-muted ml-auto hidden text-[12px] md:block">{hint}</p>}
+      {hint && <p className="ecole_m-muted ms-auto hidden text-[12px] md:block">{hint}</p>}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   type DocumentRecherche,
 } from "@/lib/api/ressources_api";
 import { messageErreur } from "./utils";
+import { tt } from '@/i18n/translate';
 
 interface Props {
   onOuvrirCategorie: (categorieId: string) => void;
@@ -49,20 +50,20 @@ export function RechercheGlobale({ onOuvrirCategorie }: Props) {
     <div className="relative">
       <div className="relative">
         <SearchIcon
-          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+          className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
           aria-hidden="true"
         />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher un document par titre"
-          aria-label="Rechercher un document"
-          className="w-full rounded-xl border border-ink-200 bg-white py-3 pl-10 pr-10 text-sm text-ink-900 placeholder:text-ink-400 focus:border-accent-500 focus:outline-none"
+          placeholder={tt("Rechercher un document par titre")}
+          aria-label={tt("Rechercher un document")}
+          className="w-full rounded-xl border border-ink-200 bg-white py-3 ps-10 pe-10 text-sm text-ink-900 placeholder:text-ink-400 focus:border-accent-500 focus:outline-none"
         />
         {chargement && (
           <Loader2Icon
-            className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-ink-400"
+            className="absolute end-3.5 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-ink-400"
             aria-hidden="true"
           />
         )}
@@ -77,9 +78,7 @@ export function RechercheGlobale({ onOuvrirCategorie }: Props) {
       {resultats !== null && (
         <div className="mt-3 rounded-xl border border-ink-200 bg-white">
           {resultats.length === 0 ? (
-            <p className="p-4 text-sm text-ink-500">
-              Aucun document publié ne correspond à « {q.trim()} ».
-            </p>
+            <p className="p-4 text-sm text-ink-500">{tt("Aucun document publié ne correspond à « {{trim}} ».", { trim: q.trim() })}</p>
           ) : (
             <ul className="divide-y divide-ink-100">
               {resultats.map((doc) => (
@@ -93,14 +92,14 @@ export function RechercheGlobale({ onOuvrirCategorie }: Props) {
                   <button
                     type="button"
                     onClick={() => onOuvrirCategorie(doc.categorie_id)}
-                    className="min-w-0 flex-1 truncate text-left text-sm font-medium text-ink-900 hover:text-accent-600"
+                    className="min-w-0 flex-1 truncate text-start text-sm font-medium text-ink-900 hover:text-accent-600"
                   >
                     {doc.titre}
                   </button>
                   <button
                     type="button"
                     onClick={() => telechargerDocument(doc.id)}
-                    aria-label={`Télécharger ${doc.titre}`}
+                    aria-label={tt("Télécharger {{titre}}", { titre: doc.titre })}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 text-ink-700 hover:bg-ink-50"
                   >
                     <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />

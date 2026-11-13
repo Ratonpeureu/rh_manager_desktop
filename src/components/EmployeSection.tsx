@@ -63,7 +63,8 @@ import {
   StatusBadge,
   Avatar,
 } from '@/components/Helper'
-import { Link, useSearchParams } from 'react-router-dom' 
+import { Link, useSearchParams } from 'react-router-dom'
+import { tt } from '@/i18n/translate'; 
 /* ════════════════════════════════════════════════════════════════════════
    EMPLOYÉS — Annuaire / Effectif (SECTION)
    Backend seul : getEmployes (liste sélectable) · getEmployeComplet ·
@@ -105,7 +106,7 @@ export function EmployesSection() {
       const data = await getEmployes(false)
       setList(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e.message || 'Erreur de chargement')
+      toast.error(e.message || tt("Erreur de chargement"))
     } finally {
       setLoading(false)
     }
@@ -129,7 +130,7 @@ export function EmployesSection() {
     const emp = list.find((e) => String(e.id) === String(employeFromUrl))
 
     if (!emp) {
-      toast.error(`Employé #${employeFromUrl} introuvable`)
+      toast.error(tt("Employé #{{employeFromUrl}} introuvable", { employeFromUrl }))
       const next = new URLSearchParams(searchParams)
       next.delete('employe')
       setSearchParams(next, { replace: true })
@@ -203,16 +204,16 @@ export function EmployesSection() {
     try {
       const { blob, filename } = await repertoireExportExcel()
       triggerBlobDownload(blob, filename)
-      toast.success('Liste des employés exportée')
+      toast.success(tt("Liste des employés exportée"))
     } catch (e: any) {
-      toast.error(e?.message || "Échec de l'export Excel")
+      toast.error(e?.message || tt("Échec de l'export Excel"))
     } finally {
       setExporting(false)
     }
   }
 
   if (loading) {
-    return <LoadingBlock label="Chargement de l'effectif…" />
+    return <LoadingBlock label={tt("Chargement de l'effectif…")} />
   }
 
   const total = filtered.length
@@ -221,13 +222,13 @@ export function EmployesSection() {
     <div className="space-y-6">
       {/* ═══════ HEADER (composant partagé) ═══════ */}
       <PageHeader
-        eyebrow="Gestion · Effectif"
-        title={`${total} employé${total > 1 ? 's' : ''}`}
+        eyebrow={tt("Gestion · Effectif")}
+        title={tt("{{count}} employé(s)", { count: total })}
         highlight=""
         subtitle={
           q
-            ? `Résultats pour « ${q} »`
-            : `Recherche, filtrage et accès rapide aux fiches individuelles · ${groups.length} département${groups.length > 1 ? 's' : ''}`
+            ? tt("Résultats pour « {{q}} »", { q })
+            : tt("Recherche, filtrage et accès rapide aux fiches individuelles · {{count}} département(s)", { count: groups.length })
         }
         glow="rgba(245,197,24,0.4)"
         icon={UsersRound}
@@ -237,20 +238,14 @@ export function EmployesSection() {
             <Button variant="outline" size="md" onClick={load} disabled={loading}>
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
             <Button asChild variant="outline" size="md">
               <Link to="/app/import">
-                <Upload className="h-3.5 w-3.5" />
-                Importer employés
-              </Link>
+                <Upload className="h-3.5 w-3.5" />{tt("Importer employés")}</Link>
             </Button>
             <Button asChild variant="outline" size="md">
               <Link to="/app/employes/nouveau">
-                <Plus className="h-3.5 w-3.5" />
-                Nouvel employé
-              </Link>
+                <Plus className="h-3.5 w-3.5" />{tt("Nouvel employé")}</Link>
             </Button>
             <Button
               variant="accent"
@@ -258,37 +253,35 @@ export function EmployesSection() {
               onClick={handleExportExcel}
               loading={exporting}
             >
-              <Download className="h-3.5 w-3.5" />
-              Exporter Excel
-            </Button>
+              <Download className="h-3.5 w-3.5" />{tt("Exporter Excel")}</Button>
           </div>
         }
       />
 
       {/* ═══════ STATS RAPIDES (StatPill partagé) ═══════ */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatPill icon={UsersRound} label="Effectif" value={counts.Tous} tone="ink" />
-        <StatPill icon={UserCheck} label="Actifs" value={counts.Actifs} tone="emerald" />
-        <StatPill icon={Users} label="En service" value={inService} tone="amber" />
-        <StatPill icon={UserX} label="Inactifs" value={counts.Inactifs} tone="rose" />
+        <StatPill icon={UsersRound} label={tt("Effectif")} value={counts.Tous} tone="ink" />
+        <StatPill icon={UserCheck} label={tt("Actifs")} value={counts.Actifs} tone="emerald" />
+        <StatPill icon={Users} label={tt("En service")} value={inService} tone="amber" />
+        <StatPill icon={UserX} label={tt("Inactifs")} value={counts.Inactifs} tone="rose" />
       </section>
 
       {/* ═══════ TOOLBAR ═══════ */}
       <section className="panel p-4 animate-slide-up">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
+            <Search className="h-4 w-4 absolute start-3 top-1/2 -translate-y-1/2 text-ink-400" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Nom, prénom, poste, département, email, ID…"
-              className="pl-9 pr-9 h-11 text-sm"
+              placeholder={tt("Nom, prénom, poste, département, email, ID…")}
+              className="ps-9 pe-9 h-11 text-sm"
             />
             {q && (
               <button
                 onClick={() => setQ('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
-                aria-label="Effacer"
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
+                aria-label={tt("Effacer")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -352,11 +345,11 @@ export function EmployesSection() {
           {filtered.length === 0 ? (
             <EmptyState
               icon={BookUser}
-              title="Aucun contact"
+              title={tt("Aucun contact")}
               text={
                 q
-                  ? 'Aucun contact ne correspond à votre recherche.'
-                  : 'Aucun employé dans cette catégorie.'
+                  ? tt("Aucun contact ne correspond à votre recherche.")
+                  : tt("Aucun employé dans cette catégorie.")
               }
             />
           ) : (
@@ -397,14 +390,14 @@ export function EmployesSection() {
                               ref={(el) => { rowRefs.current[String(e.id)] = el }}
                               onClick={() => setSelected(e)}
                               className={[
-                                'relative w-full flex items-center gap-3 px-4 py-3 text-left transition-all',
+                                'relative w-full flex items-center gap-3 px-4 py-3 text-start transition-all',
                                 'border-b border-ink-150 last:border-b-0 group',
                                 isSel ? 'bg-accent-50' : 'hover:bg-accent-50/60',
                               ].join(' ')}
                             >
                               <span
                                 className={[
-                                  'absolute left-0 top-2 bottom-2 w-[3px] rounded-r transition-opacity',
+                                  'absolute start-0 top-2 bottom-2 w-[3px] rounded-e transition-opacity',
                                   isSel
                                     ? 'opacity-100'
                                     : 'opacity-0 group-hover:opacity-100',
@@ -468,13 +461,9 @@ export function EmployesSection() {
                   <Users className="h-3 w-3" />
                   <span className="font-mono text-ink-900 normal-case tracking-normal">
                     {total}
-                  </span>{' '}
-                  affiché{total > 1 ? 's' : ''} ·{' '}
-                  <span className="font-mono text-ink-700 normal-case tracking-normal">
+                  </span>{" "}{tt("affiché(s) ·", { count: total })}{" "}<span className="font-mono text-ink-700 normal-case tracking-normal">
                     {list.length}
-                  </span>{' '}
-                  au total
-                </span>
+                  </span>{" "}{tt("au total")}</span>
                 {(q || filter !== 'Tous') && (
                   <button
                     onClick={() => {
@@ -483,9 +472,7 @@ export function EmployesSection() {
                     }}
                     className="text-[11px] font-semibold text-ink-700 hover:text-ink-900
                                underline-offset-4 decoration-accent-500 decoration-2 hover:underline transition-colors"
-                  >
-                    Réinitialiser
-                  </button>
+                  >{tt("Réinitialiser")}</button>
                 )}
               </div>
             </div>
@@ -507,10 +494,8 @@ export function EmployesSection() {
                 <IdCard className="h-4 w-4" strokeWidth={2.4} />
               </div>
               <div>
-                <div className="label-micro">Détail</div>
-                <div className="font-display text-xl text-ink-900 leading-tight">
-                  Fiche employé
-                </div>
+                <div className="label-micro">{tt("Détail")}</div>
+                <div className="font-display text-xl text-ink-900 leading-tight">{tt("Fiche employé")}</div>
               </div>
             </div>
 
@@ -519,13 +504,8 @@ export function EmployesSection() {
                 <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border-2 border-ink-200 shadow-raise mb-3">
                   <BookUser className="h-6 w-6 text-ink-400" />
                 </div>
-                <div className="font-display text-lg text-ink-900">
-                  Sélectionnez un employé
-                </div>
-                <p className="mt-1 text-xs text-ink-500 px-4">
-                  Cliquez sur un employé pour voir sa fiche, son emploi du temps
-                  et son pointage.
-                </p>
+                <div className="font-display text-lg text-ink-900">{tt("Sélectionnez un employé")}</div>
+                <p className="mt-1 text-xs text-ink-500 px-4">{tt("Cliquez sur un employé pour voir sa fiche, son emploi du temps et son pointage.")}</p>
               </div>
             ) : (
               <EmployeDetail emp={selected} onClose={() => setSelected(null)} />
@@ -616,7 +596,7 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
         setJours(picked)
         setPointageToday(ptg)
       } catch (e: any) {
-        if (!cancelled) toast.error(e?.message || 'Erreur de chargement de la fiche')
+        if (!cancelled) toast.error(e?.message || tt("Erreur de chargement de la fiche"))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -654,7 +634,7 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
       style={{ background: 'linear-gradient(180deg, #FFFDF2 0%, #FFFFFF 80%)' }}
     >
       <div
-        className="absolute -top-16 -right-16 h-40 w-40 rounded-full pointer-events-none"
+        className="absolute -top-16 -end-16 h-40 w-40 rounded-full pointer-events-none"
         style={{
           background:
             'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)',
@@ -664,10 +644,10 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
 
       <button
         onClick={onClose}
-        className="absolute top-3 right-3 h-7 w-7 flex items-center justify-center text-ink-500
+        className="absolute top-3 end-3 h-7 w-7 flex items-center justify-center text-ink-500
                    hover:text-ink-900 hover:bg-white rounded-md border border-ink-200 shadow-flat
                    transition-colors z-10"
-        aria-label="Fermer"
+        aria-label={tt("Fermer")}
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -702,19 +682,19 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
             <div className="space-y-2 mb-5">
               <ContactRow
                 icon={Mail}
-                label="Email"
+                label={tt("Email")}
                 value={email}
                 href={email ? `mailto:${email}` : undefined}
                 tone="blue"
               />
               <ContactRow
                 icon={Phone}
-                label="Téléphone"
+                label={tt("Téléphone")}
                 value={telephone}
                 href={telephone ? `tel:${telephone}` : undefined}
                 tone="emerald"
               />
-              <ContactRow icon={MapPin} label="Adresse" value={adresse} tone="amber" />
+              <ContactRow icon={MapPin} label={tt("Adresse")} value={adresse} tone="amber" />
             </div>
 
             {/* Régime de paie — dès qu'une affectation existe */}
@@ -737,7 +717,7 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
                     <Briefcase className="h-4 w-4 text-ink-900" strokeWidth={2.6} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="label-micro mb-0.5">Régime de paie</div>
+                    <div className="label-micro mb-0.5">{tt("Régime de paie")}</div>
                     {regime.code && (
                       <div className="font-mono text-[10px] font-bold text-accent-700 tracking-wider">
                         {regime.code}
@@ -759,20 +739,16 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
             {/* Moyen de paiement (si renvoyé ) */}
             {mpLabel && (
               <div className="mb-5">
-                <InfoRow icon={Wallet} label="Moyen de paiement" value={mpLabel} />
+                <InfoRow icon={Wallet} label={tt("Moyen de paiement")} value={mpLabel} />
               </div>
             )}
 
             {/* Emploi du temps J-1 / J / J+1 */}
             <div className="mb-5">
               <div className="label-micro mb-2 flex items-center gap-1.5">
-                <CalendarClock className="h-3 w-3 text-accent-600" />
-                Emploi du temps · J-1 / J / J+1
-              </div>
+                <CalendarClock className="h-3 w-3 text-accent-600" />{tt("Emploi du temps · J-1 / J / J+1")}</div>
               {jours.length === 0 ? (
-                <div className="rounded-md border border-ink-200 bg-white px-3 py-4 text-center text-xs text-ink-500">
-                  Aucun emploi du temps disponible sur cette période.
-                </div>
+                <div className="rounded-md border border-ink-200 bg-white px-3 py-4 text-center text-xs text-ink-500">{tt("Aucun emploi du temps disponible sur cette période.")}</div>
               ) : (
                 <div className="space-y-2">
                   {jours.map((j) => (
@@ -786,9 +762,7 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
             {pointageToday && (
               <div className="mb-5 rounded-md border border-ink-200 bg-white p-3">
                 <div className="label-micro mb-2 flex items-center gap-1.5">
-                  <Clock className="h-3 w-3 text-accent-600" />
-                  Pointage du jour
-                </div>
+                  <Clock className="h-3 w-3 text-accent-600" />{tt("Pointage du jour")}</div>
                 <div className="flex items-center gap-4 text-sm">
                   <span className="inline-flex items-center gap-1.5 text-ink-900">
                     <LogIn className="h-3.5 w-3.5 text-emerald-600" />
@@ -810,22 +784,16 @@ function EmployeDetail({ emp, onClose }: { emp: Emp; onClose: () => void }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Button asChild variant="outline" size="sm">
                 <Link to={`/app/employes/${emp.id}`}>
-                  <ExternalLink className="h-3.5 w-3.5" />
-                    Fiche complète
-                </Link>
+                  <ExternalLink className="h-3.5 w-3.5" />{tt("Fiche complète")}</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
                 <Link to={`/app/employes/${emp.id}/modifier`}>
-                  <Briefcase className="h-3.5 w-3.5" />
-                    Modifier la fiche
-                </Link>
+                  <Briefcase className="h-3.5 w-3.5" />{tt("Modifier la fiche")}</Link>
               </Button>
 
               <Button asChild variant="accent" size="sm">
                 <Link to={`/app/badge?emp=${emp.id}`}>
-                  <IdCard className="h-3.5 w-3.5" />
-                    Badge
-                </Link>
+                  <IdCard className="h-3.5 w-3.5" />{tt("Badge")}</Link>
               </Button>
             </div>
           </>
@@ -855,13 +823,12 @@ function ScheduleRow({ day, isToday }: { day: SuiviJourDetail; isToday: boolean 
             {day.jour}
           </span>
           <span className="text-[10px] font-mono text-ink-500">{day.date}</span>
-          {isToday && <span className="tag-accent">Aujourd'hui</span>}
+          {isToday && <span className="tag-accent">{tt("Aujourd'hui")}</span>}
         </div>
         <StatusBadge s={day.statut} actif />
       </div>
       <div className="mt-1.5 flex items-center gap-4 text-[12px]">
-        <span className="text-ink-600">
-          Prévu : <span className="font-mono text-ink-900">{prevu}</span>
+        <span className="text-ink-600">{tt("Prévu :")}{" "}<span className="font-mono text-ink-900">{prevu}</span>
         </span>
         <span className="inline-flex items-center gap-1 text-ink-600">
           <LogIn className="h-3 w-3 text-emerald-600" />
@@ -872,7 +839,7 @@ function ScheduleRow({ day, isToday }: { day: SuiviJourDetail; isToday: boolean 
           <span className="font-mono text-ink-900">{day.heure_depart ?? '—'}</span>
         </span>
         {typeof day.retard_min === 'number' && day.retard_min > 0 && (
-          <span className="tag-danger">+{day.retard_min} min</span>
+          <span className="tag-danger">{tt("+{{retard_min}} min", { retard_min: day.retard_min })}</span>
         )}
       </div>
     </div>
@@ -998,7 +965,7 @@ function ContractTag({ value }: { value?: string }) {
   if (!value) return <span className="text-ink-400 text-[12px]">—</span>
   const meta =
     value === 'CDI'
-      ? { cls: 'tag-accent', label: 'CDI' }
+      ? { cls: 'tag-accent', label: tt("CDI") }
       : { cls: 'tag', label: value }
   return <span className={meta.cls}>{meta.label}</span>
 }

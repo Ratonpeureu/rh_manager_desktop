@@ -9,6 +9,7 @@ import { OutilsRhMenu } from './OutilsRhMenu';
 import { OUTILS_RH } from './OutilsRhMenu';
 import logoRhManager from '../../../assets/logo.webp';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
+import { tt } from '@/i18n/translate';
 
 export function Header() {
   const [menuMobile, setMenuMobile] = useState(false);
@@ -27,28 +28,26 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6">
         <Link
           to="/"
-          aria-label="rh_manager — accueil"
+          aria-label={tt("rh_manager — accueil")}
           className="flex shrink-0 items-center gap-2.5"
         >
           {/* Logo en lock-up : on contraint la HAUTEUR, la largeur suit le ratio. */}
           <img
             src={logoRhManager}
-            alt="Logo rh_manager"
+            alt={tt("Logo rh_manager")}
             height={102}
             className="h-9 w-auto max-w-[170px] shrink-0 object-contain"
           />
         </Link>
 
         <nav
-          aria-label="Navigation principale"
+          aria-label={tt("Navigation principale")}
           className="hidden items-center gap-8 text-sm font-semibold text-ink-600 md:flex"
         >
           <Link
             to="/guides/config_pai"
             className="transition-colors duration-150 hover:text-ink-900"
-          >
-            Paie Sénégal
-          </Link>
+          >{tt("Paie Sénégal")}</Link>
 
           <CalculateursMenu />
 
@@ -57,30 +56,22 @@ export function Header() {
           <Link
             to="/extensions"
             className="transition-colors duration-150 hover:text-ink-900"
-          >
-            Extensions
-          </Link>
+          >{tt("Extensions")}</Link>
 
           <Link
             to="/modules#module-disciplinaire"
             className="transition-colors duration-150 hover:text-ink-900"
-          >
-            Discipline RH
-          </Link>
+          >{tt("Discipline RH")}</Link>
 
           <Link
             to="/actualites"
             className="transition-colors duration-150 hover:text-ink-900"
-          >
-            Blog RH
-          </Link>
+          >{tt("Blog RH")}</Link>
 
           <Link
             to="/emplois"
             className="transition-colors duration-150 hover:text-ink-900"
-          >
-            Emploi
-          </Link>
+          >{tt("Emploi")}</Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
@@ -88,22 +79,18 @@ export function Header() {
           <Link
             to="/login"
             className="hidden text-sm font-semibold text-ink-600 transition-colors duration-150 hover:text-ink-900 sm:inline-flex"
-          >
-            Se connecter
-          </Link>
+          >{tt("Se connecter")}</Link>
 
           <Link
             to="/signup"
             className="btn-primary inline-flex items-center justify-center whitespace-nowrap"
-          >
-            Essai gratuit
-          </Link>
+          >{tt("Essai gratuit")}</Link>
 
           <button
             type="button"
             aria-expanded={menuMobile}
             aria-controls="nav-mobile"
-            aria-label={menuMobile ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={menuMobile ? tt("Fermer le menu") : tt("Ouvrir le menu")}
             onClick={() => setMenuMobile((v) => !v)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-ink-200 text-ink-700 md:hidden"
           >
@@ -122,9 +109,7 @@ export function Header() {
           className="max-h-[70vh] overflow-y-auto border-t border-ink-200 bg-white px-6 py-4 md:hidden"
         >
           <details className="group border-b border-ink-100 pb-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold text-ink-900">
-              Calculateurs
-              <span className="text-ink-400 group-open:hidden">+</span>
+            <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold text-ink-900">{tt("Calculateurs")}<span className="text-ink-400 group-open:hidden">+</span>
               <span className="hidden text-ink-400 group-open:inline">−</span>
             </summary>
 
@@ -154,16 +139,12 @@ export function Header() {
                 to="/calculateurs"
                 onClick={() => setMenuMobile(false)}
                 className="block py-1.5 text-sm font-semibold text-accent-600"
-              >
-                Tous les calculateurs
-              </Link>
+              >{tt("Tous les calculateurs")}</Link>
             </div>
           </details>
 
           <details className="group border-b border-ink-100 pb-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold text-ink-900">
-              Outils gratuits
-              <span className="text-ink-400 group-open:hidden">+</span>
+            <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold text-ink-900">{tt("Outils gratuits")}<span className="text-ink-400 group-open:hidden">+</span>
               <span className="hidden text-ink-400 group-open:inline">−</span>
             </summary>
             <ul className="mt-2">
@@ -182,11 +163,11 @@ export function Header() {
           </details>
 
           {[
-            { to: '/guides/config_pai', label: 'Paie Sénégal' },
-            { to: '/extensions', label: 'Extensions' },
-            { to: '/modules#module-disciplinaire', label: 'Discipline RH' },
-            { to: '/actualites', label: 'Blog RH' },
-            { to: '/emplois', label: 'Emploi' },
+            { to: '/guides/config_pai', label: tt("Paie Sénégal") },
+            { to: '/extensions', label: tt("Extensions") },
+            { to: '/modules#module-disciplinaire', label: tt("Discipline RH") },
+            { to: '/actualites', label: tt("Blog RH") },
+            { to: '/emplois', label: tt("Emploi") },
           ].map((lien) => (
             <Link
               key={lien.to}

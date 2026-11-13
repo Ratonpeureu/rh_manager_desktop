@@ -16,6 +16,7 @@ import { FormAction } from "../form/FormAction";
 import { Section } from "../layout/Section";
 import { CommandBar, Stagger, StaggerItem } from "./EleveMotion";
 import { arr, formatMoney, num } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function EleveFinance({ eleveId }: { eleveId: string }) {
   const [tick, bump] = useTick();
@@ -23,13 +24,13 @@ export function EleveFinance({ eleveId }: { eleveId: string }) {
   return (
     <Stagger className="space-y-5">
       <StaggerItem>
-        <CommandBar hint="Les montants sont répartis par le serveur sur les échéances">
+        <CommandBar hint={tt("Les montants sont répartis par le serveur sur les échéances")}>
           <FormAction
-            label="Encaisser un paiement"
+            label={tt("Encaisser un paiement")}
             icon={BanknoteIcon}
             size="sm"
             variant="primary"
-            description="Le montant est réparti automatiquement sur les échéances dues."
+            description={tt("Le montant est réparti automatiquement sur les échéances dues.")}
             fields={paiementFields()}
             onSubmit={(b) => enregistrerPaiement({ ...b, eleve_id: eleveId })}
             successMessage="Paiement enregistré"
@@ -37,10 +38,10 @@ export function EleveFinance({ eleveId }: { eleveId: string }) {
             onDone={bump}
           />
           <FormAction
-            label="Paiement avec avoir"
+            label={tt("Paiement avec avoir")}
             icon={WalletCardsIcon}
             size="sm"
-            description="Tout excédent est conservé comme avoir au profit de l'élève."
+            description={tt("Tout excédent est conservé comme avoir au profit de l'élève.")}
             fields={paiementFields()}
             onSubmit={(b) => enregistrerPaiementAvecCredit({ ...b, eleve_id: eleveId })}
             successMessage="Paiement enregistré"
@@ -56,24 +57,24 @@ export function EleveFinance({ eleveId }: { eleveId: string }) {
             <StaggerItem>
               <StatGrid
                 items={[
-                  { label: "Total dû", value: formatMoney(s.total_du_fcfa) },
-                  { label: "Total payé", value: formatMoney(s.total_paye_fcfa), tone: "success" },
+                  { label: tt("Total dû"), value: formatMoney(s.total_du_fcfa) },
+                  { label: tt("Total payé"), value: formatMoney(s.total_paye_fcfa), tone: "success" },
                   {
-                    label: "Reste à payer",
+                    label: tt("Reste à payer"),
                     value: formatMoney(s.solde_restant_fcfa),
                     tone: (num(s.solde_restant_fcfa) ?? 0) > 0 ? "danger" : "default",
                   },
-                  { label: "Avoir disponible", value: formatMoney(s.solde_credit_fcfa), tone: "accent" },
+                  { label: tt("Avoir disponible"), value: formatMoney(s.solde_credit_fcfa), tone: "accent" },
                 ]}
               />
             </StaggerItem>
 
             <StaggerItem>
-              <Section title="Échéancier">
+              <Section title={tt("Échéancier")}>
                 {arr(s.echeances).length ? (
                   <MiniTable rows={arr(s.echeances)} />
                 ) : (
-                  <EmptyState compact title="Aucune échéance" />
+                  <EmptyState compact title={tt("Aucune échéance")} />
                 )}
               </Section>
             </StaggerItem>
@@ -82,11 +83,11 @@ export function EleveFinance({ eleveId }: { eleveId: string }) {
       </AsyncBlock>
 
       <StaggerItem>
-        <Section title="Mouvements d'avoir">
+        <Section title={tt("Mouvements d'avoir")}>
           <AsyncBlock
             load={() => listerMouvementsCredit(eleveId)}
             deps={[eleveId, tick]}
-            empty={<EmptyState compact title="Aucun mouvement" />}
+            empty={<EmptyState compact title={tt("Aucun mouvement")} />}
           >
             {(rows) => <MiniTable rows={rows} />}
           </AsyncBlock>

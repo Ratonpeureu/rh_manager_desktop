@@ -26,6 +26,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
@@ -37,11 +39,11 @@ function currentPeriode() {
 }
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 function formatNum(n: any) {
   if (n === null || n === undefined) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Number(n));
+  return new Intl.NumberFormat(appLocale()).format(Number(n));
 }
 function shortDate(s?: string | null) {
   if (!s) return '—';
@@ -49,27 +51,27 @@ function shortDate(s?: string | null) {
 }
 
 const TYPES_DEMANDE = [
-  { v: 'justification_absence', l: "Justification d'absence" },
-  { v: 'justification_retard', l: 'Justification de retard' },
-  { v: 'demande_explication', l: "Demande d'explication" },
-  { v: 'avertissement', l: 'Avertissement' },
-  { v: 'mise_en_demeure', l: 'Mise en demeure' },
-  { v: 'autre', l: 'Autre' },
+  { v: 'justification_absence', l: tt("Justification d'absence") },
+  { v: 'justification_retard', l: tt("Justification de retard") },
+  { v: 'demande_explication', l: tt("Demande d'explication") },
+  { v: 'avertissement', l: tt("Avertissement") },
+  { v: 'mise_en_demeure', l: tt("Mise en demeure") },
+  { v: 'autre', l: tt("Autre") },
 ];
 const TYPES_SANCTION = [
-  { v: 'avertissement_ecrit', l: 'Avertissement écrit' },
-  { v: 'blâme', l: 'Blâme' },
-  { v: 'mise_a_pied', l: 'Mise à pied' },
-  { v: 'retenue_salaire', l: 'Retenue sur salaire' },
-  { v: 'licenciement', l: 'Licenciement' },
-  { v: 'autre', l: 'Autre' },
+  { v: 'avertissement_ecrit', l: tt("Avertissement écrit") },
+  { v: 'blâme', l: tt("Blâme") },
+  { v: 'mise_a_pied', l: tt("Mise à pied") },
+  { v: 'retenue_salaire', l: tt("Retenue sur salaire") },
+  { v: 'licenciement', l: tt("Licenciement") },
+  { v: 'autre', l: tt("Autre") },
 ];
 const MODES_RETENUE = [
-  { v: '', l: '— Aucune retenue —' },
-  { v: 'fixe', l: 'Fixe (FCFA)' },
-  { v: 'pourcentage', l: 'Pourcentage du brut' },
-  { v: 'prorata_jours', l: 'Prorata jours (mise à pied)' },
-  { v: 'horaire', l: 'Horaire' },
+  { v: '', l: tt("— Aucune retenue —") },
+  { v: 'fixe', l: tt("Fixe (FCFA)") },
+  { v: 'pourcentage', l: tt("Pourcentage du brut") },
+  { v: 'prorata_jours', l: tt("Prorata jours (mise à pied)") },
+  { v: 'horaire', l: tt("Horaire") },
 ];
 const STATUTS_DEMANDE = ['', 'en_attente', 'repondu', 'ignore', 'action_rh', 'cloture'];
 const STATUTS_SANCTION = ['', 'notifiee', 'en_attente_paie', 'appliquee', 'annulee'];
@@ -88,13 +90,13 @@ export default function DisciplinairePage() {
 
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
-      <BackLink to="/app" label="Retour au tableau de bord" />
+      <BackLink to="/app" label={tt("Retour au tableau de bord")} />
 
       <div className="panel p-2 flex flex-wrap gap-1 animate-slide-up">
-        <TabBtn active={tab === 'tdb'} onClick={() => setTab('tdb')} icon={LayoutDashboard} label="Tableau de bord" />
-        <TabBtn active={tab === 'demandes'} onClick={() => setTab('demandes')} icon={FileWarning} label="Demandes RH" />
-        <TabBtn active={tab === 'sanctions'} onClick={() => setTab('sanctions')} icon={Gavel} label="Sanctions" />
-        <TabBtn active={tab === 'map'} onClick={() => setTab('map')} icon={CalendarX} label="Jours de mise à pied" />
+        <TabBtn active={tab === 'tdb'} onClick={() => setTab('tdb')} icon={LayoutDashboard} label={tt("Tableau de bord")} />
+        <TabBtn active={tab === 'demandes'} onClick={() => setTab('demandes')} icon={FileWarning} label={tt("Demandes RH")} />
+        <TabBtn active={tab === 'sanctions'} onClick={() => setTab('sanctions')} icon={Gavel} label={tt("Sanctions")} />
+        <TabBtn active={tab === 'map'} onClick={() => setTab('map')} icon={CalendarX} label={tt("Jours de mise à pied")} />
       </div>
 
       {tab === 'tdb' && <TableauDeBordSection />}
@@ -137,7 +139,7 @@ function TableauDeBordSection() {
       const r = await discTableauDeBord();
       setData(r);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setData(null);
     } finally {
       setLoading(false);
@@ -146,14 +148,14 @@ function TableauDeBordSection() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  if (loading) return <LoadingBlock label="Chargement du tableau de bord…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement du tableau de bord…")} />;
   if (!data) {
     return (
       <div className="panel py-20 text-center">
         <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
           <LayoutDashboard className="h-6 w-6 text-ink-400" />
         </div>
-        <div className="text-sm text-ink-600 font-medium">Aucune donnée disponible</div>
+        <div className="text-sm text-ink-600 font-medium">{tt("Aucune donnée disponible")}</div>
       </div>
     );
   }
@@ -165,52 +167,51 @@ function TableauDeBordSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Vue consolidée"
-        title="Tableau"
-        highlight="de bord"
-        subtitle="Synthèse des demandes, sanctions et jours de mise à pied de l'entreprise. Lecture seule."
+        eyebrow={tt("Disciplinaire · Vue consolidée")}
+        title={tt("Tableau")}
+        highlight={tt("de bord")}
+        subtitle={tt("Synthèse des demandes, sanctions et jours de mise à pied de l'entreprise. Lecture seule.")}
         glow="rgba(168,50,63,0.4)"
         icon={LayoutDashboard}
         actions={
           <Button onClick={refresh} disabled={loading} className="btn-outline">
-            <RefreshCw className="h-4 w-4" strokeWidth={2.6} /> Actualiser
-          </Button>
+            <RefreshCw className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Actualiser")}</Button>
         }
       />
 
-      <SectionNum number="A" title="Demandes RH" tone="amber" icon={FileWarning}>
+      <SectionNum number="A" title={tt("Demandes RH")} tone="amber" icon={FileWarning}>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <Counter label="Total" value={formatNum(d.total)} tone="ink" />
-          <Counter label="En attente" value={formatNum(d.en_attente)} tone="amber" />
-          <Counter label="Répondu" value={formatNum(d.repondu)} tone="emerald" />
-          <Counter label="Ignoré" value={formatNum(d.ignore)} tone="rose" />
-          <Counter label="Clôturé" value={formatNum(d.cloture)} tone="ink" />
+          <Counter label={tt("Total")} value={formatNum(d.total)} tone="ink" />
+          <Counter label={tt("En attente")} value={formatNum(d.en_attente)} tone="amber" />
+          <Counter label={tt("Répondu")} value={formatNum(d.repondu)} tone="emerald" />
+          <Counter label={tt("Ignoré")} value={formatNum(d.ignore)} tone="rose" />
+          <Counter label={tt("Clôturé")} value={formatNum(d.cloture)} tone="ink" />
         </div>
       </SectionNum>
 
-      <SectionNum number="B" title="Sanctions" tone="rose" icon={Gavel}>
+      <SectionNum number="B" title={tt("Sanctions")} tone="rose" icon={Gavel}>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <Counter label="Total" value={formatNum(s.total)} tone="ink" />
-          <Counter label="En attente paie" value={formatNum(s.en_attente_paie)} tone="amber" />
-          <Counter label="Appliquées" value={formatNum(s.appliquees)} tone="emerald" />
-          <Counter label="Annulées" value={formatNum(s.annulees)} tone="rose" />
-          <Counter label="Total retenu" value={formatFcfa(s.total_retenu_fcfa)} tone="rose" />
+          <Counter label={tt("Total")} value={formatNum(s.total)} tone="ink" />
+          <Counter label={tt("En attente paie")} value={formatNum(s.en_attente_paie)} tone="amber" />
+          <Counter label={tt("Appliquées")} value={formatNum(s.appliquees)} tone="emerald" />
+          <Counter label={tt("Annulées")} value={formatNum(s.annulees)} tone="rose" />
+          <Counter label={tt("Total retenu")} value={formatFcfa(s.total_retenu_fcfa)} tone="rose" />
         </div>
       </SectionNum>
 
-      <SectionNum number="C" title="Jours de mise à pied" tone="indigo" icon={CalendarX}>
+      <SectionNum number="C" title={tt("Jours de mise à pied")} tone="indigo" icon={CalendarX}>
         <div className="panel p-5">
           <div className="flex items-center justify-between mb-4">
-            <div className="label-micro">Jours suspendus actifs</div>
+            <div className="label-micro">{tt("Jours suspendus actifs")}</div>
             <span className="font-mono text-2xl font-bold text-ink-900">{formatNum(m.total_actifs)}</span>
           </div>
           {Object.keys(m.par_periode || {}).length === 0 ? (
-            <div className="text-sm text-ink-500">Aucun jour de mise à pied actif.</div>
+            <div className="text-sm text-ink-500">{tt("Aucun jour de mise à pied actif.")}</div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {Object.entries(m.par_periode).map(([periode, dates]) => (
                 <div key={periode} className="rounded-md border border-ink-200 bg-white p-3 shadow-flat">
-                  <div className="label-micro mb-2">Période {periode}</div>
+                  <div className="label-micro mb-2">{tt("Période {{periode}}", { periode })}</div>
                   <div className="flex flex-wrap gap-1.5">
                     {dates.map((dt) => <span key={dt} className="tag">{dt}</span>)}
                   </div>
@@ -247,7 +248,7 @@ function DemandesSection() {
       });
       setRows(Array.isArray(r) ? r : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setRows([]);
     } finally {
       setLoading(false);
@@ -260,10 +261,10 @@ function DemandesSection() {
     setMarking(true);
     try {
       const res = await discDemandesMarquerIgnorees();
-      toast.success(`${res.demandes_marquees_ignorees} demande(s) marquée(s) ignorée(s)`);
+      toast.success(tt("{{demandes_marquees_ignorees}} demande(s) marquée(s) ignorée(s)", { demandes_marquees_ignorees: res.demandes_marquees_ignorees }));
       await refresh();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur');
+      toast.error(e?.message ?? tt("Erreur"));
     } finally {
       setMarking(false);
     }
@@ -272,57 +273,52 @@ function DemandesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Demandes RH"
-        title="Demandes"
+        eyebrow={tt("Disciplinaire · Demandes RH")}
+        title={tt("Demandes")}
         highlight="formelles"
-        subtitle="Justifications, explications, avertissements et mises en demeure adressés aux employés."
+        subtitle={tt("Justifications, explications, avertissements et mises en demeure adressés aux employés.")}
         glow="rgba(245,158,11,0.45)"
         icon={FileWarning}
         actions={
           <>
             <Button onClick={handleMarkIgnored} disabled={marking} className="btn-outline">
-              {marking ? <Spinner className="h-4 w-4" /> : <Clock className="h-4 w-4" strokeWidth={2.6} />}
-              Marquer ignorées
-            </Button>
+              {marking ? <Spinner className="h-4 w-4" /> : <Clock className="h-4 w-4" strokeWidth={2.6} />}{tt("Marquer ignorées")}</Button>
             <Button onClick={() => setShowCreate(true)} className="btn-accent">
-              <Plus className="h-4 w-4" strokeWidth={2.6} /> Nouvelle demande
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Nouvelle demande")}</Button>
           </>
         }
       />
 
       <section className="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end animate-slide-up">
-        <Field label="Statut" className="sm:w-[200px]">
+        <Field label={tt("Statut")} className="sm:w-[200px]">
           <select value={statut} onChange={(e) => setStatut(e.target.value)} className="input-base">
             {STATUTS_DEMANDE.map((v) => (
-              <option key={v} value={v}>{v === '' ? '— Tous —' : v}</option>
+              <option key={v} value={v}>{v === '' ? tt("— Tous —") : v}</option>
             ))}
           </select>
         </Field>
-        <Field label="Type" className="sm:w-[240px]">
+        <Field label={tt("Type")} className="sm:w-[240px]">
           <select value={typeDemande} onChange={(e) => setTypeDemande(e.target.value)} className="input-base">
-            <option value="">— Tous —</option>
+            <option value="">{tt("— Tous —")}</option>
             {TYPES_DEMANDE.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
           </select>
         </Field>
         <Button onClick={refresh} disabled={loading} className="btn-outline">
-          {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}
-          Actualiser
-        </Button>
+          {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}{tt("Actualiser")}</Button>
       </section>
 
       {loading ? (
-        <LoadingBlock label="Chargement des demandes…" />
+        <LoadingBlock label={tt("Chargement des demandes…")} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={FileWarning} title="Aucune demande" text="Aucune demande ne correspond aux filtres." />
+        <EmptyState icon={FileWarning} title={tt("Aucune demande")} text={tt("Aucune demande ne correspond aux filtres.")} />
       ) : (
         <div className="panel overflow-hidden animate-slide-up">
           <div className="overflow-x-auto">
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Type</th><th>Objet</th><th>Statut</th>
-                  <th>Échéance</th><th>Créée le</th><th aria-label="Actions" />
+                  <th>{tt("Type")}</th><th>{tt("Objet")}</th><th>{tt("Statut")}</th>
+                  <th>{tt("Échéance")}</th><th>{tt("Créée le")}</th><th aria-label={tt("Actions")} />
                 </tr>
               </thead>
               <tbody>
@@ -333,16 +329,16 @@ function DemandesSection() {
                     <td><DemandeStatutBadge statut={r.statut} /></td>
                     <td className="text-[12px] text-ink-500">{shortDate(r.date_limite_reponse)}</td>
                     <td className="text-[12px] text-ink-500">{shortDate(r.created_at)}</td>
-                    <td className="text-right whitespace-nowrap">
+                    <td className="text-end whitespace-nowrap">
                       <button
                         onClick={() => setDetail(r)}
-                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline-offset-4 decoration-accent-500 decoration-2 hover:underline mr-3"
-                      >Détail</button>
+                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline-offset-4 decoration-accent-500 decoration-2 hover:underline me-3"
+                      >{tt("Détail")}</button>
                       {(r.statut === 'en_attente' || r.statut === 'repondu' || r.statut === 'ignore') && (
                         <button
                           onClick={() => setDecideTarget(r)}
                           className="text-[11px] font-semibold text-accent-700 hover:text-accent-800 underline-offset-4 decoration-accent-500 decoration-2 hover:underline"
-                        >Décider</button>
+                        >{tt("Décider")}</button>
                       )}
                     </td>
                   </tr>
@@ -371,11 +367,11 @@ function DemandesSection() {
 }
 
 function DemandeStatutBadge({ statut }: { statut: string }) {
-  if (statut === 'cloture') return <span className="tag-success">Clôturé</span>;
-  if (statut === 'repondu') return <span className="tag-accent">Répondu</span>;
-  if (statut === 'en_attente') return <span className="tag">En attente</span>;
-  if (statut === 'action_rh') return <span className="tag-accent">Action RH</span>;
-  if (statut === 'ignore') return <span className="tag-danger">Ignoré</span>;
+  if (statut === 'cloture') return <span className="tag-success">{tt("Clôturé")}</span>;
+  if (statut === 'repondu') return <span className="tag-accent">{tt("Répondu")}</span>;
+  if (statut === 'en_attente') return <span className="tag">{tt("En attente")}</span>;
+  if (statut === 'action_rh') return <span className="tag-accent">{tt("Action RH")}</span>;
+  if (statut === 'ignore') return <span className="tag-danger">{tt("Ignoré")}</span>;
   return <span className="tag">{statut}</span>;
 }
 
@@ -396,7 +392,7 @@ function CreerDemandeModal({ onClose, onSaved }: { onClose: () => void; onSaved:
   useEffect(() => {
     (async () => {
       try { const e = await getEmployes(true); setEmployes(Array.isArray(e) ? e : []); }
-      catch (e: any) { toast.error(e?.message ?? 'Erreur chargement employés'); }
+      catch (e: any) { toast.error(e?.message ?? tt("Erreur chargement employés")); }
     })();
   }, []);
 
@@ -410,16 +406,16 @@ function CreerDemandeModal({ onClose, onSaved }: { onClose: () => void; onSaved:
   }, [employes, search]);
 
   const handleSave = async () => {
-    if (!data.employe_id) { toast.error('Sélectionne un employé'); return; }
-    if (!data.objet.trim()) { toast.error('Objet obligatoire'); return; }
-    if (!data.message.trim()) { toast.error('Message obligatoire'); return; }
+    if (!data.employe_id) { toast.error(tt("Sélectionne un employé")); return; }
+    if (!data.objet.trim()) { toast.error(tt("Objet obligatoire")); return; }
+    if (!data.message.trim()) { toast.error(tt("Message obligatoire")); return; }
     setBusy(true);
     try {
       await discDemandeCreer(data);
-      toast.success('Demande créée');
+      toast.success(tt("Demande créée"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création');
+      toast.error(e?.message ?? tt("Erreur création"));
     } finally {
       setBusy(false);
     }
@@ -429,32 +425,31 @@ function CreerDemandeModal({ onClose, onSaved }: { onClose: () => void; onSaved:
     <ModalShell
       onClose={onClose}
       icon={Send}
-      eyebrow="Nouvelle demande"
-      title="Demande RH → employé"
+      eyebrow={tt("Nouvelle demande")}
+      title={tt("Demande RH → employé")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" strokeWidth={2.6} />} Envoyer
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Send className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Envoyer")}</Button>
         </>
       }
     >
-      <Field label="Employé concerné *">
+      <Field label={tt("Employé concerné *")}>
         <div className="relative mb-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, prénom, matricule…" className="pl-9" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tt("Nom, prénom, matricule…")} className="ps-9" />
         </div>
         <div className="max-h-[180px] overflow-y-auto rounded-md border border-ink-200 bg-white p-1.5 space-y-1">
           {filtered.length === 0 ? (
-            <div className="py-4 text-center text-sm text-ink-500">Aucun employé</div>
+            <div className="py-4 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
           ) : filtered.map((e: any) => {
             const active = data.employe_id === e.id;
             return (
               <button
                 key={e.id}
                 onClick={() => set('employe_id', e.id)}
-                className="w-full text-left p-2 rounded-md border transition-all flex items-center gap-2.5"
+                className="w-full text-start p-2 rounded-md border transition-all flex items-center gap-2.5"
                 style={{
                   borderColor: active ? '#F5C518' : '#D9D6C6',
                   background: active ? 'linear-gradient(180deg, #FFFDF2 0%, #FFF8D6 100%)' : '#FFFFFF',
@@ -473,32 +468,32 @@ function CreerDemandeModal({ onClose, onSaved }: { onClose: () => void; onSaved:
         </div>
       </Field>
 
-      <Field label="Type de demande *">
+      <Field label={tt("Type de demande *")}>
         <select value={data.type_demande} onChange={(e) => set('type_demande', e.target.value)} className="input-base">
           {TYPES_DEMANDE.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
         </select>
       </Field>
-      <Field label="Objet *">
-        <Input value={data.objet} onChange={(e) => set('objet', e.target.value)} placeholder="Ex : Absence non justifiée du 01/06/2026" />
+      <Field label={tt("Objet *")}>
+        <Input value={data.objet} onChange={(e) => set('objet', e.target.value)} placeholder={tt("Ex : Absence non justifiée du 01/06/2026")} />
       </Field>
-      <Field label="Message *">
+      <Field label={tt("Message *")}>
         <textarea
           value={data.message}
           onChange={(e) => set('message', e.target.value)}
           rows={4}
           className="input-base w-full"
-          placeholder="Corps de la lettre adressée à l'employé…"
+          placeholder={tt("Corps de la lettre adressée à l'employé…")}
         />
       </Field>
-      <Field label="Délai de réponse (jours ouvrés)">
+      <Field label={tt("Délai de réponse (jours ouvrés)")}>
         <Input type="number" min={1} max={30} value={data.delai_reponse_jours ?? 3}
           onChange={(e) => set('delai_reponse_jours', e.target.value === '' ? 3 : Number(e.target.value))} />
       </Field>
       <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
         <input type="checkbox" checked={!!data.notifie_email} onChange={(e) => set('notifie_email', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
         <div>
-          <div className="text-sm font-semibold text-ink-900">Notifier par email interne</div>
-          <div className="text-[11px] text-ink-500">Un email est envoyé à l'employé à la création.</div>
+          <div className="text-sm font-semibold text-ink-900">{tt("Notifier par email interne")}</div>
+          <div className="text-[11px] text-ink-500">{tt("Un email est envoyé à l'employé à la création.")}</div>
         </div>
       </label>
     </ModalShell>
@@ -529,8 +524,8 @@ function DemandeDetailModal({ demande, onClose }: { demande: DemandeRH; onClose:
       onClose={onClose}
       icon={FileWarning}
       eyebrow={demandeTypeLabel(d.type_demande)}
-      title={d.objet || 'Demande'}
-      footer={<Button onClick={onClose} className="btn-ghost">Fermer</Button>}
+      title={d.objet || tt("Demande")}
+      footer={<Button onClick={onClose} className="btn-ghost">{tt("Fermer")}</Button>}
     >
       {loading ? (
         <div className="py-8 flex justify-center"><Spinner /></div>
@@ -538,24 +533,24 @@ function DemandeDetailModal({ demande, onClose }: { demande: DemandeRH; onClose:
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <DemandeStatutBadge statut={d.statut} />
-            <span className="tag">Échéance {shortDate(d.date_limite_reponse)}</span>
-            <span className="tag">Créée le {shortDate(d.created_at)}</span>
+            <span className="tag">{tt("Échéance {{shortDate}}", { shortDate: shortDate(d.date_limite_reponse) })}</span>
+            <span className="tag">{tt("Créée le {{shortDate}}", { shortDate: shortDate(d.created_at) })}</span>
           </div>
 
-          <DetailBlock label="Message">{d.message || '—'}</DetailBlock>
+          <DetailBlock label={tt("Message")}>{d.message || '—'}</DetailBlock>
 
           {d.contexte && Object.keys(d.contexte).length > 0 && (
-            <DetailBlock label="Contexte">
+            <DetailBlock label={tt("Contexte")}>
               <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap">{JSON.stringify(d.contexte, null, 2)}</pre>
             </DetailBlock>
           )}
 
           {d.reponse_employe && (
-            <DetailBlock label={`Réponse de l'employé · ${shortDate(d.date_reponse)}`}>{d.reponse_employe}</DetailBlock>
+            <DetailBlock label={tt("Réponse de l'employé · {{shortDate}}", { shortDate: shortDate(d.date_reponse) })}>{d.reponse_employe}</DetailBlock>
           )}
 
           {d.decision_rh && (
-            <DetailBlock label="Décision RH">
+            <DetailBlock label={tt("Décision RH")}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="tag-accent">{d.decision_rh}</span>
               </div>
@@ -585,16 +580,16 @@ function DeciderDemandeModal({ demande, onClose, onSaved }: { demande: DemandeRH
   const handleSave = async () => {
     const payload: DeciderSuitePayload = { decision, note_decision: note || null };
     if (decision === 'sanction_appliquee') {
-      if (!sanction.libelle.trim()) { toast.error('Libellé de la sanction obligatoire'); return; }
+      if (!sanction.libelle.trim()) { toast.error(tt("Libellé de la sanction obligatoire")); return; }
       payload.sanction_data = normalizeSanction(sanction);
     }
     setBusy(true);
     try {
       await discDemandeDecider(demande.id, payload);
-      toast.success('Décision enregistrée');
+      toast.success(tt("Décision enregistrée"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur décision');
+      toast.error(e?.message ?? tt("Erreur décision"));
     } finally {
       setBusy(false);
     }
@@ -604,32 +599,31 @@ function DeciderDemandeModal({ demande, onClose, onSaved }: { demande: DemandeRH
     <ModalShell
       onClose={onClose}
       icon={Scale}
-      eyebrow={`Décision · ${demandeTypeLabel(demande.type_demande)}`}
-      title={demande.objet || 'Décision RH'}
+      eyebrow={tt("Décision · {{demandeTypeLabel}}", { demandeTypeLabel: demandeTypeLabel(demande.type_demande) })}
+      title={demande.objet || tt("Décision RH")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />} Valider
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Valider")}</Button>
         </>
       }
     >
-      <Field label="Décision *">
+      <Field label={tt("Décision *")}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <DecisionTile active={decision === 'sans_suite'} onClick={() => setDecision('sans_suite')} icon={XCircle} label="Sans suite" />
-          <DecisionTile active={decision === 'accepte'} onClick={() => setDecision('accepte')} icon={CheckCircle2} label="Accepté" />
-          <DecisionTile active={decision === 'sanction_appliquee'} onClick={() => setDecision('sanction_appliquee')} icon={Gavel} label="Sanction" />
+          <DecisionTile active={decision === 'sans_suite'} onClick={() => setDecision('sans_suite')} icon={XCircle} label={tt("Sans suite")} />
+          <DecisionTile active={decision === 'accepte'} onClick={() => setDecision('accepte')} icon={CheckCircle2} label={tt("Accepté")} />
+          <DecisionTile active={decision === 'sanction_appliquee'} onClick={() => setDecision('sanction_appliquee')} icon={Gavel} label={tt("Sanction")} />
         </div>
       </Field>
 
-      <Field label="Note de décision">
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="input-base w-full" placeholder="Commentaire RH (optionnel)…" />
+      <Field label={tt("Note de décision")}>
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className="input-base w-full" placeholder={tt("Commentaire RH (optionnel)…")} />
       </Field>
 
       {decision === 'sanction_appliquee' && (
         <div className="rounded-md border border-accent-300 bg-accent-50/40 p-4 space-y-4">
-          <div className="label-micro flex items-center gap-1.5"><Gavel className="h-3 w-3 text-accent-600" /> Détail de la sanction</div>
+          <div className="label-micro flex items-center gap-1.5"><Gavel className="h-3 w-3 text-accent-600" />{" "}{tt("Détail de la sanction")}</div>
           <SanctionFields value={sanction} onChange={setSanction} hideEmploye />
         </div>
       )}
@@ -677,7 +671,7 @@ function SanctionsSection() {
       });
       setRows(Array.isArray(r) ? r : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setRows([]);
     } finally {
       setLoading(false);
@@ -689,52 +683,49 @@ function SanctionsSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Sanctions"
-        title="Sanctions"
-        highlight="appliquées"
-        subtitle="Avertissements, mises à pied et retenues sur salaire."
+        eyebrow={tt("Disciplinaire · Sanctions")}
+        title={tt("Sanctions")}
+        highlight={tt("appliquées")}
+        subtitle={tt("Avertissements, mises à pied et retenues sur salaire.")}
         glow="rgba(239,68,68,0.4)"
         icon={Gavel}
         actions={
           <Button onClick={() => setShowCreate(true)} className="btn-accent">
-            <Plus className="h-4 w-4" strokeWidth={2.6} /> Nouvelle sanction
-          </Button>
+            <Plus className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Nouvelle sanction")}</Button>
         }
       />
 
       <section className="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end animate-slide-up">
-        <Field label="Statut" className="sm:w-[180px]">
+        <Field label={tt("Statut")} className="sm:w-[180px]">
           <select value={statut} onChange={(e) => setStatut(e.target.value)} className="input-base">
-            {STATUTS_SANCTION.map((v) => <option key={v} value={v}>{v === '' ? '— Tous —' : v}</option>)}
+            {STATUTS_SANCTION.map((v) => <option key={v} value={v}>{v === '' ? tt("— Tous —") : v}</option>)}
           </select>
         </Field>
-        <Field label="Type" className="sm:w-[220px]">
+        <Field label={tt("Type")} className="sm:w-[220px]">
           <select value={typeSanction} onChange={(e) => setTypeSanction(e.target.value)} className="input-base">
-            <option value="">— Tous —</option>
+            <option value="">{tt("— Tous —")}</option>
             {TYPES_SANCTION.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
           </select>
         </Field>
-        <Field label="Période" className="sm:w-[140px]">
-          <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+        <Field label={tt("Période")} className="sm:w-[140px]">
+          <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
         </Field>
         <Button onClick={refresh} disabled={loading} className="btn-outline">
-          {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}
-          Actualiser
-        </Button>
+          {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}{tt("Actualiser")}</Button>
       </section>
 
       {loading ? (
-        <LoadingBlock label="Chargement des sanctions…" />
+        <LoadingBlock label={tt("Chargement des sanctions…")} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={Gavel} title="Aucune sanction" text="Aucune sanction ne correspond aux filtres." />
+        <EmptyState icon={Gavel} title={tt("Aucune sanction")} text={tt("Aucune sanction ne correspond aux filtres.")} />
       ) : (
         <div className="panel overflow-hidden animate-slide-up">
           <div className="overflow-x-auto">
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Type</th><th>Libellé</th><th>Statut</th>
-                  <th>Période</th><th>Retenue</th><th>Créée le</th><th aria-label="Actions" />
+                  <th>{tt("Type")}</th><th>{tt("Libellé")}</th><th>{tt("Statut")}</th>
+                  <th>{tt("Période")}</th><th>{tt("Retenue")}</th><th>{tt("Créée le")}</th><th aria-label={tt("Actions")} />
                 </tr>
               </thead>
               <tbody>
@@ -746,11 +737,11 @@ function SanctionsSection() {
                     <td className="text-[12px] text-ink-500">{r.periode_paie || '—'}</td>
                     <td className="num font-mono font-semibold">{formatFcfa(r.montant_retenue_calcule)}</td>
                     <td className="text-[12px] text-ink-500">{shortDate(r.created_at)}</td>
-                    <td className="text-right">
+                    <td className="text-end">
                       <button
                         onClick={() => setDetail(r)}
                         className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline-offset-4 decoration-accent-500 decoration-2 hover:underline"
-                      >Détail</button>
+                      >{tt("Détail")}</button>
                     </td>
                   </tr>
                 ))}
@@ -775,10 +766,10 @@ function SanctionsSection() {
 }
 
 function SanctionStatutBadge({ statut }: { statut: string }) {
-  if (statut === 'appliquee') return <span className="tag-success">Appliquée</span>;
-  if (statut === 'en_attente_paie') return <span className="tag-accent">En attente paie</span>;
-  if (statut === 'notifiee') return <span className="tag">Notifiée</span>;
-  if (statut === 'annulee') return <span className="tag-danger">Annulée</span>;
+  if (statut === 'appliquee') return <span className="tag-success">{tt("Appliquée")}</span>;
+  if (statut === 'en_attente_paie') return <span className="tag-accent">{tt("En attente paie")}</span>;
+  if (statut === 'notifiee') return <span className="tag">{tt("Notifiée")}</span>;
+  if (statut === 'annulee') return <span className="tag-danger">{tt("Annulée")}</span>;
   return <span className="tag">{statut}</span>;
 }
 
@@ -825,21 +816,21 @@ function SanctionFields({
   return (
     <>
       {!hideEmploye && employes && (
-        <Field label="Employé concerné *">
+        <Field label={tt("Employé concerné *")}>
           <div className="relative mb-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-            <Input value={search} onChange={(e) => setSearch?.(e.target.value)} placeholder="Nom, prénom, matricule…" className="pl-9" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Input value={search} onChange={(e) => setSearch?.(e.target.value)} placeholder={tt("Nom, prénom, matricule…")} className="ps-9" />
           </div>
           <div className="max-h-[160px] overflow-y-auto rounded-md border border-ink-200 bg-white p-1.5 space-y-1">
             {filtered.length === 0 ? (
-              <div className="py-4 text-center text-sm text-ink-500">Aucun employé</div>
+              <div className="py-4 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
             ) : filtered.map((e: any) => {
               const active = value.employe_id === e.id;
               return (
                 <button
                   key={e.id}
                   onClick={() => set('employe_id', e.id)}
-                  className="w-full text-left p-2 rounded-md border transition-all flex items-center gap-2.5"
+                  className="w-full text-start p-2 rounded-md border transition-all flex items-center gap-2.5"
                   style={{
                     borderColor: active ? '#F5C518' : '#D9D6C6',
                     background: active ? 'linear-gradient(180deg, #FFFDF2 0%, #FFF8D6 100%)' : '#FFFFFF',
@@ -859,22 +850,22 @@ function SanctionFields({
         </Field>
       )}
 
-      <Field label="Type de sanction *">
+      <Field label={tt("Type de sanction *")}>
         <select value={value.type_sanction} onChange={(e) => set('type_sanction', e.target.value)} className="input-base">
           {TYPES_SANCTION.map((t) => <option key={t.v} value={t.v}>{t.l}</option>)}
         </select>
       </Field>
-      <Field label="Libellé *">
-        <Input value={value.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder="Ex : Avertissement — retards répétés" />
+      <Field label={tt("Libellé *")}>
+        <Input value={value.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder={tt("Ex : Avertissement — retards répétés")} />
       </Field>
-      <Field label="Motif">
-        <textarea value={value.motif ?? ''} onChange={(e) => set('motif', e.target.value)} rows={2} className="input-base w-full" placeholder="Motif détaillé…" />
+      <Field label={tt("Motif")}>
+        <textarea value={value.motif ?? ''} onChange={(e) => set('motif', e.target.value)} rows={2} className="input-base w-full" placeholder={tt("Motif détaillé…")} />
       </Field>
-      <Field label="Période de paie (mois de déduction)">
-        <Input value={value.periode_paie ?? ''} onChange={(e) => set('periode_paie', e.target.value)} placeholder="AAAA-MM" />
+      <Field label={tt("Période de paie (mois de déduction)")}>
+        <Input value={value.periode_paie ?? ''} onChange={(e) => set('periode_paie', e.target.value)} placeholder={tt("AAAA-MM")} />
       </Field>
 
-      <Field label="Dates de mise à pied (séparées par des virgules)">
+      <Field label={tt("Dates de mise à pied (séparées par des virgules)")}>
         <Input
           value={datesText}
           onChange={(e) => {
@@ -886,24 +877,24 @@ function SanctionFields({
         />
       </Field>
 
-      <Field label="Mode de retenue">
+      <Field label={tt("Mode de retenue")}>
         <select value={value.mode_retenue ?? ''} onChange={(e) => set('mode_retenue', e.target.value)} className="input-base">
           {MODES_RETENUE.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
         </select>
       </Field>
 
       {value.mode_retenue === 'fixe' && (
-        <Field label="Montant fixe (FCFA)">
+        <Field label={tt("Montant fixe (FCFA)")}>
           <Input type="number" value={value.montant_retenue ?? ''} onChange={(e) => set('montant_retenue', e.target.value === '' ? null : Number(e.target.value))} />
         </Field>
       )}
       {value.mode_retenue === 'pourcentage' && (
-        <Field label="Pourcentage du brut (%)">
+        <Field label={tt("Pourcentage du brut (%)")}>
           <Input type="number" step="0.01" value={value.pourcentage_retenue ?? ''} onChange={(e) => set('pourcentage_retenue', e.target.value === '' ? null : Number(e.target.value))} />
         </Field>
       )}
       {value.mode_retenue === 'horaire' && (
-        <Field label="Nombre d'heures à retenir">
+        <Field label={tt("Nombre d'heures à retenir")}>
           <Input type="number" step="0.01" value={value.nb_heures_retenue ?? ''} onChange={(e) => set('nb_heures_retenue', e.target.value === '' ? null : Number(e.target.value))} />
         </Field>
       )}
@@ -912,15 +903,15 @@ function SanctionFields({
         <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
           <input type="checkbox" checked={!!value.effet_paie} onChange={(e) => set('effet_paie', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
           <div>
-            <div className="text-sm font-semibold text-ink-900">Effet paie</div>
-            <div className="text-[11px] text-ink-500">Crée une retenue sur le bulletin de la période.</div>
+            <div className="text-sm font-semibold text-ink-900">{tt("Effet paie")}</div>
+            <div className="text-[11px] text-ink-500">{tt("Crée une retenue sur le bulletin de la période.")}</div>
           </div>
         </label>
         <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
           <input type="checkbox" checked={!!value.effet_planning} onChange={(e) => set('effet_planning', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
           <div>
-            <div className="text-sm font-semibold text-ink-900">Effet planning</div>
-            <div className="text-[11px] text-ink-500">Enregistre les jours de mise à pied.</div>
+            <div className="text-sm font-semibold text-ink-900">{tt("Effet planning")}</div>
+            <div className="text-[11px] text-ink-500">{tt("Enregistre les jours de mise à pied.")}</div>
           </div>
         </label>
       </div>
@@ -947,13 +938,13 @@ function CreerSanctionModal({ onClose, onSaved }: { onClose: () => void; onSaved
   useEffect(() => {
     (async () => {
       try { const e = await getEmployes(true); setEmployes(Array.isArray(e) ? e : []); }
-      catch (e: any) { toast.error(e?.message ?? 'Erreur chargement employés'); }
+      catch (e: any) { toast.error(e?.message ?? tt("Erreur chargement employés")); }
     })();
   }, []);
 
   const handleSave = async () => {
-    if (!data.employe_id) { toast.error('Sélectionne un employé'); return; }
-    if (!data.libelle.trim()) { toast.error('Libellé obligatoire'); return; }
+    if (!data.employe_id) { toast.error(tt("Sélectionne un employé")); return; }
+    if (!data.libelle.trim()) { toast.error(tt("Libellé obligatoire")); return; }
     const norm = normalizeSanction(data as SanctionData);
     const payload: SanctionDirectePayload = {
       ...norm,
@@ -963,10 +954,10 @@ function CreerSanctionModal({ onClose, onSaved }: { onClose: () => void; onSaved
     setBusy(true);
     try {
       await discSanctionCreer(payload);
-      toast.success('Sanction appliquée');
+      toast.success(tt("Sanction appliquée"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création');
+      toast.error(e?.message ?? tt("Erreur création"));
     } finally {
       setBusy(false);
     }
@@ -976,14 +967,13 @@ function CreerSanctionModal({ onClose, onSaved }: { onClose: () => void; onSaved
     <ModalShell
       onClose={onClose}
       icon={ShieldAlert}
-      eyebrow="Nouvelle sanction"
-      title="Sanction disciplinaire"
+      eyebrow={tt("Nouvelle sanction")}
+      title={tt("Sanction disciplinaire")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />} Appliquer
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Appliquer")}</Button>
         </>
       }
     >
@@ -997,8 +987,8 @@ function CreerSanctionModal({ onClose, onSaved }: { onClose: () => void; onSaved
       <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
         <input type="checkbox" checked={!!data.notifie_email} onChange={(e) => setData((d) => ({ ...d, notifie_email: e.target.checked }))} className="mt-1 h-4 w-4 accent-accent-500" />
         <div>
-          <div className="text-sm font-semibold text-ink-900">Notifier par email interne</div>
-          <div className="text-[11px] text-ink-500">L'employé reçoit une notification de la sanction.</div>
+          <div className="text-sm font-semibold text-ink-900">{tt("Notifier par email interne")}</div>
+          <div className="text-[11px] text-ink-500">{tt("L'employé reçoit une notification de la sanction.")}</div>
         </div>
       </label>
     </ModalShell>
@@ -1033,29 +1023,29 @@ function SanctionDetailModal({ sanction, onClose, onChanged }: { sanction: Sanct
   const s = full || sanction;
 
   const handleAnnuler = async () => {
-    if (!confirm('Annuler cette sanction ?')) return;
+    if (!confirm(tt("Annuler cette sanction ?"))) return;
     setBusy(true);
-    try { await discSanctionAnnuler(s.id, annulNote || null); toast.success('Sanction annulée'); await onChanged(); }
-    catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    try { await discSanctionAnnuler(s.id, annulNote || null); toast.success(tt("Sanction annulée")); await onChanged(); }
+    catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(false); }
   };
 
   const handleMarquerAppliquee = async () => {
     setBusy(true);
-    try { await discSanctionMarquerAppliquee(s.id); toast.success('Sanction marquée appliquée'); await onChanged(); }
-    catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    try { await discSanctionMarquerAppliquee(s.id); toast.success(tt("Sanction marquée appliquée")); await onChanged(); }
+    catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(false); }
   };
 
   const handleRecours = async () => {
     const payload: DeciderRecoursPayload = { decision: recoursDecision, note: recoursNote || null };
     if (recoursDecision === 'allege') {
-      if (!nouveauMontant) { toast.error('Nouveau montant requis'); return; }
+      if (!nouveauMontant) { toast.error(tt("Nouveau montant requis")); return; }
       payload.nouveau_montant = Number(nouveauMontant);
     }
     setBusy(true);
-    try { await discSanctionRecoursDecider(s.id, payload); toast.success('Recours statué'); await reload(); await onChanged(); }
-    catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    try { await discSanctionRecoursDecider(s.id, payload); toast.success(tt("Recours statué")); await reload(); await onChanged(); }
+    catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(false); }
   };
 
@@ -1064,8 +1054,8 @@ function SanctionDetailModal({ sanction, onClose, onChanged }: { sanction: Sanct
       onClose={onClose}
       icon={Gavel}
       eyebrow={sanctionTypeLabel(s.type_sanction)}
-      title={s.libelle || 'Sanction'}
-      footer={<Button onClick={onClose} className="btn-ghost">Fermer</Button>}
+      title={s.libelle || tt("Sanction")}
+      footer={<Button onClick={onClose} className="btn-ghost">{tt("Fermer")}</Button>}
     >
       {loading ? (
         <div className="py-8 flex justify-center"><Spinner /></div>
@@ -1073,25 +1063,25 @@ function SanctionDetailModal({ sanction, onClose, onChanged }: { sanction: Sanct
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <SanctionStatutBadge statut={s.statut} />
-            {s.periode_paie && <span className="tag">Période {s.periode_paie}</span>}
-            <span className="tag">Créée le {shortDate(s.created_at)}</span>
+            {s.periode_paie && <span className="tag">{tt("Période {{periode_paie}}", { periode_paie: s.periode_paie })}</span>}
+            <span className="tag">{tt("Créée le {{shortDate}}", { shortDate: shortDate(s.created_at) })}</span>
           </div>
 
-          {s.motif && <DetailBlock label="Motif">{s.motif}</DetailBlock>}
+          {s.motif && <DetailBlock label={tt("Motif")}>{s.motif}</DetailBlock>}
 
           <div className="grid grid-cols-2 gap-3">
-            <Counter label="Jours mise à pied" value={formatNum(s.nb_jours_mise_a_pied)} tone="ink" />
-            <Counter label="Retenue calculée" value={formatFcfa(s.montant_retenue_calcule)} tone="rose" />
+            <Counter label={tt("Jours mise à pied")} value={formatNum(s.nb_jours_mise_a_pied)} tone="ink" />
+            <Counter label={tt("Retenue calculée")} value={formatFcfa(s.montant_retenue_calcule)} tone="rose" />
           </div>
 
           {s.dates_mise_a_pied && s.dates_mise_a_pied.length > 0 && (
-            <DetailBlock label="Dates de mise à pied">
+            <DetailBlock label={tt("Dates de mise à pied")}>
               <div className="flex flex-wrap gap-1.5">{s.dates_mise_a_pied.map((dt) => <span key={dt} className="tag">{dt}</span>)}</div>
             </DetailBlock>
           )}
 
           {s.recours_employe && (
-            <DetailBlock label={`Recours de l'employé · ${shortDate(s.date_recours)}`}>
+            <DetailBlock label={tt("Recours de l'employé · {{shortDate}}", { shortDate: shortDate(s.date_recours) })}>
               {s.recours_employe}
               {s.decision_recours && (
                 <div className="mt-2 flex items-center gap-2">
@@ -1107,42 +1097,39 @@ function SanctionDetailModal({ sanction, onClose, onChanged }: { sanction: Sanct
             <div className="space-y-4 pt-2 border-t border-ink-200">
               {/* Statuer sur le recours */}
               <div className="rounded-md border border-ink-200 bg-white p-4 space-y-3">
-                <div className="label-micro flex items-center gap-1.5"><Scale className="h-3 w-3 text-accent-600" /> Statuer sur le recours</div>
+                <div className="label-micro flex items-center gap-1.5"><Scale className="h-3 w-3 text-accent-600" />{" "}{tt("Statuer sur le recours")}</div>
                 <div className="grid grid-cols-3 gap-2">
-                  <DecisionTile active={recoursDecision === 'maintenu'} onClick={() => setRecoursDecision('maintenu')} icon={CheckCircle2} label="Maintenu" />
-                  <DecisionTile active={recoursDecision === 'annule'} onClick={() => setRecoursDecision('annule')} icon={Ban} label="Annuler" />
-                  <DecisionTile active={recoursDecision === 'allege'} onClick={() => setRecoursDecision('allege')} icon={MessageSquareWarning} label="Alléger" />
+                  <DecisionTile active={recoursDecision === 'maintenu'} onClick={() => setRecoursDecision('maintenu')} icon={CheckCircle2} label={tt("Maintenu")} />
+                  <DecisionTile active={recoursDecision === 'annule'} onClick={() => setRecoursDecision('annule')} icon={Ban} label={tt("Annuler")} />
+                  <DecisionTile active={recoursDecision === 'allege'} onClick={() => setRecoursDecision('allege')} icon={MessageSquareWarning} label={tt("Alléger")} />
                 </div>
                 {recoursDecision === 'allege' && (
-                  <Field label="Nouveau montant (FCFA)">
+                  <Field label={tt("Nouveau montant (FCFA)")}>
                     <Input type="number" value={nouveauMontant} onChange={(e) => setNouveauMontant(e.target.value)} />
                   </Field>
                 )}
-                <Field label="Note">
-                  <Input value={recoursNote} onChange={(e) => setRecoursNote(e.target.value)} placeholder="Commentaire RH (optionnel)…" />
+                <Field label={tt("Note")}>
+                  <Input value={recoursNote} onChange={(e) => setRecoursNote(e.target.value)} placeholder={tt("Commentaire RH (optionnel)…")} />
                 </Field>
                 <Button onClick={handleRecours} disabled={busy} className="btn-accent">
-                  {busy ? <Spinner className="h-4 w-4" /> : <Scale className="h-4 w-4" strokeWidth={2.6} />} Enregistrer la décision
-                </Button>
+                  {busy ? <Spinner className="h-4 w-4" /> : <Scale className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Enregistrer la décision")}</Button>
               </div>
 
               {s.statut !== 'appliquee' && (
                 <div className="rounded-md border border-ink-200 bg-white p-4 space-y-3">
-                  <div className="label-micro flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-emerald-600" /> Marquer comme appliquée</div>
+                  <div className="label-micro flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-emerald-600" />{" "}{tt("Marquer comme appliquée")}</div>
                   <Button onClick={handleMarquerAppliquee} disabled={busy} className="btn-outline">
-                    {busy ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />} Marquer appliquée
-                  </Button>
+                    {busy ? <Spinner className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Marquer appliquée")}</Button>
                 </div>
               )}
 
               <div className="rounded-md border border-red-200 bg-red-50/40 p-4 space-y-3">
-                <div className="label-micro flex items-center gap-1.5 text-danger"><AlertTriangle className="h-3 w-3" /> Annuler la sanction</div>
-                <Field label="Note d'annulation">
-                  <Input value={annulNote} onChange={(e) => setAnnulNote(e.target.value)} placeholder="Raison de l'annulation (optionnel)…" />
+                <div className="label-micro flex items-center gap-1.5 text-danger"><AlertTriangle className="h-3 w-3" />{" "}{tt("Annuler la sanction")}</div>
+                <Field label={tt("Note d'annulation")}>
+                  <Input value={annulNote} onChange={(e) => setAnnulNote(e.target.value)} placeholder={tt("Raison de l'annulation (optionnel)…")} />
                 </Field>
                 <Button onClick={handleAnnuler} disabled={busy} className="btn-danger">
-                  {busy ? <Spinner className="h-4 w-4" /> : <Trash2 className="h-4 w-4" strokeWidth={2.6} />} Annuler la sanction
-                </Button>
+                  {busy ? <Spinner className="h-4 w-4" /> : <Trash2 className="h-4 w-4" strokeWidth={2.6} />}{" "}{tt("Annuler la sanction")}</Button>
               </div>
             </div>
           )}
@@ -1167,7 +1154,7 @@ function MapSection() {
       const r = await discJoursMap({ periode_paie: periode || undefined });
       setRows(Array.isArray(r) ? r : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setRows([]);
     } finally {
       setLoading(false);
@@ -1179,36 +1166,34 @@ function MapSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Mise à pied"
-        title="Jours"
+        eyebrow={tt("Disciplinaire · Mise à pied")}
+        title={tt("Jours")}
         highlight="suspendus"
-        subtitle="Jours de suspension consultés par le moteur de paie et le pointage. Lecture seule."
+        subtitle={tt("Jours de suspension consultés par le moteur de paie et le pointage. Lecture seule.")}
         glow="rgba(168,85,247,0.4)"
         icon={CalendarX}
         actions={
           <div className="flex items-end gap-2">
-            <Field label="Période" className="w-[140px]">
-              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+            <Field label={tt("Période")} className="w-[140px]">
+              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
             </Field>
             <Button onClick={refresh} disabled={loading} className="btn-outline">
-              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}
-              Actualiser
-            </Button>
+              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}{tt("Actualiser")}</Button>
           </div>
         }
       />
 
       {loading ? (
-        <LoadingBlock label="Chargement des jours de mise à pied…" />
+        <LoadingBlock label={tt("Chargement des jours de mise à pied…")} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={CalendarX} title="Aucun jour de mise à pied" text="Aucun jour ne correspond aux filtres." />
+        <EmptyState icon={CalendarX} title={tt("Aucun jour de mise à pied")} text={tt("Aucun jour ne correspond aux filtres.")} />
       ) : (
         <div className="panel overflow-hidden animate-slide-up">
           <div className="overflow-x-auto">
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Date</th><th>Période</th><th>Statut</th><th>Employé</th><th>Sanction</th>
+                  <th>{tt("Date")}</th><th>{tt("Période")}</th><th>{tt("Statut")}</th><th>{tt("Employé")}</th><th>{tt("Sanction")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1218,7 +1203,7 @@ function MapSection() {
                     <td className="text-[12px] text-ink-500">{r.periode_paie}</td>
                     <td>
                       {r.statut === 'suspendu'
-                        ? <span className="tag-danger">Suspendu</span>
+                        ? <span className="tag-danger">{tt("Suspendu")}</span>
                         : <span className="tag">{r.statut}</span>}
                     </td>
                     <td className="font-mono text-[11px] text-ink-500">{r.employe_id}</td>
@@ -1247,7 +1232,7 @@ function PageHeader({
   return (
     <header className="relative panel overflow-hidden animate-slide-up" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}>
       <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-      <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${glow} 0%, transparent 70%)` }} />
+      <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${glow} 0%, transparent 70%)` }} />
       <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
       <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
         <div>
@@ -1259,7 +1244,7 @@ function PageHeader({
             {title}{' '}
             <em className="not-italic relative inline-block">
               <span className="relative z-10 text-gradient-y">{highlight}</span>
-              <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+              <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
             </em>
           </h1>
           <p className="mt-2 max-w-xl text-sm text-ink-600">{subtitle}</p>
@@ -1292,7 +1277,7 @@ function SectionNum({
           {Icon ? <Icon className="h-4 w-4" strokeWidth={2.6} /> : number}
         </div>
         <div>
-          <div className="label-micro">Bloc {number}</div>
+          <div className="label-micro">{tt("Bloc {{number}}", { number })}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">{title}</div>
         </div>
       </div>

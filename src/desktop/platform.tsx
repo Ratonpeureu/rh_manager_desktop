@@ -11,6 +11,7 @@ import { isPermissionGranted, requestPermission, sendNotification } from '@tauri
 import { check } from '@tauri-apps/plugin-updater'
 import { relaunch, exit } from '@tauri-apps/plugin-process'
 import { API_BASE } from '@/lib/api'
+import { tt } from '@/i18n/translate';
 
 export const isTauri = _isTauri()
 export const windowLabel = isTauri ? getCurrentWindow().label : 'main'
@@ -80,7 +81,7 @@ export async function saveBlobNative(blob: Blob, filename: string): Promise<stri
 
 async function handleDownload(a: HTMLAnchorElement) {
   const name = a.getAttribute('download') || 'fichier'
-  const t = toast.loading('Préparation du fichier…')
+  const t = toast.loading(tt("Préparation du fichier…"))
   try {
     const blob = await (await fetch(a.href)).blob()
     toast.dismiss(t)
@@ -89,17 +90,15 @@ async function handleDownload(a: HTMLAnchorElement) {
       toast.custom(
         (tt) => (
           <div className={`flex items-center gap-3 rounded-md border border-ink-200 bg-white px-4 py-3 shadow-raise-lg text-sm ${tt.visible ? 'animate-fade-in' : 'opacity-0'}`}>
-            <span className="text-ink-800">Fichier enregistré</span>
-            <button className="font-semibold text-accent-700 underline" onClick={() => { revealItemInDir(path); toast.dismiss(tt.id) }}>
-              Afficher dans le dossier
-            </button>
+            <span className="text-ink-800">{tt("Fichier enregistré")}</span>
+            <button className="font-semibold text-accent-700 underline" onClick={() => { revealItemInDir(path); toast.dismiss(tt.id) }}>{tt("Afficher dans le dossier")}</button>
           </div>
         ),
         { duration: 6000 },
       )
     }
   } catch (e: any) {
-    toast.error(e?.message || 'Enregistrement impossible', { id: t })
+    toast.error(e?.message || tt("Enregistrement impossible"), { id: t })
   }
 }
 
@@ -150,14 +149,14 @@ export async function checkForUpdates(silent = false) {
   if (!isTauri) return
   try {
     const update = await check()
-    if (!update) { if (!silent) toast.success('Vous utilisez la dernière version'); return }
-    if (window.confirm(`La version ${update.version} est disponible. Installer maintenant ?`)) {
-      const id = toast.loading('Téléchargement de la mise à jour…')
+    if (!update) { if (!silent) toast.success(tt("Vous utilisez la dernière version")); return }
+    if (window.confirm(tt("La version {{version}} est disponible. Installer maintenant ?", { version: update.version }))) {
+      const id = toast.loading(tt("Téléchargement de la mise à jour…"))
       await update.downloadAndInstall()
-      toast.success('Mise à jour installée — redémarrage', { id })
+      toast.success(tt("Mise à jour installée — redémarrage"), { id })
       await relaunch()
     }
   } catch (e: any) {
-    if (!silent) toast.error(e?.message || 'Mise à jour impossible')
+    if (!silent) toast.error(e?.message || tt("Mise à jour impossible"))
   }
 }

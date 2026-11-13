@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, ChevronDown, X, CaseSensitive } from 'lucide-react'
 import { useUI, uiStore } from './prefs'
+import { tt } from '@/i18n/translate';
 
 export function FindBar() {
   const ui = useUI()
@@ -22,7 +23,7 @@ export function FindBar() {
   const close = () => { window.getSelection()?.removeAllRanges(); uiStore.set({ find: false }) }
 
   return (
-    <div className="dk-chrome absolute top-2 right-5 z-30 flex items-center gap-1 rounded-lg border border-ink-200 bg-white p-1.5 shadow-raise-lg animate-fade-in">
+    <div className="dk-chrome absolute top-2 end-5 z-30 flex items-center gap-1 rounded-lg border border-ink-200 bg-white p-1.5 shadow-raise-lg animate-fade-in">
       <input
         ref={ref}
         value={q}
@@ -32,13 +33,13 @@ export function FindBar() {
           if (e.key === 'F3') { e.preventDefault(); find(e.shiftKey) }
           if (e.key === 'Escape') close()
         }}
-        placeholder="Rechercher dans la page"
+        placeholder={tt("Rechercher dans la page")}
         className={['h-7 w-56 px-2 rounded border text-[12px] outline-none select-text', miss ? 'border-red-400 bg-red-50' : 'border-ink-200 focus:border-accent-500'].join(' ')}
       />
-      <button onClick={() => setCs(!cs)} title="Respecter la casse" className={['h-7 w-7 inline-flex items-center justify-center rounded', cs ? 'bg-accent-100 text-ink-900' : 'text-ink-500 hover:bg-ink-100'].join(' ')}><CaseSensitive className="h-4 w-4" /></button>
-      <button onClick={() => find(true)} title="Précédent (Maj+Entrée)" className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><ChevronUp className="h-4 w-4" /></button>
-      <button onClick={() => find(false)} title="Suivant (Entrée)" className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><ChevronDown className="h-4 w-4" /></button>
-      <button onClick={close} title="Fermer (Échap)" className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><X className="h-4 w-4" /></button>
+      <button onClick={() => setCs(!cs)} title={tt("Respecter la casse")} className={['h-7 w-7 inline-flex items-center justify-center rounded', cs ? 'bg-accent-100 text-ink-900' : 'text-ink-500 hover:bg-ink-100'].join(' ')}><CaseSensitive className="h-4 w-4" /></button>
+      <button onClick={() => find(true)} title={tt("Précédent (Maj+Entrée)")} className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><ChevronUp className="h-4 w-4" /></button>
+      <button onClick={() => find(false)} title={tt("Suivant (Entrée)")} className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><ChevronDown className="h-4 w-4" /></button>
+      <button onClick={close} title={tt("Fermer (Échap)")} className="h-7 w-7 inline-flex items-center justify-center rounded text-ink-600 hover:bg-ink-100"><X className="h-4 w-4" /></button>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
 import { authRegister } from "@/lib/api"
 import { EmailVerification } from "@/components/email_verification"   // ← AJOUT 1
 import { lazy, Suspense } from "react"
+import { tt } from '@/i18n/translate';
 
 const MapComponent = lazy(() => import("@/components/register_map"))
 // Dynamic import for Leaflet (no SSR)
@@ -38,10 +39,10 @@ const SECTORS = [
 ]
 
 const STEPS = [
-  { id: 1, title: "Informations", icon: Building2, description: "Identite de l'entreprise" },
-  { id: 2, title: "Securite", icon: Shield, description: "Mot de passe et phrase secrete" },
-  { id: 3, title: "Localisation", icon: MapPin, description: "Position du siege social" },
-  { id: 4, title: "Confirmation", icon: Check, description: "Verification finale" }
+  { id: 1, title: tt("Informations"), icon: Building2, description: tt("Identite de l'entreprise") },
+  { id: 2, title: tt("Securite"), icon: Shield, description: tt("Mot de passe et phrase secrete") },
+  { id: 3, title: tt("Localisation"), icon: MapPin, description: tt("Position du siege social") },
+  { id: 4, title: tt("Confirmation"), icon: Check, description: tt("Verification finale") }
 ]
 
 export default function RegisterPage() {
@@ -155,7 +156,7 @@ export default function RegisterPage() {
       setSubmitSuccess(result)
       // Ici tu pourrais rediriger vers une page de succès ou afficher une modale
     } catch (error: any) {
-      setSubmitError(error.message || "Erreur lors de l'inscription")
+      setSubmitError(error.message || tt("Erreur lors de l'inscription"))
     } finally {
       setIsSubmitting(false)
     }
@@ -168,10 +169,10 @@ export default function RegisterPage() {
     if (/[A-Z]/.test(pwd)) score++
     if (/[0-9]/.test(pwd)) score++
     if (/[^A-Za-z0-9]/.test(pwd)) score++
-    if (score <= 1) return { score, label: "Faible", color: "bg-danger" }
-    if (score <= 2) return { score, label: "Moyen", color: "bg-warn" }
-    if (score <= 3) return { score, label: "Bon", color: "bg-accent-500" }
-    return { score, label: "Excellent", color: "bg-success" }
+    if (score <= 1) return { score, label: tt("Faible"), color: "bg-danger" }
+    if (score <= 2) return { score, label: tt("Moyen"), color: "bg-warn" }
+    if (score <= 3) return { score, label: tt("Bon"), color: "bg-accent-500" }
+    return { score, label: tt("Excellent"), color: "bg-success" }
   }
 
   const strength = passwordStrength(formData.password)
@@ -185,8 +186,8 @@ export default function RegisterPage() {
             <div className="w-12 h-12 rounded-full bg-success mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-6 h-6 text-white" />
             </div>
-            <h2 className="text-2xl font-serif text-ink-900 mt-4">Inscription réussie</h2>
-            <p className="text-ink-500 mt-2">Conservez précieusement ces clés de récupération :</p>
+            <h2 className="text-2xl font-serif text-ink-900 mt-4">{tt("Inscription réussie")}</h2>
+            <p className="text-ink-500 mt-2">{tt("Conservez précieusement ces clés de récupération :")}</p>
           </div>
           <div className="bg-ink-50 rounded-lg p-4 mb-6">
             <ul className="list-disc list-inside space-y-1 text-sm font-mono text-ink-800">
@@ -196,17 +197,15 @@ export default function RegisterPage() {
             </ul>
           </div>
           <div className="space-y-3 text-sm text-ink-600">
-            <p>Email RH : <strong className="text-ink-900">{submitSuccess.rh_email}</strong></p>
-            <p>Slug entreprise : <strong className="text-ink-900">{submitSuccess.slug}</strong></p>
-            <p>URL de connexion : <a href={submitSuccess.urls.login} className="text-accent-600 underline">espace employé</a></p>
+            <p>{tt("Email RH :")}{" "}<strong className="text-ink-900">{submitSuccess.rh_email}</strong></p>
+            <p>{tt("Slug entreprise :")}{" "}<strong className="text-ink-900">{submitSuccess.slug}</strong></p>
+            <p>{tt("URL de connexion :")}{" "}<a href={submitSuccess.urls.login} className="text-accent-600 underline">{tt("espace employé")}</a></p>
           </div>
-          <p className="text-xs text-danger mt-4"> Ces clés ne seront plus affichées. Téléchargez votre clé Fernet depuis votre espace.</p>
+          <p className="text-xs text-danger mt-4">{" "}{tt("Ces clés ne seront plus affichées. Téléchargez votre clé Fernet depuis votre espace.")}</p>
           <button
             onClick={() => window.location.href = '/login'}
             className="btn-primary w-full mt-6"
-          >
-            Accéder à la connexion
-          </button>
+          >{tt("Accéder à la connexion")}</button>
         </div>
       </div>
     )
@@ -215,10 +214,10 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-paper flex">
       {/* Left sidebar - Steps */}
-      <div className="hidden lg:flex w-80 bg-white border-r border-ink-200 flex-col">
+      <div className="hidden lg:flex w-80 bg-white border-e border-ink-200 flex-col">
         <div className="p-6 border-b border-ink-200">
-          <h1 className="font-serif text-2xl text-ink-900">Inscription</h1>
-          <p className="text-sm text-ink-500 mt-1">Creez votre espace RH</p>
+          <h1 className="font-serif text-2xl text-ink-900">{tt("Inscription")}</h1>
+          <p className="text-sm text-ink-500 mt-1">{tt("Creez votre espace RH")}</p>
         </div>
 
         <div className="flex-1 p-6">
@@ -238,7 +237,7 @@ export default function RegisterPage() {
                   }}
                   disabled={!isCompleted && step.id !== currentStep}
                   className={`
-                    w-full flex items-center gap-3 p-3 rounded-lg text-left transition-all
+                    w-full flex items-center gap-3 p-3 rounded-lg text-start transition-all
                     ${isActive ? "bg-accent-50 border border-accent-300" : ""}
                     ${isCompleted ? "hover:bg-ink-50 cursor-pointer" : ""}
                     ${!isActive && !isCompleted ? "opacity-50 cursor-not-allowed" : ""}
@@ -260,7 +259,7 @@ export default function RegisterPage() {
                   </div>
                   {index < STEPS.length - 1 && (
                     <div className={`
-                      absolute left-[42px] top-[60px] w-0.5 h-4
+                      absolute start-[42px] top-[60px] w-0.5 h-4
                       ${isCompleted ? "bg-success" : "bg-ink-200"}
                     `} />
                   )}
@@ -275,10 +274,8 @@ export default function RegisterPage() {
             <div className="flex items-start gap-3">
               <Info className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-semibold text-ink-800">Securite renforcee</p>
-                <p className="text-xs text-ink-500 mt-1">
-                  Vos donnees sont chiffrees et protegees par une phrase secrete unique.
-                </p>
+                <p className="text-xs font-semibold text-ink-800">{tt("Securite renforcee")}</p>
+                <p className="text-xs text-ink-500 mt-1">{tt("Vos donnees sont chiffrees et protegees par une phrase secrete unique.")}</p>
               </div>
             </div>
           </div>
@@ -290,8 +287,8 @@ export default function RegisterPage() {
         {/* Mobile header */}
         <div className="lg:hidden p-4 bg-white border-b border-ink-200">
           <div className="flex items-center justify-between">
-            <h1 className="font-serif text-xl text-ink-900">Inscription</h1>
-            <span className="tag-accent">Etape {currentStep}/4</span>
+            <h1 className="font-serif text-xl text-ink-900">{tt("Inscription")}</h1>
+            <span className="tag-accent">{tt("Etape {{currentStep}}/4", { currentStep })}</span>
           </div>
           <div className="flex gap-1 mt-3">
             {STEPS.map(step => (
@@ -314,7 +311,7 @@ export default function RegisterPage() {
               <div className="mb-6 p-4 bg-red-50 border border-danger rounded-lg flex items-center gap-3 text-danger text-sm">
                 <AlertCircle className="w-5 h-5 shrink-0" />
                 <span>{submitError}</span>
-                <button onClick={() => setSubmitError(null)} className="ml-auto btn-ghost h-8 w-8 p-0">
+                <button onClick={() => setSubmitError(null)} className="ms-auto btn-ghost h-8 w-8 p-0">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -324,38 +321,35 @@ export default function RegisterPage() {
             {currentStep === 1 && (
               <div className="animate-slide-up">
                 <div className="mb-8">
-                  <h2 className="section-title section-rule">Informations de l&apos;entreprise</h2>
-                  <p className="text-ink-500">
-                    Renseignez les informations de base de votre entreprise.
-                  </p>
+                  <h2 className="section-title section-rule">{tt("Informations de l'entreprise")}</h2>
+                  <p className="text-ink-500">{tt("Renseignez les informations de base de votre entreprise.")}</p>
                 </div>
 
                 <div className="space-y-5">
                   <div>
-                    <label className="label-base">
-                      Nom de l&apos;entreprise <span className="text-danger">*</span>
+                    <label className="label-base">{tt("Nom de l'entreprise")}{" "}<span className="text-danger">*</span>
                     </label>
                     <div className="relative">
-                      <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                      <Building2 className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                       <input
                         type="text"
                         value={formData.nom}
                         onChange={(e) => updateField("nom", e.target.value)}
-                        className={`input-base pl-11 ${errors.nom ? "border-danger" : ""}`}
-                        placeholder="Ma Societe SAS"
+                        className={`input-base ps-11 ${errors.nom ? "border-danger" : ""}`}
+                        placeholder={tt("Ma Societe SAS")}
                       />
                     </div>
                     {errors.nom && <p className="text-xs text-danger mt-1">{errors.nom}</p>}
                   </div>
 
                   <div>
-                    <label className="label-base">Secteur d&apos;activite</label>
+                    <label className="label-base">{tt("Secteur d'activite")}</label>
                     <select
                       value={formData.secteur}
                       onChange={(e) => updateField("secteur", e.target.value)}
                       className="input-base"
                     >
-                      <option value="">Selectionnez un secteur</option>
+                      <option value="">{tt("Selectionnez un secteur")}</option>
                       {SECTORS.map(s => (
                         <option key={s} value={s}>{s}</option>
                       ))}
@@ -364,11 +358,10 @@ export default function RegisterPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                      <label className="label-base">
-                        Email de contact <span className="text-danger">*</span>
+                      <label className="label-base">{tt("Email de contact")}{" "}<span className="text-danger">*</span>
                       </label>
                       <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                        <Mail className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                         <input
                           type="email"
                           value={formData.email_contact}
@@ -377,7 +370,7 @@ export default function RegisterPage() {
                             updateField("email_contact", e.target.value)
                             updateField("verification_token", null)
                           }}
-                          className={`input-base pl-11 ${errors.email_contact ? "border-danger" : ""}`}
+                          className={`input-base ps-11 ${errors.email_contact ? "border-danger" : ""}`}
                           placeholder="contact@entreprise.com"
                         />
                       </div>
@@ -385,14 +378,14 @@ export default function RegisterPage() {
                     </div>
 
                     <div>
-                      <label className="label-base">Telephone</label>
+                      <label className="label-base">{tt("Telephone")}</label>
                       <div className="relative">
-                        <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                        <Phone className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                         <input
                           type="tel"
                           value={formData.telephone}
                           onChange={(e) => updateField("telephone", e.target.value)}
-                          className="input-base pl-11"
+                          className="input-base ps-11"
                           placeholder="+33 1 23 45 67 89"
                         />
                       </div>
@@ -410,40 +403,40 @@ export default function RegisterPage() {
                   )}
 
                   <div>
-                    <label className="label-base">Adresse du siege</label>
+                    <label className="label-base">{tt("Adresse du siege")}</label>
                     <div className="relative">
-                      <MapPin className="absolute left-3 top-3 w-5 h-5 text-ink-400" />
+                      <MapPin className="absolute start-3 top-3 w-5 h-5 text-ink-400" />
                       <input
                         type="text"
                         value={formData.adresse}
                         onChange={(e) => updateField("adresse", e.target.value)}
-                        className="input-base pl-11"
-                        placeholder="123 Rue de la Paix, 75001 Paris"
+                        className="input-base ps-11"
+                        placeholder={tt("123 Rue de la Paix, 75001 Paris")}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="label-base">Site web</label>
+                    <label className="label-base">{tt("Site web")}</label>
                     <div className="relative">
-                      <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                      <Globe className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                       <input
                         type="url"
                         value={formData.site_web}
                         onChange={(e) => updateField("site_web", e.target.value)}
-                        className="input-base pl-11"
+                        className="input-base ps-11"
                         placeholder="https://www.entreprise.com"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="label-base">Description</label>
+                    <label className="label-base">{tt("Description")}</label>
                     <textarea
                       value={formData.description}
                       onChange={(e) => updateField("description", e.target.value)}
                       className="input-base min-h-[100px] py-2.5"
-                      placeholder="Decrivez brievement votre activite..."
+                      placeholder={tt("Decrivez brievement votre activite...")}
                       rows={4}
                     />
                   </div>
@@ -455,30 +448,27 @@ export default function RegisterPage() {
             {currentStep === 2 && (
               <div className="animate-slide-up">
                 <div className="mb-8">
-                  <h2 className="section-title section-rule">Securite du compte</h2>
-                  <p className="text-ink-500">
-                    Definissez un mot de passe fort et une phrase secrete pour les actions sensibles.
-                  </p>
+                  <h2 className="section-title section-rule">{tt("Securite du compte")}</h2>
+                  <p className="text-ink-500">{tt("Definissez un mot de passe fort et une phrase secrete pour les actions sensibles.")}</p>
                 </div>
 
                 <div className="space-y-5">
                   <div>
-                    <label className="label-base">
-                      Mot de passe <span className="text-danger">*</span>
+                    <label className="label-base">{tt("Mot de passe")}{" "}<span className="text-danger">*</span>
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                      <Lock className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                       <input
                         type={showPassword ? "text" : "password"}
                         value={formData.password}
                         onChange={(e) => updateField("password", e.target.value)}
-                        className={`input-base pl-11 pr-11 ${errors.password ? "border-danger" : ""}`}
-                        placeholder="Minimum 6 caracteres"
+                        className={`input-base ps-11 pe-11 ${errors.password ? "border-danger" : ""}`}
+                        placeholder={tt("Minimum 6 caracteres")}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
                       >
                         {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
@@ -500,22 +490,21 @@ export default function RegisterPage() {
                   </div>
 
                   <div>
-                    <label className="label-base">
-                      Confirmer le mot de passe <span className="text-danger">*</span>
+                    <label className="label-base">{tt("Confirmer le mot de passe")}{" "}<span className="text-danger">*</span>
                     </label>
                     <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                      <Lock className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                       <input
                         type={showConfirmPassword ? "text" : "password"}
                         value={formData.confirmPassword}
                         onChange={(e) => updateField("confirmPassword", e.target.value)}
-                        className={`input-base pl-11 pr-11 ${errors.confirmPassword ? "border-danger" : ""}`}
-                        placeholder="Retapez votre mot de passe"
+                        className={`input-base ps-11 pe-11 ${errors.confirmPassword ? "border-danger" : ""}`}
+                        placeholder={tt("Retapez votre mot de passe")}
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
                       >
                         {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
@@ -523,8 +512,7 @@ export default function RegisterPage() {
                     {errors.confirmPassword && <p className="text-xs text-danger mt-1">{errors.confirmPassword}</p>}
                     {formData.confirmPassword && formData.password === formData.confirmPassword && (
                       <p className="text-xs text-success mt-1 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Les mots de passe correspondent
-                      </p>
+                        <CheckCircle2 className="w-3 h-3" />{" "}{tt("Les mots de passe correspondent")}</p>
                     )}
                   </div>
 
@@ -534,40 +522,34 @@ export default function RegisterPage() {
                     <div className="flex items-start gap-3">
                       <Shield className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-semibold text-ink-800">Phrase secrete</p>
-                        <p className="text-xs text-ink-500 mt-1">
-                          Cette phrase sera requise pour les actions sensibles comme la gestion des IPs, 
-                          la rotation des cles de chiffrement ou la reinitialisation du mot de passe.
-                        </p>
+                        <p className="text-sm font-semibold text-ink-800">{tt("Phrase secrete")}</p>
+                        <p className="text-xs text-ink-500 mt-1">{tt("Cette phrase sera requise pour les actions sensibles comme la gestion des IPs, la rotation des cles de chiffrement ou la reinitialisation du mot de passe.")}</p>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="label-base">
-                      Phrase secrete <span className="text-danger">*</span>
+                    <label className="label-base">{tt("Phrase secrete")}{" "}<span className="text-danger">*</span>
                     </label>
                     <div className="relative">
-                      <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
+                      <Shield className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-ink-400" />
                       <input
                         type={showSecretPhrase ? "text" : "password"}
                         value={formData.secret_phrase}
                         onChange={(e) => updateField("secret_phrase", e.target.value)}
-                        className={`input-base pl-11 pr-11 ${errors.secret_phrase ? "border-danger" : ""}`}
-                        placeholder="Une phrase memorable et unique (min. 8 caracteres)"
+                        className={`input-base ps-11 pe-11 ${errors.secret_phrase ? "border-danger" : ""}`}
+                        placeholder={tt("Une phrase memorable et unique (min. 8 caracteres)")}
                       />
                       <button
                         type="button"
                         onClick={() => setShowSecretPhrase(!showSecretPhrase)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
+                        className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-600"
                       >
                         {showSecretPhrase ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                       </button>
                     </div>
                     {errors.secret_phrase && <p className="text-xs text-danger mt-1">{errors.secret_phrase}</p>}
-                    <p className="text-xs text-ink-400 mt-1">
-                      Exemple: &quot;Le soleil brille sur les montagnes enneigees&quot;
-                    </p>
+                    <p className="text-xs text-ink-400 mt-1">{tt("Exemple: \"Le soleil brille sur les montagnes enneigees\"")}</p>
                   </div>
                 </div>
               </div>
@@ -577,10 +559,8 @@ export default function RegisterPage() {
             {currentStep === 3 && (
               <div className="animate-slide-up">
                 <div className="mb-8">
-                  <h2 className="section-title section-rule">Localisation du siege</h2>
-                  <p className="text-ink-500">
-                    Indiquez la position geographique de votre siege social pour le pointage geolocalise.
-                  </p>
+                  <h2 className="section-title section-rule">{tt("Localisation du siege")}</h2>
+                  <p className="text-ink-500">{tt("Indiquez la position geographique de votre siege social pour le pointage geolocalise.")}</p>
                 </div>
 
                 <div className="space-y-5">
@@ -589,11 +569,8 @@ export default function RegisterPage() {
                     <div className="flex items-start gap-3">
                       <MapPin className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-semibold text-ink-800">Reference du pointage</p>
-                        <p className="text-xs text-ink-600 mt-1">
-                          La position de votre siege sert de point de reference pour le pointage
-                          geolocalise de vos employes.
-                        </p>
+                        <p className="text-sm font-semibold text-ink-800">{tt("Reference du pointage")}</p>
+                        <p className="text-xs text-ink-600 mt-1">{tt("La position de votre siege sert de point de reference pour le pointage geolocalise de vos employes.")}</p>
                       </div>
                     </div>
                   </div>
@@ -608,29 +585,21 @@ export default function RegisterPage() {
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <Crosshair className="w-4 h-4" />
-                      )}
-                      Utiliser ma position actuelle
-                    </button>
+                      )}{tt("Utiliser ma position actuelle")}</button>
 
                     {geoPermission === "granted" && (
                       <span className="tag-success">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Geolocalisation activee
-                      </span>
+                        <CheckCircle2 className="w-3 h-3" />{tt("Geolocalisation activee")}</span>
                     )}
                     {geoPermission === "denied" && (
                       <span className="tag-danger">
-                        <AlertCircle className="w-3 h-3" />
-                        Geolocalisation refusee
-                      </span>
+                        <AlertCircle className="w-3 h-3" />{tt("Geolocalisation refusee")}</span>
                     )}
                   </div>
 
                   {/* Map */}
                   <div className="panel p-4">
-                    <p className="text-sm text-ink-600 mb-3">
-                      Cliquez sur la carte pour selectionner manuellement l&apos;emplacement:
-                    </p>
+                    <p className="text-sm text-ink-600 mb-3">{tt("Cliquez sur la carte pour selectionner manuellement l'emplacement:")}</p>
                     <Suspense fallback={
                       <div className="h-[300px] rounded-lg bg-ink-100 flex items-center justify-center">
                         <Loader2 className="w-6 h-6 animate-spin text-ink-400" />
@@ -648,7 +617,7 @@ export default function RegisterPage() {
                           <MapPin className="w-5 h-5 text-accent-600" />
                         </div>
                         <div>
-                          <p className="text-xs text-ink-500">Coordonnees selectionnees</p>
+                          <p className="text-xs text-ink-500">{tt("Coordonnees selectionnees")}</p>
                           <p className="text-sm font-mono font-medium text-ink-800">
                             {formData.siege_lat.toFixed(6)}, {formData.siege_lon.toFixed(6)}
                           </p>
@@ -658,7 +627,7 @@ export default function RegisterPage() {
                             updateField("siege_lat", null)
                             updateField("siege_lon", null)
                           }}
-                          className="ml-auto btn-ghost h-8 px-2"
+                          className="ms-auto btn-ghost h-8 px-2"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -674,10 +643,8 @@ export default function RegisterPage() {
             {currentStep === 4 && (
               <div className="animate-slide-up">
                 <div className="mb-8">
-                  <h2 className="section-title section-rule">Confirmation</h2>
-                  <p className="text-ink-500">
-                    Verifiez vos informations avant de finaliser l&apos;inscription.
-                  </p>
+                  <h2 className="section-title section-rule">{tt("Confirmation")}</h2>
+                  <p className="text-ink-500">{tt("Verifiez vos informations avant de finaliser l'inscription.")}</p>
                 </div>
 
                 <div className="space-y-4">
@@ -685,19 +652,19 @@ export default function RegisterPage() {
                   <div className="panel p-4">
                     <div className="flex items-center gap-3 mb-4">
                       <Building2 className="w-5 h-5 text-accent-600" />
-                      <p className="font-semibold text-ink-800">Informations entreprise</p>
+                      <p className="font-semibold text-ink-800">{tt("Informations entreprise")}</p>
                     </div>
                     <dl className="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <dt className="text-ink-400">Nom</dt>
+                        <dt className="text-ink-400">{tt("Nom")}</dt>
                         <dd className="font-medium text-ink-800">{formData.nom || "-"}</dd>
                       </div>
                       <div>
-                        <dt className="text-ink-400">Secteur</dt>
+                        <dt className="text-ink-400">{tt("Secteur")}</dt>
                         <dd className="font-medium text-ink-800">{formData.secteur || "-"}</dd>
                       </div>
                       <div>
-                        <dt className="text-ink-400">Email</dt>
+                        <dt className="text-ink-400">{tt("Email")}</dt>
                         {/* ← AJOUT 6 : rappel du statut de verification */}
                         <dd className="font-medium text-ink-800 flex items-center gap-1.5">
                           <span className="break-all">{formData.email_contact || "-"}</span>
@@ -707,7 +674,7 @@ export default function RegisterPage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-ink-400">Telephone</dt>
+                        <dt className="text-ink-400">{tt("Telephone")}</dt>
                         <dd className="font-medium text-ink-800">{formData.telephone || "-"}</dd>
                       </div>
                     </dl>
@@ -716,48 +683,39 @@ export default function RegisterPage() {
                   <div className="panel p-4">
                     <div className="flex items-center gap-3 mb-4">
                       <Shield className="w-5 h-5 text-accent-600" />
-                      <p className="font-semibold text-ink-800">Securite</p>
+                      <p className="font-semibold text-ink-800">{tt("Securite")}</p>
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="tag-success">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Mot de passe defini
-                      </span>
+                        <CheckCircle2 className="w-3 h-3" />{tt("Mot de passe defini")}</span>
                       <span className="tag-success">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Phrase secrete definie
-                      </span>
+                        <CheckCircle2 className="w-3 h-3" />{tt("Phrase secrete definie")}</span>
                     </div>
                   </div>
 
                   <div className="panel p-4">
                     <div className="flex items-center gap-3 mb-4">
                       <MapPin className="w-5 h-5 text-accent-600" />
-                      <p className="font-semibold text-ink-800">Localisation</p>
+                      <p className="font-semibold text-ink-800">{tt("Localisation")}</p>
                     </div>
                     {formData.siege_lat && formData.siege_lon ? (
                       <div className="flex items-center gap-2">
                         <span className="tag-success">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Coordonnees definies
-                        </span>
+                          <CheckCircle2 className="w-3 h-3" />{tt("Coordonnees definies")}</span>
                         <span className="text-xs font-mono text-ink-500">
                           {formData.siege_lat.toFixed(4)}, {formData.siege_lon.toFixed(4)}
                         </span>
                       </div>
                     ) : (
-                      <span className="tag">Non defini (optionnel)</span>
+                      <span className="tag">{tt("Non defini (optionnel)")}</span>
                     )}
                   </div>
                   <div className="panel-accent p-4">
                     <div className="flex items-start gap-3">
                       <Shield className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-semibold text-ink-800">Alerte de connexion</p>
-                        <p className="text-xs text-ink-600 mt-1">
-                          Vous recevrez un email a chaque connexion depuis un appareil que nous ne
-                          reconnaissons pas. Aucun acces n&apos;est bloque.
-                        </p>
+                        <p className="text-sm font-semibold text-ink-800">{tt("Alerte de connexion")}</p>
+                        <p className="text-xs text-ink-600 mt-1">{tt("Vous recevrez un email a chaque connexion depuis un appareil que nous ne reconnaissons pas. Aucun acces n'est bloque.")}</p>
                       </div>
                     </div>
                   </div>
@@ -766,12 +724,8 @@ export default function RegisterPage() {
                     <div className="flex items-start gap-3">
                       <FileText className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-semibold text-ink-800">Apres l&apos;inscription</p>
-                        <p className="text-xs text-ink-500 mt-1">
-                          Vous recevrez par email vos cles de recuperation (8 cles a usage unique) 
-                          et pourrez telecharger votre cle de chiffrement Fernet une seule fois. 
-                          Conservez ces elements precieusement.
-                        </p>
+                        <p className="text-sm font-semibold text-ink-800">{tt("Apres l'inscription")}</p>
+                        <p className="text-xs text-ink-500 mt-1">{tt("Vous recevrez par email vos cles de recuperation (8 cles a usage unique) et pourrez telecharger votre cle de chiffrement Fernet une seule fois. Conservez ces elements precieusement.")}</p>
                       </div>
                     </div>
                   </div>
@@ -789,14 +743,10 @@ export default function RegisterPage() {
               disabled={currentStep === 1}
               className="btn-ghost disabled:opacity-30"
             >
-              <ChevronLeft className="w-4 h-4" />
-              Precedent
-            </button>
+              <ChevronLeft className="w-4 h-4" />{tt("Precedent")}</button>
 
             {currentStep < 4 ? (
-              <button onClick={nextStep} className="btn-accent">
-                Suivant
-                <ChevronRight className="w-4 h-4" />
+              <button onClick={nextStep} className="btn-accent">{tt("Suivant")}<ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button 
@@ -806,14 +756,10 @@ export default function RegisterPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Creation en cours...
-                  </>
+                    <Loader2 className="w-4 h-4 animate-spin" />{tt("Creation en cours...")}</>
                 ) : (
                   <>
-                    <Check className="w-4 h-4" />
-                    Creer mon compte
-                  </>
+                    <Check className="w-4 h-4" />{tt("Creer mon compte")}</>
                 )}
               </button>
             )}

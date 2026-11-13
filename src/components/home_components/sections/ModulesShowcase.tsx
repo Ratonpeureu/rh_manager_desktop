@@ -39,6 +39,7 @@ import sondagaImg from '../../../assets/last/sondaga.webp';
 import tableaurExelImg from '../../../assets/last/tableaur_exel.webp';
 import detailSond from '../../../assets/last/detail_sondage.webp';
 import toolsDocsImg from '../../../assets/last/tools_docs.webp';
+import { tt } from '@/i18n/translate';
 
 export function ModulesShowcase() {
   return (
@@ -46,26 +47,26 @@ export function ModulesShowcase() {
       {/* ─── Module : Bulletins de salaire ─── */}
       <PageModule
         id="module-bulletins"
-        eyebrow="Module · Bulletins de paie"
-        title="Calculez, suivez et envoyez vos"
+        eyebrow={tt("Module · Bulletins de paie")}
+        title={tt("Calculez, suivez et envoyez vos")}
         highlight="bulletins"
-        description="Un poste de pilotage complet pour la paie : calcul individuel ou en masse, suivi du workflow de validation, détection des rejets, envoi aux employés et archive ZIP de la période — le tout sur une seule page."
+        description={tt("Un poste de pilotage complet pour la paie : calcul individuel ou en masse, suivi du workflow de validation, détection des rejets, envoi aux employés et archive ZIP de la période — le tout sur une seule page.")}
         features={[
           {
-            label: 'Calcul individuel',
-            desc: "calcul d'un bulletin avec contexte du mois (KPI, sanctions, période d'essai, absences).",
+            label: tt("Calcul individuel"),
+            desc: tt("calcul d'un bulletin avec contexte du mois (KPI, sanctions, période d'essai, absences)."),
           },
           {
-            label: 'Calcul en masse',
-            desc: 'lancez tous les employés actifs ou une sélection précise en un clic.',
+            label: tt("Calcul en masse"),
+            desc: tt("lancez tous les employés actifs ou une sélection précise en un clic."),
           },
           {
-            label: 'Workflow & statuts',
-            desc: 'brouillons, validés RH, validés compta, payés — et vue dédiée aux rejetés.',
+            label: tt("Workflow & statuts"),
+            desc: tt("brouillons, validés RH, validés compta, payés — et vue dédiée aux rejetés."),
           },
           {
-            label: 'Envoi & archive',
-            desc: 'envoi aux employés avec message RH, et export ZIP de toute la période.',
+            label: tt("Envoi & archive"),
+            desc: tt("envoi aux employés avec message RH, et export ZIP de toute la période."),
           },
         ]}
         images={[
@@ -78,33 +79,33 @@ export function ModulesShowcase() {
             alt: 'Détail du calcul d’un bulletin',
           },
         ]}
-        ctaLabel="Découvrir les bulletins"
+        ctaLabel={tt("Découvrir les bulletins")}
         ctaHref="/app/paie/bulletins"
       />
 
       {/* ─── Module : Configuration & Masse salariale ─── */}
       <PageModule
         id="module-paie"
-        eyebrow="Module · Configuration & masse salariale"
-        title="Paramétrez votre paie avec une"
-        highlight="précision légale"
-        description="Trois espaces en un : configuration des taux et barèmes conformes Sénégal, vue comptable agrégée de la masse salariale, et saisie des éléments manuels par employé. Modifiable à tout moment."
+        eyebrow={tt("Module · Configuration & masse salariale")}
+        title={tt("Paramétrez votre paie avec une")}
+        highlight={tt("précision légale")}
+        description={tt("Trois espaces en un : configuration des taux et barèmes conformes Sénégal, vue comptable agrégée de la masse salariale, et saisie des éléments manuels par employé. Modifiable à tout moment.")}
         features={[
           {
-            label: 'Configuration légale',
-            desc: 'taux IPRES & CSS, barèmes TRIMF et IR, heures normales et majorations.',
+            label: tt("Configuration légale"),
+            desc: tt("taux IPRES & CSS, barèmes TRIMF et IR, heures normales et majorations."),
           },
           {
-            label: 'Masse salariale',
-            desc: 'vue agrégée par période : brut, net versé, cotisations et coût total entreprise.',
+            label: tt("Masse salariale"),
+            desc: tt("vue agrégée par période : brut, net versé, cotisations et coût total entreprise."),
           },
           {
-            label: 'Éléments manuels',
-            desc: 'avances, acomptes, rappels et retenues exceptionnelles par employé et période.',
+            label: tt("Éléments manuels"),
+            desc: tt("avances, acomptes, rappels et retenues exceptionnelles par employé et période."),
           },
           {
-            label: 'Régime par défaut',
-            desc: "définissez le régime appliqué quand un employé n'en a pas de spécifique.",
+            label: tt("Régime par défaut"),
+            desc: tt("définissez le régime appliqué quand un employé n'en a pas de spécifique."),
           },
         ]}
         reversed
@@ -118,33 +119,33 @@ export function ModulesShowcase() {
             alt: 'Vue masse salariale',
           },
         ]}
-        ctaLabel="Découvrir la configuration"
+        ctaLabel={tt("Découvrir la configuration")}
         ctaHref="/app/paie"
       />
 
       {/* ─── Module : Éléments manuels (avances & rappels) ─── */}
       <PageModule
         id="module-elements-manuels"
-        eyebrow="Module · Éléments manuels"
-        title="Saisissez avances, acomptes et"
+        eyebrow={tt("Module · Éléments manuels")}
+        title={tt("Saisissez avances, acomptes et")}
         highlight="rappels"
-        description="Une saisie ponctuelle, par employé et par période, des avances, acomptes, rappels et retenues exceptionnelles. Recherchez un employé, choisissez le mois (AAAA-MM), et suivez en temps réel l'impact sur le net avec un solde calculé automatiquement."
+        description={tt("Une saisie ponctuelle, par employé et par période, des avances, acomptes, rappels et retenues exceptionnelles. Recherchez un employé, choisissez le mois (AAAA-MM), et suivez en temps réel l'impact sur le net avec un solde calculé automatiquement.")}
         features={[
           {
-            label: 'Sélection par employé & période',
-            desc: 'recherche par nom, prénom ou matricule, puis choix du mois ciblé pour isoler les éléments de la période exacte.',
+            label: tt("Sélection par employé & période"),
+            desc: tt("recherche par nom, prénom ou matricule, puis choix du mois ciblé pour isoler les éléments de la période exacte."),
           },
           {
-            label: "Cinq types d'éléments",
-            desc: 'avance, acompte, rappel, retenue exceptionnelle ou autre — chacun marqué comme retenue (déduit du net) ou ajout, et imposable ou non.',
+            label: tt("Cinq types d'éléments"),
+            desc: tt("avance, acompte, rappel, retenue exceptionnelle ou autre — chacun marqué comme retenue (déduit du net) ou ajout, et imposable ou non."),
           },
           {
-            label: 'Solde net en direct',
-            desc: 'trois compteurs synthétisent les ajouts (rappels), les retenues/avances et le solde net pour la période sélectionnée.',
+            label: tt("Solde net en direct"),
+            desc: tt("trois compteurs synthétisent les ajouts (rappels), les retenues/avances et le solde net pour la période sélectionnée."),
           },
           {
-            label: 'Liste détaillée & suppression',
-            desc: "tableau type, libellé, montant, nature et date de création, avec suppression d'un élément en un clic.",
+            label: tt("Liste détaillée & suppression"),
+            desc: tt("tableau type, libellé, montant, nature et date de création, avec suppression d'un élément en un clic."),
           },
         ]}
         images={[
@@ -157,7 +158,7 @@ export function ModulesShowcase() {
             alt: 'Historique des avances',
           },
         ]}
-        ctaLabel="Découvrir les éléments manuels"
+        ctaLabel={tt("Découvrir les éléments manuels")}
         ctaHref="/app/paie"
       />
 
@@ -166,26 +167,26 @@ export function ModulesShowcase() {
       {/* ─── Module : Messagerie interne & Secure Send ─── */}
       <PageModule
         id="module-messagerie"
-        eyebrow="Module · Messagerie interne"
-        title="Échangez en interne avec un envoi"
-        highlight="chiffré"
-        description="Une boîte RH isolée pour vos échanges internes, doublée d'un envoi sécurisé chiffré de bout en bout (modèle Tutanota). Dossiers, recherche, réponses, transferts et pièces jointes — plus une boîte sécurisée séparée avec code de déchiffrement transmis hors-bande."
+        eyebrow={tt("Module · Messagerie interne")}
+        title={tt("Échangez en interne avec un envoi")}
+        highlight={tt("chiffré")}
+        description={tt("Une boîte RH isolée pour vos échanges internes, doublée d'un envoi sécurisé chiffré de bout en bout (modèle Tutanota). Dossiers, recherche, réponses, transferts et pièces jointes — plus une boîte sécurisée séparée avec code de déchiffrement transmis hors-bande.")}
         features={[
           {
-            label: 'Boîte RH & dossiers',
-            desc: 'boîte de réception, non lus, envoyés et tous les messages, avec compteurs (reçus, non lus, envoyés, total) et recherche instantanée.',
+            label: tt("Boîte RH & dossiers"),
+            desc: tt("boîte de réception, non lus, envoyés et tous les messages, avec compteurs (reçus, non lus, envoyés, total) et recherche instantanée."),
           },
           {
-            label: 'Composer & répondre',
-            desc: 'destinataire avec autocomplétion des contacts, sujet, corps, réponse et transfert, pièces jointes chiffrées (50 Mo/fichier, 100 Mo cumulés).',
+            label: tt("Composer & répondre"),
+            desc: tt("destinataire avec autocomplétion des contacts, sujet, corps, réponse et transfert, pièces jointes chiffrées (50 Mo/fichier, 100 Mo cumulés)."),
           },
           {
-            label: 'Secure Send (E2E)',
-            desc: "chiffrement AES-256-GCM, phrase secrète d'entreprise locale, expiration en heures, nombre d'ouvertures max et code de déchiffrement à transmettre hors-bande.",
+            label: tt("Secure Send (E2E)"),
+            desc: tt("chiffrement AES-256-GCM, phrase secrète d'entreprise locale, expiration en heures, nombre d'ouvertures max et code de déchiffrement à transmettre hors-bande."),
           },
           {
-            label: 'Boîte sécurisée',
-            desc: 'paquets reçus et envoyés, ouverture par code (5 tentatives avant verrouillage), statuts ouvert/révoqué/expiré/verrouillé/épuisé et révocation.',
+            label: tt("Boîte sécurisée"),
+            desc: tt("paquets reçus et envoyés, ouverture par code (5 tentatives avant verrouillage), statuts ouvert/révoqué/expiré/verrouillé/épuisé et révocation."),
           },
         ]}
         images={[
@@ -198,37 +199,37 @@ export function ModulesShowcase() {
             alt: 'Envoi sécurisé Secure Send',
           },
         ]}
-        ctaLabel="Découvrir la messagerie"
+        ctaLabel={tt("Découvrir la messagerie")}
         ctaHref="/app/messagerie"
       />
 
       {/* ─── Module : Import & Migration de données ─── */}
       <PageModule
         id="module-import"
-        eyebrow="Module · Import & migration"
-        title="Importez vos employés depuis n'importe quelle & Configuration Badge "
+        eyebrow={tt("Module · Import & migration")}
+        title={tt("Importez vos employés depuis n'importe quelle & Configuration Badge ")}
         highlight="source"
-        description="Un assistant en deux étapes pour migrer vos données : choisissez la source, puis connectez-vous ou téléversez un fichier. Fichiers Excel/CSV/JSON, bases relationnelles, MongoDB ou tunnel SSH — la source choisie est préservée tout au long du processus."
+        description={tt("Un assistant en deux étapes pour migrer vos données : choisissez la source, puis connectez-vous ou téléversez un fichier. Fichiers Excel/CSV/JSON, bases relationnelles, MongoDB ou tunnel SSH — la source choisie est préservée tout au long du processus.")}
         features={[
           {
-            label: 'Huit sources',
-            desc: 'fichier Excel/CSV/JSON, MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, MongoDB et connexion via tunnel SSH.',
+            label: tt("Huit sources"),
+            desc: tt("fichier Excel/CSV/JSON, MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, MongoDB et connexion via tunnel SSH."),
           },
           {
-            label: 'Téléversement de fichier',
-            desc: "glisser-déposer ou parcourir, détection de l'extension et retour du nombre de lignes importées.",
+            label: tt("Téléversement de fichier"),
+            desc: tt("glisser-déposer ou parcourir, détection de l'extension et retour du nombre de lignes importées."),
           },
           {
-            label: 'Connexions bases SQL',
-            desc: 'hôte, port, identifiants, base, table ou requête SQL libre, avec test de connexion, aperçu et import.',
+            label: tt("Connexions bases SQL"),
+            desc: tt("hôte, port, identifiants, base, table ou requête SQL libre, avec test de connexion, aperçu et import."),
           },
           {
-            label: 'MongoDB & SSH',
-            desc: 'URI MongoDB (base/collection) et tunnel SSH avec base distante, chacun avec test de connexion et import.',
+            label: tt("MongoDB & SSH"),
+            desc: tt("URI MongoDB (base/collection) et tunnel SSH avec base distante, chacun avec test de connexion et import."),
           },
           {
-            label:"Configuration de badge d'entreprise pour vos employe",
-            desc:'Configuration du badge , Simple ,intuitif et rapide a impremier, personnalible ajout,logo,photo employe, code barre'
+            label:tt("Configuration de badge d'entreprise pour vos employe"),
+            desc:tt("Configuration du badge , Simple ,intuitif et rapide a impremier, personnalible ajout,logo,photo employe, code barre")
           }
         ]}
         reversed
@@ -242,33 +243,33 @@ export function ModulesShowcase() {
             alt: 'Configuration Badge',
           },
         ]}
-        ctaLabel="Découvrir l'import"
+        ctaLabel={tt("Découvrir l'import")}
         ctaHref="/app/import"
       />
 
       {/* ─── Module : Discipline & sanctions ─── */}
       <PageModule
         id="module-disciplinaire"
-        eyebrow="Module · Discipline & sanctions"
-        title="Pilotez vos procédures"
+        eyebrow={tt("Module · Discipline & sanctions")}
+        title={tt("Pilotez vos procédures")}
         highlight="disciplinaires"
-        description="Quatre espaces en un : un tableau de bord consolidé, l'envoi de demandes RH formelles, le suivi des jours de mise à pied consultés par la paie et le pointage."
+        description={tt("Quatre espaces en un : un tableau de bord consolidé, l'envoi de demandes RH formelles, le suivi des jours de mise à pied consultés par la paie et le pointage.")}
         features={[
           {
-            label: 'Tableau de bord consolidé',
-            desc: 'synthèse en lecture seule des demandes (total, en attente, répondu, ignoré, clôturé), des sanctions (en attente paie, appliquées, annulées, total retenu) et des jours de mise à pied actifs par période.',
+            label: tt("Tableau de bord consolidé"),
+            desc: tt("synthèse en lecture seule des demandes (total, en attente, répondu, ignoré, clôturé), des sanctions (en attente paie, appliquées, annulées, total retenu) et des jours de mise à pied actifs par période."),
           },
           {
-            label: 'Demandes RH formelles',
-            desc: "justifications d'absence ou de retard, demandes d'explication, avertissements et mises en demeure, avec objet, message, délai de réponse et notification email interne.",
+            label: tt("Demandes RH formelles"),
+            desc: tt("justifications d'absence ou de retard, demandes d'explication, avertissements et mises en demeure, avec objet, message, délai de réponse et notification email interne."),
           },
           {
-            label: 'Sanctions & retenues',
-            desc: 'avertissement, blâme, mise à pied, retenue sur salaire ou licenciement — mode de retenue fixe, pourcentage, prorata jours ou horaire, avec effet paie et effet planning.',
+            label: tt("Sanctions & retenues"),
+            desc: tt("avertissement, blâme, mise à pied, retenue sur salaire ou licenciement — mode de retenue fixe, pourcentage, prorata jours ou horaire, avec effet paie et effet planning."),
           },
           {
-            label: 'Recours & jours suspendus',
-            desc: 'décision sur le recours (maintenu, annulé, allégé), marquage appliquée, annulation, et consultation des jours de mise à pied par période.',
+            label: tt("Recours & jours suspendus"),
+            desc: tt("décision sur le recours (maintenu, annulé, allégé), marquage appliquée, annulation, et consultation des jours de mise à pied par période."),
           },
         ]}
         reversed
@@ -281,33 +282,33 @@ export function ModulesShowcase() {
             alt: "Création d'une sanction",
           },
         ]}
-        ctaLabel="Découvrir le disciplinaire"
+        ctaLabel={tt("Découvrir le disciplinaire")}
         ctaHref="/app/disciplinaire"
       />
 
       {/* ─── Module : Notifications & moteur de règles ─── */}
       <PageModule
         id="module-notifications"
-        eyebrow="Module · Notifications"
-        title="Centralisez vos alertes avec un"
-        highlight="moteur de règles"
-        description="Un centre de notifications en deux vues : un flux des notifications générées avec compteurs lus/non lus."
+        eyebrow={tt("Module · Notifications")}
+        title={tt("Centralisez vos alertes avec un")}
+        highlight={tt("moteur de règles")}
+        description={tt("Un centre de notifications en deux vues : un flux des notifications générées avec compteurs lus/non lus.")}
         features={[
           {
-            label: 'Flux & compteurs',
-            desc: 'notifications par priorité (info, attention, critique, succès), filtre toutes/non lues, marquage lu individuel ou global, évaluation des règles et purge au-delà de 30 jours.',
+            label: tt("Flux & compteurs"),
+            desc: tt("notifications par priorité (info, attention, critique, succès), filtre toutes/non lues, marquage lu individuel ou global, évaluation des règles et purge au-delà de 30 jours."),
           },
           {
-            label: 'Règles de notification',
-            desc: "douze types — absences consécutives, cumul de retards, KPI, score d'évaluation, fin de contrat, anniversaire, formulaires, bulletin rejeté, document expiré — activables et désactivables.",
+            label: tt("Règles de notification"),
+            desc: tt("douze types — absences consécutives, cumul de retards, KPI, score d'évaluation, fin de contrat, anniversaire, formulaires, bulletin rejeté, document expiré — activables et désactivables."),
           },
           {
-            label: 'Conditions typées',
-            desc: 'champs de déclenchement adaptés à chaque type (jours, minutes, dates, booléens)',
+            label: tt("Conditions typées"),
+            desc: tt("champs de déclenchement adaptés à chaque type (jours, minutes, dates, booléens)"),
           },
           {
-            label: 'Ciblage sélectionnable',
-            desc: "cible tous, employés, département, poste ou formulaires, avec sélecteurs d'employés et de formulaires chargés depuis l'API — aucun identifiant saisi à la main.",
+            label: tt("Ciblage sélectionnable"),
+            desc: tt("cible tous, employés, département, poste ou formulaires, avec sélecteurs d'employés et de formulaires chargés depuis l'API — aucun identifiant saisi à la main."),
           },
         ]}
         images={[
@@ -320,33 +321,33 @@ export function ModulesShowcase() {
             alt: "Configuration d'une règle",
           },
         ]}
-        ctaLabel="Découvrir les notifications"
+        ctaLabel={tt("Découvrir les notifications")}
         ctaHref="/app/notifications"
       />
 
       {/* ─── Module Visio : avec vidéo + une image ─── */}
       <PageModule
         id="module-visio"
-        eyebrow="Module · Visioconférence"
-        title="Créez, planifiez et rejoignez vos"
-        highlight="réunions vidéo"
-        description="Des salles vidéo privées et sécurisées, créées en quelques secondes : planifiez ou lancez une réunion immédiate, invitez vos employés, et continuez à naviguer dans l'app sans couper l'appel grâce à l'overlay persistant."
+        eyebrow={tt("Module · Visioconférence")}
+        title={tt("Créez, planifiez et rejoignez vos")}
+        highlight={tt("réunions vidéo")}
+        description={tt("Des salles vidéo privées et sécurisées, créées en quelques secondes : planifiez ou lancez une réunion immédiate, invitez vos employés, et continuez à naviguer dans l'app sans couper l'appel grâce à l'overlay persistant.")}
         features={[
           {
-            label: 'Création & planification',
-            desc: 'titre, date/heure de planification (ou réunion immédiate), durée prévue et sélection des participants par recherche nom, prénom, matricule ou poste.',
+            label: tt("Création & planification"),
+            desc: tt("titre, date/heure de planification (ou réunion immédiate), durée prévue et sélection des participants par recherche nom, prénom, matricule ou poste."),
           },
           {
-            label: 'Suivi des réunions',
-            desc: 'compteurs total, planifiées, en direct et terminées, recherche par titre ou identifiant, et filtre par statut.',
+            label: tt("Suivi des réunions"),
+            desc: tt("compteurs total, planifiées, en direct et terminées, recherche par titre ou identifiant, et filtre par statut."),
           },
           {
-            label: 'Rôles & invitations',
-            desc: 'modérateur identifié, invitation de participants supplémentaires aux réunions planifiées et avatars des invités sur chaque carte.',
+            label: tt("Rôles & invitations"),
+            desc: tt("modérateur identifié, invitation de participants supplémentaires aux réunions planifiées et avatars des invités sur chaque carte."),
           },
           {
-            label: 'Appel persistant',
-            desc: "rejoignez en un clic, terminez la réunion pour tous, et reprenez l'appel en cours sans interrompre votre navigation.",
+            label: tt("Appel persistant"),
+            desc: tt("rejoignez en un clic, terminez la réunion pour tous, et reprenez l'appel en cours sans interrompre votre navigation."),
           },
         ]}
         videoSrc="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
@@ -361,33 +362,33 @@ export function ModulesShowcase() {
           },
         ]}
         reversed
-        ctaLabel="Découvrir la visio"
+        ctaLabel={tt("Découvrir la visio")}
         ctaHref="/app/visio"
       />
 
       {/* ─── Module : Pointage temps réel ─── */}
       <PageModule
         id="module-pointage"
-        eyebrow="Module · Pointage"
-        title="Badgez vos employés en"
-        highlight="temps réel"
-        description="Une station de badgeage en deux étapes : choisissez l'action, puis sélectionnez l'employé. Arrivée, pause, fin de pause et départ, avec raccourcis clavier, confirmation animée et statistiques de présence en direct."
+        eyebrow={tt("Module · Pointage")}
+        title={tt("Badgez vos employés en")}
+        highlight={tt("temps réel")}
+        description={tt("Une station de badgeage en deux étapes : choisissez l'action, puis sélectionnez l'employé. Arrivée, pause, fin de pause et départ, avec raccourcis clavier, confirmation animée et statistiques de présence en direct.")}
         features={[
           {
-            label: 'Quatre actions',
-            desc: 'arrivée, pause, fin de pause et départ, sélectionnables au clic ou via les raccourcis clavier 1/2/3/4.',
+            label: tt("Quatre actions"),
+            desc: tt("arrivée, pause, fin de pause et départ, sélectionnables au clic ou via les raccourcis clavier 1/2/3/4."),
           },
           {
-            label: 'Sélection rapide',
-            desc: "recherche par nom, prénom ou matricule, grille d'employés avec avatar et pointage en un clic.",
+            label: tt("Sélection rapide"),
+            desc: tt("recherche par nom, prénom ou matricule, grille d'employés avec avatar et pointage en un clic."),
           },
           {
-            label: 'Stats en direct',
-            desc: 'effectif, en service, en pause et absents',
+            label: tt("Stats en direct"),
+            desc: tt("effectif, en service, en pause et absents"),
           },
           {
-            label: 'Confirmation & secours',
-            desc: 'overlay de confirmation animé après chaque pointage, saisie manuelle par matricule en secours et mise en veille après inactivité.',
+            label: tt("Confirmation & secours"),
+            desc: tt("overlay de confirmation animé après chaque pointage, saisie manuelle par matricule en secours et mise en veille après inactivité."),
           },
         ]}
         reversed
@@ -401,33 +402,33 @@ export function ModulesShowcase() {
             alt: 'Statistiques de présence',
           },
         ]}
-        ctaLabel="Découvrir le pointage"
+        ctaLabel={tt("Découvrir le pointage")}
         ctaHref="/app/pointage"
       />
 
       {/* ─── Module : Paramètres de l'entreprise ─── */}
       <PageModule
         id="module-parametres"
-        eyebrow="Module · Paramètres entreprise"
-        title="Configurez votre entreprise en"
-        highlight="cinq étapes"
-        description="Un espace d'administration complet protégé par phrase secrète : profil entreprise, localisation du siège avec zone de sécurité, adresses IP autorisées, planning hebdomadaire importé et recherche du planning par matricule."
+        eyebrow={tt("Module · Paramètres entreprise")}
+        title={tt("Configurez votre entreprise en")}
+        highlight={tt("cinq étapes")}
+        description={tt("Un espace d'administration complet protégé par phrase secrète : profil entreprise, localisation du siège avec zone de sécurité, adresses IP autorisées, planning hebdomadaire importé et recherche du planning par matricule.")}
         features={[
           {
-            label: 'Profil & localisation',
-            desc: 'nom, secteur, contacts, adresse et description, plus le siège positionné sur carte définissant une zone de sécurité de 40 km.',
+            label: tt("Profil & localisation"),
+            desc: tt("nom, secteur, contacts, adresse et description, plus le siège positionné sur carte définissant une zone de sécurité de 40 km."),
           },
           {
-            label: 'Sécurité IP',
-            desc: "liste des adresses IP autorisées (jusqu'à 10), ajout et suppression — chaque modification protégée par la phrase secrète.",
+            label: tt("Sécurité IP"),
+            desc: tt("liste des adresses IP autorisées (jusqu'à 10), ajout et suppression — chaque modification protégée par la phrase secrète."),
           },
           {
-            label: 'Planning hebdomadaire',
-            desc: 'import de fichier Excel/CSV, statistiques de reconnaissance (total, reconnus, inconnus) et alertes de cohérence avec la base employés.',
+            label: tt("Planning hebdomadaire"),
+            desc: tt("import de fichier Excel/CSV, statistiques de reconnaissance (total, reconnus, inconnus) et alertes de cohérence avec la base employés."),
           },
           {
-            label: 'Recherche & import avancé',
-            desc: "consultation de la semaine type d'un employé par matricule, et accès direct à l'import depuis une base externe.",
+            label: tt("Recherche & import avancé"),
+            desc: tt("consultation de la semaine type d'un employé par matricule, et accès direct à l'import depuis une base externe."),
           },
         ]}
         images={[
@@ -438,33 +439,33 @@ export function ModulesShowcase() {
             alt: 'Configuration de sécurité IP',
           },
         ]}
-        ctaLabel="Découvrir les paramètres"
+        ctaLabel={tt("Découvrir les paramètres")}
         ctaHref="/app/parametres"
       />
 
       {/* ─── Module : Gestion documentaire ─── */}
       <PageModule
         id="module-documents"
-        eyebrow="Module · Gestion documentaire"
-        title="Centralisez et envoyez vos"
+        eyebrow={tt("Module · Gestion documentaire")}
+        title={tt("Centralisez et envoyez vos")}
         highlight="documents"
-        description="Un coffre-fort documentaire pour toute l'entreprise : factures, CV, fiches de paie, documents RH, formulaires et rapports. Importez par glisser-déposer, prévisualisez, organisez et envoyez par email — le tout sur une seule page."
+        description={tt("Un coffre-fort documentaire pour toute l'entreprise : factures, CV, fiches de paie, documents RH, formulaires et rapports. Importez par glisser-déposer, prévisualisez, organisez et envoyez par email — le tout sur une seule page.")}
         features={[
           {
-            label: 'Import & types',
-            desc: 'glisser-déposer ou sélection de fichiers (PDF, images, Word, Excel, CSV, TXT) classés par type : facture, CV, fiche de paie, document RH, formulaire ou rapport, avec compteur par type.',
+            label: tt("Import & types"),
+            desc: tt("glisser-déposer ou sélection de fichiers (PDF, images, Word, Excel, CSV, TXT) classés par type : facture, CV, fiche de paie, document RH, formulaire ou rapport, avec compteur par type."),
           },
           {
-            label: 'Aperçu & édition',
-            desc: 'prévisualisation intégrée des images, PDF, HTML et fichiers texte (modifiables et enregistrables), avec métadonnées, tags, statut (brouillon, validé, archivé) et remplacement de fichier.',
+            label: tt("Aperçu & édition"),
+            desc: tt("prévisualisation intégrée des images, PDF, HTML et fichiers texte (modifiables et enregistrables), avec métadonnées, tags, statut (brouillon, validé, archivé) et remplacement de fichier."),
           },
           {
-            label: 'Recherche & tri',
-            desc: 'recherche par nom, catégorie, employé ou tags, filtre par statut, tri par date, nom ou taille, et bascule entre vue liste et vue grille.',
+            label: tt("Recherche & tri"),
+            desc: tt("recherche par nom, catégorie, employé ou tags, filtre par statut, tri par date, nom ou taille, et bascule entre vue liste et vue grille."),
           },
           {
-            label: 'Envoi par email',
-            desc: "envoi à tous les employés avec pièces jointes, ou envoi d'un document précis à une sélection de destinataires avec téléchargement automatique du fichier et suivi des envois en temps réel.",
+            label: tt("Envoi par email"),
+            desc: tt("envoi à tous les employés avec pièces jointes, ou envoi d'un document précis à une sélection de destinataires avec téléchargement automatique du fichier et suivi des envois en temps réel."),
           },
         ]}
         reversed
@@ -478,29 +479,29 @@ export function ModulesShowcase() {
             alt: "Aperçu d'un document",
           },
         ]}
-        ctaLabel="Découvrir les documents"
+        ctaLabel={tt("Découvrir les documents")}
         ctaHref="/app/documents"
       />
 
       {/* ─── Module : Formulaires RH ─── */}
       <PageModule
         id="module-formulaires"
-        eyebrow="Module · Formulaires RH"
-        title="Gérez et analysez vos"
+        eyebrow={tt("Module · Formulaires RH")}
+        title={tt("Gérez et analysez vos")}
         highlight="formulaires"
-        description="Un espace de gestion des formulaires RH avec une liste consolidée et un rapport détaillé par formulaire, consultable à la demande dans une fenêtre dédiée."
+        description={tt("Un espace de gestion des formulaires RH avec une liste consolidée et un rapport détaillé par formulaire, consultable à la demande dans une fenêtre dédiée.")}
         features={[
           {
-            label: 'Liste des formulaires',
-            desc: 'tableau consolidé de vos formulaires RH affichés sur une seule page.',
+            label: tt("Liste des formulaires"),
+            desc: tt("tableau consolidé de vos formulaires RH affichés sur une seule page."),
           },
           {
-            label: 'Rapport par formulaire',
-            desc: "ouverture d'un rapport détaillé propre à chaque formulaire dans une fenêtre dédiée.",
+            label: tt("Rapport par formulaire"),
+            desc: tt("ouverture d'un rapport détaillé propre à chaque formulaire dans une fenêtre dédiée."),
           },
           {
-            label: 'Données ',
-            desc: "le rapport est récupér à l'ouverture",
+            label: tt("Données "),
+            desc: tt("le rapport est récupér à l'ouverture"),
           },
         ]}
         images={[
@@ -513,7 +514,7 @@ export function ModulesShowcase() {
             alt: 'Rapport détaillé',
           },
         ]}
-        ctaLabel="Découvrir les formulaires"
+        ctaLabel={tt("Découvrir les formulaires")}
         ctaHref="/app/formulaires"
       />
 

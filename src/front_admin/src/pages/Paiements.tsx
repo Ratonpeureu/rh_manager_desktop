@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { tt } from '@/i18n/translate';
 export function Paiements() {
   const { username } = useAuth();
   const [paiements, setPaiements] = useState<any[]>([]);
@@ -37,7 +38,7 @@ export function Paiements() {
       });
       await fetchPaiements();
     } catch (err: any) {
-      alert(`Erreur: ${err.message}`);
+      alert(tt("Erreur: {{message}}", { message: err.message }));
     } finally {
       setActionLoading(null);
     }
@@ -45,7 +46,7 @@ export function Paiements() {
   const handleRejeter = async (id: string) => {
     const note = rejectNote[id] || '';
     if (!note.trim()) {
-      alert('Veuillez saisir un motif de rejet');
+      alert(tt("Veuillez saisir un motif de rejet"));
       return;
     }
     try {
@@ -59,7 +60,7 @@ export function Paiements() {
       });
       await fetchPaiements();
     } catch (err: any) {
-      alert(`Erreur: ${err.message}`);
+      alert(tt("Erreur: {{message}}", { message: err.message }));
     } finally {
       setActionLoading(null);
     }
@@ -81,21 +82,14 @@ export function Paiements() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900">
-          Paiements en attente
-        </h2>
+        <h2 className="text-2xl font-bold text-gray-900">{tt("Paiements en attente")}</h2>
         <button
           onClick={fetchPaiements}
-          className="text-sm text-blue-600 hover:text-blue-800">
-          
-          Rafraîchir
-        </button>
+          className="text-sm text-blue-600 hover:text-blue-800">{tt("Rafraîchir")}</button>
       </div>
 
       {paiements.length === 0 ?
-      <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">
-          Aucun paiement en attente.
-        </div> :
+      <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-gray-500">{tt("Aucun paiement en attente.")}</div> :
 
       <div className="grid gap-6">
           {paiements.map((p, index) => {
@@ -127,17 +121,15 @@ export function Paiements() {
                     className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50">
                     
                         {actionLoading === `confirm-${id}` ?
-                    <Loader2 className="animate-spin mr-2 h-4 w-4" /> :
+                    <Loader2 className="animate-spin me-2 h-4 w-4" /> :
 
-                    <CheckCircle className="mr-2 h-4 w-4" />
-                    }
-                        Confirmer
-                      </button>
+                    <CheckCircle className="me-2 h-4 w-4" />
+                    }{tt("Confirmer")}</button>
 
                       <div className="flex items-center gap-2 w-full sm:w-auto">
                         <input
                       type="text"
-                      placeholder="Motif de rejet..."
+                      placeholder={tt("Motif de rejet...")}
                       value={rejectNote[id] || ''}
                       onChange={(e) =>
                       setRejectNote({
@@ -153,19 +145,14 @@ export function Paiements() {
                       className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50">
                       
                           {actionLoading === `reject-${id}` ?
-                      <Loader2 className="animate-spin mr-2 h-4 w-4" /> :
+                      <Loader2 className="animate-spin me-2 h-4 w-4" /> :
 
-                      <XCircle className="mr-2 h-4 w-4" />
-                      }
-                          Rejeter
-                        </button>
+                      <XCircle className="me-2 h-4 w-4" />
+                      }{tt("Rejeter")}</button>
                       </div>
                     </div> :
 
-                <div className="pt-4 border-t border-gray-100 text-sm text-amber-600">
-                      Action impossible : l'identifiant du paiement n'est pas
-                      disponible.
-                    </div>
+                <div className="pt-4 border-t border-gray-100 text-sm text-amber-600">{tt("Action impossible : l'identifiant du paiement n'est pas disponible.")}</div>
                 }
                 </div>
               </div>);

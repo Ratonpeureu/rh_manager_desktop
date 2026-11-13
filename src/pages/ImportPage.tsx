@@ -9,6 +9,7 @@ import {
 } from '@/lib/api_routes/imp_migr_api';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    LOGOS — Simple Icons via jsDelivr (SVG monochrome).
@@ -112,37 +113,33 @@ export default function ImportPage() {
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 animate-fade-in">
       <header className="mb-10">
-        <div className="label-micro mb-3">Données · Import</div>
-        <h1 className="font-display text-5xl leading-[1.05] text-ink-950 tracking-tight">
-          Importer vos <em className="not-italic text-accent-600">employés</em>
+        <div className="label-micro mb-3">{tt("Données · Import")}</div>
+        <h1 className="font-display text-5xl leading-[1.05] text-ink-950 tracking-tight">{tt("Importer vos")}{" "}<em className="not-italic text-accent-600">{tt("employés")}</em>
         </h1>
-        <p className="mt-3 text-sm text-ink-600 max-w-2xl">
-          Connectez-vous directement à votre base existante, ou téléversez un fichier Excel/CSV.
-          La source est détectée et préservée pendant tout le processus.
-        </p>
+        <p className="mt-3 text-sm text-ink-600 max-w-2xl">{tt("Connectez-vous directement à votre base existante, ou téléversez un fichier Excel/CSV. La source est détectée et préservée pendant tout le processus.")}</p>
       </header>
 
       <section className="mb-10">
         <div className="section-rule mb-5">
-          <div className="label-micro mb-2">Étape 1</div>
-          <h2 className="section-title">Choisir la source</h2>
+          <div className="label-micro mb-2">{tt("Étape 1")}</div>
+          <h2 className="section-title">{tt("Choisir la source")}</h2>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-px bg-ink-200 border border-ink-200 rounded-lg overflow-hidden">
-          <SourceTile k="file"       label="Fichier"      sublabel="Excel / CSV"  active={source === 'file'}       onClick={() => setSource('file')} />
-          <SourceTile k="mysql"      label="MySQL"        sublabel="Relationnel" active={source === 'mysql'}      onClick={() => setSource('mysql')} />
-          <SourceTile k="postgresql" label="PostgreSQL"   sublabel="Relationnel" active={source === 'postgresql'} onClick={() => setSource('postgresql')} />
-          <SourceTile k="mariadb"    label="MariaDB"      sublabel="Relationnel" active={source === 'mariadb'}    onClick={() => setSource('mariadb')} />
-          <SourceTile k="sqlserver"  label="SQL Server"   sublabel="Relationnel" active={source === 'sqlserver'}  onClick={() => setSource('sqlserver')} />
-          <SourceTile k="oracle"     label="Oracle"       sublabel="Relationnel" active={source === 'oracle'}     onClick={() => setSource('oracle')} />
-          <SourceTile k="mongodb"    label="MongoDB"      sublabel="NoSQL"       active={source === 'mongodb'}    onClick={() => setSource('mongodb')} />
-          <SourceTile k="ssh"        label="SSH Tunnel"   sublabel="Avancé"      active={source === 'ssh'}        onClick={() => setSource('ssh')} />
+          <SourceTile k="file"       label={tt("Fichier")}      sublabel={tt("Excel / CSV")}  active={source === 'file'}       onClick={() => setSource('file')} />
+          <SourceTile k="mysql"      label={tt("MySQL")}        sublabel={tt("Relationnel")} active={source === 'mysql'}      onClick={() => setSource('mysql')} />
+          <SourceTile k="postgresql" label={tt("PostgreSQL")}   sublabel={tt("Relationnel")} active={source === 'postgresql'} onClick={() => setSource('postgresql')} />
+          <SourceTile k="mariadb"    label={tt("MariaDB")}      sublabel={tt("Relationnel")} active={source === 'mariadb'}    onClick={() => setSource('mariadb')} />
+          <SourceTile k="sqlserver"  label={tt("SQL Server")}   sublabel={tt("Relationnel")} active={source === 'sqlserver'}  onClick={() => setSource('sqlserver')} />
+          <SourceTile k="oracle"     label={tt("Oracle")}       sublabel={tt("Relationnel")} active={source === 'oracle'}     onClick={() => setSource('oracle')} />
+          <SourceTile k="mongodb"    label={tt("MongoDB")}      sublabel={tt("NoSQL")}       active={source === 'mongodb'}    onClick={() => setSource('mongodb')} />
+          <SourceTile k="ssh"        label={tt("SSH Tunnel")}   sublabel={tt("Avancé")}      active={source === 'ssh'}        onClick={() => setSource('ssh')} />
         </div>
       </section>
 
       <section>
         <div className="section-rule mb-5">
-          <div className="label-micro mb-2">Étape 2</div>
+          <div className="label-micro mb-2">{tt("Étape 2")}</div>
           <h2 className="section-title">{titleForSource(source)}</h2>
         </div>
 
@@ -224,15 +221,15 @@ function FileMode() {
   const ext = useMemo(() => (file?.name.split('.').pop() || '').toLowerCase(), [file]);
 
   async function submit() {
-    if (!file) { toast.error('Sélectionnez un fichier'); return; }
+    if (!file) { toast.error(tt("Sélectionnez un fichier")); return; }
     setLoading(true); setResult(null);
     try {
       const r = await dbImportFile(file);
       setResult(r);
       const n = rowsCount(r);
-      toast.success(n !== null ? `${n} ligne(s) importée(s)` : 'Import terminé');
+      toast.success(n !== null ? tt("{{n}} ligne(s) importée(s)", { n }) : tt("Import terminé"));
     } catch (e: any) {
-      toast.error(e?.message || "Échec de l'import");
+      toast.error(e?.message || tt("Échec de l'import"));
     } finally { setLoading(false); }
   }
 
@@ -249,9 +246,9 @@ function FileMode() {
   return (
     <div className="panel p-6 space-y-5">
       <div className="flex items-center gap-6 pb-5 border-b border-ink-200">
-        <FormatChip k="excel" label="Excel" exts=".xlsx, .xls" />
-        <FormatChip k="csv"   label="CSV"   exts=".csv" />
-        <FormatChip k="json"  label="JSON"  exts=".json" />
+        <FormatChip k="excel" label={tt("Excel")} exts=".xlsx, .xls" />
+        <FormatChip k="csv"   label={tt("CSV")}   exts=".csv" />
+        <FormatChip k="json"  label={tt("JSON")}  exts=".json" />
       </div>
 
       <div
@@ -277,11 +274,9 @@ function FileMode() {
           <>
             <div className="flex items-center gap-3 mb-3">
               <BrandIcon k={fileIconKey} size={32} color={fileIconColor} />
-              <div className="text-left">
+              <div className="text-start">
                 <div className="text-sm font-medium text-ink-900">{file.name}</div>
-                <div className="text-[11px] text-ink-500 font-mono tabular-nums">
-                  {(file.size / 1024).toFixed(1)} Ko · {ext.toUpperCase()}
-                </div>
+                <div className="text-[11px] text-ink-500 font-mono tabular-nums">{tt("{{toFixed}} Ko · {{toUpperCase}}", { toFixed: (file.size / 1024).toFixed(1), toUpperCase: ext.toUpperCase() })}</div>
               </div>
             </div>
             <button
@@ -289,19 +284,16 @@ function FileMode() {
               onClick={(e) => { e.stopPropagation(); setFile(null); setResult(null); }}
               className="text-[11px] text-ink-500 hover:text-ink-950 inline-flex items-center gap-1"
             >
-              <X className="h-3 w-3" /> Retirer le fichier
-            </button>
+              <X className="h-3 w-3" />{" "}{tt("Retirer le fichier")}</button>
           </>
         ) : (
           <>
             <Upload className="h-6 w-6 text-ink-400 mb-3" />
-            <div className="text-sm font-medium text-ink-800">
-              Glissez votre fichier ici, ou{' '}
-              <span className="underline decoration-accent-500 decoration-2 underline-offset-4">
+            <div className="text-sm font-medium text-ink-800">{tt("Glissez votre fichier ici, ou")}{" "}<span className="underline decoration-accent-500 decoration-2 underline-offset-4">
                 parcourez
               </span>
             </div>
-            <div className="label-micro mt-2">Excel · CSV · JSON</div>
+            <div className="label-micro mt-2">{tt("Excel · CSV · JSON")}</div>
           </>
         )}
         <input
@@ -312,12 +304,9 @@ function FileMode() {
       </div>
 
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" disabled={!file || loading} onClick={() => { setFile(null); setResult(null); }}>
-          Réinitialiser
-        </Button>
+        <Button variant="ghost" disabled={!file || loading} onClick={() => { setFile(null); setResult(null); }}>{tt("Réinitialiser")}</Button>
         <Button variant="accent" disabled={!file || loading} onClick={submit} loading={loading}>
-          <Upload className="h-3.5 w-3.5" /> Importer le fichier
-        </Button>
+          <Upload className="h-3.5 w-3.5" />{" "}{tt("Importer le fichier")}</Button>
       </div>
 
       {result && <ResultPanel data={result} />}
@@ -377,15 +366,15 @@ function SqlMode({ kind, availableTypes }: { kind: SqlKind; availableTypes: stri
 
   async function test() {
     setTesting(true); setTestOk(null);
-    try { await dbTestConnection(payload()); setTestOk(true); toast.success('Connexion réussie'); }
-    catch (e: any) { setTestOk(false); toast.error(e?.message || 'Échec'); }
+    try { await dbTestConnection(payload()); setTestOk(true); toast.success(tt("Connexion réussie")); }
+    catch (e: any) { setTestOk(false); toast.error(e?.message || tt("Échec")); }
     finally { setTesting(false); }
   }
   async function runPreview() {
-    if (!form.query && !form.table) { toast.error('Indiquez une table ou une requête'); return; }
+    if (!form.query && !form.table) { toast.error(tt("Indiquez une table ou une requête")); return; }
     setPreviewing(true); setPreview(null);
     try { setPreview(await dbTestQuery(payload())); }
-    catch (e: any) { toast.error(e?.message || "Échec de l'aperçu"); }
+    catch (e: any) { toast.error(e?.message || tt("Échec de l'aperçu")); }
     finally { setPreviewing(false); }
   }
   async function doImport() {
@@ -394,8 +383,8 @@ function SqlMode({ kind, availableTypes }: { kind: SqlKind; availableTypes: stri
       const r = await dbImportFromDb(payload());
       setResult(r);
       const n = rowsCount(r);
-      toast.success(n !== null ? `${n} ligne(s) importée(s)` : 'Import terminé');
-    } catch (e: any) { toast.error(e?.message || "Échec de l'import"); }
+      toast.success(n !== null ? tt("{{n}} ligne(s) importée(s)", { n }) : tt("Import terminé"));
+    } catch (e: any) { toast.error(e?.message || tt("Échec de l'import")); }
     finally { setImporting(false); }
   }
 
@@ -410,8 +399,7 @@ function SqlMode({ kind, availableTypes }: { kind: SqlKind; availableTypes: stri
             <div className="font-display text-lg text-ink-950 leading-none">
               {kind.toUpperCase()}
             </div>
-            <div className="text-[11px] text-ink-500 mt-1">
-              Port par défaut · <span className="font-mono">{defaultPort}</span>
+            <div className="text-[11px] text-ink-500 mt-1">{tt("Port par défaut ·")}{" "}<span className="font-mono">{defaultPort}</span>
             </div>
           </div>
         </div>
@@ -420,53 +408,50 @@ function SqlMode({ kind, availableTypes }: { kind: SqlKind; availableTypes: stri
 
       <div className="p-6 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-x-5 gap-y-5">
-          <Field label="Hôte" required className="md:col-span-4">
+          <Field label={tt("Hôte")} required className="md:col-span-4">
             <Input value={form.host} onChange={(e) => update('host', e.target.value)} placeholder="db.exemple.com" />
           </Field>
-          <Field label="Port" required className="md:col-span-2">
+          <Field label={tt("Port")} required className="md:col-span-2">
             <Input value={form.port} onChange={(e) => update('port', e.target.value)} className="font-mono" />
           </Field>
 
-          <Field label="Utilisateur" required className="md:col-span-3">
+          <Field label={tt("Utilisateur")} required className="md:col-span-3">
             <Input value={form.user} onChange={(e) => update('user', e.target.value)} autoComplete="off" />
           </Field>
-          <Field label="Mot de passe" required className="md:col-span-3">
+          <Field label={tt("Mot de passe")} required className="md:col-span-3">
             <Input value={form.password} onChange={(e) => update('password', e.target.value)}
                    type="password" autoComplete="new-password" />
           </Field>
 
-          <Field label="Base de données" required className="md:col-span-3">
+          <Field label={tt("Base de données")} required className="md:col-span-3">
             <Input value={form.database} onChange={(e) => update('database', e.target.value)} placeholder="rh_db" />
           </Field>
-          <Field label="Table" hint="Optionnel" className="md:col-span-3">
+          <Field label={tt("Table")} hint={tt("Optionnel")} className="md:col-span-3">
             <Input value={form.table} onChange={(e) => update('table', e.target.value)} placeholder="employes" />
           </Field>
 
-          <Field label="Requête SQL" hint="Prend le pas sur la table si renseigné" className="md:col-span-6">
+          <Field label={tt("Requête SQL")} hint={tt("Prend le pas sur la table si renseigné")} className="md:col-span-6">
             <Textarea
               value={form.query}
               onChange={(e) => update('query', e.target.value)}
               rows={3}
               className="font-mono text-[12px]"
-              placeholder={`SELECT id, nom, prenom FROM employes WHERE actif = 1`}
+              placeholder={tt("SELECT id, nom, prenom FROM employes WHERE actif = 1")}
             />
           </Field>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-ink-100">
           <Button variant="ghost" onClick={test} disabled={!canTest} loading={testing}>
-            <Plug className="h-3.5 w-3.5" /> Tester
-          </Button>
+            <Plug className="h-3.5 w-3.5" />{" "}{tt("Tester")}</Button>
           <Button variant="outline" onClick={runPreview} disabled={!canTest} loading={previewing}>
-            <Eye className="h-3.5 w-3.5" /> Aperçu
-          </Button>
+            <Eye className="h-3.5 w-3.5" />{" "}{tt("Aperçu")}</Button>
           <Button variant="accent" onClick={doImport} disabled={!canTest} loading={importing}>
-            <ArrowRight className="h-3.5 w-3.5" /> Importer
-          </Button>
+            <ArrowRight className="h-3.5 w-3.5" />{" "}{tt("Importer")}</Button>
         </div>
 
-        {preview && <ResultPanel data={preview} title="Aperçu" />}
-        {result && <ResultPanel data={result} title="Résultat de l'import" success />}
+        {preview && <ResultPanel data={preview} title={tt("Aperçu")} />}
+        {result && <ResultPanel data={result} title={tt("Résultat de l'import")} success />}
       </div>
     </div>
   );
@@ -486,8 +471,8 @@ function MongoMode() {
 
   async function test() {
     setTesting(true); setTestOk(null);
-    try { await dbTestMongo(uri); setTestOk(true); toast.success('Connexion MongoDB réussie'); }
-    catch (e: any) { setTestOk(false); toast.error(e?.message || 'Échec'); }
+    try { await dbTestMongo(uri); setTestOk(true); toast.success(tt("Connexion MongoDB réussie")); }
+    catch (e: any) { setTestOk(false); toast.error(e?.message || tt("Échec")); }
     finally { setTesting(false); }
   }
   async function doImport() {
@@ -496,8 +481,8 @@ function MongoMode() {
       const r = await dbImportFromDb({ db_type: 'mongodb', uri, database, collection, table: collection });
       setResult(r);
       const n = rowsCount(r);
-      toast.success(n !== null ? `${n} document(s) importé(s)` : 'Import terminé');
-    } catch (e: any) { toast.error(e?.message || "Échec de l'import"); }
+      toast.success(n !== null ? tt("{{n}} document(s) importé(s)", { n }) : tt("Import terminé"));
+    } catch (e: any) { toast.error(e?.message || tt("Échec de l'import")); }
     finally { setImporting(false); }
   }
 
@@ -507,19 +492,19 @@ function MongoMode() {
         <div className="flex items-center gap-3">
           <BrandIcon k="mongodb" size={28} />
           <div>
-            <div className="font-display text-lg text-ink-950 leading-none">MongoDB</div>
-            <div className="text-[11px] text-ink-500 mt-1">Base NoSQL · URI standard</div>
+            <div className="font-display text-lg text-ink-950 leading-none">{tt("MongoDB")}</div>
+            <div className="text-[11px] text-ink-500 mt-1">{tt("Base NoSQL · URI standard")}</div>
           </div>
         </div>
         <ConnectionState ok={testOk} />
       </div>
 
       <div className="p-6 space-y-5">
-        <Field label="URI de connexion" required hint="mongodb:// ou mongodb+srv://">
+        <Field label={tt("URI de connexion")} required hint={tt("mongodb:// ou mongodb+srv://")}>
           <Input
             value={uri}
             onChange={(e) => { setUri(e.target.value); setTestOk(null); }}
-            placeholder="mongodb+srv://user:pass@cluster.exemple.com/admin"
+            placeholder={tt("mongodb+srv://user:pass@cluster.exemple.com/admin")}
             type="password"
             autoComplete="off"
             className="font-mono text-[12px]"
@@ -527,24 +512,22 @@ function MongoMode() {
         </Field>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-5">
-          <Field label="Base">
+          <Field label={tt("Base")}>
             <Input value={database} onChange={(e) => setDatabase(e.target.value)} placeholder="rh" />
           </Field>
-          <Field label="Collection" required>
+          <Field label={tt("Collection")} required>
             <Input value={collection} onChange={(e) => setCollection(e.target.value)} placeholder="employes" />
           </Field>
         </div>
 
         <div className="flex justify-end gap-2 pt-2 border-t border-ink-100">
           <Button variant="ghost" onClick={test} disabled={!uri} loading={testing}>
-            <Plug className="h-3.5 w-3.5" /> Tester
-          </Button>
+            <Plug className="h-3.5 w-3.5" />{" "}{tt("Tester")}</Button>
           <Button variant="accent" onClick={doImport} disabled={!uri || !collection} loading={importing}>
-            <ArrowRight className="h-3.5 w-3.5" /> Importer
-          </Button>
+            <ArrowRight className="h-3.5 w-3.5" />{" "}{tt("Importer")}</Button>
         </div>
 
-        {result && <ResultPanel data={result} title="Résultat" success />}
+        {result && <ResultPanel data={result} title={tt("Résultat")} success />}
       </div>
     </div>
   );
@@ -595,8 +578,8 @@ function SshMode() {
 
   async function test() {
     setTesting(true); setTestOk(null);
-    try { await dbTestSsh(payload()); setTestOk(true); toast.success('Tunnel SSH actif'); }
-    catch (e: any) { setTestOk(false); toast.error(e?.message || 'Échec'); }
+    try { await dbTestSsh(payload()); setTestOk(true); toast.success(tt("Tunnel SSH actif")); }
+    catch (e: any) { setTestOk(false); toast.error(e?.message || tt("Échec")); }
     finally { setTesting(false); }
   }
   async function doImport() {
@@ -605,8 +588,8 @@ function SshMode() {
       const r = await dbImportFromSsh(payload());
       setResult(r);
       const n = rowsCount(r);
-      toast.success(n !== null ? `${n} ligne(s) importée(s)` : 'Import terminé');
-    } catch (e: any) { toast.error(e?.message || "Échec"); }
+      toast.success(n !== null ? tt("{{n}} ligne(s) importée(s)", { n }) : tt("Import terminé"));
+    } catch (e: any) { toast.error(e?.message || tt("Échec")); }
     finally { setImporting(false); }
   }
 
@@ -624,36 +607,36 @@ function SshMode() {
           <div className="flex items-center gap-3">
             <Server className="h-6 w-6 text-ink-700" />
             <div>
-              <div className="font-display text-lg text-ink-950 leading-none">Serveur SSH</div>
-              <div className="text-[11px] text-ink-500 mt-1">Point d'entrée du tunnel</div>
+              <div className="font-display text-lg text-ink-950 leading-none">{tt("Serveur SSH")}</div>
+              <div className="text-[11px] text-ink-500 mt-1">{tt("Point d'entrée du tunnel")}</div>
             </div>
           </div>
           <ConnectionState ok={testOk} />
         </div>
 
         <div className="p-6 grid grid-cols-1 md:grid-cols-6 gap-x-5 gap-y-5">
-          <Field label="Hôte" required className="md:col-span-3">
+          <Field label={tt("Hôte")} required className="md:col-span-3">
             <Input value={form.ssh_host} onChange={(e) => up('ssh_host', e.target.value)} placeholder="ssh.exemple.com" />
           </Field>
-          <Field label="Port" className="md:col-span-1">
+          <Field label={tt("Port")} className="md:col-span-1">
             <Input value={form.ssh_port} onChange={(e) => up('ssh_port', e.target.value)} className="font-mono" />
           </Field>
-          <Field label="Utilisateur" required className="md:col-span-2">
+          <Field label={tt("Utilisateur")} required className="md:col-span-2">
             <Input value={form.ssh_user} onChange={(e) => up('ssh_user', e.target.value)} />
           </Field>
 
-          <Field label="Mot de passe SSH" hint="Ou utilisez une clé privée" className="md:col-span-2">
+          <Field label={tt("Mot de passe SSH")} hint={tt("Ou utilisez une clé privée")} className="md:col-span-2">
             <Input value={form.ssh_password} onChange={(e) => up('ssh_password', e.target.value)}
                    type="password" autoComplete="new-password" />
           </Field>
-          <Field label="Clé privée (PEM)" className="md:col-span-4">
+          <Field label={tt("Clé privée (PEM)")} className="md:col-span-4">
             <div className="relative">
-              <KeyRound className="h-3.5 w-3.5 absolute left-3 top-3 text-ink-400 z-10" />
+              <KeyRound className="h-3.5 w-3.5 absolute start-3 top-3 text-ink-400 z-10" />
               <Textarea
                 value={form.ssh_key} onChange={(e) => up('ssh_key', e.target.value)}
                 rows={3}
-                className="font-mono text-[11px] pl-9"
-                placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                className="font-mono text-[11px] ps-9"
+                placeholder={tt("-----BEGIN OPENSSH PRIVATE KEY-----")}
               />
             </div>
           </Field>
@@ -666,64 +649,60 @@ function SshMode() {
           <div className="flex items-center gap-3">
             <BrandIcon k={dbIconKey} size={28} />
             <div>
-              <div className="font-display text-lg text-ink-950 leading-none">
-                Base derrière le tunnel
-              </div>
-              <div className="text-[11px] text-ink-500 mt-1">Accessible depuis le serveur SSH</div>
+              <div className="font-display text-lg text-ink-950 leading-none">{tt("Base derrière le tunnel")}</div>
+              <div className="text-[11px] text-ink-500 mt-1">{tt("Accessible depuis le serveur SSH")}</div>
             </div>
           </div>
         </div>
 
         <div className="p-6 space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-6 gap-x-5 gap-y-5">
-            <Field label="Type" required className="md:col-span-2">
+            <Field label={tt("Type")} required className="md:col-span-2">
               <Select value={form.db_type} onChange={(e) => up('db_type', e.target.value as SqlKind)}>
                 {(['mysql','postgresql','mariadb','sqlserver','oracle'] as SqlKind[]).map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
               </Select>
             </Field>
-            <Field label="Hôte (depuis SSH)" required className="md:col-span-3">
+            <Field label={tt("Hôte (depuis SSH)")} required className="md:col-span-3">
               <Input value={form.db_host} onChange={(e) => up('db_host', e.target.value)} placeholder="127.0.0.1" />
             </Field>
-            <Field label="Port" className="md:col-span-1">
+            <Field label={tt("Port")} className="md:col-span-1">
               <Input value={form.db_port} onChange={(e) => up('db_port', e.target.value)} className="font-mono" />
             </Field>
 
-            <Field label="Utilisateur" required className="md:col-span-3">
+            <Field label={tt("Utilisateur")} required className="md:col-span-3">
               <Input value={form.db_user} onChange={(e) => up('db_user', e.target.value)} autoComplete="off" />
             </Field>
-            <Field label="Mot de passe" required className="md:col-span-3">
+            <Field label={tt("Mot de passe")} required className="md:col-span-3">
               <Input value={form.db_password} onChange={(e) => up('db_password', e.target.value)}
                      type="password" autoComplete="new-password" />
             </Field>
 
-            <Field label="Base" required className="md:col-span-3">
+            <Field label={tt("Base")} required className="md:col-span-3">
               <Input value={form.database} onChange={(e) => up('database', e.target.value)} />
             </Field>
-            <Field label="Table" hint="Optionnel" className="md:col-span-3">
+            <Field label={tt("Table")} hint={tt("Optionnel")} className="md:col-span-3">
               <Input value={form.table} onChange={(e) => up('table', e.target.value)} placeholder="employes" />
             </Field>
 
-            <Field label="Requête SQL" className="md:col-span-6">
+            <Field label={tt("Requête SQL")} className="md:col-span-6">
               <Textarea
                 value={form.query} onChange={(e) => up('query', e.target.value)} rows={3}
                 className="font-mono text-[12px]"
-                placeholder="SELECT * FROM employes"
+                placeholder={tt("SELECT * FROM employes")}
               />
             </Field>
           </div>
 
           <div className="flex justify-end gap-2 pt-2 border-t border-ink-100">
             <Button variant="ghost" onClick={test} disabled={!form.ssh_host || !form.database} loading={testing}>
-              <Plug className="h-3.5 w-3.5" /> Tester le tunnel
-            </Button>
+              <Plug className="h-3.5 w-3.5" />{" "}{tt("Tester le tunnel")}</Button>
             <Button variant="accent" onClick={doImport} disabled={!form.ssh_host || !form.database} loading={importing}>
-              <ArrowRight className="h-3.5 w-3.5" /> Importer
-            </Button>
+              <ArrowRight className="h-3.5 w-3.5" />{" "}{tt("Importer")}</Button>
           </div>
 
-          {result && <ResultPanel data={result} title="Résultat" success />}
+          {result && <ResultPanel data={result} title={tt("Résultat")} success />}
         </div>
       </div>
     </div>
@@ -737,22 +716,18 @@ function ConnectionState({ ok }: { ok: boolean | null }) {
   if (ok === null) {
     return (
       <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-500">
-        <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
-        Non testé
-      </span>
+        <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />{tt("Non testé")}</span>
     );
   }
   if (ok) {
     return (
       <span className="inline-flex items-center gap-1.5 text-[11px] text-success">
-        <CheckCircle2 className="h-3.5 w-3.5" /> Connecté
-      </span>
+        <CheckCircle2 className="h-3.5 w-3.5" />{" "}{tt("Connecté")}</span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-[11px] text-danger">
-      <XCircle className="h-3.5 w-3.5" /> Échec
-    </span>
+      <XCircle className="h-3.5 w-3.5" />{" "}{tt("Échec")}</span>
   );
 }
 
@@ -778,9 +753,7 @@ function ResultPanel({
           </span>
         </div>
         {n !== null && (
-          <span className="text-[11px] font-mono text-ink-600 tabular-nums">
-            {n} ligne{n > 1 ? 's' : ''}
-          </span>
+          <span className="text-[11px] font-mono text-ink-600 tabular-nums">{tt("{{count}} ligne(s)", { count: n })}</span>
         )}
       </div>
 
@@ -790,7 +763,7 @@ function ResultPanel({
             <thead className="sticky top-0 bg-white">
               <tr>
                 {columns.map((c) => (
-                  <th key={c} className="label-micro text-left px-3 py-2 border-b border-ink-200 bg-ink-50">
+                  <th key={c} className="label-micro text-start px-3 py-2 border-b border-ink-200 bg-ink-50">
                     {c}
                   </th>
                 ))}

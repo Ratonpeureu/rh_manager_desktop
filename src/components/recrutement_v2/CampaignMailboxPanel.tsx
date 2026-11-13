@@ -17,6 +17,8 @@ import {
 } from "@/lib/api_routes/config_auto_recrut";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, Panel } from "@/components/ui/Panel";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function formatDateTime(value?: string | null) {
   if (!value) return "—";
@@ -25,7 +27,7 @@ function formatDateTime(value?: string | null) {
 
   if (Number.isNaN(date.getTime())) return value;
 
-  return date.toLocaleString("fr-FR", {
+  return date.toLocaleString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -58,7 +60,7 @@ export function CampaignMailboxPanel({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Impossible de charger la boîte mail.",
+            : tt("Impossible de charger la boîte mail."),
         );
       } finally {
         setLoading(false);
@@ -75,9 +77,7 @@ export function CampaignMailboxPanel({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-sm text-ink-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-600" />
-        Chargement de la boîte mail…
-      </div>
+        <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-600" />{tt("Chargement de la boîte mail…")}</div>
     );
   }
 
@@ -85,18 +85,16 @@ export function CampaignMailboxPanel({
     return (
       <EmptyState
         icon={Inbox}
-        title="Boîte mail indisponible"
-        description="Le statut de disponibilité est transmis ."
+        title={tt("Boîte mail indisponible")}
+        description={tt("Le statut de disponibilité est transmis .")}
       />
     );
   }
 
   return (
     <Panel
-      title="Messages de campagne"
-      subtitle={`${mailbox.total} message${
-        mailbox.total > 1 ? "s" : ""
-      } · ${mailbox.email_dedie}`}
+      title={tt("Messages de campagne")}
+      subtitle={tt("{{count}} message(s) · {{email_dedie}}", { count: mailbox.total, email_dedie: mailbox.email_dedie })}
       action={
         <Button
           variant="outline"
@@ -104,9 +102,7 @@ export function CampaignMailboxPanel({
           loading={refreshing}
           onClick={() => void load(true)}
         >
-          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}
-          Actualiser
-        </Button>
+          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
       }
     >
       {mailbox.messages.length ? (
@@ -121,8 +117,8 @@ export function CampaignMailboxPanel({
       ) : (
         <EmptyState
           icon={Inbox}
-          title="Aucun message"
-          description="Aucun message n’a été renvoyé  pour cette campagne."
+          title={tt("Aucun message")}
+          description={tt("Aucun message n’a été renvoyé  pour cette campagne.")}
         />
       )}
     </Panel>
@@ -155,14 +151,12 @@ function MailboxRow({ message }: { message: MailboxMessage }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={received ? "tag-accent" : "tag-success"}>
-              {received ? "Reçu" : "Envoyé"}
+              {received ? tt("Reçu") : tt("Envoyé")}
             </span>
 
             {message.ics && (
               <span className="tag">
-                <CalendarDays className="h-3 w-3" />
-                ICS
-              </span>
+                <CalendarDays className="h-3 w-3" />{tt("ICS")}</span>
             )}
 
             {!!message.pieces_jointes && (
@@ -177,7 +171,7 @@ function MailboxRow({ message }: { message: MailboxMessage }) {
             {contact}
           </p>
           <h3 className="mt-1 text-base font-semibold text-ink-900">
-            {message.sujet || "Sans sujet"}
+            {message.sujet || tt("Sans sujet")}
           </h3>
           <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-ink-600">
             {message.extrait || "—"}

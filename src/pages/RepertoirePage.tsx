@@ -9,6 +9,7 @@ import { LoadingBlock } from '@/components/ui/Spinner';
 import { getEmployes } from '@/lib/api_routes/emp_api';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
+import { tt } from '@/i18n/translate';
 
 type Emp = {
   id: string;
@@ -38,7 +39,7 @@ export default function RepertoirePage() {
         const data = await getEmployes(false);
         setList(Array.isArray(data) ? data : []);
       } catch (e: any) {
-        toast.error(e.message || 'Erreur');
+        toast.error(e.message || tt("Erreur"));
       } finally {
         setLoading(false);
       }
@@ -94,7 +95,7 @@ export default function RepertoirePage() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -102,22 +103,16 @@ export default function RepertoirePage() {
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div className="min-w-0">
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Sparkles className="h-3 w-3 text-accent-600" />
-              Annuaire · Contacts
-            </div>
+              <Sparkles className="h-3 w-3 text-accent-600" />{tt("Annuaire · Contacts")}</div>
             <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
               <em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y num">{total}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
                 />
-              </em>{' '}
-              contact{total > 1 ? 's' : ''}
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Cherchez par nom, poste, département ou email · {groups.length} département{groups.length > 1 ? 's' : ''}
-            </p>
+              </em>{" "}{tt("contact(s)", { count: total })}</h1>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Cherchez par nom, poste, département ou email · {{count}} département(s)", { count: groups.length })}</p>
           </div>
 
           {/* Filtres en pill bar */}
@@ -163,17 +158,17 @@ export default function RepertoirePage() {
           {/* Recherche */}
           <div className="panel p-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <Input
-                className="pl-9 pr-9 h-11 text-sm"
+                className="ps-9 pe-9 h-11 text-sm"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Nom, poste, département, email, téléphone…"
+                placeholder={tt("Nom, poste, département, email, téléphone…")}
               />
               {q && (
                 <button
                   onClick={() => setQ('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -190,9 +185,9 @@ export default function RepertoirePage() {
               >
                 <BookUser className="h-7 w-7 text-accent-600" />
               </div>
-              <h3 className="font-display text-2xl text-ink-900 mb-2">Aucun contact</h3>
+              <h3 className="font-display text-2xl text-ink-900 mb-2">{tt("Aucun contact")}</h3>
               <p className="text-sm text-ink-600 max-w-md mx-auto">
-                {q ? 'Aucun contact ne correspond à votre recherche.' : 'Aucun employé dans cette catégorie.'}
+                {q ? tt("Aucun contact ne correspond à votre recherche.") : tt("Aucun employé dans cette catégorie.")}
               </p>
             </div>
           ) : (
@@ -224,7 +219,7 @@ export default function RepertoirePage() {
                             <button
                               onClick={() => setSelected(e)}
                               className={[
-                                'relative w-full flex items-center gap-3 px-4 py-3 text-left transition-all',
+                                'relative w-full flex items-center gap-3 px-4 py-3 text-start transition-all',
                                 'border-b border-ink-150 last:border-b-0 group',
                                 isSel ? 'bg-accent-50' : 'hover:bg-accent-50/60',
                               ].join(' ')}
@@ -233,7 +228,7 @@ export default function RepertoirePage() {
                               {/* Trait latéral jaune si sélectionné */}
                               <span
                                 className={[
-                                  'absolute left-0 top-2 bottom-2 w-[3px] rounded-r transition-opacity',
+                                  'absolute start-0 top-2 bottom-2 w-[3px] rounded-e transition-opacity',
                                   isSel ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
                                 ].join(' ')}
                                 style={{ background: 'linear-gradient(180deg, #F5C518 0%, #B88800 100%)' }}
@@ -261,9 +256,7 @@ export default function RepertoirePage() {
                               </div>
 
                               {!e.actif && (
-                                <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>
-                                  Inactif
-                                </span>
+                                <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>{tt("Inactif")}</span>
                               )}
 
                               <div
@@ -295,16 +288,13 @@ export default function RepertoirePage() {
               <div className="px-4 py-2.5 border-t-2 border-ink-200 bg-ink-100/70 flex items-center justify-between">
                 <span className="label-micro flex items-center gap-1.5">
                   <Users className="h-3 w-3" />
-                  <span className="font-mono text-ink-900 normal-case tracking-normal">{total}</span> contact{total > 1 ? 's' : ''}
-                </span>
+                  <span className="font-mono text-ink-900 normal-case tracking-normal">{total}</span>{" "}{tt("contact(s)", { count: total })}</span>
                 {(q || filter !== 'Tous') && (
                   <button
                     onClick={() => { setQ(''); setFilter('Tous'); }}
                     className="text-[11px] font-semibold text-ink-700 hover:text-ink-900
                                underline-offset-4 decoration-accent-500 decoration-2 hover:underline transition-colors"
-                  >
-                    Réinitialiser
-                  </button>
+                  >{tt("Réinitialiser")}</button>
                 )}
               </div>
             </div>
@@ -325,8 +315,8 @@ export default function RepertoirePage() {
                 <IdCard className="h-4 w-4" strokeWidth={2.4} />
               </div>
               <div>
-                <div className="label-micro">Détail</div>
-                <div className="font-display text-xl text-ink-900 leading-tight">Fiche contact</div>
+                <div className="label-micro">{tt("Détail")}</div>
+                <div className="font-display text-xl text-ink-900 leading-tight">{tt("Fiche contact")}</div>
               </div>
             </div>
 
@@ -337,10 +327,8 @@ export default function RepertoirePage() {
                 >
                   <BookUser className="h-6 w-6 text-ink-400" />
                 </div>
-                <div className="font-display text-lg text-ink-900">Sélectionnez un contact</div>
-                <p className="mt-1 text-xs text-ink-500 px-4">
-                  Cliquez sur un employé dans la liste pour voir ses coordonnées.
-                </p>
+                <div className="font-display text-lg text-ink-900">{tt("Sélectionnez un contact")}</div>
+                <p className="mt-1 text-xs text-ink-500 px-4">{tt("Cliquez sur un employé dans la liste pour voir ses coordonnées.")}</p>
               </div>
             ) : (
               <div
@@ -349,7 +337,7 @@ export default function RepertoirePage() {
               >
                 {/* halo */}
                 <div
-                  className="absolute -top-16 -right-16 h-40 w-40 rounded-full pointer-events-none"
+                  className="absolute -top-16 -end-16 h-40 w-40 rounded-full pointer-events-none"
                   style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
                 />
                 <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -357,10 +345,10 @@ export default function RepertoirePage() {
                 {/* Bouton fermer */}
                 <button
                   onClick={() => setSelected(null)}
-                  className="absolute top-3 right-3 h-7 w-7 flex items-center justify-center text-ink-500
+                  className="absolute top-3 end-3 h-7 w-7 flex items-center justify-center text-ink-500
                              hover:text-ink-900 hover:bg-white rounded-md border border-ink-200 shadow-flat
                              transition-colors z-10"
-                  aria-label="Fermer"
+                  aria-label={tt("Fermer")}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -383,13 +371,9 @@ export default function RepertoirePage() {
                         )}
                         {selected.actif ? (
                           <span className="tag-success">
-                            <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                            Actif
-                          </span>
+                            <span className="h-1.5 w-1.5 rounded-full bg-success" />{tt("Actif")}</span>
                         ) : (
-                          <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>
-                            Inactif
-                          </span>
+                          <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>{tt("Inactif")}</span>
                         )}
                       </div>
                     </div>
@@ -399,21 +383,21 @@ export default function RepertoirePage() {
                   <div className="space-y-2 mb-5">
                     <ContactRow
                       icon={Mail}
-                      label="Email"
+                      label={tt("Email")}
                       value={selected.email}
                       href={selected.email ? `mailto:${selected.email}` : undefined}
                       tone="blue"
                     />
                     <ContactRow
                       icon={Phone}
-                      label="Téléphone"
+                      label={tt("Téléphone")}
                       value={selected.telephone}
                       href={selected.telephone ? `tel:${selected.telephone}` : undefined}
                       tone="emerald"
                     />
                     <ContactRow
                       icon={MapPin}
-                      label="Adresse"
+                      label={tt("Adresse")}
                       value={selected.adresse}
                       tone="amber"
                     />
@@ -423,15 +407,11 @@ export default function RepertoirePage() {
                   <div className="flex gap-2">
                     <Button asChild variant="outline" size="sm" className="flex-1">
                       <Link to={`/app/employes/${selected.id}`}>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        Fiche complète
-                      </Link>
+                        <ExternalLink className="h-3.5 w-3.5" />{tt("Fiche complète")}</Link>
                     </Button>
                     <Button asChild variant="accent" size="sm" className="flex-1">
                       <Link to={`/app/badge?emp=${selected.id}`}>
-                        <IdCard className="h-3.5 w-3.5" />
-                        Badge
-                      </Link>
+                        <IdCard className="h-3.5 w-3.5" />{tt("Badge")}</Link>
                     </Button>
                   </div>
                 </div>

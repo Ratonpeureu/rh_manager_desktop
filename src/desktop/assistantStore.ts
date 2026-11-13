@@ -1,13 +1,14 @@
 import { createStore } from './store'
+import { tt } from '@/i18n/translate';
 
 export type AssistantState = 'closed' | 'open' | 'minimized'
 export type DockMode = 'floating' | 'side'
 export type MascotMode = 'libre' | 'perche' | 'masque'
 
 export const MASCOT_MODES: { v: MascotMode; l: string; hint: string }[] = [
-  { v: 'libre', l: 'Libre', hint: 'Rubi se promène et vole' },
-  { v: 'perche', l: 'Perché', hint: 'Rubi reste sur le bouton (discret)' },
-  { v: 'masque', l: 'Masqué', hint: 'Aucune mascotte' },
+  { v: 'libre', l: tt("Libre"), hint: tt("Rubi se promène et vole") },
+  { v: 'perche', l: tt("Perché"), hint: tt("Rubi reste sur le bouton (discret)") },
+  { v: 'masque', l: tt("Masqué"), hint: tt("Aucune mascotte") },
 ]
 
 export interface AssistantPrefs {

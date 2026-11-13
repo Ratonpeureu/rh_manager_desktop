@@ -17,6 +17,7 @@ import {
 "./interviewSteps";
 import { formatDateTime, getInitials } from "./recrutementDisplay";
 import { useInterviewWorkspace } from "./useInterviewWorkspace";
+import { tt } from '@/i18n/translate';
 
 export function InterviewWorkspace({
   session,
@@ -41,9 +42,7 @@ export function InterviewWorkspace({
   if (ws.loading && !ws.dossier) {
     return (
       <div className="panel flex min-h-[360px] items-center justify-center text-sm text-ink-500">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-700" />
-        Chargement du dossier d’entretien…
-      </div>);
+        <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-700" />{tt("Chargement du dossier d’entretien…")}</div>);
 
   }
 
@@ -52,13 +51,11 @@ export function InterviewWorkspace({
       <div className="panel">
         <EmptyState
           icon={ClipboardList}
-          title="Dossier indisponible"
-          description="Aucun dossier de cet entretien."
+          title={tt("Dossier indisponible")}
+          description={tt("Aucun dossier de cet entretien.")}
           action={
           <Button variant="outline" size="sm" onClick={() => void ws.loadDossier()}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Réessayer
-            </Button>
+              <RefreshCw className="h-3.5 w-3.5" />{tt("Réessayer")}</Button>
           } />
         
       </div>);
@@ -93,33 +90,33 @@ export function InterviewWorkspace({
             {getInitials(name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="label-micro">Dossier d’entretien</p>
+            <p className="label-micro">{tt("Dossier d’entretien")}</p>
             <h3 className="truncate font-display text-2xl leading-tight text-ink-900 md:text-3xl">
               {name}
             </h3>
             <p className="mt-0.5 text-sm text-ink-500">
-              {dossier.candidat?.category || "Candidature"}
-              {current.date_debut ? ` · commencé le ${formatDateTime(current.date_debut)}` : ""}
+              {dossier.candidat?.category || tt("Candidature")}
+              {current.date_debut ? tt("· commencé le {{formatDateTime}}", { formatDateTime: formatDateTime(current.date_debut) }) : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {scoreCv != null &&
             <span className="inline-flex items-center gap-2 rounded-md border border-ink-200 bg-ink-50 px-3 py-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-accent-700" />
-                <span className="text-xs font-semibold text-ink-600">Score CV</span>
+                <span className="text-xs font-semibold text-ink-600">{tt("Score CV")}</span>
                 <span className="font-mono text-lg font-semibold text-ink-900">
                   {Math.round(Number(scoreCv) || 0)}
                 </span>
               </span>
             }
             <span className={status.className}>
-              {synthesisRunning ? "Analyse IA en cours" : status.label}
+              {synthesisRunning ? tt("Analyse IA en cours") : status.label}
             </span>
             <Button
               variant="outline"
               size="icon-sm"
               onClick={() => void ws.loadDossier()}
-              aria-label="Actualiser le dossier">
+              aria-label={tt("Actualiser le dossier")}>
               
               <RefreshCw className={`h-3.5 w-3.5 ${ws.loading ? "animate-spin" : ""}`} />
             </Button>

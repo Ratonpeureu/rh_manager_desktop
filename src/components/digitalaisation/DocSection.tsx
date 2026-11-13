@@ -1,6 +1,7 @@
 import React from 'react'
 import { etatDocument, etatModele } from './docxRender'
 import { Receipt } from 'lucide-react'
+import { tt } from '@/i18n/translate';
 /** Bandeau de section harmonisé. */
 export function DocSection({
   icon: Icon,
@@ -87,9 +88,7 @@ export function TagBulletinPaie({ className = '' }: { className?: string }) {
     <span
       className={`inline-flex shrink-0 items-center gap-1 rounded border border-accent-300 bg-accent-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-700 ${className}`}
     >
-      <Receipt size={11} />
-      Modèle de paie
-    </span>
+      <Receipt size={11} />{tt("Modèle de paie")}</span>
   )
 }
 

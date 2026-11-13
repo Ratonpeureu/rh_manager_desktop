@@ -29,6 +29,8 @@ import {
 import { Panel, EmptyState } from '../components/Panel';
 import { Badge } from '../components/Badge';
 import { Skeleton, SkeletonList } from '../components/Skeleton';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 type Props = {
   onBack?: () => void;
 };
@@ -122,7 +124,7 @@ export function BulletinsPage({ onBack }: Props) {
         }}>
         
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
           style={{
             background:
             'radial-gradient(circle, rgba(52,211,153,0.4) 0%, transparent 60%)'
@@ -135,22 +137,13 @@ export function BulletinsPage({ onBack }: Props) {
             onClick={onBack}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900 mb-3 transition-colors">
             
-              <ArrowLeft className="w-3.5 h-3.5" /> Retour
-            </button>
+              <ArrowLeft className="w-3.5 h-3.5" />{" "}{tt("Retour")}</button>
           }
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-            <Wallet className="w-3 h-3" /> Bulletins de paie
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-            Votre{' '}
-            <span className="font-display italic font-normal">
-              rémunération
-            </span>
+            <Wallet className="w-3 h-3" />{" "}{tt("Bulletins de paie")}</div>
+          <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Votre")}{" "}<span className="font-display italic font-normal">{tt("rémunération")}</span>
           </h1>
-          <p className="mt-2 text-sm text-ink-500 max-w-xl">
-            Historique de vos bulletins, détail des primes, cotisations et net à
-            payer.
-          </p>
+          <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Historique de vos bulletins, détail des primes, cotisations et net à payer.")}</p>
         </div>
       </div>
 
@@ -164,7 +157,7 @@ export function BulletinsPage({ onBack }: Props) {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <SummaryCard
-          label="Dernier net"
+          label={tt("Dernier net")}
           value={dernier ? fmtFcfa(dernier.net_a_payer) : '—'}
           sub={
           dernier ?
@@ -183,14 +176,12 @@ export function BulletinsPage({ onBack }: Props) {
             <TrendingUp className="w-3 h-3" /> :
 
             <TrendingDown className="w-3 h-3" />
-            }
-                  {Math.abs(evolution).toFixed(1)}% vs mois précédent
-                </span> :
+            }{tt("{{toFixed}}% vs mois précédent", { toFixed: Math.abs(evolution).toFixed(1) })}</span> :
           null
           } />
         
           <SummaryCard
-          label="Cumul année"
+          label={tt("Cumul année")}
           value={fmtFcfa(totalAnnee)}
           sub={`${bulletins?.filter((b) => b.statut === 'paye').length || 0} bulletin${(bulletins?.filter((b) => b.statut === 'paye').length || 0) > 1 ? 's' : ''} payé${(bulletins?.filter((b) => b.statut === 'paye').length || 0) > 1 ? 's' : ''}`}
           Icon={TrendingUp}
@@ -198,7 +189,7 @@ export function BulletinsPage({ onBack }: Props) {
           solid="#F5C518" />
         
           <SummaryCard
-          label="Régime de paie"
+          label={tt("Régime de paie")}
           value={regime?.libelle || regime?.code || '—'}
           sub={
           regime?.date_debut ?
@@ -217,7 +208,7 @@ export function BulletinsPage({ onBack }: Props) {
 
       {/* LISTE BULLETINS */}
       <Panel
-        title="Historique"
+        title={tt("Historique")}
         subtitle={
         loading ?
         '' :
@@ -229,8 +220,8 @@ export function BulletinsPage({ onBack }: Props) {
         <SkeletonList count={4} height="h-20" /> :
         !bulletins?.length ?
         <EmptyState
-          title="Aucun bulletin"
-          description="Vos bulletins de paie apparaîtront ici dès qu'ils seront émis."
+          title={tt("Aucun bulletin")}
+          description={tt("Vos bulletins de paie apparaîtront ici dès qu'ils seront émis.")}
           icon={<Receipt className="w-7 h-7" />} /> :
 
 
@@ -284,7 +275,7 @@ function SummaryCard({
       }}>
       
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
         style={{
           background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`
         }} />
@@ -311,7 +302,7 @@ function SummaryCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1"
+        className="absolute start-0 end-0 bottom-0 h-1"
         style={{
           background: gradient
         }} />
@@ -325,22 +316,22 @@ function MoyenPaiementCard({ moyen }: {moyen: MoyenPaiement;}) {
   const meta = {
     virement_bancaire: {
       Icon: Building2,
-      label: 'Virement bancaire',
+      label: tt("Virement bancaire"),
       color: '#0891B2'
     },
     mobile_money: {
       Icon: Smartphone,
-      label: 'Mobile Money',
+      label: tt("Mobile Money"),
       color: '#F59E0B'
     },
     especes: {
       Icon: Banknote,
-      label: 'Espèces',
+      label: tt("Espèces"),
       color: '#10B981'
     },
     cheque: {
       Icon: CreditCard,
-      label: 'Chèque',
+      label: tt("Chèque"),
       color: '#6366F1'
     }
   }[mode] || {
@@ -350,13 +341,13 @@ function MoyenPaiementCard({ moyen }: {moyen: MoyenPaiement;}) {
   };
   return (
     <Panel
-      title="Mode de paiement"
+      title={tt("Mode de paiement")}
       icon={<CreditCard className="w-4 h-4" />}
       right={
       moyen.valide ?
-      <Badge label="Validé RH" tone="success" /> :
+      <Badge label={tt("Validé RH")} tone="success" /> :
 
-      <Badge label="En attente" tone="warn" />
+      <Badge label={tt("En attente")} tone="warn" />
 
       }>
       
@@ -387,9 +378,7 @@ function MoyenPaiementCard({ moyen }: {moyen: MoyenPaiement;}) {
             </p>
           }
           {(mode === 'especes' || mode === 'cheque') &&
-          <p className="text-xs text-ink-500 mt-0.5">
-              Paiement à la main · service comptabilité
-            </p>
+          <p className="text-xs text-ink-500 mt-0.5">{tt("Paiement à la main · service comptabilité")}</p>
           }
         </div>
       </div>
@@ -408,7 +397,7 @@ function BulletinRow({
 }: {b: BulletinResume;delay: number;onOpen: () => void;}) {
   const periodeLabel = (() => {
     const [y, m] = b.periode.split('-').map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', {
+    return new Date(y, m - 1, 1).toLocaleDateString(appLocale(), {
       month: 'long',
       year: 'numeric'
     });
@@ -416,7 +405,7 @@ function BulletinRow({
   return (
     <button
       onClick={onOpen}
-      className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl border border-ink-150 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all animate-fade-in"
+      className="w-full text-start flex items-center gap-3 px-3 py-3 rounded-xl border border-ink-150 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all animate-fade-in"
       style={{
         animationDelay: `${delay}ms`,
         animationFillMode: 'both'
@@ -435,22 +424,18 @@ function BulletinRow({
           {periodeLabel}
         </div>
         <div className="text-[11px] text-ink-500 mt-0.5 flex items-center gap-2 flex-wrap">
-          <span>
-            Brut{' '}
-            <span className="font-mono tabular-nums text-ink-700">
+          <span>{tt("Brut")}{" "}<span className="font-mono tabular-nums text-ink-700">
               {fmtFcfa(b.salaire_brut)}
             </span>
           </span>
           <span className="text-ink-300">·</span>
-          <span>
-            Cotis{' '}
-            <span className="font-mono tabular-nums text-ink-700">
+          <span>{tt("Cotis")}{" "}<span className="font-mono tabular-nums text-ink-700">
               {fmtFcfa(b.total_cotis_sal)}
             </span>
           </span>
         </div>
       </div>
-      <div className="shrink-0 text-right">
+      <div className="shrink-0 text-end">
         <div className="text-base font-black text-ink-900 tabular-nums">
           {fmtFcfa(b.net_a_payer)}
         </div>
@@ -471,19 +456,19 @@ function StatutBadge({ statut }: {statut: string;}) {
     }> =
   {
     brouillon: {
-      label: 'Brouillon',
+      label: tt("Brouillon"),
       tone: 'neutral'
     },
     valide_rh: {
-      label: 'Validé RH',
+      label: tt("Validé RH"),
       tone: 'accent'
     },
     valide_compta: {
-      label: 'Validé Compta',
+      label: tt("Validé Compta"),
       tone: 'accent'
     },
     paye: {
-      label: 'Payé',
+      label: tt("Payé"),
       tone: 'success'
     }
   };
@@ -550,7 +535,7 @@ function BulletinDrawer({
   const periodeLabel = b ?
   (() => {
     const [y, m] = b.periode.split('-').map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', {
+    return new Date(y, m - 1, 1).toLocaleDateString(appLocale(), {
       month: 'long',
       year: 'numeric'
     });
@@ -566,9 +551,7 @@ function BulletinDrawer({
         {/* HEADER STICKY */}
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-ink-200/70 px-6 py-4 flex items-center justify-between">
           <div>
-            <p className="text-[10px] uppercase tracking-[.16em] text-ink-500 font-bold">
-              Bulletin de paie
-            </p>
+            <p className="text-[10px] uppercase tracking-[.16em] text-ink-500 font-bold">{tt("Bulletin de paie")}</p>
             <h2 className="text-lg font-black text-ink-900 capitalize">
               {periodeLabel || '…'}
             </h2>
@@ -578,12 +561,11 @@ function BulletinDrawer({
               onClick={handleDownload}
               className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-bold transition shadow-raise">
               
-              <Download className="w-4 h-4" /> Télécharger
-            </button>
+              <Download className="w-4 h-4" />{" "}{tt("Télécharger")}</button>
             <button
               onClick={onClose}
               className="w-9 h-9 rounded-lg bg-ink-100 hover:bg-ink-200 text-ink-700 flex items-center justify-center transition"
-              aria-label="Fermer">
+              aria-label={tt("Fermer")}>
               
               <X className="w-5 h-5" />
             </button>
@@ -605,19 +587,14 @@ function BulletinDrawer({
               background: 'linear-gradient(135deg, #059669 0%, #047857 100%)'
             }}>
             
-              <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-white/10 blur-2xl" />
+              <div className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full bg-white/10 blur-2xl" />
               <div className="relative flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[.14em] text-white/70 font-bold">
-                    Net à payer
-                  </p>
+                  <p className="text-[11px] uppercase tracking-[.14em] text-white/70 font-bold">{tt("Net à payer")}</p>
                   <p className="mt-2 text-4xl font-black tracking-tight tabular-nums">
                     {fmtFcfa(b.net_a_payer)}
                   </p>
-                  <p className="mt-2 text-xs text-white/80">
-                    {b.jours_travailles}j travaillés ·{' '}
-                    {b.taux_presence_pct.toFixed(0)}% présence
-                  </p>
+                  <p className="mt-2 text-xs text-white/80">{tt("{{jours_travailles}}j travaillés · {{toFixed}}% présence", { jours_travailles: b.jours_travailles, toFixed: b.taux_presence_pct.toFixed(0) })}</p>
                 </div>
                 <StatutBadge statut={b.statut} />
               </div>
@@ -625,34 +602,34 @@ function BulletinDrawer({
 
             {/* TEMPS DE TRAVAIL */}
             <Section
-            title="Temps de travail"
+            title={tt("Temps de travail")}
             icon={<Clock className="w-4 h-4" />}>
             
-              <KV label="Jours ouvrés" value={b.jours_ouvres_theoriques} />
-              <KV label="Jours travaillés" value={b.jours_travailles} />
-              <KV label="Jours d'absence" value={b.jours_absence} />
-              <KV label="Jours de congé" value={b.jours_conge_pris} />
+              <KV label={tt("Jours ouvrés")} value={b.jours_ouvres_theoriques} />
+              <KV label={tt("Jours travaillés")} value={b.jours_travailles} />
+              <KV label={tt("Jours d'absence")} value={b.jours_absence} />
+              <KV label={tt("Jours de congé")} value={b.jours_conge_pris} />
               <KV
-              label="Heures normales"
+              label={tt("Heures normales")}
               value={`${b.heures_normales.toFixed(1)}h`} />
             
               {b.heures_sup_25 > 0 &&
             <KV
-              label="Heures sup. +25%"
+              label={tt("Heures sup. +25%")}
               value={`${b.heures_sup_25.toFixed(1)}h`}
               highlight />
 
             }
               {b.heures_sup_50 > 0 &&
             <KV
-              label="Heures sup. +50%"
+              label={tt("Heures sup. +50%")}
               value={`${b.heures_sup_50.toFixed(1)}h`}
               highlight />
 
             }
               {b.total_retards_min > 0 &&
             <KV
-              label="Retards cumulés"
+              label={tt("Retards cumulés")}
               value={`${b.total_retards_min} min`} />
 
             }
@@ -660,17 +637,17 @@ function BulletinDrawer({
 
             {/* BRUT */}
             <Section
-            title="Calcul du brut"
+            title={tt("Calcul du brut")}
             icon={<TrendingUp className="w-4 h-4" />}>
             
               <KV
-              label="Salaire de base"
+              label={tt("Salaire de base")}
               value={fmtFcfa(b.salaire_base)}
               mono />
             
               {b.prime_hs_25 > 0 &&
             <KV
-              label="Prime HS +25%"
+              label={tt("Prime HS +25%")}
               value={fmtFcfa(b.prime_hs_25)}
               mono
               positive />
@@ -678,7 +655,7 @@ function BulletinDrawer({
             }
               {b.prime_hs_50 > 0 &&
             <KV
-              label="Prime HS +50%"
+              label={tt("Prime HS +50%")}
               value={fmtFcfa(b.prime_hs_50)}
               mono
               positive />
@@ -686,7 +663,7 @@ function BulletinDrawer({
             }
               {b.retenue_retards > 0 &&
             <KV
-              label="Retenue retards"
+              label={tt("Retenue retards")}
               value={`- ${fmtFcfa(b.retenue_retards)}`}
               mono
               negative />
@@ -706,7 +683,7 @@ function BulletinDrawer({
             )}
               <div className="h-px bg-ink-200 my-2" />
               <KV
-              label="Salaire brut"
+              label={tt("Salaire brut")}
               value={fmtFcfa(b.salaire_brut)}
               mono
               bold />
@@ -715,18 +692,18 @@ function BulletinDrawer({
 
             {/* COTISATIONS */}
             <Section
-            title="Cotisations salariales"
+            title={tt("Cotisations salariales")}
             icon={<Shield className="w-4 h-4" />}>
             
               <KV
-              label="IPRES tranche A"
+              label={tt("IPRES tranche A")}
               value={`- ${fmtFcfa(b.cotis_ipres_a_sal)}`}
               mono
               negative />
             
               {b.cotis_ipres_b_sal > 0 &&
             <KV
-              label="IPRES tranche B"
+              label={tt("IPRES tranche B")}
               value={`- ${fmtFcfa(b.cotis_ipres_b_sal)}`}
               mono
               negative />
@@ -734,22 +711,22 @@ function BulletinDrawer({
             }
               {b.cotis_css_sal > 0 &&
             <KV
-              label="CSS"
+              label={tt("CSS")}
               value={`- ${fmtFcfa(b.cotis_css_sal)}`}
               mono
               negative />
 
             }
-              <KV label="TRIMF" value={`- ${fmtFcfa(b.trimf)}`} mono negative />
+              <KV label={tt("TRIMF")} value={`- ${fmtFcfa(b.trimf)}`} mono negative />
               <KV
-              label="Impôt sur le revenu"
+              label={tt("Impôt sur le revenu")}
               value={`- ${fmtFcfa(b.ir)}`}
               mono
               negative />
             
               <div className="h-px bg-ink-200 my-2" />
               <KV
-              label="Total cotisations"
+              label={tt("Total cotisations")}
               value={`- ${fmtFcfa(b.total_cotis_sal)}`}
               mono
               bold
@@ -760,12 +737,12 @@ function BulletinDrawer({
             {/* ÉLÉMENTS MANUELS / RETENUES */}
             {(b.avances_deduites > 0 || b.autres_retenues > 0) &&
           <Section
-            title="Retenues exceptionnelles"
+            title={tt("Retenues exceptionnelles")}
             icon={<AlertCircle className="w-4 h-4" />}>
             
                 {b.avances_deduites > 0 &&
             <KV
-              label="Avances déduites"
+              label={tt("Avances déduites")}
               value={`- ${fmtFcfa(b.avances_deduites)}`}
               mono
               negative />
@@ -773,7 +750,7 @@ function BulletinDrawer({
             }
                 {b.autres_retenues > 0 &&
             <KV
-              label="Autres retenues"
+              label={tt("Autres retenues")}
               value={`- ${fmtFcfa(b.autres_retenues)}`}
               mono
               negative />
@@ -785,7 +762,7 @@ function BulletinDrawer({
             {/* RÈGLES REJETÉES */}
             {b.regles_rejetees?.length > 0 &&
           <Section
-            title="Primes non accordées"
+            title={tt("Primes non accordées")}
             icon={<AlertCircle className="w-4 h-4" />}>
             
                 <div className="space-y-2">
@@ -809,33 +786,31 @@ function BulletinDrawer({
 
             {/* INFO PATRONALE */}
             <details className="rounded-xl border border-ink-200 bg-white">
-              <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-ink-700 uppercase tracking-wider flex items-center justify-between hover:bg-ink-50 rounded-xl">
-                Cotisations patronales (info)
-                <ChevronDown className="w-4 h-4" />
+              <summary className="cursor-pointer px-4 py-3 text-xs font-bold text-ink-700 uppercase tracking-wider flex items-center justify-between hover:bg-ink-50 rounded-xl">{tt("Cotisations patronales (info)")}<ChevronDown className="w-4 h-4" />
               </summary>
               <div className="px-4 pb-3 space-y-1">
                 <KV
-                label="IPRES patronale A"
+                label={tt("IPRES patronale A")}
                 value={fmtFcfa(b.cotis_ipres_a_pat)}
                 mono
                 small />
               
                 {b.cotis_ipres_b_pat > 0 &&
               <KV
-                label="IPRES patronale B"
+                label={tt("IPRES patronale B")}
                 value={fmtFcfa(b.cotis_ipres_b_pat)}
                 mono
                 small />
 
               }
                 <KV
-                label="CSS patronale"
+                label={tt("CSS patronale")}
                 value={fmtFcfa(b.cotis_css_pat)}
                 mono
                 small />
               
                 <KV
-                label="Total patronal"
+                label={tt("Total patronal")}
                 value={fmtFcfa(b.total_cotis_pat)}
                 mono
                 small
@@ -848,9 +823,7 @@ function BulletinDrawer({
             {b.date_paiement &&
           <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-                <span className="text-sm font-semibold text-emerald-900">
-                  Payé le {fmtD(b.date_paiement)}
-                </span>
+                <span className="text-sm font-semibold text-emerald-900">{tt("Payé le {{fmtD}}", { fmtD: fmtD(b.date_paiement) })}</span>
               </div>
           }
           </div>
@@ -927,7 +900,7 @@ function fmtD(s?: string | null): string {
   if (!s) return '—';
   const d = new Date(s);
   if (isNaN(d.getTime())) return s;
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric'

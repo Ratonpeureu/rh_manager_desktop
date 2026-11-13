@@ -1,5 +1,6 @@
 import type { FieldDef, FieldType, OptionItem } from "../types/ui";
 import { optClassesFromField, optEleves, optEnseignants, optParents, optAnnees } from "./options";
+import { tt } from '@/i18n/translate';
 
 const make =
 (type: FieldType) =>
@@ -29,13 +30,13 @@ export const enumField = (name: string, label: string, options: OptionItem[], ex
 F.select(name, label, { options, ...extra });
 
 export const eleveField = (extra: Partial<FieldDef> = {}): FieldDef =>
-F.select("eleve_id", "Élève", { load: optEleves, searchable: true, required: true, placeholder: "Rechercher un élève…", ...extra });
+F.select("eleve_id", "Élève", { load: optEleves, searchable: true, required: true, placeholder: tt("Rechercher un élève…"), ...extra });
 
 export const enseignantField = (name: string, label: string, extra: Partial<FieldDef> = {}): FieldDef =>
-F.select(name, label, { load: optEnseignants, searchable: true, placeholder: "Rechercher un enseignant…", ...extra });
+F.select(name, label, { load: optEnseignants, searchable: true, placeholder: tt("Rechercher un enseignant…"), ...extra });
 
 export const parentField = (extra: Partial<FieldDef> = {}): FieldDef =>
-F.select("parent_id", "Parent", { load: optParents, searchable: true, required: true, placeholder: "Rechercher un parent…", ...extra });
+F.select("parent_id", "Parent", { load: optParents, searchable: true, required: true, placeholder: tt("Rechercher un parent…"), ...extra });
 
 export const anneeField = (anneeId: string, extra: Partial<FieldDef> = {}): FieldDef =>
 F.select("annee_scolaire_id", "Année scolaire", { load: optAnnees, defaultValue: anneeId, ...extra });

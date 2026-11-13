@@ -6,6 +6,7 @@ import {
   ILLUSTRATIONS_AVANT_APRES,
   type CasAvantApres,
 } from "../home_components/sections/illustrationsAvantApres";
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -107,7 +108,7 @@ function CadreComparaison({
         <div
           role="slider"
           tabIndex={0}
-          aria-label={`Comparer la photo et le PDF généré — ${cas.titre}`}
+          aria-label={tt("Comparer la photo et le PDF généré — {{titre}}", { titre: cas.titre })}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(position)}
@@ -170,13 +171,8 @@ export function AvantApres({
       <h2
         id="avant-apres-titre"
         className="font-display text-2xl leading-tight tracking-tight text-ink-900 md:text-3xl"
-      >
-        Ce que l'outil fait de votre photo
-      </h2>
-      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600">
-        Faites défiler les exemples, puis glissez la poignée : à gauche la photo
-        telle que vous l'envoyez, à droite le PDF que nos serveurs renvoient.
-      </p>
+      >{tt("Ce que l'outil fait de votre photo")}</h2>
+      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600">{tt("Faites défiler les exemples, puis glissez la poignée : à gauche la photo telle que vous l'envoyez, à droite le PDF que nos serveurs renvoient.")}</p>
 
       <div
         ref={piste}
@@ -197,7 +193,7 @@ export function AvantApres({
               key={c.id}
               type="button"
               onClick={() => allerA(i)}
-              aria-label={`Voir l'exemple : ${c.onglet}`}
+              aria-label={tt("Voir l'exemple : {{onglet}}", { onglet: c.onglet })}
               aria-current={i === index ? "true" : undefined}
               className={`h-1.5 rounded-full transition-[width,background-color] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 ${
                 i === index ? "w-6 bg-accent-600" : "w-1.5 bg-ink-300"
@@ -212,9 +208,7 @@ export function AvantApres({
           type="button"
           onClick={onEssayer}
           className="btn-primary mt-6 inline-flex items-center gap-2"
-        >
-          Essayer avec ma facture
-          <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+        >{tt("Essayer avec ma facture")}<ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </motion.section>

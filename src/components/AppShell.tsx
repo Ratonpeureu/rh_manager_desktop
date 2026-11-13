@@ -47,6 +47,8 @@ import {
     calendarEventsForMonth,
     type CalEventPayload,
 } from "@/lib/api_routes/calendar_event_api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 
 
@@ -55,54 +57,54 @@ type NavSection = { title: string; items: NavItem[]; condition?: string; };
 
 const NAV_SECTIONS: NavSection[] = [
     {
-        title: "Pilotage",
+        title: tt("Pilotage"),
         items: [
-            { to: "/app", label: "Tableau de bord", icon: LayoutDashboard },
+            { to: "/app", label: tt("Tableau de bord"), icon: LayoutDashboard },
             //*{ to: "/app/pointage", label: "Gestion Pointage", icon: Clock },
-            { to: "/app/calendrier", label: "Gestion Calendriers & Events", icon: CalendarDays },
+            { to: "/app/calendrier", label: tt("Gestion Calendriers & Events"), icon: CalendarDays },
         ],
     },
     {
-        title: "Effectif",
+        title: tt("Effectif"),
         items: [
-            { to: "/app/employes", label: "Gestion Employés", icon: Users },
-            { to: "/app/manage_demande", label: "Gestion Demandes", icon: LayoutDashboard },
-            { to: "/app/outils", label: "Gestion Archives", icon: FolderOpen },
-            { to: "/app/gouvernance",label: "Gouvernance Access", icon: LayoutDashboard },
+            { to: "/app/employes", label: tt("Gestion Employés"), icon: Users },
+            { to: "/app/manage_demande", label: tt("Gestion Demandes"), icon: LayoutDashboard },
+            { to: "/app/outils", label: tt("Gestion Archives"), icon: FolderOpen },
+            { to: "/app/gouvernance",label: tt("Gouvernance Access"), icon: LayoutDashboard },
             
         ],
     },
     {
-        title: "Paie",
+        title: tt("Paie"),
         items: [
-            { to: "/app/paie", label: "Gestion Paie", icon: Coins },
-            { to: "/app/conges", label: "Gestion Conges", icon: Gavel },
-            { to: "/app/facturation", label: "Gestion Factures", icon:Coins},
+            { to: "/app/paie", label: tt("Gestion Paie"), icon: Coins },
+            { to: "/app/conges", label: tt("Gestion Conges"), icon: Gavel },
+            { to: "/app/facturation", label: tt("Gestion Factures"), icon:Coins},
             
         ],
     },
 
     {
-        title: 'Directions & Services',
+        title: tt("Directions & Services"),
         items: [
-        { to: "/app/dac", label: 'Gestion DEC & SRV', icon:Users},
-        { to: "/app/recrutement", label: "Gestion Recrutement", icon: BookOpen },
+        { to: "/app/dac", label: tt("Gestion DEC & SRV"), icon:Users},
+        { to: "/app/recrutement", label: tt("Gestion Recrutement"), icon: BookOpen },
         ]
     },
     {
-        title: "Système",
+        title: tt("Système"),
         items: [
-            { to: "/app/emails", label: "Messagerie", icon: Mail },
-            { to: "/app/notifications", label: "Alertes", icon: Bell },
-            { to: "/app/visio", label: "Appels vidéo", icon: Users },
-            { to: "/app/docs", label: "Documentation Général", icon: BookOpen },
+            { to: "/app/emails", label: tt("Messagerie"), icon: Mail },
+            { to: "/app/notifications", label: tt("Alertes"), icon: Bell },
+            { to: "/app/visio", label: tt("Appels vidéo"), icon: Users },
+            { to: "/app/docs", label: tt("Documentation Général"), icon: BookOpen },
         ],
     },
    
     {
-        title: 'Digitalisation',
+        title: tt("Digitalisation"),
         items: [
-        { to: "/app/digitalisation", label: 'Digitaliser', icon:LayoutDashboard},
+        { to: "/app/digitalisation", label: tt("Digitaliser"), icon:LayoutDashboard},
         ]
     },
     /*
@@ -113,9 +115,9 @@ const NAV_SECTIONS: NavSection[] = [
     },
     */
     {
-        title: "Compte",
+        title: tt("Compte"),
         items: [
-            { to: "/app/abonnement", label: "Abonnement", icon: CreditCard },
+            { to: "/app/abonnement", label: tt("Abonnement"), icon: CreditCard },
             
         ],
     },
@@ -157,13 +159,13 @@ function EmailsBellBadge() {
     return (
         <button
             onClick={() => navigate("/app/emails")}
-            title="Messagerie RH"
+            title={tt("Messagerie RH")}
             className="relative inline-flex items-center justify-center h-9 w-9 rounded-md bg-white border border-ink-200 shadow-flat text-ink-700 hover:text-ink-900 hover:border-ink-300 transition-colors"
         >
             <Mail className="h-4 w-4" strokeWidth={2.2} />
             {unread > 0 && (
                 <span
-                    className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-ink-900 border-2 border-white"
+                    className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center text-ink-900 border-2 border-white"
                     style={{
                         background: "linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)",
                         boxShadow: "0 2px 6px -1px rgba(245,197,24,0.55)",
@@ -312,7 +314,7 @@ function SidebarLink({
                     )}
                     {isActive && (
                         <span
-                            className="absolute -left-2 top-1.5 bottom-1.5 w-[3px] rounded-r"
+                            className="absolute -start-2 top-1.5 bottom-1.5 w-[3px] rounded-e"
                             style={{
                                 background:
                                     "linear-gradient(180deg, #FFD43B 0%, #B88800 100%)",
@@ -361,7 +363,7 @@ function SidebarLink({
                     )}
                     {isActive && (
                         <ChevronRight
-                            className="relative z-10 ml-auto h-3.5 w-3.5 text-accent-700"
+                            className="relative z-10 ms-auto h-3.5 w-3.5 text-accent-700"
                             strokeWidth={2.4}
                         />
                     )}
@@ -400,16 +402,14 @@ function CallActiveBadge() {
     return (
         <button
             onClick={() => setView("expanded")}
-            title="Reprendre l'appel en cours"
+            title={tt("Reprendre l'appel en cours")}
             className="hidden md:inline-flex items-center gap-2 px-3 h-9 rounded-md border bg-red-50 border-red-200 hover:bg-red-100 transition-colors group"
         >
             <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-70" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-red-700">
-                En appel
-            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-red-700">{tt("En appel")}</span>
             <span className="text-[11px] font-mono font-bold tabular-nums text-red-900">
                 {label}
             </span>
@@ -475,12 +475,12 @@ export default function AppShell({ children }: { children?: ReactNode }) {
               s.items.some((i) => i.to === currentItem?.to),
           )?.title || "Pilotage";
     */
-    const dateLabel = now.toLocaleDateString("fr-FR", {
+    const dateLabel = now.toLocaleDateString(appLocale(), {
         weekday: "long",
         day: "numeric",
         month: "long",
     });
-    const timeLabel = now.toLocaleTimeString("fr-FR", {
+    const timeLabel = now.toLocaleTimeString(appLocale(), {
         hour: "2-digit",
         minute: "2-digit",
     });
@@ -540,8 +540,8 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                 {/* ═══════ SIDEBAR ═══════ */}
                 <aside
                     className={cn(
-                        "fixed inset-y-0 left-0 z-40 w-64 flex flex-col",
-                        "bg-white border-r border-ink-200 shadow-raise",
+                        "fixed inset-y-0 start-0 z-40 w-64 flex flex-col",
+                        "bg-white border-e border-ink-200 shadow-raise",
                         "transition-transform duration-200 lg:relative lg:translate-x-0",
                         mobileOpen ? "translate-x-0" : "-translate-x-full",
                     )}
@@ -569,19 +569,15 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                                 />
                             </div>
                             <div className="leading-tight min-w-0">
-                                <div className="text-sm font-bold text-ink-900 tracking-tight truncate">
-                                    RH Manager
-                                </div>
-                                <div className="text-[10px] text-ink-500 uppercase tracking-[0.18em] font-semibold">
-                                    Entreprise
-                                </div>
+                                <div className="text-sm font-bold text-ink-900 tracking-tight truncate">{tt("RH Manager")}</div>
+                                <div className="text-[10px] text-ink-500 uppercase tracking-[0.18em] font-semibold">{tt("Entreprise")}</div>
                             </div>
                         </Link>
                         <button
                             onClick={() => setMobileOpen(false)}
                             className="lg:hidden h-7 w-7 rounded-md flex items-center justify-center
                          text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-                            aria-label="Fermer le menu"
+                            aria-label={tt("Fermer le menu")}
                         >
                             <X className="h-4 w-4" />
                         </button>
@@ -640,7 +636,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                             </div>
                             <div className="min-w-0 flex-1">
                                 <div className="text-xs font-bold text-ink-900 truncate">
-                                    {entreprise?.nom || "Entreprise"}
+                                    {entreprise?.nom || tt("Entreprise")}
                                 </div>
                                 <div className="text-[10px] text-ink-500 truncate font-mono">
                                     {entreprise?.email}
@@ -651,9 +647,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                             onClick={handleLogout}
                             className="btn-outline w-full text-xs justify-start"
                         >
-                            <LogOut className="h-3.5 w-3.5" />
-                            Se déconnecter
-                        </button>
+                            <LogOut className="h-3.5 w-3.5" />{tt("Se déconnecter")}</button>
                     </div>
                 </aside>
 
@@ -678,8 +672,8 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                         <button
                             onClick={() => setMobileOpen(true)}
                             className="lg:hidden h-9 w-9 rounded-md flex items-center justify-center
-                         text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors mr-2"
-                            aria-label="Ouvrir le menu"
+                         text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors me-2"
+                            aria-label={tt("Ouvrir le menu")}
                         >
                             <Menu className="h-5 w-5" />
                         </button>
@@ -707,13 +701,13 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                                     {currentSection}
                                 </div>
                                 <div className="font-display text-lg text-ink-900 leading-none truncate">
-                                    {currentItem?.label || "Tableau de bord"}
+                                    {currentItem?.label || tt("Tableau de bord")}
                                 </div>
                             </div>
                         </div>
 
                         {/* Right side */}
-                        <div className="ml-auto flex items-center gap-3">
+                        <div className="ms-auto flex items-center gap-3">
                             <EmailsBellBadge />
                             <CallActiveBadge />
 
@@ -736,9 +730,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                                 <span className="relative flex h-1.5 w-1.5">
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-60" />
                                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-success" />
-                                </span>
-                                En ligne
-                            </div>
+                                </span>{tt("En ligne")}</div>
                         </div>
                     </header>
 

@@ -35,7 +35,7 @@ export function PanelHeader({
         style={{ backgroundImage: `radial-gradient(${dotColor} 1px, transparent 1px)`, backgroundSize: '14px 14px' }}
       />
       <div
-        className="absolute -top-20 -right-20 h-60 w-60 rounded-full pointer-events-none"
+        className="absolute -top-20 -end-20 h-60 w-60 rounded-full pointer-events-none"
         style={{ background: `radial-gradient(circle, ${glowColor ?? accentColor} 0%, transparent 70%)` }}
       />
       <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -55,7 +55,7 @@ export function PanelHeader({
                 {title}{' '}
                 <em className="not-italic relative inline-block">
                   <span className="relative z-10 text-gradient-y">{titleHighlight}</span>
-                  <span className="absolute left-0 right-0 bottom-1 h-2.5 -z-0 rounded-sm" style={{ background: highlightColor }} />
+                  <span className="absolute start-0 end-0 bottom-1 h-2.5 -z-0 rounded-sm" style={{ background: highlightColor }} />
                 </em>
               </>
             ) : (

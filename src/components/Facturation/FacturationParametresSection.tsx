@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { facturationGetConfig, facturationUpdateConfig, facturationResetConfig, facturationConfigOptions, ConfigFacturation, ConfigFacturationOptions, ChampEnteteCustom, QrChamp } from '@/lib/api_routes/facturation_api';
 import { Button } from '@/components/ui/Button';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════════════
    CLASSES CHAMPS — identiques au reste du module Facturation
    ════════════════════════════════════════════════════════════════════════ */
@@ -61,14 +62,14 @@ const APERCU_FACTURE = {
   numero_fournisseur: '' as string,
   montant_paye: 0,
   lignes: [{
-    description: "Prestation de conseil — phase 1",
+    description: tt("Prestation de conseil — phase 1"),
     quantite: 1,
     prix_unitaire_ht: 600000,
     taux_tva: 18,
     montant_ht: 600000,
     montant_ttc: 708000
   }, {
-    description: 'Développement applicatif (forfait)',
+    description: tt("Développement applicatif (forfait)"),
     quantite: 1,
     prix_unitaire_ht: 400000,
     taux_tva: 18,
@@ -279,7 +280,7 @@ function fileToBase64(file: File): Promise<string> {
       const comma = result.indexOf(',');
       resolve(comma >= 0 ? result.slice(comma + 1) : result);
     };
-    reader.onerror = () => reject(reader.error ?? new Error('Lecture échouée'));
+    reader.onerror = () => reject(reader.error ?? new Error(tt("Lecture échouée")));
     reader.readAsDataURL(file);
   });
 }
@@ -319,7 +320,7 @@ export function FacturationParametresSection() {
         setSavedSig(JSON.stringify(editable));
         setExiste(cfg.value.existe);
       } else {
-        toast.error('Erreur de chargement de la configuration');
+        toast.error(tt("Erreur de chargement de la configuration"));
         setConfig(null);
       }
       setOptions(opts.status === 'fulfilled' ? opts.value : null);
@@ -372,7 +373,7 @@ export function FacturationParametresSection() {
         logo_b64: b64
       });
     } catch (e: any) {
-      toast.error(e?.message ?? "Erreur de lecture de l'image");
+      toast.error(e?.message ?? tt("Erreur de lecture de l'image"));
     } finally {
       setLogoBusy(false);
     }
@@ -390,15 +391,15 @@ export function FacturationParametresSection() {
       setConfig(editable);
       setSavedSig(JSON.stringify(editable));
       setExiste(updated.existe);
-      toast.success('Configuration enregistrée');
+      toast.success(tt("Configuration enregistrée"));
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur enregistrement');
+      toast.error(e?.message ?? tt("Erreur enregistrement"));
     } finally {
       setSaving(false);
     }
   }, [config, saving]);
   const handleReset = async () => {
-    if (!confirm('Réinitialiser la configuration aux valeurs par défaut ?')) return;
+    if (!confirm(tt("Réinitialiser la configuration aux valeurs par défaut ?"))) return;
     setResetting(true);
     try {
       const reset = await facturationResetConfig();
@@ -406,9 +407,9 @@ export function FacturationParametresSection() {
       setConfig(editable);
       setSavedSig(JSON.stringify(editable));
       setExiste(reset.existe);
-      toast.success('Configuration réinitialisée');
+      toast.success(tt("Configuration réinitialisée"));
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur réinitialisation');
+      toast.error(e?.message ?? tt("Erreur réinitialisation"));
     } finally {
       setResetting(false);
     }
@@ -431,7 +432,7 @@ export function FacturationParametresSection() {
     const html = genererHtmlFacture(apercuFacture, APERCU_ENTREPRISE, config);
     const w = window.open('', '_blank', 'noopener,noreferrer');
     if (!w) {
-      toast.error("Impossible d'ouvrir l'aperçu (popups bloqués)");
+      toast.error(tt("Impossible d'ouvrir l'aperçu (popups bloqués)"));
       return;
     }
     w.document.open();
@@ -467,14 +468,13 @@ export function FacturationParametresSection() {
     window.addEventListener('beforeunload', onBefore);
     return () => window.removeEventListener('beforeunload', onBefore);
   }, [dirty]);
-  if (loading) return <LoadingBlock label="Chargement de la configuration…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement de la configuration…")} />;
   if (!config) {
     return <div className="panel flex flex-col items-center justify-center gap-3 py-16 text-ink-500">
         <Settings2 className="h-10 w-10 text-ink-300" />
-        <p className="text-sm">Configuration indisponible.</p>
+        <p className="text-sm">{tt("Configuration indisponible.")}</p>
         <Button onClick={load} className="btn-outline">
-          <RotateCcw className="h-4 w-4" /> Réessayer
-        </Button>
+          <RotateCcw className="h-4 w-4" />{" "}{tt("Réessayer")}</Button>
       </div>;
   }
   const logo = logoSrc(config.logo_b64);
@@ -488,7 +488,7 @@ export function FacturationParametresSection() {
         backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)',
         backgroundSize: '14px 14px'
       }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{
         background: 'radial-gradient(circle, rgba(245,197,24,0.45) 0%, transparent 70%)'
       }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
@@ -497,23 +497,18 @@ export function FacturationParametresSection() {
           <div>
             <div className="label-micro mb-3 flex items-center gap-2.5">
               <Settings2 className="h-3 w-3 text-accent-600" />
-              <span>Personnalisation des factures</span>
+              <span>{tt("Personnalisation des factures")}</span>
               <span className="h-3 w-px bg-ink-300" />
               <SyncBadge dirty={dirty} saving={saving} />
             </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Éditeur de{' '}
-              <em className="not-italic relative inline-block">
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Éditeur de")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">style</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{
                 background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)'
               }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Style PDF, mentions affichées, QR code et classification OHADA.
-              L'aperçu reproduit exactement le rendu de la facture.
-              <kbd className="ml-2 px-1.5 py-0.5 text-[10px] font-mono bg-white border border-ink-200 rounded shadow-flat text-ink-700">
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Style PDF, mentions affichées, QR code et classification OHADA. L'aperçu reproduit exactement le rendu de la facture.")}<kbd className="ms-2 px-1.5 py-0.5 text-[10px] font-mono bg-white border border-ink-200 rounded shadow-flat text-ink-700">
                 Ctrl+S
               </kbd>
             </p>
@@ -521,7 +516,7 @@ export function FacturationParametresSection() {
 
           <div className="flex items-center gap-2">
             <span className={existe ? 'tag-accent' : 'tag'}>
-              {existe ? 'Configuration personnalisée' : 'Valeurs par défaut'}
+              {existe ? tt("Configuration personnalisée") : tt("Valeurs par défaut")}
             </span>
           </div>
         </div>
@@ -532,92 +527,86 @@ export function FacturationParametresSection() {
         {/* ─────────── COLONNE GAUCHE : CONTRÔLES ─────────── */}
         <div className="space-y-6">
           {/* ═══════ STYLE PDF ═══════ */}
-          <SectionCard icon={Palette} title="Style du PDF" subtitle="Couleurs, police et logo">
+          <SectionCard icon={Palette} title={tt("Style du PDF")} subtitle={tt("Couleurs, police et logo")}>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <FieldBox label="Couleur primaire">
+              <FieldBox label={tt("Couleur primaire")}>
                 <ColorField value={config.couleur_primaire} onChange={v => patch({
                 couleur_primaire: v
               })} />
               </FieldBox>
-              <FieldBox label="Couleur secondaire">
+              <FieldBox label={tt("Couleur secondaire")}>
                 <ColorField value={config.couleur_secondaire} onChange={v => patch({
                 couleur_secondaire: v
               })} />
               </FieldBox>
-              <FieldBox label="Police">
+              <FieldBox label={tt("Police")}>
                 <div className="relative">
-                  <TypeIcon className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                  <TypeIcon className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                   <input value={config.police} onChange={e => patch({
                   police: e.target.value
-                })} className={`${inputCls} pl-8`} placeholder="ex: Helvetica" />
+                })} className={`${inputCls} ps-8`} placeholder={tt("ex: Helvetica")} />
                 </div>
               </FieldBox>
             </div>
 
             <div className="mt-4 rounded-md border border-ink-200 bg-white p-4">
-              <ToggleRow label="Afficher le logo" checked={config.afficher_logo} onChange={v => patch({
+              <ToggleRow label={tt("Afficher le logo")} checked={config.afficher_logo} onChange={v => patch({
               afficher_logo: v
             })} />
               <div className="mt-3 flex items-center gap-3 flex-wrap">
                 <div className="h-16 w-16 rounded-md border border-ink-200 bg-ink-50/60 flex items-center justify-center overflow-hidden shrink-0">
-                  {logo ? <img src={logo} alt="Logo" className="max-h-16 max-w-16 object-contain" /> : <ImageIcon className="h-6 w-6 text-ink-300" />}
+                  {logo ? <img src={logo} alt={tt("Logo")} className="max-h-16 max-w-16 object-contain" /> : <ImageIcon className="h-6 w-6 text-ink-300" />}
                 </div>
                 <label className="inline-flex items-center gap-1.5 h-9 rounded-md border border-ink-200 bg-white px-3 text-sm text-ink-700 hover:bg-ink-50 cursor-pointer transition-colors">
                   {logoBusy ? <Spinner className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
-                  {logo ? 'Remplacer' : 'Choisir un logo'}
+                  {logo ? tt("Remplacer") : tt("Choisir un logo")}
                   <input type="file" accept="image/*" className="hidden" onChange={e => onPickLogo(e.target.files?.[0] ?? null)} />
                 </label>
                 {logo && <Button type="button" onClick={removeLogo} className="btn-outline">
-                    <Trash2 className="h-4 w-4" /> Retirer
-                  </Button>}
+                    <Trash2 className="h-4 w-4" />{" "}{tt("Retirer")}</Button>}
               </div>
             </div>
           </SectionCard>
 
           {/* ═══════ INFORMATIONS AFFICHÉES ═══════ */}
-          <SectionCard icon={BadgeInfo} title="Informations affichées" subtitle="Mentions de l'entreprise sur le document">
+          <SectionCard icon={BadgeInfo} title={tt("Informations affichées")} subtitle={tt("Mentions de l'entreprise sur le document")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-              <ToggleRow label="NINEA de l'entreprise" checked={config.afficher_ninea_entreprise} onChange={v => patch({
+              <ToggleRow label={tt("NINEA de l'entreprise")} checked={config.afficher_ninea_entreprise} onChange={v => patch({
               afficher_ninea_entreprise: v
             })} />
-              <ToggleRow label="RCCM de l'entreprise" checked={config.afficher_rccm_entreprise} onChange={v => patch({
+              <ToggleRow label={tt("RCCM de l'entreprise")} checked={config.afficher_rccm_entreprise} onChange={v => patch({
               afficher_rccm_entreprise: v
             })} />
-              <ToggleRow label="Téléphone" checked={config.afficher_telephone_entreprise} onChange={v => patch({
+              <ToggleRow label={tt("Téléphone")} checked={config.afficher_telephone_entreprise} onChange={v => patch({
               afficher_telephone_entreprise: v
             })} />
-              <ToggleRow label="Email" checked={config.afficher_email_entreprise} onChange={v => patch({
+              <ToggleRow label={tt("Email")} checked={config.afficher_email_entreprise} onChange={v => patch({
               afficher_email_entreprise: v
             })} />
-              <ToggleRow label="Site web" checked={config.afficher_site_web} onChange={v => patch({
+              <ToggleRow label={tt("Site web")} checked={config.afficher_site_web} onChange={v => patch({
               afficher_site_web: v
             })} />
-              <ToggleRow label="Adresse" checked={config.afficher_adresse_entreprise} onChange={v => patch({
+              <ToggleRow label={tt("Adresse")} checked={config.afficher_adresse_entreprise} onChange={v => patch({
               afficher_adresse_entreprise: v
             })} />
             </div>
 
             <div className="mt-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="label-micro">
-                  Champs d'en-tête personnalisés
-                </span>
+                <span className="label-micro">{tt("Champs d'en-tête personnalisés")}</span>
                 <button type="button" onClick={addChamp} className="inline-flex items-center gap-1 text-xs font-semibold text-ink-600 hover:text-ink-900">
-                  <Plus className="h-3 w-3" /> Ajouter un champ
-                </button>
+                  <Plus className="h-3 w-3" />{" "}{tt("Ajouter un champ")}</button>
               </div>
 
-              {config.champs_entete_personnalises.length === 0 ? <p className="text-sm text-ink-500 py-2">
-                  Aucun champ personnalisé.
-                </p> : <div className="space-y-2">
+              {config.champs_entete_personnalises.length === 0 ? <p className="text-sm text-ink-500 py-2">{tt("Aucun champ personnalisé.")}</p> : <div className="space-y-2">
                   {config.champs_entete_personnalises.map((c, i) => <div key={i} className="flex items-center gap-2">
                       <input value={c.label} onChange={e => updateChamp(i, {
                   label: e.target.value
-                })} className={inputCls} placeholder="Libellé (ex: Agrément)" />
+                })} className={inputCls} placeholder={tt("Libellé (ex: Agrément)")} />
                       <input value={c.valeur} onChange={e => updateChamp(i, {
                   valeur: e.target.value
-                })} className={inputCls} placeholder="Valeur" />
-                      <button type="button" onClick={() => removeChamp(i)} className="h-9 w-9 shrink-0 rounded-md flex items-center justify-center text-ink-400 hover:text-danger hover:bg-red-50 transition-colors" aria-label="Retirer le champ">
+                })} className={inputCls} placeholder={tt("Valeur")} />
+                      <button type="button" onClick={() => removeChamp(i)} className="h-9 w-9 shrink-0 rounded-md flex items-center justify-center text-ink-400 hover:text-danger hover:bg-red-50 transition-colors" aria-label={tt("Retirer le champ")}>
                         <X className="h-4 w-4" />
                       </button>
                     </div>)}
@@ -626,34 +615,34 @@ export function FacturationParametresSection() {
           </SectionCard>
 
           {/* ═══════ PIED DE PAGE ═══════ */}
-          <SectionCard icon={FileText} title="Pied de page" subtitle="Mentions légales et conditions">
+          <SectionCard icon={FileText} title={tt("Pied de page")} subtitle={tt("Mentions légales et conditions")}>
             <div className="space-y-4">
-              <FieldBox label="Mentions légales" full>
+              <FieldBox label={tt("Mentions légales")} full>
                 <textarea value={config.mentions_legales ?? ''} onChange={e => patch({
                 mentions_legales: e.target.value || null
-              })} className={`${inputCls} h-auto min-h-[72px] py-2`} placeholder="Mentions légales affichées en pied de page…" />
+              })} className={`${inputCls} h-auto min-h-[72px] py-2`} placeholder={tt("Mentions légales affichées en pied de page…")} />
               </FieldBox>
-              <FieldBox label="Pied de page libre" full>
+              <FieldBox label={tt("Pied de page libre")} full>
                 <textarea value={config.pied_de_page_libre ?? ''} onChange={e => patch({
                 pied_de_page_libre: e.target.value || null
-              })} className={`${inputCls} h-auto min-h-[72px] py-2`} placeholder="Texte libre en pied de page…" />
+              })} className={`${inputCls} h-auto min-h-[72px] py-2`} placeholder={tt("Texte libre en pied de page…")} />
               </FieldBox>
-              <FieldBox label="Conditions de paiement par défaut" full>
+              <FieldBox label={tt("Conditions de paiement par défaut")} full>
                 <input value={config.conditions_paiement_defaut ?? ''} onChange={e => patch({
                 conditions_paiement_defaut: e.target.value || null
-              })} className={inputCls} placeholder="ex: Net 30 jours" />
+              })} className={inputCls} placeholder={tt("ex: Net 30 jours")} />
               </FieldBox>
             </div>
           </SectionCard>
 
           {/* ═══════ QR CODE ═══════ */}
-          <SectionCard icon={QrCode} title="QR code" subtitle="Données encodées dans le QR de la facture">
-            <ToggleRow label="Activer le QR code" checked={config.qr_actif} onChange={v => patch({
+          <SectionCard icon={QrCode} title={tt("QR code")} subtitle={tt("Données encodées dans le QR de la facture")}>
+            <ToggleRow label={tt("Activer le QR code")} checked={config.qr_actif} onChange={v => patch({
             qr_actif: v
           })} />
 
             <div className={`mt-3 transition-opacity ${config.qr_actif ? '' : 'opacity-50 pointer-events-none'}`}>
-              {qrDisponibles.length === 0 ? <p className="text-sm text-ink-500">Aucun champ disponible.</p> : <div className="flex flex-wrap gap-2">
+              {qrDisponibles.length === 0 ? <p className="text-sm text-ink-500">{tt("Aucun champ disponible.")}</p> : <div className="flex flex-wrap gap-2">
                   {qrDisponibles.map(champ => {
                 const active = config.qr_champs.includes(champ);
                 return <button key={champ} type="button" onClick={() => toggleQrChamp(champ)} className="inline-flex items-center gap-1.5 rounded-md px-3 h-9 text-sm font-semibold transition-all border" style={{
@@ -670,7 +659,7 @@ export function FacturationParametresSection() {
           </SectionCard>
 
           {/* ═══════ CLASSIFICATION OHADA (IA) ═══════ */}
-          <SectionCard icon={Sparkles} title="Classification OHADA" subtitle="Détection automatique du type de document">
+          <SectionCard icon={Sparkles} title={tt("Classification OHADA")} subtitle={tt("Détection automatique du type de document")}>
             <div className="rounded-md border p-4 flex items-start gap-3" style={{
             background: config.classification_ia_active ? 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 60%)' : '#FFFFFF',
             borderColor: config.classification_ia_active ? '#F5C518' : '#D9D6C6'
@@ -681,24 +670,19 @@ export function FacturationParametresSection() {
                 <Sparkles className="h-5 w-5" strokeWidth={2.4} />
               </div>
               <div className="flex-1 min-w-0">
-                <ToggleRow label="Activer la classification IA OHADA" checked={config.classification_ia_active} onChange={v => patch({
+                <ToggleRow label={tt("Activer la classification IA OHADA")} checked={config.classification_ia_active} onChange={v => patch({
                 classification_ia_active: v
               })} />
-                <p className="mt-1 text-[12px] text-ink-600">
-                  Lorsque activée, le type de document OHADA est déterminé
-                  automatiquement à la création / au scan.
-                </p>
+                <p className="mt-1 text-[12px] text-ink-600">{tt("Lorsque activée, le type de document OHADA est déterminé automatiquement à la création / au scan.")}</p>
               </div>
             </div>
 
             {options?.types_document_ohada && options.types_document_ohada.length > 0 && <div className="mt-4">
                   <span className="label-micro flex items-center gap-1.5 mb-2">
-                    <ListChecks className="h-3 w-3 text-accent-600" /> Types de
-                    document OHADA reconnus
-                  </span>
+                    <ListChecks className="h-3 w-3 text-accent-600" />{" "}{tt("Types de document OHADA reconnus")}</span>
                   <div className="flex flex-wrap gap-2">
                     {options.types_document_ohada.map(t => <span key={t.code} className="tag">
-                        <span className="font-mono text-ink-500 mr-1">
+                        <span className="font-mono text-ink-500 me-1">
                           {t.code}
                         </span>
                         {t.libelle}
@@ -708,17 +692,17 @@ export function FacturationParametresSection() {
           </SectionCard>
 
           {/* ═══════ NUMÉROTATION ═══════ */}
-          <SectionCard icon={Hash} title="Numérotation" subtitle="Préfixes des numéros de pièces">
+          <SectionCard icon={Hash} title={tt("Numérotation")} subtitle={tt("Préfixes des numéros de pièces")}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FieldBox label="Préfixe facture">
+              <FieldBox label={tt("Préfixe facture")}>
                 <input value={config.prefixe_facture} onChange={e => patch({
                 prefixe_facture: e.target.value
-              })} className={`${inputCls} font-mono`} placeholder="FAC" />
+              })} className={`${inputCls} font-mono`} placeholder={tt("FAC")} />
               </FieldBox>
-              <FieldBox label="Préfixe avoir">
+              <FieldBox label={tt("Préfixe avoir")}>
                 <input value={config.prefixe_avoir} onChange={e => patch({
                 prefixe_avoir: e.target.value
-              })} className={`${inputCls} font-mono`} placeholder="AVO" />
+              })} className={`${inputCls} font-mono`} placeholder={tt("AVO")} />
               </FieldBox>
             </div>
           </SectionCard>
@@ -736,15 +720,12 @@ export function FacturationParametresSection() {
           <SyncBadge dirty={dirty} saving={saving} />
           <div className="flex items-center gap-3">
             <Button onClick={exporterApercuHD} disabled={saving || resetting} className="btn-outline">
-              <Printer className="h-4 w-4" /> Exporter l'aperçu (PDF)
-            </Button>
+              <Printer className="h-4 w-4" />{" "}{tt("Exporter l'aperçu (PDF)")}</Button>
             <Button onClick={handleReset} disabled={resetting || saving} className="btn-outline">
-              {resetting ? <Spinner className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
-              Réinitialiser
-            </Button>
+              {resetting ? <Spinner className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}{tt("Réinitialiser")}</Button>
             <Button onClick={handleSave} disabled={saving || resetting || !dirty} className="btn-accent">
               {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-              {dirty ? 'Enregistrer' : 'Enregistré'}
+              {dirty ? tt("Enregistrer") : tt("Enregistré")}
             </Button>
           </div>
         </div>
@@ -777,17 +758,13 @@ function ApercuFacture({
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
         <div className="min-w-0">
           <div className="label-micro flex items-center gap-1.5">
-            <span className="marker-dot !m-0 !h-2 !w-2" />
-            Aperçu · rendu fidèle au PDF
-          </div>
+            <span className="marker-dot !m-0 !h-2 !w-2" />{tt("Aperçu · rendu fidèle au PDF")}</div>
           <div className="font-display text-xl text-ink-900 truncate mt-0.5 flex items-center gap-2">
             <div className="h-7 w-7 rounded-md flex items-center justify-center" style={{
             background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)'
           }}>
               <SlidersHorizontal className="h-3.5 w-3.5 text-ink-900" strokeWidth={2.4} />
-            </div>
-            Facture
-          </div>
+            </div>{tt("Facture")}</div>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -800,14 +777,13 @@ function ApercuFacture({
           <ZoomButton icon={ZoomIn} onClick={onZoomIn} />
           <span className="mx-2 h-6 w-px bg-ink-200" />
           <button onClick={onExportHD} className="h-8 inline-flex items-center gap-1.5 px-2.5 rounded-md border border-ink-300 bg-white hover:bg-accent-50 hover:border-accent-400 text-ink-700 hover:text-accent-700 shadow-flat hover:shadow-raise transition-all duration-150 text-[12px] font-semibold">
-            <Printer className="h-3.5 w-3.5" /> PDF
-          </button>
+            <Printer className="h-3.5 w-3.5" />{" "}{tt("PDF")}</button>
         </div>
       </div>
 
-      <div className="inline-flex rounded-md border border-ink-200 overflow-hidden mr-2">
+      <div className="inline-flex rounded-md border border-ink-200 overflow-hidden me-2">
         {(['vente', 'achat'] as const).map((s) => (
-          <button key={s} onClick={() => onSens(s)} className={`px-2.5 h-8 text-[11px] font-semibold ${sensApercu === s ? 'bg-accent-100 text-ink-900' : 'text-ink-500 hover:bg-ink-50'}`}>{s === 'vente' ? 'Vente' : 'Achat'}</button>))}
+          <button key={s} onClick={() => onSens(s)} className={`px-2.5 h-8 text-[11px] font-semibold ${sensApercu === s ? 'bg-accent-100 text-ink-900' : 'text-ink-500 hover:bg-ink-50'}`}>{s === 'vente' ? tt("Vente") : tt("Achat")}</button>))}
       </div>
 
       {/* Canvas papier crème + grille */}
@@ -819,10 +795,10 @@ function ApercuFacture({
         backgroundImage: 'linear-gradient(rgba(15,14,10,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15,14,10,0.06) 1px, transparent 1px)',
         backgroundSize: '24px 24px'
       }} />
-        <div className="absolute top-0 left-0 h-64 w-64 pointer-events-none" style={{
+        <div className="absolute top-0 start-0 h-64 w-64 pointer-events-none" style={{
         background: 'radial-gradient(circle at top left, rgba(245,197,24,0.15) 0%, transparent 60%)'
       }} />
-        <div className="absolute bottom-0 right-0 h-64 w-64 pointer-events-none" style={{
+        <div className="absolute bottom-0 end-0 h-64 w-64 pointer-events-none" style={{
         background: 'radial-gradient(circle at bottom right, rgba(245,197,24,0.10) 0%, transparent 60%)'
       }} />
 
@@ -834,7 +810,7 @@ function ApercuFacture({
             <div className="absolute -inset-2 rounded-md pointer-events-none -z-10 blur-xl" style={{
             background: 'rgba(15,14,10,0.12)'
           }} />
-            <iframe title="Aperçu facture" srcDoc={html}
+            <iframe title={tt("Aperçu facture")} srcDoc={html}
           // Format A4 ratio (210 × 297 mm) pour un rendu fidèle au PDF.
           className="block bg-white rounded-sm border border-ink-300" style={{
             width: '794px',
@@ -846,12 +822,9 @@ function ApercuFacture({
       </div>
 
       <div className="px-5 py-2.5 border-t border-ink-200 flex items-center justify-between text-[11px] text-ink-600 bg-ink-50/60">
-        <span className="font-medium">
-          Format A4 · <span className="font-mono">{police}</span>
+        <span className="font-medium">{tt("Format A4 ·")}{" "}<span className="font-mono">{police}</span>
         </span>
-        <span className="font-mono font-semibold text-ink-500">
-          PDF · WeasyPrint
-        </span>
+        <span className="font-mono font-semibold text-ink-500">{tt("PDF · WeasyPrint")}</span>
       </div>
     </section>;
 }
@@ -874,20 +847,14 @@ function SyncBadge({
 }) {
   if (saving) {
     return <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent-50 border border-accent-300 text-accent-700 normal-case tracking-normal">
-        <Loader2 className="h-3 w-3 animate-spin" />
-        Enregistrement…
-      </span>;
+        <Loader2 className="h-3 w-3 animate-spin" />{tt("Enregistrement…")}</span>;
   }
   if (dirty) {
     return <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 border border-red-200 text-red-700 normal-case tracking-normal">
-        <CloudOff className="h-3 w-3" />
-        Modifié
-      </span>;
+        <CloudOff className="h-3 w-3" />{tt("Modifié")}</span>;
   }
   return <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 normal-case tracking-normal">
-      <CloudCheck className="h-3 w-3" />
-      Synchro
-    </span>;
+      <CloudCheck className="h-3 w-3" />{tt("Synchro")}</span>;
 }
 function SectionCard({
   icon: Icon,
@@ -947,7 +914,7 @@ function ColorField({
   onChange: (v: string) => void;
 }) {
   return <div className="flex items-center gap-2">
-      <input type="color" value={value || '#000000'} onChange={e => onChange(e.target.value)} className="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-ink-200 bg-white p-1" aria-label="Sélecteur de couleur" />
+      <input type="color" value={value || '#000000'} onChange={e => onChange(e.target.value)} className="h-9 w-10 shrink-0 cursor-pointer rounded-md border border-ink-200 bg-white p-1" aria-label={tt("Sélecteur de couleur")} />
       <input value={value} onChange={e => onChange(e.target.value)} className={`${inputCls} font-mono uppercase`} placeholder="#F5C518" />
     </div>;
 }
@@ -960,7 +927,7 @@ function ToggleRow({
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
-  return <button type="button" onClick={() => onChange(!checked)} className="w-full flex items-center justify-between gap-3 py-2 text-left group">
+  return <button type="button" onClick={() => onChange(!checked)} className="w-full flex items-center justify-between gap-3 py-2 text-start group">
       <span className="text-sm font-medium text-ink-800">{label}</span>
       {checked ? <ToggleRight className="h-6 w-6 text-accent-600 shrink-0" strokeWidth={2} /> : <ToggleLeft className="h-6 w-6 text-ink-300 shrink-0 transition-colors group-hover:text-ink-400" strokeWidth={2} />}
     </button>;

@@ -1,5 +1,7 @@
 import React, { useEffect, useState, createContext, useContext, useCallback } from 'react'
 import { Plus, X, FileText, Loader2, Send, Inbox, CheckCircle2 } from 'lucide-react'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type Tab = 'envoyees' | 'recues'
 type Tone = 'warn' | 'success' | 'danger' | 'accent' | 'neutral'
@@ -19,7 +21,7 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={{ push }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      <div className="fixed bottom-4 end-4 z-50 flex flex-col gap-2">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -77,17 +79,17 @@ const DEMO_ENVOYEES: any[] = [
   {
     id: 'd1', type_demande: 'congé', statut: 'approuvé',
     date_debut: '2026-07-14', date_fin: '2026-07-25',
-    description: 'Congés d’été en famille.', reponse: 'Validé, bonnes vacances !',
+    description: tt("Congés d’été en famille."), reponse: 'Validé, bonnes vacances !',
   },
   {
     id: 'd2', type_demande: 'rtt', statut: 'en_attente',
     date_debut: '2026-06-20', date_fin: '2026-06-20',
-    description: 'Journée RTT pour rendez-vous personnel.',
+    description: tt("Journée RTT pour rendez-vous personnel."),
   },
   {
     id: 'd3', type_demande: 'formation', statut: 'refusé',
     date_debut: '2026-09-01', date_fin: '2026-09-05',
-    description: 'Formation React avancée.', reponse: 'Budget formation épuisé pour ce trimestre.',
+    description: tt("Formation React avancée."), reponse: 'Budget formation épuisé pour ce trimestre.',
   },
 ]
 
@@ -117,13 +119,13 @@ export function Demandes() {
       <div className="min-h-screen w-full bg-stone-50 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           <header className="mb-6">
-            <h1 className="text-2xl font-bold tracking-tight text-stone-900">Demandes</h1>
-            <p className="mt-1 text-sm text-stone-500">Vos demandes et celles reçues du RH</p>
+            <h1 className="text-2xl font-bold tracking-tight text-stone-900">{tt("Demandes")}</h1>
+            <p className="mt-1 text-sm text-stone-500">{tt("Vos demandes et celles reçues du RH")}</p>
           </header>
 
           <div className="mb-5 flex items-center gap-1 border-b border-stone-200">
-            <TabButton active={tab === 'envoyees'} onClick={() => setTab('envoyees')} label="Mes demandes" />
-            <TabButton active={tab === 'recues'} onClick={() => setTab('recues')} label="Demandes du RH" />
+            <TabButton active={tab === 'envoyees'} onClick={() => setTab('envoyees')} label={tt("Mes demandes")} />
+            <TabButton active={tab === 'recues'} onClick={() => setTab('recues')} label={tt("Demandes du RH")} />
           </div>
 
           {tab === 'envoyees' ? <DemandesEnvoyees /> : <DemandesRecues />}
@@ -142,7 +144,7 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
       {label}
       {active && (
         <span
-          className="absolute left-0 right-0 -bottom-px h-0.5 rounded-full"
+          className="absolute start-0 end-0 -bottom-px h-0.5 rounded-full"
           style={{ background: 'linear-gradient(90deg, #F5C518 0%, #D9A60D 100%)' }}
         />
       )}
@@ -165,12 +167,11 @@ function DemandesEnvoyees() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-stone-500">
-          {items ? `${items.length} demande${items.length > 1 ? 's' : ''}` : ''}
+          {items ? tt("{{count}} demande(s)", { count: items.length }) : ''}
         </span>
         {!creating && (
           <button onClick={() => setCreating(true)} className={BTN_ACCENT}>
-            <Plus className="h-4 w-4" /> Nouvelle demande
-          </button>
+            <Plus className="h-4 w-4" />{" "}{tt("Nouvelle demande")}</button>
         )}
       </div>
 
@@ -189,7 +190,7 @@ function DemandesEnvoyees() {
         <SkeletonList count={3} height="h-24" />
       ) : items.length === 0 ? (
         <Panel>
-          <EmptyState title="Aucune demande" description="Vos congés, RTT et autres demandes apparaîtront ici." icon={<FileText className="h-7 w-7" />} />
+          <EmptyState title={tt("Aucune demande")} description={tt("Vos congés, RTT et autres demandes apparaîtront ici.")} icon={<FileText className="h-7 w-7" />} />
         </Panel>
       ) : (
         <div className="space-y-3">
@@ -225,8 +226,8 @@ function DemandeCard({ d, delay }: { d: any; delay: number }) {
       {d.description && <p className="text-sm leading-relaxed text-stone-700">{d.description}</p>}
 
       {d.reponse && (
-        <div className="mt-4 rounded border-l-2 border-amber-400 bg-amber-50/60 p-3 text-sm text-stone-700">
-          <div className={LABEL_MICRO}>Réponse RH</div>
+        <div className="mt-4 rounded border-s-2 border-amber-400 bg-amber-50/60 p-3 text-sm text-stone-700">
+          <div className={LABEL_MICRO}>{tt("Réponse RH")}</div>
           {d.reponse}
         </div>
       )}
@@ -254,7 +255,7 @@ function DemandeForm({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-amber-700" />
-          <span className="text-xl font-bold text-stone-900">Nouvelle demande</span>
+          <span className="text-xl font-bold text-stone-900">{tt("Nouvelle demande")}</span>
         </div>
         <button onClick={onCancel} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100">
           <X className="h-4 w-4" />
@@ -263,35 +264,35 @@ function DemandeForm({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (
 
       <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
-          <label className={LABEL_BASE}>Type</label>
+          <label className={LABEL_BASE}>{tt("Type")}</label>
           <select value={type} onChange={(e) => setType(e.target.value)} className={INPUT}>
-            <option value="congé">Congé</option>
-            <option value="rtt">RTT</option>
-            <option value="maladie">Maladie</option>
-            <option value="formation">Formation</option>
-            <option value="autre">Autre</option>
+            <option value="congé">{tt("Congé")}</option>
+            <option value="rtt">{tt("RTT")}</option>
+            <option value="maladie">{tt("Maladie")}</option>
+            <option value="formation">{tt("Formation")}</option>
+            <option value="autre">{tt("Autre")}</option>
           </select>
         </div>
         <div>
-          <label className={LABEL_BASE}>Date début</label>
+          <label className={LABEL_BASE}>{tt("Date début")}</label>
           <input type="date" value={dateDebut} onChange={(e) => setDateDebut(e.target.value)} className={INPUT} />
         </div>
         <div>
-          <label className={LABEL_BASE}>Date fin</label>
+          <label className={LABEL_BASE}>{tt("Date fin")}</label>
           <input type="date" value={dateFin} onChange={(e) => setDateFin(e.target.value)} className={INPUT} />
         </div>
       </div>
 
       <div className="mb-4">
-        <label className={LABEL_BASE}>Description</label>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={`${INPUT} h-auto py-2.5 leading-relaxed`} placeholder="Précisez le motif…" />
+        <label className={LABEL_BASE}>{tt("Description")}</label>
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={`${INPUT} h-auto py-2.5 leading-relaxed`} placeholder={tt("Précisez le motif…")} />
       </div>
 
       <div className="flex justify-end gap-2">
-        <button onClick={onCancel} className={BTN_OUTLINE}>Annuler</button>
+        <button onClick={onCancel} className={BTN_OUTLINE}>{tt("Annuler")}</button>
         <button onClick={submit} disabled={!canSubmit} className={BTN_ACCENT}>
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          {submitting ? 'Envoi…' : 'Envoyer'}
+          {submitting ? tt("Envoi…") : tt("Envoyer")}
         </button>
       </div>
     </div>
@@ -313,15 +314,13 @@ function DemandesRecues() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="text-sm text-stone-500">
-          {data.total} demande{data.total > 1 ? 's' : ''}
-        </span>
-        {data.en_attente > 0 && <Badge label={`${data.en_attente} en attente`} tone="warn" />}
+        <span className="text-sm text-stone-500">{tt("{{count}} demande(s)", { count: data.total })}</span>
+        {data.en_attente > 0 && <Badge label={tt("{{en_attente}} en attente", { en_attente: data.en_attente })} tone="warn" />}
       </div>
 
       {demandes.length === 0 ? (
         <Panel>
-          <EmptyState title="Aucune demande du RH" description="Les demandes que le RH vous adresse apparaîtront ici." icon={<Inbox className="h-7 w-7" />} />
+          <EmptyState title={tt("Aucune demande du RH")} description={tt("Les demandes que le RH vous adresse apparaîtront ici.")} icon={<Inbox className="h-7 w-7" />} />
         </Panel>
       ) : (
         <div className="space-y-3">
@@ -379,23 +378,22 @@ function DemandeRhCard({ d, delay }: { d: any; delay: number }) {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {statut === 'en_attente' && !answering && (
           <button onClick={() => setAnswering(true)} className={BTN_ACCENT}>
-            <Send className="h-4 w-4" /> Répondre
-          </button>
+            <Send className="h-4 w-4" />{" "}{tt("Répondre")}</button>
         )}
         <button onClick={toggleDetail} className={BTN_OUTLINE}>
-          {loadingDetail ? <Loader2 className="h-4 w-4 animate-spin" /> : detail ? 'Masquer le détail' : 'Voir le détail'}
+          {loadingDetail ? <Loader2 className="h-4 w-4 animate-spin" /> : detail ? tt("Masquer le détail") : tt("Voir le détail")}
         </button>
       </div>
 
       {answering && (
         <div className="mt-4 animate-slide-up rounded border border-amber-200 bg-amber-50/40 p-4">
-          <label className={LABEL_BASE}>Votre réponse</label>
-          <textarea value={reponse} onChange={(e) => setReponse(e.target.value)} rows={3} className={`${INPUT} h-auto py-2.5 leading-relaxed`} placeholder="Rédigez votre réponse…" />
+          <label className={LABEL_BASE}>{tt("Votre réponse")}</label>
+          <textarea value={reponse} onChange={(e) => setReponse(e.target.value)} rows={3} className={`${INPUT} h-auto py-2.5 leading-relaxed`} placeholder={tt("Rédigez votre réponse…")} />
           <div className="mt-3 flex justify-end gap-2">
-            <button onClick={() => { setAnswering(false); setReponse('') }} className={BTN_OUTLINE}>Annuler</button>
+            <button onClick={() => { setAnswering(false); setReponse('') }} className={BTN_OUTLINE}>{tt("Annuler")}</button>
             <button onClick={submitReponse} disabled={!reponse.trim() || submitting} className={BTN_ACCENT}>
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {submitting ? 'Envoi…' : 'Envoyer'}
+              {submitting ? tt("Envoi…") : tt("Envoyer")}
             </button>
           </div>
         </div>
@@ -403,11 +401,11 @@ function DemandeRhCard({ d, delay }: { d: any; delay: number }) {
 
       {detail && (
         <div className="mt-4 animate-fade-in rounded border border-stone-200 bg-stone-50 p-4">
-          <div className={LABEL_MICRO + ' mb-2'}>Détail de la demande</div>
+          <div className={LABEL_MICRO + ' mb-2'}>{tt("Détail de la demande")}</div>
           <KeyValues obj={detail} exclude={['id', 'sanction_liee']} />
           {detail.sanction_liee && (
             <div className="mt-4 rounded border border-stone-200 bg-white p-3">
-              <div className={LABEL_MICRO + ' mb-2'}>Sanction liée</div>
+              <div className={LABEL_MICRO + ' mb-2'}>{tt("Sanction liée")}</div>
               <KeyValues obj={detail.sanction_liee} exclude={['id']} />
             </div>
           )}
@@ -443,7 +441,7 @@ function fmtD(s?: string): string {
   if (!s) return '—'
   const d = new Date(s)
   if (isNaN(d.getTime())) return s
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })
+  return d.toLocaleDateString(appLocale(), { day: '2-digit', month: 'short' })
 }
 
 /* ═══════════════ CLASSES PARTAGÉES ═══════════════ */

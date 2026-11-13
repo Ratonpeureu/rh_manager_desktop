@@ -12,6 +12,7 @@ import {
 
 import { cn } from '@/lib/utils';
 import { useInstalledExtensions } from '../front_extension_last_v/src/hooks/useInstalledExtensions';
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -95,7 +96,7 @@ export default function ExtensionsNavGroup() {
           />
         </span>
 
-        <span className="relative z-10 truncate flex-1 text-left">Extensions</span>
+        <span className="relative z-10 truncate flex-1 text-start">{tt("Extensions")}</span>
 
         {!loading && items.length > 0 && (
           <span className="relative z-10 px-1.5 h-4 rounded-full bg-ink-200 text-ink-700 text-[9px] font-bold flex items-center tabular-nums">
@@ -127,7 +128,7 @@ export default function ExtensionsNavGroup() {
             transition={{ duration: 0.2, ease: EASE }}
             className="overflow-hidden"
           >
-            <ul className="mt-1 ml-[26px] mr-2 border-l border-ink-200 pl-2 space-y-0.5">
+            <ul className="mt-1 ms-[26px] me-2 border-s border-ink-200 ps-2 space-y-0.5">
               {error && (
                 <li className="flex items-start gap-1.5 px-2 py-2 text-[11px] text-ink-600">
                   <AlertCircle className="mt-px h-3 w-3 shrink-0" aria-hidden />
@@ -136,9 +137,7 @@ export default function ExtensionsNavGroup() {
               )}
 
               {!error && !loading && items.length === 0 && (
-                <li className="px-2 py-2 text-[11px] text-ink-500">
-                  Aucune extension installée.
-                </li>
+                <li className="px-2 py-2 text-[11px] text-ink-500">{tt("Aucune extension installée.")}</li>
               )}
 
               {items.map((ext) => {
@@ -150,7 +149,7 @@ export default function ExtensionsNavGroup() {
                     {connected ? (
                       <NavLink
                         to={`${detailPath}/ouvrir`}
-                        title={`Ouvrir ${ext.name}`}
+                        title={tt("Ouvrir {{name}}", { name: ext.name })}
                         className={({ isActive }) =>
                           cn(
                             'group flex flex-1 min-w-0 items-center gap-2 rounded px-2 h-8 text-[12px] font-medium transition-colors duration-150 ease-out',
@@ -188,8 +187,8 @@ export default function ExtensionsNavGroup() {
                     <NavLink
                       to={detailPath}
                       end
-                      title={`Configurer ${ext.name}`}
-                      aria-label={`Configurer ${ext.name}`}
+                      title={tt("Configurer {{name}}", { name: ext.name })}
+                      aria-label={tt("Configurer {{name}}", { name: ext.name })}
                       className={({ isActive }) =>
                         cn(
                           'flex h-7 w-7 shrink-0 items-center justify-center rounded transition-colors duration-150 ease-out',
@@ -217,9 +216,7 @@ export default function ExtensionsNavGroup() {
                         : 'text-ink-500 hover:text-ink-900 hover:bg-ink-100/70',
                     )
                   }
-                >
-                  Catalogue
-                </NavLink>
+                >{tt("Catalogue")}</NavLink>
               </li>
             </ul>
           </motion.div>
@@ -236,7 +233,7 @@ function StatusDot({ connected }: { connected: boolean }) {
         'h-1.5 w-1.5 shrink-0 rounded-full',
         connected ? 'bg-success' : 'bg-ink-300',
       )}
-      title={connected ? 'Connectée' : 'Installée, non connectée'}
+      title={connected ? tt("Connectée") : tt("Installée, non connectée")}
       aria-hidden
     />
   );

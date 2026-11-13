@@ -12,6 +12,8 @@ import {
 import { Header } from "@/components/home_components/sections/Header";
 import { Footer } from "@/components/home_components/sections/footer";
 import { listJobOffers, type JobOfferListItem } from "@/lib/api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 // Taille de page côté API. Si tu exposes une constante depuis `@/lib/api`
 // (comme BLOG_PAGE_SIZE), remplace cette ligne par l'import correspondant.
@@ -21,7 +23,7 @@ function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -50,7 +52,7 @@ export function JobsPage() {
         if (!cancelled) setOffres(data);
       })
       .catch((e: any) => {
-        if (!cancelled) setError(e?.message || "Chargement impossible");
+        if (!cancelled) setError(e?.message || tt("Chargement impossible"));
       });
 
     return () => {
@@ -90,13 +92,9 @@ export function JobsPage() {
 
       <main className="max-w-7xl mx-auto px-6 py-20">
         <div className="max-w-3xl mb-12">
-          <div className="label-micro">Emploi</div>
-          <h1 className="font-display text-4xl md:text-6xl text-ink-900 tracking-tight leading-[1.05] mb-4">
-            Offres d'emploi
-          </h1>
-          <p className="text-base md:text-lg text-ink-600 leading-relaxed">
-            Postes ouverts par métier, secteur, ville et type de contrat.
-          </p>
+          <div className="label-micro">{tt("Emploi")}</div>
+          <h1 className="font-display text-4xl md:text-6xl text-ink-900 tracking-tight leading-[1.05] mb-4">{tt("Offres d'emploi")}</h1>
+          <p className="text-base md:text-lg text-ink-600 leading-relaxed">{tt("Postes ouverts par métier, secteur, ville et type de contrat.")}</p>
         </div>
 
         {/* Filtres catégorie métier */}
@@ -106,9 +104,7 @@ export function JobsPage() {
               type="button"
               onClick={() => goTo({ categorie_metier: undefined, page: 1 })}
               className={`tag ${!categorie_metier ? "border-accent-500 text-ink-900" : ""}`}
-            >
-              Tous
-            </button>
+            >{tt("Tous")}</button>
 
             {categorie_metier && !categories.includes(categorie_metier) && (
               <button type="button" className="tag border-accent-500 text-ink-900">
@@ -131,12 +127,10 @@ export function JobsPage() {
 
         {/* Erreur */}
         {error && (
-          <div className="panel p-6 flex items-start gap-3 border-l-4 border-l-rose-500">
+          <div className="panel p-6 flex items-start gap-3 border-s-4 border-s-rose-500">
             <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-ink-900">
-                Offres indisponibles
-              </div>
+              <div className="text-sm font-bold text-ink-900">{tt("Offres indisponibles")}</div>
               <p className="text-sm text-ink-600">{error}</p>
             </div>
           </div>
@@ -162,9 +156,7 @@ export function JobsPage() {
         {offres && offres.length === 0 && (
           <div className="panel p-10 text-center">
             <Briefcase className="h-7 w-7 text-ink-300 mx-auto mb-3" />
-            <p className="text-sm text-ink-600">
-              Aucune offre publiée pour le moment.
-            </p>
+            <p className="text-sm text-ink-600">{tt("Aucune offre publiée pour le moment.")}</p>
           </div>
         )}
 
@@ -245,9 +237,7 @@ export function JobsPage() {
                       </div>
                     )}
 
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">
-                      Voir l'offre
-                      <ArrowRight className="h-3.5 w-3.5 text-accent-600" />
+                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">{tt("Voir l'offre")}<ArrowRight className="h-3.5 w-3.5 text-accent-600" />
                     </span>
                   </div>
                 </Link>
@@ -265,22 +255,16 @@ export function JobsPage() {
               onClick={() => goTo({ page: page - 1 })}
               className="btn-outline inline-flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Précédent
-            </button>
+              <ArrowLeft className="h-4 w-4 me-2" />{tt("Précédent")}</button>
 
-            <span className="text-xs uppercase tracking-wider font-semibold text-ink-500">
-              Page {page}
-            </span>
+            <span className="text-xs uppercase tracking-wider font-semibold text-ink-500">{tt("Page {{page}}", { page })}</span>
 
             <button
               type="button"
               disabled={!hasNext}
               onClick={() => goTo({ page: page + 1 })}
               className="btn-outline inline-flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Suivant
-              <ArrowRight className="h-4 w-4 ml-2" />
+            >{tt("Suivant")}<ArrowRight className="h-4 w-4 ms-2" />
             </button>
           </div>
         )}

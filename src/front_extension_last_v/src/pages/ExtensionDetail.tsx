@@ -20,6 +20,7 @@ import { BrandPanel } from '../components/detail/BrandPanel';
 import { GuideView } from '../components/doc/GuideView';
 import { NotFound } from './NotFound';
 import { EXT_BASE, extPath } from '../routes';
+import { tt } from '@/i18n/translate';
 
 type Tab = 'apercu' | 'documentation' | 'marque';
 
@@ -63,13 +64,13 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
   if (!extension) return <NotFound />;
 
   const tabs: { key: Tab; label: string; to: string }[] = [
-    { key: 'apercu', label: 'Aperçu', to: extPath(extension.slug) },
+    { key: 'apercu', label: tt("Aperçu"), to: extPath(extension.slug) },
     {
       key: 'documentation',
-      label: 'Documentation',
+      label: tt("Documentation"),
       to: extPath(extension.slug, 'documentation')
     },
-    { key: 'marque', label: 'Marque & assets', to: extPath(extension.slug, 'marque') }
+    { key: 'marque', label: tt("Marque & assets"), to: extPath(extension.slug, 'marque') }
   ];
 
   // Un état = un libellé. « Indisponible » est réservé au seul cas où le
@@ -104,9 +105,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
           <Link
             to={EXT_BASE}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">
-            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
-            Catalogue
-          </Link>
+            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />{tt("Catalogue")}</Link>
 
           <div className="mt-7 flex flex-col gap-7 lg:flex-row lg:items-start">
             <motion.span
@@ -151,7 +150,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
                   <span className="inline-flex items-center gap-1.5 font-medium text-ash-900">
                     <StarIcon className="h-4 w-4" aria-hidden="true" /> {extension.rating}
                     {extension.reviews && (
-                      <span className="font-normal text-ash-500">({extension.reviews} avis)</span>
+                      <span className="font-normal text-ash-500">{tt("({{reviews}} avis)", { reviews: extension.reviews })}</span>
                     )}
                   </span>
                 )}
@@ -162,9 +161,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" /> Données isolées par
-                  entreprise
-                </span>
+                  <ShieldCheckIcon className="h-4 w-4" aria-hidden="true" />{" "}{tt("Données isolées par entreprise")}</span>
               </div>
             </div>
 
@@ -209,8 +206,8 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
                       ref={configButtonRef}
                       type="button"
                       onClick={() => setConfigOpen(true)}
-                      aria-label={`Configurer ${extension.name}`}
-                      title="Configurer l’extension"
+                      aria-label={tt("Configurer {{name}}", { name: extension.name })}
+                      title={tt("Configurer l’extension")}
                       className="relative inline-flex items-center justify-center rounded-xl border bg-paper px-3.5 py-3 outline-none transition-colors duration-150 ease-out focus-visible:ring-2"
                       style={{
                         borderColor: extension.signature,
@@ -224,9 +221,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
 
               <Link
                 to={extPath(extension.slug, 'documentation')}
-                className="rounded-xl border border-ash-300 bg-paper px-5 py-3 text-center text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">
-                Lire le guide
-              </Link>
+                className="rounded-xl border border-ash-300 bg-paper px-5 py-3 text-center text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">{tt("Lire le guide")}</Link>
 
               {marketplaceError && (
                 <p
@@ -239,9 +234,7 @@ export function ExtensionDetail({ tab }: ExtensionDetailProps) {
               {isConnected && highlightConfig && (
                 <p
                   className="rounded-xl px-3 py-2 text-center text-xs font-medium"
-                  style={{ backgroundColor: extension.signatureSoft, color: extension.signature }}>
-                  Installation terminée — configurez le périmètre.
-                </p>
+                  style={{ backgroundColor: extension.signatureSoft, color: extension.signature }}>{tt("Installation terminée — configurez le périmètre.")}</p>
               )}
 
               {(extension.version || extension.updated) && (

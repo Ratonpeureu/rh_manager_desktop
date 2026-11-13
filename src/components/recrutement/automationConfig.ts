@@ -1,4 +1,5 @@
 import type { Campagne } from "@/lib/scoring_rank_api";
+import { tt } from '@/i18n/translate';
 
 export type AutomationTab = "templates" | "regles" | "journal";
 
@@ -24,45 +25,45 @@ export type RegleForm = {
 };
 
 export const TEMPLATE_TRIGGERS = [
-{ value: "accuse_reception", label: "Accusé de réception", description: "Après la réception d’une candidature." },
-{ value: "refus_auto", label: "Refus automatique", description: "Quand une candidature ne poursuit pas le parcours." },
-{ value: "convocation_entretien", label: "Convocation à un entretien", description: "Pour inviter un candidat à un créneau d’entretien." },
-{ value: "decision_positive", label: "Décision positive", description: "Après une décision RH favorable." },
-{ value: "decision_negative", label: "Décision négative", description: "Après une décision RH défavorable." },
-{ value: "relance_interne_stagnation", label: "Relance interne", description: "Quand une session d’entretien reste en attente." },
-{ value: "message_suivi_ia", label: "Réponse à un message de suivi", description: "Après la classification d’un message candidat." },
-{ value: "custom", label: "Autre automatisation", description: "Pour un déclencheur spécifique géré ." }] as
+{ value: "accuse_reception", label: tt("Accusé de réception"), description: tt("Après la réception d’une candidature.") },
+{ value: "refus_auto", label: tt("Refus automatique"), description: tt("Quand une candidature ne poursuit pas le parcours.") },
+{ value: "convocation_entretien", label: tt("Convocation à un entretien"), description: tt("Pour inviter un candidat à un créneau d’entretien.") },
+{ value: "decision_positive", label: tt("Décision positive"), description: tt("Après une décision RH favorable.") },
+{ value: "decision_negative", label: tt("Décision négative"), description: tt("Après une décision RH défavorable.") },
+{ value: "relance_interne_stagnation", label: tt("Relance interne"), description: tt("Quand une session d’entretien reste en attente.") },
+{ value: "message_suivi_ia", label: tt("Réponse à un message de suivi"), description: tt("Après la classification d’un message candidat.") },
+{ value: "custom", label: tt("Autre automatisation"), description: tt("Pour un déclencheur spécifique géré .") }] as
 const;
 
 export const RULE_TRIGGERS = [
-{ value: "accuse_reception", label: "Candidature reçue" },
-{ value: "refus_auto", label: "Refus automatique" },
-{ value: "convocation_entretien", label: "Convocation à un entretien" },
-{ value: "decision_positive", label: "Décision RH positive" },
-{ value: "decision_negative", label: "Décision RH négative" },
-{ value: "relance_interne_stagnation", label: "Relance interne pour entretien en attente" },
-{ value: "message_suivi_ia", label: "Réponse après message de suivi" }] as
+{ value: "accuse_reception", label: tt("Candidature reçue") },
+{ value: "refus_auto", label: tt("Refus automatique") },
+{ value: "convocation_entretien", label: tt("Convocation à un entretien") },
+{ value: "decision_positive", label: tt("Décision RH positive") },
+{ value: "decision_negative", label: tt("Décision RH négative") },
+{ value: "relance_interne_stagnation", label: tt("Relance interne pour entretien en attente") },
+{ value: "message_suivi_ia", label: tt("Réponse après message de suivi") }] as
 const;
 
 export const VERDICT_OPTIONS = [
-{ value: "faible", label: "Faible" },
-{ value: "inadequat", label: "Inadéquat" }] as
+{ value: "faible", label: tt("Faible") },
+{ value: "inadequat", label: tt("Inadéquat") }] as
 const;
 
 export const DECISION_OPTIONS = [
-{ value: "recrute", label: "Recruter" },
-{ value: "a_revoir", label: "À revoir" },
-{ value: "en_attente", label: "En attente" },
-{ value: "refuse", label: "Refuser" }] as
+{ value: "recrute", label: tt("Recruter") },
+{ value: "a_revoir", label: tt("À revoir") },
+{ value: "en_attente", label: tt("En attente") },
+{ value: "refuse", label: tt("Refuser") }] as
 const;
 
 export const CATEGORY_IA_OPTIONS = [
-{ value: "desistement", label: "Désistement" },
-{ value: "question_delai", label: "Question sur les délais" },
-{ value: "confirmation_creneau", label: "Confirmation de créneau" },
-{ value: "demande_information", label: "Demande d’information" },
-{ value: "reclamation", label: "Réclamation" },
-{ value: "autre", label: "Autre message" }] as
+{ value: "desistement", label: tt("Désistement") },
+{ value: "question_delai", label: tt("Question sur les délais") },
+{ value: "confirmation_creneau", label: tt("Confirmation de créneau") },
+{ value: "demande_information", label: tt("Demande d’information") },
+{ value: "reclamation", label: tt("Réclamation") },
+{ value: "autre", label: tt("Autre message") }] as
 const;
 
 export const emptyTemplateForm: TemplateForm = {
@@ -114,10 +115,10 @@ export function getCampaignName(campagneId: string | null | undefined, campagnes
 
 export function getLogStatusMeta(statut: string): {label: string;className: string;} {
   const styles: Record<string, {label: string;className: string;}> = {
-    programme: { label: "Programmé", className: "tag border-amber-200 bg-amber-50 text-amber-800" },
-    envoye: { label: "Envoyé", className: "tag-success" },
-    annule: { label: "Annulé", className: "tag" },
-    echec: { label: "Échec", className: "tag-danger" }
+    programme: { label: tt("Programmé"), className: "tag border-amber-200 bg-amber-50 text-amber-800" },
+    envoye: { label: tt("Envoyé"), className: "tag-success" },
+    annule: { label: tt("Annulé"), className: "tag" },
+    echec: { label: tt("Échec"), className: "tag-danger" }
   };
   return styles[statut] ?? { label: statut, className: "tag" };
 }

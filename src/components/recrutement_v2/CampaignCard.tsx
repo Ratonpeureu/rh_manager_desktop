@@ -19,6 +19,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/Card";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type StatusMeta = {
   label: string;
@@ -30,25 +32,25 @@ type StatusMeta = {
 function getStatusMeta(statut: Campagne["statut"]): StatusMeta {
   const statuses: Record<Campagne["statut"], StatusMeta> = {
     active: {
-      label: "Active",
+      label: tt("Active"),
       Icon: Radar,
       className: "tag-success",
       lineClassName: "bg-emerald-500",
     },
     en_pause: {
-      label: "En pause",
+      label: tt("En pause"),
       Icon: PauseCircle,
       className: "tag border-amber-200 bg-amber-50 text-amber-800",
       lineClassName: "bg-amber-500",
     },
     cloturee: {
-      label: "Clôturée",
+      label: tt("Clôturée"),
       Icon: CheckCircle2,
       className: "tag",
       lineClassName: "bg-ink-400",
     },
     archivee: {
-      label: "Archivée",
+      label: tt("Archivée"),
       Icon: BriefcaseBusiness,
       className: "tag",
       lineClassName: "bg-ink-300",
@@ -65,7 +67,7 @@ function formatDate(value?: string | null) {
 
   if (Number.isNaN(date.getTime())) return "Sans date";
 
-  return date.toLocaleDateString("fr-FR", {
+  return date.toLocaleDateString(appLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -94,9 +96,9 @@ export function CampaignCard({
           </div>
 
           <div className="min-w-0">
-            <div className="label-micro">Campagne</div>
+            <div className="label-micro">{tt("Campagne")}</div>
             <p className="mt-1 truncate text-xs font-medium text-ink-500">
-              {campagne.departement || "Équipe RH"}
+              {campagne.departement || tt("Équipe RH")}
             </p>
           </div>
         </div>
@@ -116,15 +118,13 @@ export function CampaignCard({
               : "italic text-ink-400"
           }`}
         >
-          {campagne.description || "Aucune description renseignée."}
+          {campagne.description || tt("Aucune description renseignée.")}
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
           <div className="rounded-md border border-ink-200 bg-ink-50 px-3 py-3">
             <div className="label-micro flex items-center gap-1.5">
-              <Users className="h-3 w-3" />
-              Critères
-            </div>
+              <Users className="h-3 w-3" />{tt("Critères")}</div>
             <p className="mt-2 font-mono text-xl font-semibold text-ink-900">
               {skills || "—"}
             </p>
@@ -132,9 +132,7 @@ export function CampaignCard({
 
           <div className="rounded-md border border-ink-200 bg-ink-50 px-3 py-3">
             <div className="label-micro flex items-center gap-1.5">
-              <CalendarDays className="h-3 w-3" />
-              Clôture
-            </div>
+              <CalendarDays className="h-3 w-3" />{tt("Clôture")}</div>
             <p className="mt-2 truncate text-sm font-semibold text-ink-900">
               {formatDate(campagne.date_fin)}
             </p>
@@ -150,9 +148,7 @@ export function CampaignCard({
       </CardContent>
 
       <CardFooter className="mt-auto justify-end">
-        <Button variant="accent" className="w-full" onClick={onOpen}>
-          Ouvrir la campagne
-          <ArrowRight className="h-4 w-4" />
+        <Button variant="accent" className="w-full" onClick={onOpen}>{tt("Ouvrir la campagne")}<ArrowRight className="h-4 w-4" />
         </Button>
       </CardFooter>
     </Card>

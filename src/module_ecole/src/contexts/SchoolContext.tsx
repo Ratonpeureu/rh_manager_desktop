@@ -4,6 +4,7 @@ import { getAnneeActive, listerAnnees } from "../lib/api_ecole";
 import { useAsync } from "../hooks/useAsync";
 import type { Row } from "../types/ui";
 import { str } from "../utils/format";
+import { tt } from '@/i18n/translate';
 
 interface SchoolContextValue {
   annees: Row[];
@@ -56,6 +57,6 @@ export function SchoolProvider({ children }: {children: React.ReactNode;}) {
 
 export function useSchool(): SchoolContextValue {
   const ctx = useContext(SchoolContext);
-  if (!ctx) throw new Error("useSchool doit être utilisé dans SchoolProvider");
+  if (!ctx) throw new Error(tt("useSchool doit être utilisé dans SchoolProvider"));
   return ctx;
 }

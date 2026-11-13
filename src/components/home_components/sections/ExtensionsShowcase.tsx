@@ -7,6 +7,7 @@ import { SectionHeader } from './SectionHeader';
 import { ExtensionCard } from '../extensions/ExtensionCard';
 import { useExtensionCatalog } from '../hooks/useExtensionCatalog';
 import { EXTENSIONS_BASE_PATH, extensionGuidePath } from '../lib/extensionsEndpoints';
+import { tt } from '@/i18n/translate';
 
 /**
  * Vitrine publique du marketplace.
@@ -25,21 +26,16 @@ export function ExtensionsShowcase() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeader
-            eyebrow="Marketplace"
-            title="Des extensions signées, prêtes à brancher"
-            description="Chaque extension a sa marque, son logo et son guide utilisateur. Ouvrez la documentation publique, sans compte."
+            eyebrow={tt("Marketplace")}
+            title={tt("Des extensions signées, prêtes à brancher")}
+            description={tt("Chaque extension a sa marque, son logo et son guide utilisateur. Ouvrez la documentation publique, sans compte.")}
           />
-          <Link to={EXTENSIONS_BASE_PATH} className="btn-outline mb-12 shrink-0 whitespace-nowrap">
-            Tout le marketplace
-            <ArrowUpRightIcon className="ml-2 h-4 w-4" aria-hidden="true" />
+          <Link to={EXTENSIONS_BASE_PATH} className="btn-outline mb-12 shrink-0 whitespace-nowrap">{tt("Tout le marketplace")}<ArrowUpRightIcon className="ms-2 h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
         {status === 'error' && (
-          <p className="mb-6 text-sm text-ink-500">
-            Catalogue affiché en mode dégradé : les fiches détaillées seront complétées dès que
-            rh_manager répond.
-          </p>
+          <p className="mb-6 text-sm text-ink-500">{tt("Catalogue affiché en mode dégradé : les fiches détaillées seront complétées dès que rh_manager répond.")}</p>
         )}
 
         {hero && (
@@ -75,9 +71,7 @@ export function ExtensionsShowcase() {
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-ink-200 bg-accent-50 shadow-flat">
                   <PuzzleIcon className="h-5 w-5 text-accent-600" aria-hidden="true" />
-                </span>
-                Voir toutes les extensions et leurs guides
-                <ArrowUpRightIcon className="ml-auto h-4 w-4 text-ink-500" aria-hidden="true" />
+                </span>{tt("Voir toutes les extensions et leurs guides")}<ArrowUpRightIcon className="ms-auto h-4 w-4 text-ink-500" aria-hidden="true" />
               </Link>
             </div>
           </div>

@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function currentPeriode() {
   const d = new Date();
@@ -20,12 +22,12 @@ function currentPeriode() {
 
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 
 function formatNum(n: any) {
   if (n === null || n === undefined) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Number(n));
+  return new Intl.NumberFormat(appLocale()).format(Number(n));
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -44,7 +46,7 @@ export default function PaieMassePage() {
       const r = await getMasseSalariale(periode);
       setData(r);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement');
+      toast.error(e?.message ?? tt("Erreur de chargement"));
       setData(null);
     } finally {
       setLoading(false);
@@ -73,7 +75,7 @@ export default function PaieMassePage() {
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
 
-      <BackLink to="/app/paie" label="Retour au module paie" />
+      <BackLink to="/app/paie" label={tt("Retour au module paie")} />
 
       {/* ═══════ HEADER ═══════ */}
       <header
@@ -81,99 +83,91 @@ export default function PaieMassePage() {
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(239,68,68,0.4) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(239,68,68,0.4) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
 
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <PiggyBank className="h-3 w-3 text-accent-600" />
-              Paie · Vue comptable
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Masse{' '}
-              <em className="not-italic relative inline-block">
+              <PiggyBank className="h-3 w-3 text-accent-600" />{tt("Paie · Vue comptable")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Masse")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">salariale</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Vue agrégée des bulletins de la période sélectionnée. Lecture seule.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Vue agrégée des bulletins de la période sélectionnée. Lecture seule.")}</p>
           </div>
 
           <div className="flex flex-wrap items-end gap-2">
-            <Field label="Période" className="w-[140px]">
-              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+            <Field label={tt("Période")} className="w-[140px]">
+              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
             </Field>
             <Button onClick={refresh} disabled={loading} className="btn-outline">
-              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}
-              Actualiser
-            </Button>
+              {loading ? <Spinner className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" strokeWidth={2.6} />}{tt("Actualiser")}</Button>
           </div>
         </div>
       </header>
 
       {loading ? (
-        <LoadingBlock label="Calcul de la masse salariale…" />
+        <LoadingBlock label={tt("Calcul de la masse salariale…")} />
       ) : !data ? (
         <div className="panel py-20 text-center">
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
             <PiggyBank className="h-6 w-6 text-ink-400" />
           </div>
-          <div className="text-sm text-ink-600 font-medium">Aucune donnée pour {periode}</div>
+          <div className="text-sm text-ink-600 font-medium">{tt("Aucune donnée pour {{periode}}", { periode })}</div>
         </div>
       ) : (
         <>
           {/* ═══════ KPI GRANDS ═══════ */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <BigKpi label="Brut total"      value={formatFcfa(totalBrut)}     tone="ink"     icon={Wallet} />
-            <BigKpi label="Net total versé" value={formatFcfa(totalNet)}      tone="emerald" icon={Banknote2} />
-            <BigKpi label="Cotis. patronales" value={formatFcfa(totalCotisPat)} tone="amber"   icon={Building2} />
-            <BigKpi label="Coût employeur"  value={formatFcfa(totalCoutEmp)}  tone="rose"    icon={TrendingUp} highlight />
+            <BigKpi label={tt("Brut total")}      value={formatFcfa(totalBrut)}     tone="ink"     icon={Wallet} />
+            <BigKpi label={tt("Net total versé")} value={formatFcfa(totalNet)}      tone="emerald" icon={Banknote2} />
+            <BigKpi label={tt("Cotis. patronales")} value={formatFcfa(totalCotisPat)} tone="amber"   icon={Building2} />
+            <BigKpi label={tt("Coût employeur")}  value={formatFcfa(totalCoutEmp)}  tone="rose"    icon={TrendingUp} highlight />
           </section>
 
           {/* ═══════ COMPTEURS ═══════ */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <Counter label="Bulletins de la période" value={formatNum(nbBulletins)} tone="ink" />
-            <Counter label="Employés concernés"      value={formatNum(nbEmployes)}  tone="emerald" />
-            <Counter label="Total cotisations sal."  value={formatFcfa(totalCotisSal)} tone="amber" />
-            <Counter label="Total avances déduites"  value={formatFcfa(totalAvances)} tone="rose" />
+            <Counter label={tt("Bulletins de la période")} value={formatNum(nbBulletins)} tone="ink" />
+            <Counter label={tt("Employés concernés")}      value={formatNum(nbEmployes)}  tone="emerald" />
+            <Counter label={tt("Total cotisations sal.")}  value={formatFcfa(totalCotisSal)} tone="amber" />
+            <Counter label={tt("Total avances déduites")}  value={formatFcfa(totalAvances)} tone="rose" />
           </section>
 
           {/* ═══════ DÉTAILS PRIMES / IMPÔTS ═══════ */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-3 animate-slide-up">
             <div className="panel p-5">
-              <div className="label-micro mb-3">Composantes brutes</div>
+              <div className="label-micro mb-3">{tt("Composantes brutes")}</div>
               <div className="space-y-2">
-                <KVRow label="Total primes imposables"   value={formatFcfa(totalPrimes)} />
-                <KVRow label="Total indemnités exonérées" value={formatFcfa(totalIndemnites)} />
+                <KVRow label={tt("Total primes imposables")}   value={formatFcfa(totalPrimes)} />
+                <KVRow label={tt("Total indemnités exonérées")} value={formatFcfa(totalIndemnites)} />
                 <div className="rule-y my-2" />
-                <KVRow label="Salaire brut total" value={formatFcfa(totalBrut)} bold />
+                <KVRow label={tt("Salaire brut total")} value={formatFcfa(totalBrut)} bold />
               </div>
             </div>
             <div className="panel p-5">
-              <div className="label-micro mb-3">Impôts retenus</div>
+              <div className="label-micro mb-3">{tt("Impôts retenus")}</div>
               <div className="space-y-2">
-                <KVRow label="TRIMF total" value={formatFcfa(totalTrimf)} />
-                <KVRow label="IR total"    value={formatFcfa(totalIR)} />
+                <KVRow label={tt("TRIMF total")} value={formatFcfa(totalTrimf)} />
+                <KVRow label={tt("IR total")}    value={formatFcfa(totalIR)} />
                 <div className="rule-y my-2" />
-                <KVRow label="Total cotis. salariales" value={formatFcfa(totalCotisSal)} bold />
+                <KVRow label={tt("Total cotis. salariales")} value={formatFcfa(totalCotisSal)} bold />
               </div>
             </div>
           </section>
 
           {/* ═══════ VENTILATION PAR CATÉGORIE ═══════ */}
           {Array.isArray(byCategorie) && byCategorie.length > 0 && (
-            <Section title="Ventilation par catégorie de règle" icon={Receipt}>
+            <Section title={tt("Ventilation par catégorie de règle")} icon={Receipt}>
               <div className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="table-base">
                     <thead>
                       <tr>
-                        <th>Catégorie</th>
-                        <th>Nombre</th>
-                        <th>Total</th>
+                        <th>{tt("Catégorie")}</th>
+                        <th>{tt("Nombre")}</th>
+                        <th>{tt("Total")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -193,17 +187,17 @@ export default function PaieMassePage() {
 
           {/* ═══════ VENTILATION PAR DÉPARTEMENT ═══════ */}
           {Array.isArray(byDepartement) && byDepartement.length > 0 && (
-            <Section title="Ventilation par département" icon={Building2}>
+            <Section title={tt("Ventilation par département")} icon={Building2}>
               <div className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="table-base">
                     <thead>
                       <tr>
-                        <th>Département</th>
-                        <th>Employés</th>
-                        <th>Brut</th>
-                        <th>Net</th>
-                        <th>Coût employeur</th>
+                        <th>{tt("Département")}</th>
+                        <th>{tt("Employés")}</th>
+                        <th>{tt("Brut")}</th>
+                        <th>{tt("Net")}</th>
+                        <th>{tt("Coût employeur")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -225,7 +219,7 @@ export default function PaieMassePage() {
 
           {/* ═══════ VENTILATION PAR STATUT ═══════ */}
           {Array.isArray(byStatut) && byStatut.length > 0 && (
-            <Section title="Statuts du workflow" icon={Calendar}>
+            <Section title={tt("Statuts du workflow")} icon={Calendar}>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 {byStatut.map((row: any, i: number) => (
                   <Counter
@@ -274,7 +268,7 @@ function RawExtras({ data, known }: { data: any; known: string[] }) {
   const extras = Object.entries(data || {}).filter(([k]) => !known.includes(k));
   if (extras.length === 0) return null;
   return (
-    <Section title="Autres données" icon={TrendingUp}>
+    <Section title={tt("Autres données")} icon={TrendingUp}>
       <div className="panel p-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {extras.map(([k, v]) => (
@@ -370,7 +364,7 @@ function Section({
           <Icon className="h-4 w-4 text-ink-900" strokeWidth={2.6} />
         </div>
         <div>
-          <div className="label-micro">Détail</div>
+          <div className="label-micro">{tt("Détail")}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">{title}</div>
         </div>
       </div>

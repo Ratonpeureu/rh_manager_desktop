@@ -5,24 +5,26 @@ import {
   ClipboardList, BarChart3, Table2, Menu, Sparkles, FolderOpen
 } from 'lucide-react'
 import { cn } from '@/tools_rh/lib/utils'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type NavItem = { href: string; label: string; icon: any; gradient?: string; solid?: string }
 type NavSection = { title: string; items: NavItem[] }
 
 const NAV_SECTIONS: NavSection[] = [
   {
-    title: 'Pilotage',
+    title: tt("Pilotage"),
     items: [
       {
         href: '',
-        label: 'Tableau de bord',
+        label: tt("Tableau de bord"),
         icon: LayoutDashboard,
         gradient: 'linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)',
         solid: '#1F2937',
       },
       {
         href: 'documents',
-        label: 'Tous les documents',
+        label: tt("Tous les documents"),
         icon: FolderOpen,
         gradient: 'linear-gradient(135deg, #F5C518 0%, #B88800 100%)',
         solid: '#F5C518',
@@ -30,32 +32,32 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Documents',
+    title: tt("Documents"),
     items: [
       {
         href: 'factures',
-        label: 'Factures',
+        label: tt("Factures"),
         icon: Receipt,
         gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
         solid: '#10B981',
       },
       {
         href: 'cv',
-        label: 'CV & Candidats',
+        label: tt("CV & Candidats"),
         icon: UserSquare2,
         gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)',
         solid: '#3B82F6',
       },
       {
         href: 'payes',
-        label: 'Fiches de paie',
+        label: tt("Fiches de paie"),
         icon: Wallet,
         gradient: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
         solid: '#8B5CF6',
       },
       {
         href: 'documents-rh',
-        label: 'Documents RH',
+        label: tt("Documents RH"),
         icon: FileText,
         gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
         solid: '#F59E0B',
@@ -63,25 +65,25 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Outils',
+    title: tt("Outils"),
     items: [
       {
         href: 'formulaires',
-        label: 'Formulaires',
+        label: tt("Formulaires"),
         icon: ClipboardList,
         gradient: 'linear-gradient(135deg, #F472B6 0%, #DB2777 100%)',
         solid: '#EC4899',
       },
       {
         href: 'rapports',
-        label: 'Rapports',
+        label: tt("Rapports"),
         icon: BarChart3,
         gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
         solid: '#64748B',
       },
       {
         href: 'tableaux',
-        label: 'Tableaux Excel',
+        label: tt("Tableaux Excel"),
         icon: Table2,
         gradient: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
         solid: '#F59E0B',
@@ -118,13 +120,13 @@ function NavCard({ href, label, icon: Icon, gradient, solid }: NavItem) {
     >
       {/* halo gradient on hover */}
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{label}</p>
-          <p className="mt-1 text-sm font-medium text-ink-700">Accéder</p>
+          <p className="mt-1 text-sm font-medium text-ink-700">{tt("Accéder")}</p>
         </div>
         <div
           className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-raise group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300"
@@ -138,7 +140,7 @@ function NavCard({ href, label, icon: Icon, gradient, solid }: NavItem) {
       </div>
       {/* bottom accent bar */}
       <div
-        className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
+        className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
         style={{ background: gradient }}
       />
     </Link>
@@ -171,12 +173,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
     NAV_SECTIONS.find(s => s.items.some(i => `/app/outils/${i.href}` === location.pathname))?.title ||
     'Pilotage'
 
-  const dateLabel = now.toLocaleDateString('fr-FR', {
+  const dateLabel = now.toLocaleDateString(appLocale(), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   })
-  const timeLabel = now.toLocaleTimeString('fr-FR', {
+  const timeLabel = now.toLocaleTimeString(appLocale(), {
     hour: '2-digit',
     minute: '2-digit',
   })
@@ -189,8 +191,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {/* Bouton menu mobile (pour la grille de navigation) */}
           <button
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden h-9 w-9 rounded-md flex items-center justify-center text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors mr-2"
-            aria-label="Ouvrir le menu"
+            className="lg:hidden h-9 w-9 rounded-md flex items-center justify-center text-ink-700 hover:text-ink-900 hover:bg-ink-100 transition-colors me-2"
+            aria-label={tt("Ouvrir le menu")}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -212,13 +214,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 {currentSection}
               </div>
               <div className="font-serif text-lg text-ink-900 leading-none truncate">
-                {currentItem?.label || 'Tableau de bord'}
+                {currentItem?.label || tt("Tableau de bord")}
               </div>
             </div>
           </div>
 
           {/* Right side */}
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ms-auto flex items-center gap-3">
             {/* Date/heure */}
             <div className="hidden md:flex items-center gap-2 px-3 h-9 rounded-md bg-white border border-ink-200 shadow-flat">
               <Sparkles className="h-3 w-3 text-accent-600" />
@@ -236,9 +238,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-              </span>
-              En ligne
-            </div>
+              </span>{tt("En ligne")}</div>
           </div>
         </header>
 
@@ -256,7 +256,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <div className="p-4 lg:p-8 max-w-[1500px] mx-auto">
             {/* Section : Navigation principale sous forme de cartes */}
             <div className="mb-8">
-              <h2 className="font-serif text-2xl text-ink-900 mb-4">Accès rapide</h2>
+              <h2 className="font-serif text-2xl text-ink-900 mb-4">{tt("Accès rapide")}</h2>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {FLAT_NAV.map((item) => (
                   <NavCard key={item.href} {...item} />

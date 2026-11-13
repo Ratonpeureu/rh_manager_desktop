@@ -43,6 +43,8 @@ import { Spinner, LoadingBlock } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Textarea } from "@/components/ui/Field";
 import { createPortal } from "react-dom";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const MONTHS_FR = [
   "Janvier",
@@ -99,127 +101,127 @@ type EtypeMeta = {
 
 const ETYPE_META: Record<string, EtypeMeta> = {
   rendezvous: {
-    label: "Rendez-vous",
-    hint: "Heure, lieu et participants",
+    label: tt("Rendez-vous"),
+    hint: tt("Heure, lieu et participants"),
     dot: "bg-emerald-500",
     chip: "bg-emerald-50 border-emerald-200 text-emerald-700",
     gradient: "linear-gradient(135deg, #34D399 0%, #059669 100%)",
     icon: MapPin,
     fields: ["time", "allDay", "location", "description", "participants"],
-    titlePlaceholder: "Rendez-vous avec…",
-    locationPlaceholder: "Salle B, café, adresse…",
-    descLabel: "Détails",
-    descPlaceholder: "Sujet, contexte, ordre du jour…",
+    titlePlaceholder: tt("Rendez-vous avec…"),
+    locationPlaceholder: tt("Salle B, café, adresse…"),
+    descLabel: tt("Détails"),
+    descPlaceholder: tt("Sujet, contexte, ordre du jour…"),
   },
   entretien_rh: {
-    label: "Entretien RH",
-    hint: "Entretien avec un collaborateur",
+    label: tt("Entretien RH"),
+    hint: tt("Entretien avec un collaborateur"),
     dot: "bg-violet-500",
     chip: "bg-violet-50 border-violet-200 text-violet-700",
     gradient: "linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)",
     icon: UsersIcon,
     fields: ["time", "location", "description", "participants"],
-    titlePlaceholder: "Entretien annuel · J. Dupont",
-    locationPlaceholder: "Bureau RH, visio…",
-    descLabel: "Sujet de l'entretien",
-    descPlaceholder: "Points à aborder, objectifs…",
+    titlePlaceholder: tt("Entretien annuel · J. Dupont"),
+    locationPlaceholder: tt("Bureau RH, visio…"),
+    descLabel: tt("Sujet de l'entretien"),
+    descPlaceholder: tt("Points à aborder, objectifs…"),
   },
   entretien_ia: {
-    label: "Entretien IA",
-    hint: "Entretien automatisé / pré-screening",
+    label: tt("Entretien IA"),
+    hint: tt("Entretien automatisé / pré-screening"),
     dot: "bg-cyan-500",
     chip: "bg-cyan-50 border-cyan-200 text-cyan-700",
     gradient: "linear-gradient(135deg, #22D3EE 0%, #0891B2 100%)",
     icon: Sparkles,
     fields: ["time", "description", "participants"],
-    titlePlaceholder: "Pré-screening IA · poste X",
-    descLabel: "Critères / contexte",
-    descPlaceholder: "Compétences ciblées, questions clés…",
+    titlePlaceholder: tt("Pré-screening IA · poste X"),
+    descLabel: tt("Critères / contexte"),
+    descPlaceholder: tt("Compétences ciblées, questions clés…"),
   },
   rappel: {
-    label: "Rappel",
-    hint: "Notification à une heure précise",
+    label: tt("Rappel"),
+    hint: tt("Notification à une heure précise"),
     dot: "bg-accent-500",
     chip: "bg-accent-50 border-accent-300 text-accent-700",
     gradient: "linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)",
     icon: Bell,
     fields: ["time", "description"],
-    titlePlaceholder: "Relancer le candidat…",
-    descLabel: "Note",
-    descPlaceholder: "Détail du rappel…",
+    titlePlaceholder: tt("Relancer le candidat…"),
+    descLabel: tt("Note"),
+    descPlaceholder: tt("Détail du rappel…"),
   },
   memo: {
-    label: "Mémo",
-    hint: "Simple note datée — pas de lieu, pas d'horaire",
+    label: tt("Mémo"),
+    hint: tt("Simple note datée — pas de lieu, pas d'horaire"),
     dot: "bg-pink-500",
     chip: "bg-pink-50 border-pink-200 text-pink-700",
     gradient: "linear-gradient(135deg, #F472B6 0%, #DB2777 100%)",
     icon: StickyNote,
     fields: ["description"],
-    titlePlaceholder: "Titre du mémo",
-    descLabel: "Contenu du mémo",
-    descPlaceholder: "Écris ce dont tu veux te souvenir…",
+    titlePlaceholder: tt("Titre du mémo"),
+    descLabel: tt("Contenu du mémo"),
+    descPlaceholder: tt("Écris ce dont tu veux te souvenir…"),
   },
   note: {
-    label: "Note",
-    hint: "Note interne longue",
+    label: tt("Note"),
+    hint: tt("Note interne longue"),
     dot: "bg-indigo-500",
     chip: "bg-indigo-50 border-indigo-200 text-indigo-700",
     gradient: "linear-gradient(135deg, #818CF8 0%, #4F46E5 100%)",
     icon: FileText,
     fields: ["description", "priority"],
-    titlePlaceholder: "Sujet de la note",
-    descLabel: "Contenu",
-    descPlaceholder: "Rédige ta note…",
+    titlePlaceholder: tt("Sujet de la note"),
+    descLabel: tt("Contenu"),
+    descPlaceholder: tt("Rédige ta note…"),
   },
   appel: {
-    label: "Appel",
-    hint: "Appel téléphonique planifié",
+    label: tt("Appel"),
+    hint: tt("Appel téléphonique planifié"),
     dot: "bg-blue-500",
     chip: "bg-blue-50 border-blue-200 text-blue-700",
     gradient: "linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)",
     icon: Phone,
     fields: ["time", "description", "participants"],
-    titlePlaceholder: "Appel · M. Martin",
-    descLabel: "Sujet de l'appel",
-    descPlaceholder: "Points à discuter…",
+    titlePlaceholder: tt("Appel · M. Martin"),
+    descLabel: tt("Sujet de l'appel"),
+    descPlaceholder: tt("Points à discuter…"),
   },
   visio: {
-    label: "Visio",
-    hint: "Réunion en visioconférence",
+    label: tt("Visio"),
+    hint: tt("Réunion en visioconférence"),
     dot: "bg-teal-500",
     chip: "bg-teal-50 border-teal-200 text-teal-700",
     gradient: "linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%)",
     icon: Video,
     fields: ["time", "location", "description", "participants"],
-    titlePlaceholder: "Visio équipe…",
-    locationPlaceholder: "Lien Meet / Zoom / Teams",
-    descLabel: "Ordre du jour",
-    descPlaceholder: "Points à aborder…",
+    titlePlaceholder: tt("Visio équipe…"),
+    locationPlaceholder: tt("Lien Meet / Zoom / Teams"),
+    descLabel: tt("Ordre du jour"),
+    descPlaceholder: tt("Points à aborder…"),
   },
   tache: {
-    label: "Tâche",
-    hint: "À faire avant la fin de journée",
+    label: tt("Tâche"),
+    hint: tt("À faire avant la fin de journée"),
     dot: "bg-orange-500",
     chip: "bg-orange-50 border-orange-200 text-orange-700",
     gradient: "linear-gradient(135deg, #FB923C 0%, #EA580C 100%)",
     icon: Briefcase,
     fields: ["allDay", "time", "description", "priority"],
-    titlePlaceholder: "Préparer le rapport…",
-    descLabel: "Détails",
-    descPlaceholder: "Sous-tâches, dépendances…",
+    titlePlaceholder: tt("Préparer le rapport…"),
+    descLabel: tt("Détails"),
+    descPlaceholder: tt("Sous-tâches, dépendances…"),
   },
   autre: {
-    label: "Autre",
-    hint: "Événement libre",
+    label: tt("Autre"),
+    hint: tt("Événement libre"),
     dot: "bg-ink-500",
     chip: "bg-ink-100 border-ink-300 text-ink-700",
     gradient: "linear-gradient(135deg, #928E7C 0%, #494638 100%)",
     icon: AlertCircle,
     fields: ["time", "allDay", "location", "description"],
-    titlePlaceholder: "Titre…",
-    descLabel: "Description",
-    descPlaceholder: "Détails…",
+    titlePlaceholder: tt("Titre…"),
+    descLabel: tt("Description"),
+    descPlaceholder: tt("Détails…"),
   },
 };
 
@@ -405,7 +407,7 @@ function heatStyle(cell: DayCell): CSSProperties {
 
 function formatLongDate(iso: string): string {
   try {
-    return new Date(`${iso}T00:00:00`).toLocaleDateString("fr-FR", {
+    return new Date(`${iso}T00:00:00`).toLocaleDateString(appLocale(), {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -493,7 +495,7 @@ export default function CalendrierPage() {
       })
       .catch((error: { message?: string }) => {
         if (!cancelled) {
-          toast.error(error?.message || "Calendrier indisponible");
+          toast.error(error?.message || tt("Calendrier indisponible"));
           setCalendar([]);
         }
       })
@@ -516,7 +518,7 @@ export default function CalendrierPage() {
       setEvents(extractEvents(response));
     } catch (error) {
       const apiError = error as { message?: string };
-      toast.error(apiError?.message || "Événements indisponibles");
+      toast.error(apiError?.message || tt("Événements indisponibles"));
       setEvents([]);
     } finally {
       setLoadingEvents(false);
@@ -545,7 +547,7 @@ export default function CalendrierPage() {
       })
       .catch((error: { message?: string }) => {
         if (!cancelled) {
-          toast.error(error?.message || "Détail indisponible");
+          toast.error(error?.message || tt("Détail indisponible"));
           setDaily(null);
         }
       })
@@ -693,30 +695,30 @@ export default function CalendrierPage() {
     try {
       if (cleaned.id) {
         await calendarUpdate(cleaned.id, cleaned);
-        toast.success("Événement mis à jour");
+        toast.success(tt("Événement mis à jour"));
       } else {
         await calendarCreate(cleaned);
-        toast.success("Événement créé");
+        toast.success(tt("Événement créé"));
       }
 
       closeEditor();
       void loadEvents();
     } catch (error) {
       const apiError = error as { message?: string };
-      toast.error(apiError?.message || "Erreur sauvegarde");
+      toast.error(apiError?.message || tt("Erreur sauvegarde"));
     }
   };
 
   const removeEvent = async (id: string) => {
-    if (!window.confirm("Supprimer cet événement ?")) return;
+    if (!window.confirm(tt("Supprimer cet événement ?"))) return;
 
     try {
       await calendarDelete(id);
-      toast.success("Supprimé");
+      toast.success(tt("Supprimé"));
       void loadEvents();
     } catch (error) {
       const apiError = error as { message?: string };
-      toast.error(apiError?.message || "Erreur suppression");
+      toast.error(apiError?.message || tt("Erreur suppression"));
     }
   };
 
@@ -739,7 +741,7 @@ export default function CalendrierPage() {
         />
 
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{
             background:
               "radial-gradient(circle, rgba(245,197,24,0.32) 0%, transparent 70%)",
@@ -751,16 +753,14 @@ export default function CalendrierPage() {
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6 lg:py-7">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <CalendarPlus className="h-3 w-3 text-accent-600" />
-              Présence · Vue mensuelle
-            </div>
+              <CalendarPlus className="h-3 w-3 text-accent-600" />{tt("Présence · Vue mensuelle")}</div>
 
             <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
               {MONTHS_FR[month - 1]}{" "}
               <em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">{year}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{
                     background:
                       "linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)",
@@ -776,7 +776,7 @@ export default function CalendrierPage() {
                 type="button"
                 onClick={previousMonth}
                 className="h-10 w-10 inline-flex items-center justify-center hover:bg-ink-50 text-ink-700 transition-colors"
-                aria-label="Mois précédent"
+                aria-label={tt("Mois précédent")}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -789,15 +789,13 @@ export default function CalendrierPage() {
                   setSelected(todayISO);
                 }}
                 className="h-10 px-4 text-[12px] font-semibold border-x border-ink-200 hover:bg-accent-50 text-ink-800 hover:text-accent-700 transition-colors"
-              >
-                Aujourd&apos;hui
-              </button>
+              >{tt("Aujourd'hui")}</button>
 
               <button
                 type="button"
                 onClick={nextMonth}
                 className="h-10 w-10 inline-flex items-center justify-center hover:bg-ink-50 text-ink-700 transition-colors"
-                aria-label="Mois suivant"
+                aria-label={tt("Mois suivant")}
               >
                 <ChevronRight size={16} />
               </button>
@@ -808,22 +806,20 @@ export default function CalendrierPage() {
               size="md"
               onClick={() => openCreate(selected || todayISO)}
             >
-              <CalendarPlus className="h-3.5 w-3.5" />
-              Nouvel événement
-            </Button>
+              <CalendarPlus className="h-3.5 w-3.5" />{tt("Nouvel événement")}</Button>
           </div>
         </div>
       </header>
 
       <section className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
-        <Kpi label="Événements" value={monthStats.totalEvents} />
+        <Kpi label={tt("Événements")} value={monthStats.totalEvents} />
       </section>
 
       <section className="animate-slide-up grid xl:grid-cols-[minmax(0,1fr)_430px] gap-6 items-start">
         <div className="min-w-0">
           <div className="flex items-center justify-between mb-4">
             <div className="section-rule">
-              <h2 className="section-title">Calendrier</h2>
+              <h2 className="section-title">{tt("Calendrier")}</h2>
             </div>
 
             <div className="flex items-center gap-3 text-[11px] text-ink-500">
@@ -882,7 +878,7 @@ export default function CalendrierPage() {
                     }
                     style={heatStyle(cell)}
                     className={[
-                      "relative h-24 sm:h-28 p-2 text-left transition-all duration-150",
+                      "relative h-24 sm:h-28 p-2 text-start transition-all duration-150",
                       !isInMonth
                         ? "opacity-40 cursor-default"
                         : "hover:brightness-95 cursor-pointer",
@@ -911,13 +907,13 @@ export default function CalendrierPage() {
                       {isHoliday && !isToday && (
                         <span
                           className="h-1.5 w-1.5 rounded-full bg-ink-400"
-                          aria-label="Jour férié"
+                          aria-label={tt("Jour férié")}
                         />
                       )}
                     </div>
 
                     {isInMonth && dayEventsForCell.length > 0 && (
-                      <div className="absolute top-9 left-1.5 right-1.5 space-y-0.5 overflow-hidden">
+                      <div className="absolute top-9 start-1.5 end-1.5 space-y-0.5 overflow-hidden">
                         {dayEventsForCell.slice(0, 2).map((event) => {
                           const eventMeta = meta(event.etype);
 
@@ -934,7 +930,7 @@ export default function CalendrierPage() {
                                 {event.h0 &&
                                   !event.all_day &&
                                   hasField(event.etype, "time") && (
-                                    <span className="font-mono opacity-70 mr-1">
+                                    <span className="font-mono opacity-70 me-1">
                                       {event.h0}
                                     </span>
                                   )}
@@ -945,10 +941,7 @@ export default function CalendrierPage() {
                         })}
 
                         {dayEventsForCell.length > 2 && (
-                          <div className="text-[10px] text-ink-600 font-mono font-semibold px-1">
-                            +{dayEventsForCell.length - 2} autre
-                            {dayEventsForCell.length - 2 > 1 ? "s" : ""}
-                          </div>
+                          <div className="text-[10px] text-ink-600 font-mono font-semibold px-1">{tt("+{{count}} autre(s)", { count: dayEventsForCell.length - 2 })}</div>
                         )}
                       </div>
                     )}
@@ -957,7 +950,7 @@ export default function CalendrierPage() {
                       typeof cell.taux === "number" &&
                       !isWeekend &&
                       dayEventsForCell.length === 0 && (
-                        <div className="absolute bottom-1.5 left-2 text-[10px] font-mono font-semibold tabular-nums text-ink-700/80">
+                        <div className="absolute bottom-1.5 start-2 text-[10px] font-mono font-semibold tabular-nums text-ink-700/80">
                           {cell.taux}%
                         </div>
                       )}
@@ -972,15 +965,13 @@ export default function CalendrierPage() {
           {!selected ? (
             <div className="panel p-6 text-center">
               <CalendarPlus className="h-6 w-6 text-accent-600 mx-auto mb-3" />
-              <div className="label-micro">Sélectionnez une date</div>
-              <p className="text-[12px] text-ink-600 mt-2 leading-relaxed">
-                Les événements et pointages de la journée apparaîtront ici.
-              </p>
+              <div className="label-micro">{tt("Sélectionnez une date")}</div>
+              <p className="text-[12px] text-ink-600 mt-2 leading-relaxed">{tt("Les événements et pointages de la journée apparaîtront ici.")}</p>
             </div>
           ) : (
             <section
               className="panel overflow-hidden"
-              aria-label={`Détail du ${formatLongDate(selected)}`}
+              aria-label={tt("Détail du {{formatLongDate}}", { formatLongDate: formatLongDate(selected) })}
             >
               <div
                 className="relative overflow-hidden border-b border-ink-200 px-5 py-4"
@@ -990,7 +981,7 @@ export default function CalendrierPage() {
                 }}
               >
                 <div
-                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full"
+                  className="pointer-events-none absolute -end-10 -top-10 h-28 w-28 rounded-full"
                   style={{
                     background:
                       "radial-gradient(circle, rgba(245,197,24,0.30) 0%, transparent 72%)",
@@ -999,7 +990,7 @@ export default function CalendrierPage() {
 
                 <div className="relative flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="label-micro mb-1">Détail du jour</div>
+                    <div className="label-micro mb-1">{tt("Détail du jour")}</div>
 
                     <h2 className="font-display text-xl leading-tight text-ink-900">
                       {formatLongDate(selected)}
@@ -1007,7 +998,7 @@ export default function CalendrierPage() {
 
                     {selectedCell && typeof selectedCell.taux === "number" && (
                       <div className="mt-2 flex items-center gap-2">
-                        <span className="label-micro">Taux de présence</span>
+                        <span className="label-micro">{tt("Taux de présence")}</span>
                         <span className="font-mono text-sm font-bold text-accent-700">
                           {selectedCell.taux}%
                         </span>
@@ -1019,7 +1010,7 @@ export default function CalendrierPage() {
                     variant="ghost"
                     size="icon-sm"
                     onClick={() => setSelected(null)}
-                    aria-label="Fermer le détail du jour"
+                    aria-label={tt("Fermer le détail du jour")}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1030,11 +1021,8 @@ export default function CalendrierPage() {
                 <div className="border-b border-ink-200 px-5 py-4">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="label-micro">Agenda</div>
-                      <div className="mt-1 text-[13px] font-semibold text-ink-900">
-                        {dayEvents.length} événement
-                        {dayEvents.length > 1 ? "s" : ""}
-                      </div>
+                      <div className="label-micro">{tt("Agenda")}</div>
+                      <div className="mt-1 text-[13px] font-semibold text-ink-900">{tt("{{count}} événement(s)", { count: dayEvents.length })}</div>
                     </div>
 
                     <Button
@@ -1042,24 +1030,20 @@ export default function CalendrierPage() {
                       size="sm"
                       onClick={() => openCreate(selected)}
                     >
-                      <Plus className="h-3.5 w-3.5" />
-                      Ajouter
-                    </Button>
+                      <Plus className="h-3.5 w-3.5" />{tt("Ajouter")}</Button>
                   </div>
 
                   {dayEvents.length === 0 ? (
                     <div className="rounded-md border border-dashed border-ink-300 bg-ink-50 px-4 py-5 text-center">
                       <Bell className="mx-auto mb-2 h-4 w-4 text-accent-600" />
 
-                      <p className="label-micro">Aucun événement</p>
+                      <p className="label-micro">{tt("Aucun événement")}</p>
 
                       <button
                         type="button"
                         onClick={() => openCreate(selected)}
                         className="mt-2 text-[12px] font-semibold text-ink-800 decoration-accent-500 decoration-2 underline-offset-4 hover:text-accent-700 hover:underline"
-                      >
-                        Créer le premier
-                      </button>
+                      >{tt("Créer le premier")}</button>
                     </div>
                   ) : (
                     <ul className="-mx-5">
@@ -1136,14 +1120,12 @@ function EventRow({
             {event.reminder && (
               <span className="inline-flex items-center gap-1 px-1.5 h-[18px] text-[10px] font-semibold rounded-sm border border-accent-300 bg-accent-50 text-accent-700">
                 <Bell className="h-2.5 w-2.5" />
-                {event.rmin ? `${event.rmin}m` : "Rappel"}
+                {event.rmin ? `${event.rmin}m` : tt("Rappel")}
               </span>
             )}
 
             {expired && (
-              <span className="inline-flex items-center px-1.5 h-[18px] text-[10px] font-bold uppercase rounded-sm border border-ink-300 bg-ink-100 text-ink-600">
-                Expiré
-              </span>
+              <span className="inline-flex items-center px-1.5 h-[18px] text-[10px] font-bold uppercase rounded-sm border border-ink-300 bg-ink-100 text-ink-600">{tt("Expiré")}</span>
             )}
           </div>
 
@@ -1159,9 +1141,7 @@ function EventRow({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-ink-600">
               {showTime &&
                 (event.all_day ? (
-                  <span className="font-mono font-semibold">
-                    Toute la journée
-                  </span>
+                  <span className="font-mono font-semibold">{tt("Toute la journée")}</span>
                 ) : (
                   (event.h0 || event.h1) && (
                     <span className="inline-flex items-center gap-1 font-mono font-semibold tabular-nums">
@@ -1193,7 +1173,7 @@ function EventRow({
             type="button"
             onClick={onEdit}
             className="h-7 w-7 inline-flex items-center justify-center rounded border border-ink-200 bg-white hover:bg-accent-50 hover:border-accent-400 text-ink-700 hover:text-accent-700 shadow-flat transition-all"
-            title="Éditer"
+            title={tt("Éditer")}
           >
             <Pencil className="h-3 w-3" />
           </button>
@@ -1202,7 +1182,7 @@ function EventRow({
             type="button"
             onClick={onDelete}
             className="h-7 w-7 inline-flex items-center justify-center rounded border border-ink-200 bg-white hover:bg-red-50 hover:border-red-300 text-danger shadow-flat transition-all"
-            title="Supprimer"
+            title={tt("Supprimer")}
           >
             <Trash2 className="h-3 w-3" />
           </button>
@@ -1252,7 +1232,7 @@ function EventEditor({
       onClick={onClose}
     >
       <div
-        className="bg-white border-l border-ink-200 shadow-raise-lg w-full max-w-2xl h-full overflow-y-auto animate-slide-up"
+        className="bg-white border-s border-ink-200 shadow-raise-lg w-full max-w-2xl h-full overflow-y-auto animate-slide-up"
         onClick={(clickEvent) => clickEvent.stopPropagation()}
       >
         <div
@@ -1262,7 +1242,7 @@ function EventEditor({
           }}
         >
           <div
-            className="absolute -top-16 -right-16 h-40 w-40 rounded-full pointer-events-none opacity-60"
+            className="absolute -top-16 -end-16 h-40 w-40 rounded-full pointer-events-none opacity-60"
             style={{ background: eventMeta.gradient, filter: "blur(40px)" }}
           />
 
@@ -1277,13 +1257,13 @@ function EventEditor({
 
               <div className="min-w-0">
                 <div className="label-micro">
-                  {event.id ? "Édition" : "Nouveau"} · {eventMeta.label}
+                  {event.id ? tt("Édition") : tt("Nouveau")} · {eventMeta.label}
                 </div>
 
                 <h3 className="font-display text-2xl text-ink-900 leading-tight truncate">
                   {event.id
-                    ? "Modifier l'événement"
-                    : "Créer un événement"}
+                    ? tt("Modifier l'événement")
+                    : tt("Créer un événement")}
                 </h3>
 
                 <div className="text-[11px] text-ink-500 mt-0.5 font-medium">
@@ -1296,7 +1276,7 @@ function EventEditor({
               type="button"
               onClick={onClose}
               className="h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-md border border-ink-300 bg-white hover:bg-ink-50 text-ink-700 shadow-flat transition-colors"
-              aria-label="Fermer"
+              aria-label={tt("Fermer")}
             >
               <X className="h-4 w-4" />
             </button>
@@ -1305,7 +1285,7 @@ function EventEditor({
 
         <div className="p-6 space-y-5">
           <div>
-            <span className="label-base">Type d&apos;événement</span>
+            <span className="label-base">{tt("Type d'événement")}</span>
 
             {Object.entries(groups).map(([group, options]) => (
               <div key={group} className="mb-3 last:mb-0">
@@ -1358,7 +1338,7 @@ function EventEditor({
             ))}
           </div>
 
-          <Field label="Titre" required>
+          <Field label={tt("Titre")} required>
             <Input
               value={event.title}
               onChange={(inputEvent) => set("title", inputEvent.target.value)}
@@ -1368,7 +1348,7 @@ function EventEditor({
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Date" required>
+            <Field label={tt("Date")} required>
               <Input
                 type="date"
                 value={event.edate}
@@ -1388,9 +1368,7 @@ function EventEditor({
                     className="h-3.5 w-3.5 accent-accent-500"
                   />
 
-                  <span className="text-[12px] text-ink-800 font-medium">
-                    Toute la journée
-                  </span>
+                  <span className="text-[12px] text-ink-800 font-medium">{tt("Toute la journée")}</span>
                 </label>
               </div>
             )}
@@ -1398,7 +1376,7 @@ function EventEditor({
 
           {hasField(event.etype, "time") && !event.all_day && (
             <div className="grid grid-cols-2 gap-4 animate-fade-in">
-              <Field label={event.etype === "rappel" ? "Heure" : "Début"}>
+              <Field label={event.etype === "rappel" ? tt("Heure") : tt("Début")}>
                 <Input
                   type="time"
                   value={event.h0 || ""}
@@ -1407,7 +1385,7 @@ function EventEditor({
               </Field>
 
               {event.etype !== "rappel" && (
-                <Field label="Fin">
+                <Field label={tt("Fin")}>
                   <Input
                     type="time"
                     value={event.h1 || ""}
@@ -1422,8 +1400,8 @@ function EventEditor({
 
           {hasField(event.etype, "location") && (
             <Field
-              label="Lieu"
-              hint="Adresse, salle, lien visio…"
+              label={tt("Lieu")}
+              hint={tt("Adresse, salle, lien visio…")}
               className="animate-fade-in"
             >
               <Input
@@ -1432,7 +1410,7 @@ function EventEditor({
                   set("location", inputEvent.target.value)
                 }
                 placeholder={
-                  eventMeta.locationPlaceholder || "Salle, adresse, lien…"
+                  eventMeta.locationPlaceholder || tt("Salle, adresse, lien…")
                 }
               />
             </Field>
@@ -1456,25 +1434,25 @@ function EventEditor({
           )}
 
           {hasField(event.etype, "priority") && (
-            <Field label="Priorité" className="animate-fade-in">
+            <Field label={tt("Priorité")} className="animate-fade-in">
               <div className="grid grid-cols-3 gap-2">
                 {[
                   {
                     value: "low",
-                    label: "Basse",
+                    label: tt("Basse"),
                     color: "border-ink-200 bg-white text-ink-700",
                     active:
                       "border-emerald-400 bg-emerald-50 text-emerald-700",
                   },
                   {
                     value: "normal",
-                    label: "Normale",
+                    label: tt("Normale"),
                     color: "border-ink-200 bg-white text-ink-700",
                     active: "border-accent-500 bg-accent-50 text-accent-700",
                   },
                   {
                     value: "high",
-                    label: "Haute",
+                    label: tt("Haute"),
                     color: "border-ink-200 bg-white text-ink-700",
                     active: "border-red-400 bg-red-50 text-red-700",
                   },
@@ -1550,12 +1528,8 @@ function EventEditor({
                 </div>
 
                 <div>
-                  <div className="text-[13px] font-semibold text-ink-900">
-                    Activer le rappel
-                  </div>
-                  <div className="text-[11px] text-ink-600">
-                    Notification avant l&apos;événement
-                  </div>
+                  <div className="text-[13px] font-semibold text-ink-900">{tt("Activer le rappel")}</div>
+                  <div className="text-[11px] text-ink-600">{tt("Notification avant l'événement")}</div>
                 </div>
               </div>
 
@@ -1587,7 +1561,7 @@ function EventEditor({
                 <span
                   className={[
                     "absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white transition-all",
-                    event.reminder ? "left-[20px]" : "left-[2px]",
+                    event.reminder ? "start-[20px]" : "start-[2px]",
                   ].join(" ")}
                   style={{
                     boxShadow:
@@ -1599,16 +1573,16 @@ function EventEditor({
 
             {event.reminder && (
               <div className="px-4 pb-4 animate-fade-in">
-                <div className="label-base">Délai avant l&apos;événement</div>
+                <div className="label-base">{tt("Délai avant l'événement")}</div>
 
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                   {[
-                    { value: 5, label: "5 min" },
-                    { value: 15, label: "15 min" },
-                    { value: 30, label: "30 min" },
-                    { value: 60, label: "1 h" },
-                    { value: 120, label: "2 h" },
-                    { value: 1440, label: "1 jour" },
+                    { value: 5, label: tt("5 min") },
+                    { value: 15, label: tt("15 min") },
+                    { value: 30, label: tt("30 min") },
+                    { value: 60, label: tt("1 h") },
+                    { value: 120, label: tt("2 h") },
+                    { value: 1440, label: tt("1 jour") },
                   ].map((option) => {
                     const active = (event.rmin ?? 30) === option.value;
 
@@ -1635,20 +1609,16 @@ function EventEditor({
         </div>
 
         <div className="px-6 py-4 border-t border-ink-200 flex items-center justify-between gap-2 sticky bottom-0 bg-white shadow-[0_-1px_0_0_rgb(255_255_255)]">
-          <div className="text-[11px] text-ink-500 hidden sm:block">
-            Champs adaptés au type{" "}
-            <span className="font-semibold text-ink-700">
+          <div className="text-[11px] text-ink-500 hidden sm:block">{tt("Champs adaptés au type")}{" "}<span className="font-semibold text-ink-700">
               {eventMeta.label}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              Annuler
-            </Button>
+            <Button variant="ghost" onClick={onClose}>{tt("Annuler")}</Button>
 
             <Button variant="accent" onClick={onSave} disabled={!canSave}>
-              {event.id ? "Enregistrer" : "Créer l'événement"}
+              {event.id ? tt("Enregistrer") : tt("Créer l'événement")}
             </Button>
           </div>
         </div>
@@ -1670,7 +1640,7 @@ function Kpi({
   return (
     <div className="panel panel-hover p-5 relative overflow-hidden group">
       <div
-        className="absolute -top-8 -right-8 h-20 w-20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="absolute -top-8 -end-8 h-20 w-20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
           background:
             "radial-gradient(circle, rgba(245,197,24,0.2) 0%, transparent 70%)",
@@ -1715,16 +1685,14 @@ function Legend() {
       <span className="mx-2 h-3 w-px bg-ink-200" />
 
       <span className="inline-flex items-center gap-1 font-semibold">
-        <span className="h-2 w-2 rounded-full bg-accent-400 border border-accent-600" />
-        Aujourd&apos;hui
-      </span>
+        <span className="h-2 w-2 rounded-full bg-accent-400 border border-accent-600" />{tt("Aujourd'hui")}</span>
     </div>
   );
 }
 
 function Hour({ value }: { value?: string }) {
   return (
-    <td className="text-right">
+    <td className="text-end">
       {value ? (
         <span className="font-mono font-semibold text-[12px] text-ink-800 tabular-nums">
           {value}

@@ -8,6 +8,7 @@ import { AsyncBlock } from "../data/AsyncBlock";
 import { Badge } from "../ui/Badge";
 import { buttonClasses } from "../ui/Button";
 import { arr, formatDate, formatMoney, fullName, obj, str, valueLabel } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const SURFACE =
   "rounded-[12px] border border-black/[0.06] bg-white/80 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)] backdrop-blur-xl";
@@ -48,12 +49,12 @@ export function AttentionPanel({ anneeId }: { anneeId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <section className={`${SURFACE} p-5`} aria-labelledby="attente-title">
-        <PanelHeader id="attente-title" title="Paiements déclarés à valider" icon={WalletIcon} color="#1B7F3B" to="/app/ecole/finance?tab=attente" linkLabel="Traiter" />
+        <PanelHeader id="attente-title" title={tt("Paiements déclarés à valider")} icon={WalletIcon} color="#1B7F3B" to="/app/ecole/finance?tab=attente" linkLabel="Traiter" />
         <div className="mt-3">
           <AsyncBlock
             load={() => listerPaiementsEnAttente()}
             deps={[]}
-            empty={<p className="rounded-[8px] bg-[#F9F9F9] px-3 py-3 text-[13px] text-[#5D5D5D]">Aucun paiement en attente.</p>}>
+            empty={<p className="rounded-[8px] bg-[#F9F9F9] px-3 py-3 text-[13px] text-[#5D5D5D]">{tt("Aucun paiement en attente.")}</p>}>
             {(rows) => (
               <ul className="-mx-2 space-y-0.5">
                 {rows.slice(0, 4).map((p) => (
@@ -66,7 +67,7 @@ export function AttentionPanel({ anneeId }: { anneeId: string }) {
                     <span className="shrink-0 text-[13.5px] font-semibold tabular-nums text-[#1A1A1A]">{formatMoney(p.montant_fcfa)}</span>
                   </li>
                 ))}
-                {rows.length > 4 && <li className="px-2 pt-2 text-[12.5px] font-medium text-[var(--em-accent,#0067C0)]">et {rows.length - 4} autre(s)</li>}
+                {rows.length > 4 && <li className="px-2 pt-2 text-[12.5px] font-medium text-[var(--em-accent,#0067C0)]">{tt("et {{v}} autre(s)", { v: rows.length - 4 })}</li>}
               </ul>
             )}
           </AsyncBlock>
@@ -74,12 +75,12 @@ export function AttentionPanel({ anneeId }: { anneeId: string }) {
       </section>
 
       <section className={`${SURFACE} p-5`} aria-labelledby="sanctions-title">
-        <PanelHeader id="sanctions-title" title="Sanctions récentes" icon={ShieldAlertIcon} color="#9A0089" to="/app/ecole/discipline" linkLabel="Discipline" />
+        <PanelHeader id="sanctions-title" title={tt("Sanctions récentes")} icon={ShieldAlertIcon} color="#9A0089" to="/app/ecole/discipline" linkLabel="Discipline" />
         <div className="mt-3">
           <AsyncBlock
             load={async () => arr(obj((await getDashboardDirection(anneeId)).discipline).sanctions_recentes)}
             deps={[anneeId]}
-            empty={<p className="rounded-[8px] bg-[#F9F9F9] px-3 py-3 text-[13px] text-[#5D5D5D]">Aucune sanction récente.</p>}>
+            empty={<p className="rounded-[8px] bg-[#F9F9F9] px-3 py-3 text-[13px] text-[#5D5D5D]">{tt("Aucune sanction récente.")}</p>}>
             {(rows) => (
               <ul className="-mx-2 space-y-0.5">
                 {rows.slice(0, 5).map((s, i) => {

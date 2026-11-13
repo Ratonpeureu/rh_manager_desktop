@@ -4,6 +4,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import type { FieldDef, FormValue, FormValues } from "../../types/ui";
 import { applyFieldChange, initialValues } from "../../utils/formValues";
 import { FieldControl } from "./FieldControl";
+import { tt } from '@/i18n/translate';
 
 interface ListFieldProps {
   field: FieldDef;
@@ -30,10 +31,10 @@ export function ListField({ field, value, parentValues, onChange }: ListFieldPro
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.98, transition: { duration: 0.14 } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="relative rounded-lg border border-[var(--em-border)] bg-[var(--em-surface-2)] py-3 pl-12 pr-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+            className="relative rounded-lg border border-[var(--em-border)] bg-[var(--em-surface-2)] py-3 ps-12 pe-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
           >
             <span
-              className="absolute left-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-[var(--em-accent-soft)] text-[11px] font-semibold text-[var(--em-accent)]"
+              className="absolute start-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-[var(--em-accent-soft)] text-[11px] font-semibold text-[var(--em-accent)]"
               aria-hidden
             >
               {i + 1}
@@ -61,8 +62,8 @@ export function ListField({ field, value, parentValues, onChange }: ListFieldPro
 
               <button
                 type="button"
-                aria-label={`Retirer la ligne ${i + 1}`}
-                title={`Retirer la ligne ${i + 1}`}
+                aria-label={tt("Retirer la ligne {{v}}", { v: i + 1 })}
+                title={tt("Retirer la ligne {{v}}", { v: i + 1 })}
                 className="ecole_m-muted mt-[26px] grid h-9 w-9 shrink-0 place-items-center rounded-md outline-none transition-colors duration-150 hover:bg-[var(--em-danger-soft)] hover:text-[var(--em-danger)] focus-visible:ring-2 focus-visible:ring-[var(--em-accent)]"
                 onClick={() => onChange(rows.filter((_, j) => j !== i))}
               >
@@ -82,7 +83,7 @@ export function ListField({ field, value, parentValues, onChange }: ListFieldPro
         onClick={() => onChange([...rows, initialValues(sub)])}
       >
         <PlusIcon className="h-4 w-4" aria-hidden />
-        {field.addLabel ?? "Ajouter une ligne"}
+        {field.addLabel ?? tt("Ajouter une ligne")}
       </motion.button>
     </div>
   );

@@ -17,6 +17,7 @@ import {
   badgeGetConfig, badgeSaveConfig, badgeResetConfig,
 } from '@/lib/api_routes/planning_badge_api';
 import { getEmployes } from '@/lib/api_routes/emp_api'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    TYPES & CONSTANTES
@@ -48,9 +49,9 @@ type BadgeConfig = {
 };
 
 const TEMPLATES: Record<Template, { desc: string; accent: string; bg: string; text: string; sec: string }> = {
-  Corporate: { desc: 'Header band · Pro',  accent: '#1B3A6B', bg: '#FFFFFF', text: '#1a1a2e', sec: '#5c6e91' },
-  Modern:    { desc: 'Sidebar · Diagonal', accent: '#0A7075', bg: '#FAFAFA', text: '#0D1B2A', sec: '#5c7a7a' },
-  Minimal:   { desc: 'Ligne fine · Épuré', accent: '#2D2D2D', bg: '#FFFFFF', text: '#1a1a1a', sec: '#888888' },
+  Corporate: { desc: tt("Header band · Pro"),  accent: '#1B3A6B', bg: '#FFFFFF', text: '#1a1a2e', sec: '#5c6e91' },
+  Modern:    { desc: tt("Sidebar · Diagonal"), accent: '#0A7075', bg: '#FAFAFA', text: '#0D1B2A', sec: '#5c7a7a' },
+  Minimal:   { desc: tt("Ligne fine · Épuré"), accent: '#2D2D2D', bg: '#FFFFFF', text: '#1a1a1a', sec: '#888888' },
 };
 
 const SIZES = [
@@ -201,7 +202,7 @@ export default function BadgePage() {
         const target = empParam ? arr.find((x: any) => x.id === empParam) : arr[0];
         if (target) setSelected(target);
       } catch (e: any) {
-        toast.error(e?.message || 'Erreur chargement employés');
+        toast.error(e?.message || tt("Erreur chargement employés"));
       } finally {
         setLoadingEmps(false);
       }
@@ -270,7 +271,7 @@ export default function BadgePage() {
           setPreview(b64);
         }
       } catch (e: any) {
-        if (myReq === reqRef.current) toast.error(e?.message || 'Erreur preview');
+        if (myReq === reqRef.current) toast.error(e?.message || tt("Erreur preview"));
       } finally {
         if (myReq === reqRef.current) setRendering(false);
       }
@@ -289,14 +290,14 @@ export default function BadgePage() {
         serializeConfigForRender(cfg),
       );
       const b64 = extractB64(r);
-      if (!b64) throw new Error('Aucune image reçue');
+      if (!b64) throw new Error(tt("Aucune image reçue"));
       const a = document.createElement('a');
       a.href = `data:image/png;base64,${b64}`;
       a.download = `badge_${selected.prenom || 'emp'}_${selected.nom || selected.id}.png`;
       a.click();
-      toast.success('Badge HD téléchargé');
+      toast.success(tt("Badge HD téléchargé"));
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur téléchargement HD');
+      toast.error(e?.message || tt("Erreur téléchargement HD"));
     } finally {
       setDownloading(false);
     }
@@ -316,9 +317,9 @@ export default function BadgePage() {
       } else {
         setSavedSig(currentSig);
       }
-      toast.success('Config sauvegardée');
+      toast.success(tt("Config sauvegardée"));
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur sauvegarde');
+      toast.error(e?.message || tt("Erreur sauvegarde"));
     } finally {
       setSaving(false);
     }
@@ -334,9 +335,9 @@ export default function BadgePage() {
       setCfg(merged);
       setSavedSig(JSON.stringify(serializeConfigForDB(merged)));
       cacheRef.current.clear();
-      toast.success('Config réinitialisée');
+      toast.success(tt("Config réinitialisée"));
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur reset');
+      toast.error(e?.message || tt("Erreur reset"));
     } finally {
       setResetting(false);
     }
@@ -349,9 +350,9 @@ export default function BadgePage() {
       const b64 = extractB64(r) || (await fileToB64(file));
       setCfg((c) => ({ ...c, logo_b64: b64 }));
       cacheRef.current.clear();
-      toast.success('Logo intégré');
+      toast.success(tt("Logo intégré"));
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur logo');
+      toast.error(e?.message || tt("Erreur logo"));
     }
   };
   const uploadBg = async (file?: File | null) => {
@@ -361,7 +362,7 @@ export default function BadgePage() {
       setCfg((c) => ({ ...c, bg_img_b64: b64 }));
       cacheRef.current.clear();
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur image de fond');
+      toast.error(e?.message || tt("Erreur image de fond"));
     }
   };
 
@@ -395,7 +396,7 @@ export default function BadgePage() {
     );
   }, [list, q]);
 
-  if (loadingEmps || loadingCfg) return <LoadingBlock label="Chargement du designer…" />;
+  if (loadingEmps || loadingCfg) return <LoadingBlock label={tt("Chargement du designer…")} />;
 
   return (
     <div className="max-w-[1500px] mx-auto px-4 lg:px-6 py-6 lg:py-8 animate-fade-in">
@@ -416,7 +417,7 @@ export default function BadgePage() {
         />
         {/* halo jaune diffus à droite */}
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
         />
         {/* bande jaune en bas */}
@@ -426,44 +427,38 @@ export default function BadgePage() {
           <div>
             <div className="label-micro mb-3 flex items-center gap-2.5">
               <Sparkles className="h-3 w-3 text-accent-600" />
-              <span>Outils · Générateur</span>
+              <span>{tt("Outils · Générateur")}</span>
               <span className="h-3 w-px bg-ink-300" />
               <SyncBadge dirty={dirty} saving={saving} />
             </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Designer de{' '}
-              <em className="not-italic relative inline-block">
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Designer de")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">badges</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
                 />
               </em>
             </h1>
-            <p className="mt-3 text-sm text-ink-600 max-w-2xl leading-relaxed">
-              Personnalisez le badge à la volée.C'est exactement ce qui sera imprimé.
-              <kbd className="ml-2 px-1.5 py-0.5 text-[10px] font-mono bg-white border border-ink-200 rounded shadow-flat text-ink-700">
+            <p className="mt-3 text-sm text-ink-600 max-w-2xl leading-relaxed">{tt("Personnalisez le badge à la volée.C'est exactement ce qui sera imprimé.")}<kbd className="ms-2 px-1.5 py-0.5 text-[10px] font-mono bg-white border border-ink-200 rounded shadow-flat text-ink-700">
                 Ctrl+S
               </kbd>
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={resetConfigDB} loading={resetting} disabled={resetting}>
-              <RotateCcw className="h-3.5 w-3.5" /> Réinitialiser
-            </Button>
+              <RotateCcw className="h-3.5 w-3.5" />{" "}{tt("Réinitialiser")}</Button>
             <Button
               variant={dirty ? 'accent' : 'outline'}
               size="sm"
               onClick={saveConfigDB}
               disabled={!dirty || saving}
               loading={saving}
-              title={dirty ? 'Sauvegarder la configuration' : 'Aucun changement'}
+              title={dirty ? tt("Sauvegarder la configuration") : tt("Aucun changement")}
             >
-              <Save className="h-3.5 w-3.5" /> {dirty ? 'Sauvegarder' : 'Sauvegardé'}
+              <Save className="h-3.5 w-3.5" /> {dirty ? tt("Sauvegarder") : tt("Sauvegardé")}
             </Button>
             <Button variant="accent" size="sm" onClick={downloadHD} disabled={!selected || downloading} loading={downloading}>
-              <Download className="h-3.5 w-3.5" /> Télécharger HD
-            </Button>
+              <Download className="h-3.5 w-3.5" />{" "}{tt("Télécharger HD")}</Button>
           </div>
         </div>
       </header>
@@ -475,22 +470,22 @@ export default function BadgePage() {
         <aside className="panel flex flex-col min-h-[680px] animate-slide-in-l overflow-hidden">
           <div className="p-4 border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="label-micro">Employés</span>
+              <span className="label-micro">{tt("Employés")}</span>
               <span className="tag-accent">{filtered.length}</span>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400 pointer-events-none" />
+              <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400 pointer-events-none" />
               <Input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Rechercher…"
-                className="pl-9"
+                placeholder={tt("Rechercher…")}
+                className="ps-9"
               />
             </div>
           </div>
           <div className="overflow-y-auto flex-1 max-h-[640px]">
             {filtered.length === 0 ? (
-              <div className="py-12 text-center label-micro">Aucun résultat</div>
+              <div className="py-12 text-center label-micro">{tt("Aucun résultat")}</div>
             ) : (
               filtered.map((e, i) => {
                 const isSel = selected?.id === e.id;
@@ -500,7 +495,7 @@ export default function BadgePage() {
                     onClick={() => setSelected(e)}
                     style={{ animationDelay: `${Math.min(i * 20, 300)}ms` }}
                     className={[
-                      'w-full flex items-center gap-3 px-4 py-3 text-left relative',
+                      'w-full flex items-center gap-3 px-4 py-3 text-start relative',
                       'border-b border-ink-100 last:border-b-0 transition-all duration-150 animate-fade-in',
                       isSel
                         ? 'bg-gradient-to-r from-accent-50 to-transparent'
@@ -509,7 +504,7 @@ export default function BadgePage() {
                   >
                     {isSel && (
                       <span
-                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-sm"
+                        className="absolute start-0 top-2 bottom-2 w-[3px] rounded-e-sm"
                         style={{ background: 'linear-gradient(180deg, #FFD43B 0%, #B88800 100%)' }}
                       />
                     )}
@@ -540,11 +535,9 @@ export default function BadgePage() {
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
             <div className="min-w-0">
               <div className="label-micro flex items-center gap-1.5">
-                <span className="marker-dot !m-0 !h-2 !w-2" />
-                Aperçu
-              </div>
+                <span className="marker-dot !m-0 !h-2 !w-2" />{tt("Aperçu")}</div>
               <div className="font-display text-xl text-ink-900 truncate mt-0.5">
-                {selected ? `${selected.prenom || ''} ${selected.nom || ''}`.trim() : 'Aucun employé'}
+                {selected ? `${selected.prenom || ''} ${selected.nom || ''}`.trim() : tt("Aucun employé")}
               </div>
             </div>
             <div className="flex items-center gap-1.5">
@@ -563,8 +556,7 @@ export default function BadgePage() {
                 }}
                 disabled={!selected || rendering}
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${rendering ? 'animate-spin' : ''}`} /> Re-rendre
-              </Button>
+                <RefreshCw className={`h-3.5 w-3.5 ${rendering ? 'animate-spin' : ''}`} />{" "}{tt("Re-rendre")}</Button>
             </div>
           </div>
 
@@ -587,11 +579,11 @@ export default function BadgePage() {
             />
             {/* halos jaunes coins */}
             <div
-              className="absolute top-0 left-0 h-64 w-64 pointer-events-none"
+              className="absolute top-0 start-0 h-64 w-64 pointer-events-none"
               style={{ background: 'radial-gradient(circle at top left, rgba(245,197,24,0.15) 0%, transparent 60%)' }}
             />
             <div
-              className="absolute bottom-0 right-0 h-64 w-64 pointer-events-none"
+              className="absolute bottom-0 end-0 h-64 w-64 pointer-events-none"
               style={{ background: 'radial-gradient(circle at bottom right, rgba(245,197,24,0.10) 0%, transparent 60%)' }}
             />
 
@@ -599,11 +591,11 @@ export default function BadgePage() {
               {!selected ? (
                 <EmptyState
                   icon={IdCard}
-                  title="Sélectionnez un employé"
-                  description="Choisissez un employé à gauche pour démarrer la personnalisation."
+                  title={tt("Sélectionnez un employé")}
+                  description={tt("Choisissez un employé à gauche pour démarrer la personnalisation.")}
                 />
               ) : !preview ? (
-                <LoadingBlock label="Préparation du rendu…" />
+                <LoadingBlock label={tt("Préparation du rendu…")} />
               ) : (
                 <div
                   className="relative transition-transform duration-200 ease-out animate-fade-in"
@@ -616,7 +608,7 @@ export default function BadgePage() {
                   />
                   <img
                     src={`data:image/png;base64,${preview}`}
-                    alt="Aperçu badge"
+                    alt={tt("Aperçu badge")}
                     className="block max-w-none rounded-sm border border-ink-300 bg-white"
                     style={{
                       boxShadow:
@@ -632,9 +624,7 @@ export default function BadgePage() {
                   {rendering && (
                     <div className="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-[2px] rounded-sm animate-fade-in">
                       <span className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-accent-300 rounded-full text-[11px] font-semibold text-ink-800 shadow-raise">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-600" />
-                        Rendu en cours…
-                      </span>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-600" />{tt("Rendu en cours…")}</span>
                     </div>
                   )}
                 </div>
@@ -647,7 +637,7 @@ export default function BadgePage() {
               <span className="text-accent-700 font-semibold">{cfg.template}</span> · {cfg.size} ·{' '}
               <span className="font-mono">{cfg.font_family} {cfg.font_size}px</span>
             </span>
-            <span className="font-mono font-semibold text-ink-500">PNG · PIL · HD ×2</span>
+            <span className="font-mono font-semibold text-ink-500">{tt("PNG · PIL · HD ×2")}</span>
           </div>
         </section>
 
@@ -655,7 +645,7 @@ export default function BadgePage() {
         <aside className="panel flex flex-col min-h-[680px] max-h-[860px] overflow-hidden animate-slide-up">
           <div className="px-5 py-4 border-b border-ink-200 sticky top-0 bg-gradient-to-b from-white to-ink-50/40 z-10 backdrop-blur">
             <div className="label-micro flex items-center justify-between mb-1">
-              <span>Personnalisation</span>
+              <span>{tt("Personnalisation")}</span>
               <SyncBadge dirty={dirty} saving={saving} compact />
             </div>
             <div className="font-display text-xl text-ink-900 flex items-center gap-2">
@@ -666,13 +656,11 @@ export default function BadgePage() {
                 }}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5 text-ink-900" strokeWidth={2.4} />
-              </div>
-              Designer
-            </div>
+              </div>{tt("Designer")}</div>
           </div>
 
           <div className="overflow-y-auto flex-1">
-            <Section icon={Layout} title="Template">
+            <Section icon={Layout} title={tt("Template")}>
               <div className="grid grid-cols-3 gap-2">
                 {(['Corporate', 'Modern', 'Minimal'] as Template[]).map((t) => {
                   const active = cfg.template === t;
@@ -681,7 +669,7 @@ export default function BadgePage() {
                       key={t}
                       onClick={() => applyTemplate(t)}
                       className={[
-                        'group relative flex flex-col items-start gap-1.5 p-2.5 rounded-md border text-left transition-all duration-150',
+                        'group relative flex flex-col items-start gap-1.5 p-2.5 rounded-md border text-start transition-all duration-150',
                         active
                           ? 'border-accent-500 shadow-glow-y'
                           : 'border-ink-200 bg-white hover:border-ink-300 hover:-translate-y-0.5 hover:shadow-flat',
@@ -695,7 +683,7 @@ export default function BadgePage() {
                       <span className="text-[12px] font-semibold text-ink-900">{t}</span>
                       <span className="text-[10px] text-ink-500 leading-tight">{TEMPLATES[t].desc}</span>
                       {active && (
-                        <Check className="absolute top-1.5 right-1.5 h-3 w-3 text-accent-700" strokeWidth={3} />
+                        <Check className="absolute top-1.5 end-1.5 h-3 w-3 text-accent-700" strokeWidth={3} />
                       )}
                     </button>
                   );
@@ -703,7 +691,7 @@ export default function BadgePage() {
               </div>
             </Section>
 
-            <Section icon={Layout} title="Format">
+            <Section icon={Layout} title={tt("Format")}>
               <select
                 className="input-base"
                 value={cfg.size}
@@ -712,19 +700,19 @@ export default function BadgePage() {
                 {SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
               <div className="mt-3">
-                <FieldRow label="Coins arrondis" value={`${cfg.corner_r}px`}>
+                <FieldRow label={tt("Coins arrondis")} value={`${cfg.corner_r}px`}>
                   <Slider min={0} max={32} value={cfg.corner_r} onChange={(v) => setCfg((c) => ({ ...c, corner_r: v }))} />
                 </FieldRow>
               </div>
             </Section>
 
-            <Section icon={Palette} title="Palettes">
+            <Section icon={Palette} title={tt("Palettes")}>
               <div className="grid grid-cols-3 gap-2">
                 {PRESETS.map((p) => (
                   <button
                     key={p.name}
                     onClick={() => applyPreset(p)}
-                    className="group flex flex-col items-start gap-1.5 p-2 rounded-md border border-ink-200 hover:border-accent-400 bg-white hover:shadow-flat hover:-translate-y-0.5 transition-all duration-150 text-left"
+                    className="group flex flex-col items-start gap-1.5 p-2 rounded-md border border-ink-200 hover:border-accent-400 bg-white hover:shadow-flat hover:-translate-y-0.5 transition-all duration-150 text-start"
                   >
                     <div className="flex gap-1">
                       <Swatch c={p.accent} />
@@ -737,15 +725,15 @@ export default function BadgePage() {
               </div>
             </Section>
 
-            <Section icon={Palette} title="Couleurs">
-              <ColorRow label="Accent"      value={cfg.accent}     onChange={(v) => setCfg((c) => ({ ...c, accent: v }))} />
-              <ColorRow label="Fond"        value={cfg.bg_color}   onChange={(v) => setCfg((c) => ({ ...c, bg_color: v }))} />
-              <ColorRow label="Texte"       value={cfg.text_color} onChange={(v) => setCfg((c) => ({ ...c, text_color: v }))} />
-              <ColorRow label="Secondaire"  value={cfg.sec_color}  onChange={(v) => setCfg((c) => ({ ...c, sec_color: v }))} />
+            <Section icon={Palette} title={tt("Couleurs")}>
+              <ColorRow label={tt("Accent")}      value={cfg.accent}     onChange={(v) => setCfg((c) => ({ ...c, accent: v }))} />
+              <ColorRow label={tt("Fond")}        value={cfg.bg_color}   onChange={(v) => setCfg((c) => ({ ...c, bg_color: v }))} />
+              <ColorRow label={tt("Texte")}       value={cfg.text_color} onChange={(v) => setCfg((c) => ({ ...c, text_color: v }))} />
+              <ColorRow label={tt("Secondaire")}  value={cfg.sec_color}  onChange={(v) => setCfg((c) => ({ ...c, sec_color: v }))} />
             </Section>
 
-            <Section icon={Type} title="Typographie">
-              <FieldRow label="Famille">
+            <Section icon={Type} title={tt("Typographie")}>
+              <FieldRow label={tt("Famille")}>
                 <select
                   className="input-base"
                   value={cfg.font_family}
@@ -754,37 +742,37 @@ export default function BadgePage() {
                   {FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
                 </select>
               </FieldRow>
-              <FieldRow label="Taille" value={`${cfg.font_size}px`}>
+              <FieldRow label={tt("Taille")} value={`${cfg.font_size}px`}>
                 <Slider min={9} max={24} value={cfg.font_size} onChange={(v) => setCfg((c) => ({ ...c, font_size: v }))} />
               </FieldRow>
             </Section>
 
-            <Section icon={Settings2} title="Contenu affiché">
-              <Toggle label="Nom"          value={cfg.show_name}    onChange={(v) => setCfg((c) => ({ ...c, show_name: v }))} />
-              <Toggle label="Poste"        value={cfg.show_title}   onChange={(v) => setCfg((c) => ({ ...c, show_title: v }))} />
-              <Toggle label="Entreprise"   value={cfg.show_company} onChange={(v) => setCfg((c) => ({ ...c, show_company: v }))} />
-              <Toggle label="Département"  value={cfg.show_dept}    onChange={(v) => setCfg((c) => ({ ...c, show_dept: v }))} />
-              <Toggle label="Email"        value={cfg.show_email}   onChange={(v) => setCfg((c) => ({ ...c, show_email: v }))} />
-              <Toggle label="Téléphone"    value={cfg.show_phone}   onChange={(v) => setCfg((c) => ({ ...c, show_phone: v }))} />
-              <Toggle label="Matricule"    value={cfg.show_id}      onChange={(v) => setCfg((c) => ({ ...c, show_id: v }))} />
-              <Toggle label="QR Code"      value={cfg.show_qr}      onChange={(v) => setCfg((c) => ({ ...c, show_qr: v }))} icon={QrCode} />
+            <Section icon={Settings2} title={tt("Contenu affiché")}>
+              <Toggle label={tt("Nom")}          value={cfg.show_name}    onChange={(v) => setCfg((c) => ({ ...c, show_name: v }))} />
+              <Toggle label={tt("Poste")}        value={cfg.show_title}   onChange={(v) => setCfg((c) => ({ ...c, show_title: v }))} />
+              <Toggle label={tt("Entreprise")}   value={cfg.show_company} onChange={(v) => setCfg((c) => ({ ...c, show_company: v }))} />
+              <Toggle label={tt("Département")}  value={cfg.show_dept}    onChange={(v) => setCfg((c) => ({ ...c, show_dept: v }))} />
+              <Toggle label={tt("Email")}        value={cfg.show_email}   onChange={(v) => setCfg((c) => ({ ...c, show_email: v }))} />
+              <Toggle label={tt("Téléphone")}    value={cfg.show_phone}   onChange={(v) => setCfg((c) => ({ ...c, show_phone: v }))} />
+              <Toggle label={tt("Matricule")}    value={cfg.show_id}      onChange={(v) => setCfg((c) => ({ ...c, show_id: v }))} />
+              <Toggle label={tt("QR Code")}      value={cfg.show_qr}      onChange={(v) => setCfg((c) => ({ ...c, show_qr: v }))} icon={QrCode} />
             </Section>
 
-            <Section icon={ImageIcon} title="Médias">
+            <Section icon={ImageIcon} title={tt("Médias")}>
               <UploadRow
-                label="Logo entreprise"
+                label={tt("Logo entreprise")}
                 currentB64={cfg.logo_b64 || undefined}
                 onUpload={uploadLogo}
                 onClear={() => setCfg((c) => ({ ...c, logo_b64: null }))}
               />
               <UploadRow
-                label="Image de fond"
+                label={tt("Image de fond")}
                 currentB64={cfg.bg_img_b64 || undefined}
                 onUpload={uploadBg}
                 onClear={() => setCfg((c) => ({ ...c, bg_img_b64: null }))}
               />
               {cfg.bg_img_b64 && (
-                <FieldRow label="Opacité fond" value={`${cfg.bg_opacity}%`}>
+                <FieldRow label={tt("Opacité fond")} value={`${cfg.bg_opacity}%`}>
                   <Slider min={0} max={100} value={cfg.bg_opacity} onChange={(v) => setCfg((c) => ({ ...c, bg_opacity: v }))} />
                 </FieldRow>
               )}
@@ -800,7 +788,7 @@ export default function BadgePage() {
               loading={saving}
             >
               <Save className="h-3.5 w-3.5" />
-              {dirty ? 'Sauvegarder la config' : 'À jour'}
+              {dirty ? tt("Sauvegarder la config") : tt("À jour")}
             </Button>
             <Button
               variant="primary"
@@ -809,8 +797,7 @@ export default function BadgePage() {
               disabled={!selected || downloading}
               loading={downloading}
             >
-              <Download className="h-3.5 w-3.5" /> Exporter le PNG HD
-            </Button>
+              <Download className="h-3.5 w-3.5" />{" "}{tt("Exporter le PNG HD")}</Button>
           </div>
         </aside>
       </div>
@@ -827,7 +814,7 @@ function SyncBadge({ dirty, saving, compact = false }: { dirty: boolean; saving:
     return (
       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent-50 border border-accent-300 text-accent-700 normal-case tracking-normal">
         <Loader2 className="h-3 w-3 animate-spin" />
-        {compact ? '' : 'Sauvegarde…'}
+        {compact ? '' : tt("Sauvegarde…")}
       </span>
     );
   }
@@ -835,14 +822,14 @@ function SyncBadge({ dirty, saving, compact = false }: { dirty: boolean; saving:
     return (
       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 border border-red-200 text-red-700 normal-case tracking-normal">
         <CloudOff className="h-3 w-3" />
-        {compact ? '' : 'Modifié'}
+        {compact ? '' : tt("Modifié")}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 normal-case tracking-normal">
       <CloudCheck className="h-3 w-3" />
-      {compact ? '' : 'Synchro'}
+      {compact ? '' : tt("Synchro")}
     </span>
   );
 }
@@ -984,7 +971,7 @@ function Toggle({
         <span
           className={[
             'absolute top-[2px] h-[16px] w-[16px] rounded-full bg-white transition-all duration-200',
-            value ? 'left-[20px]' : 'left-[2px]',
+            value ? 'start-[20px]' : 'start-[2px]',
           ].join(' ')}
           style={{ boxShadow: '0 1px 2px rgba(15,14,10,0.3), inset 0 1px 0 rgba(255,255,255,0.8)' }}
         />
@@ -1026,16 +1013,14 @@ function UploadRow({
           />
           <Button variant="outline" size="sm" onClick={() => ref.current?.click()} className="w-full">
             <Upload className="h-3 w-3" />
-            {currentB64 ? 'Remplacer' : 'Téléverser'}
+            {currentB64 ? tt("Remplacer") : tt("Téléverser")}
           </Button>
           {currentB64 && (
             <button
               onClick={onClear}
               className="inline-flex items-center gap-1 text-[10px] text-ink-500 hover:text-danger font-medium transition-colors"
             >
-              <Trash2 className="h-3 w-3" />
-              Retirer
-            </button>
+              <Trash2 className="h-3 w-3" />{tt("Retirer")}</button>
           )}
         </div>
       </div>

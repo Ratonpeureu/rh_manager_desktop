@@ -30,6 +30,7 @@ import {
 } from '@/lib/manage_docs'
 import { TYPE_META, formatSize } from './constants';
 import { cn } from '@/tools_rh/lib/utils';
+import { tt } from '@/i18n/translate';
 interface SendDocumentModalProps {
   doc: Document;
   onClose: () => void;
@@ -128,7 +129,7 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
       {
         email: '—',
         ok: false,
-        message: e?.message || 'Impossible de récupérer le fichier'
+        message: e?.message || tt("Impossible de récupérer le fichier")
       }]
       );
       setSending(false);
@@ -152,7 +153,7 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
         out.push({
           email,
           ok: false,
-          message: err?.message || 'Erreur'
+          message: err?.message || tt("Erreur")
         });
       }
       setProgress({
@@ -183,9 +184,7 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               <meta.icon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h2 className="font-serif text-xl text-ink-900 leading-tight">
-                Envoyer par email
-              </h2>
+              <h2 className="font-serif text-xl text-ink-900 leading-tight">{tt("Envoyer par email")}</h2>
               <p className="text-xs text-ink-500 truncate font-mono">
                 {doc.name}
               </p>
@@ -205,21 +204,16 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               <p className="text-sm font-medium text-ink-900 truncate">
                 {doc.name}
               </p>
-              <p className="text-[11px] text-ink-500">
-                {meta.label} · {formatSize(doc.size)} — joint automatiquement
-              </p>
+              <p className="text-[11px] text-ink-500">{tt("{{label}} · {{formatSize}} — joint automatiquement", { label: meta.label, formatSize: formatSize(doc.size) })}</p>
             </div>
           </div>
           {results ?
           <div className="space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="tag-success">
-                  <Check className="h-3 w-3 inline" /> {okCount} envoyé(s)
-                </span>
+                  <Check className="h-3 w-3 inline" />{" "}{tt("{{okCount}} envoyé(s)", { okCount })}</span>
                 {koCount > 0 &&
-              <span className="px-2 py-0.5 text-[10px] font-medium bg-red-100 text-red-700 rounded">
-                    {koCount} échec(s)
-                  </span>
+              <span className="px-2 py-0.5 text-[10px] font-medium bg-red-100 text-red-700 rounded">{tt("{{koCount}} échec(s)", { koCount })}</span>
               }
               </div>
               <div className="border border-ink-200 rounded-lg divide-y divide-ink-100 max-h-[300px] overflow-y-auto">
@@ -247,14 +241,14 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
             </div> :
 
           <>
-              <Field label="Sujet" required>
+              <Field label={tt("Sujet")} required>
                 <Input
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 required />
               
               </Field>
-              <Field label="Message">
+              <Field label={tt("Message")}>
                 <Textarea
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
@@ -262,14 +256,14 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               
               </Field>
               <div className="space-y-2">
-                <Label>Destinataires</Label>
+                <Label>{tt("Destinataires")}</Label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 pointer-events-none" />
+                  <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 pointer-events-none" />
                   <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Rechercher un employé (nom, email, poste…)"
-                  className="pl-9" />
+                  placeholder={tt("Rechercher un employé (nom, email, poste…)")}
+                  className="ps-9" />
                 
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -280,10 +274,10 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
                   
                     <UserCheck className="h-3 w-3" />
                     {allFilteredSelected ?
-                  'Tout désélectionner' :
-                  'Tout sélectionner'}
+                  tt("Tout désélectionner") :
+                  tt("Tout sélectionner")}
                     {search && filtered.length !== contacts.length &&
-                  <span className="text-ink-500 ml-1">
+                  <span className="text-ink-500 ms-1">
                         ({filtered.length})
                       </span>
                   }
@@ -294,23 +288,15 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
                   onClick={selectAllContacts}
                   className="tag hover:bg-ink-50">
                   
-                      <Users className="h-3 w-3" />
-                      Tous les employés ({contacts.length})
-                    </button>
+                      <Users className="h-3 w-3" />{tt("Tous les employés ({{length}})", { length: contacts.length })}</button>
                 }
                   {selected.size > 0 &&
                 <>
-                      <span className="tag-accent">
-                        {selected.size} sélectionné
-                        {selected.size > 1 ? 's' : ''}
-                      </span>
+                      <span className="tag-accent">{tt("{{count}} sélectionné(s)", { count: selected.size })}</span>
                       <button
                     type="button"
                     onClick={clearSelection}
-                    className="text-xs text-ink-500 hover:text-ink-900 underline">
-                    
-                        Effacer
-                      </button>
+                    className="text-xs text-ink-500 hover:text-ink-900 underline">{tt("Effacer")}</button>
                     </>
                 }
                 </div>
@@ -318,13 +304,9 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               <div className="border border-ink-200 rounded-lg max-h-[280px] overflow-y-auto">
                 {loadingContacts ?
               <div className="flex items-center justify-center py-10 text-ink-500">
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    Chargement des employés…
-                  </div> :
+                    <Loader2 className="h-4 w-4 animate-spin me-2" />{tt("Chargement des employés…")}</div> :
               filtered.length === 0 ?
-              <div className="py-10 text-center text-sm text-ink-500">
-                    Aucun employé{' '}
-                    {search ? 'pour cette recherche' : 'disponible'}.
+              <div className="py-10 text-center text-sm text-ink-500">{tt("Aucun employé")}{" "}{search ? tt("pour cette recherche") : 'disponible'}.
                   </div> :
 
               <div className="divide-y divide-ink-100">
@@ -375,7 +357,7 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               {sending && progress &&
             <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-ink-600">
-                    <span>Envoi en cours…</span>
+                    <span>{tt("Envoi en cours…")}</span>
                     <span className="tabular-nums">
                       {progress.done} / {progress.total}
                     </span>
@@ -396,18 +378,14 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
         <div className="border-t border-ink-200 px-6 py-4 flex justify-end gap-3">
           {results ?
           <Button type="button" variant="accent" onClick={onClose}>
-              <Check className="h-4 w-4" /> Terminé
-            </Button> :
+              <Check className="h-4 w-4" />{" "}{tt("Terminé")}</Button> :
 
           <>
               <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={sending}>
-              
-                Fermer
-              </Button>
+              disabled={sending}>{tt("Fermer")}</Button>
               <Button
               type="button"
               variant="accent"
@@ -418,8 +396,7 @@ export function SendDocumentModal({ doc, onClose }: SendDocumentModalProps) {
               <Loader2 className="h-4 w-4 animate-spin" /> :
 
               <Send className="h-4 w-4" />
-              }
-                Envoyer{selected.size > 0 ? ` (${selected.size})` : ''}
+              }{tt("Envoyer")}{selected.size > 0 ? ` (${selected.size})` : ''}
               </Button>
             </>
           }

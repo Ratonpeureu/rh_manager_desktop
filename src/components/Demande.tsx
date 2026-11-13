@@ -46,6 +46,7 @@ import {
 /* ⚠️ Source unique : exportez SanctionFields et normalizeSanction depuis SanctionsPage.tsx
    (ajoutez le mot-clé `export` devant leurs déclarations là-bas). */
 import { SanctionFields, normalizeSanction } from '@/components/Sanction'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    2) DEMANDES RH
@@ -70,7 +71,7 @@ export function DemandesSection() {
       })
       setRows(Array.isArray(r) ? r : [])
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
       setRows([])
     } finally {
       setLoading(false)
@@ -85,10 +86,10 @@ export function DemandesSection() {
     setMarking(true)
     try {
       const res = await discDemandesMarquerIgnorees()
-      toast.success(`${res.demandes_marquees_ignorees} demande(s) marquée(s) ignorée(s)`)
+      toast.success(tt("{{demandes_marquees_ignorees}} demande(s) marquée(s) ignorée(s)", { demandes_marquees_ignorees: res.demandes_marquees_ignorees }))
       await refresh()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur')
+      toast.error(e?.message ?? tt("Erreur"))
     } finally {
       setMarking(false)
     }
@@ -97,10 +98,10 @@ export function DemandesSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Disciplinaire · Demandes RH"
-        title="Demandes"
+        eyebrow={tt("Disciplinaire · Demandes RH")}
+        title={tt("Demandes")}
         highlight="formelles"
-        subtitle="Justifications, explications, avertissements et mises en demeure adressés aux employés."
+        subtitle={tt("Justifications, explications, avertissements et mises en demeure adressés aux employés.")}
         glow="rgba(245,158,11,0.45)"
         icon={FileWarning}
         actions={
@@ -110,18 +111,15 @@ export function DemandesSection() {
                 <Spinner className="h-4 w-4" />
               ) : (
                 <Clock className="h-4 w-4" strokeWidth={2.6} />
-              )}
-              Marquer ignorées
-            </Button>
+              )}{tt("Marquer ignorées")}</Button>
             <Button onClick={() => setShowCreate(true)} className="btn-accent">
-              <Plus className="h-4 w-4" strokeWidth={2.6} /> Nouvelle demande
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Nouvelle demande")}</Button>
           </>
         }
       />
 
       <section className="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end animate-slide-up">
-        <Field label="Statut" className="sm:w-[200px]">
+        <Field label={tt("Statut")} className="sm:w-[200px]">
           <select
             value={statut}
             onChange={(e) => setStatut(e.target.value)}
@@ -129,19 +127,19 @@ export function DemandesSection() {
           >
             {STATUTS_DEMANDE.map((v) => (
               <option key={v} value={v}>
-                {v === '' ? '— Tous —' : v}
+                {v === '' ? tt("— Tous —") : v}
               </option>
             ))}
           </select>
         </Field>
 
-        <Field label="Type" className="sm:w-[240px]">
+        <Field label={tt("Type")} className="sm:w-[240px]">
           <select
             value={typeDemande}
             onChange={(e) => setTypeDemande(e.target.value)}
             className="input-base"
           >
-            <option value="">— Tous —</option>
+            <option value="">{tt("— Tous —")}</option>
             {TYPES_DEMANDE.map((t) => (
               <option key={t.v} value={t.v}>
                 {t.l}
@@ -155,18 +153,16 @@ export function DemandesSection() {
             <Spinner className="h-4 w-4" />
           ) : (
             <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-          )}
-          Actualiser
-        </Button>
+          )}{tt("Actualiser")}</Button>
       </section>
 
       {loading ? (
-        <LoadingBlock label="Chargement des demandes…" />
+        <LoadingBlock label={tt("Chargement des demandes…")} />
       ) : rows.length === 0 ? (
         <EmptyState
           icon={FileWarning}
-          title="Aucune demande"
-          text="Aucune demande ne correspond aux filtres."
+          title={tt("Aucune demande")}
+          text={tt("Aucune demande ne correspond aux filtres.")}
         />
       ) : (
         <div className="panel overflow-hidden animate-slide-up">
@@ -174,12 +170,12 @@ export function DemandesSection() {
             <table className="table-base">
               <thead>
                 <tr>
-                  <th>Type</th>
-                  <th>Objet</th>
-                  <th>Statut</th>
-                  <th>Échéance</th>
-                  <th>Créée le</th>
-                  <th aria-label="Actions" />
+                  <th>{tt("Type")}</th>
+                  <th>{tt("Objet")}</th>
+                  <th>{tt("Statut")}</th>
+                  <th>{tt("Échéance")}</th>
+                  <th>{tt("Créée le")}</th>
+                  <th aria-label={tt("Actions")} />
                 </tr>
               </thead>
               <tbody>
@@ -196,22 +192,18 @@ export function DemandesSection() {
                       {shortDate(r.date_limite_reponse)}
                     </td>
                     <td className="text-[12px] text-ink-500">{shortDate(r.created_at)}</td>
-                    <td className="text-right whitespace-nowrap">
+                    <td className="text-end whitespace-nowrap">
                       <button
                         onClick={() => setDetail(r)}
-                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline-offset-4 decoration-accent-500 decoration-2 hover:underline mr-3"
-                      >
-                        Détail
-                      </button>
+                        className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 underline-offset-4 decoration-accent-500 decoration-2 hover:underline me-3"
+                      >{tt("Détail")}</button>
                       {(r.statut === 'en_attente' ||
                         r.statut === 'repondu' ||
                         r.statut === 'ignore') && (
                         <button
                           onClick={() => setDecideTarget(r)}
                           className="text-[11px] font-semibold text-accent-700 hover:text-accent-800 underline-offset-4 decoration-accent-500 decoration-2 hover:underline"
-                        >
-                          Décider
-                        </button>
+                        >{tt("Décider")}</button>
                       )}
                     </td>
                   </tr>
@@ -249,11 +241,11 @@ export function DemandesSection() {
 }
 
 function DemandeStatutBadge({ statut }: { statut: string }) {
-  if (statut === 'cloture') return <span className="tag-success">Clôturé</span>
-  if (statut === 'repondu') return <span className="tag-accent">Répondu</span>
-  if (statut === 'en_attente') return <span className="tag">En attente</span>
-  if (statut === 'action_rh') return <span className="tag-accent">Action RH</span>
-  if (statut === 'ignore') return <span className="tag-danger">Ignoré</span>
+  if (statut === 'cloture') return <span className="tag-success">{tt("Clôturé")}</span>
+  if (statut === 'repondu') return <span className="tag-accent">{tt("Répondu")}</span>
+  if (statut === 'en_attente') return <span className="tag">{tt("En attente")}</span>
+  if (statut === 'action_rh') return <span className="tag-accent">{tt("Action RH")}</span>
+  if (statut === 'ignore') return <span className="tag-danger">{tt("Ignoré")}</span>
   return <span className="tag">{statut}</span>
 }
 
@@ -288,7 +280,7 @@ function CreerDemandeModal({
         const e = await getEmployes(true)
         setEmployes(Array.isArray(e) ? e : [])
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur chargement employés')
+        toast.error(e?.message ?? tt("Erreur chargement employés"))
       }
     })()
   }, [])
@@ -306,24 +298,24 @@ function CreerDemandeModal({
 
   const handleSave = async () => {
     if (!data.employe_id) {
-      toast.error('Sélectionne un employé')
+      toast.error(tt("Sélectionne un employé"))
       return
     }
     if (!data.objet.trim()) {
-      toast.error('Objet obligatoire')
+      toast.error(tt("Objet obligatoire"))
       return
     }
     if (!data.message.trim()) {
-      toast.error('Message obligatoire')
+      toast.error(tt("Message obligatoire"))
       return
     }
     setBusy(true)
     try {
       await discDemandeCreer(data)
-      toast.success('Demande créée')
+      toast.success(tt("Demande créée"))
       await onSaved()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur création')
+      toast.error(e?.message ?? tt("Erreur création"))
     } finally {
       setBusy(false)
     }
@@ -333,37 +325,33 @@ function CreerDemandeModal({
     <ModalShell
       onClose={onClose}
       icon={Send}
-      eyebrow="Nouvelle demande"
-      title="Demande RH → employé"
+      eyebrow={tt("Nouvelle demande")}
+      title={tt("Demande RH → employé")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">
-            Annuler
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
             {busy ? (
               <Spinner className="h-4 w-4" />
             ) : (
               <Send className="h-4 w-4" strokeWidth={2.6} />
-            )}{' '}
-            Envoyer
-          </Button>
+            )}{" "}{tt("Envoyer")}</Button>
         </>
       }
     >
-      <Field label="Employé concerné *">
+      <Field label={tt("Employé concerné *")}>
         <div className="relative mb-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Nom, prénom, matricule…"
-            className="pl-9"
+            placeholder={tt("Nom, prénom, matricule…")}
+            className="ps-9"
           />
         </div>
         <div className="max-h-[180px] overflow-y-auto rounded-md border border-ink-200 bg-white p-1.5 space-y-1">
           {filtered.length === 0 ? (
-            <div className="py-4 text-center text-sm text-ink-500">Aucun employé</div>
+            <div className="py-4 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
           ) : (
             filtered.map((e: any) => {
               const active = data.employe_id === e.id
@@ -371,7 +359,7 @@ function CreerDemandeModal({
                 <button
                   key={e.id}
                   onClick={() => set('employe_id', e.id)}
-                  className="w-full text-left p-2 rounded-md border transition-all flex items-center gap-2.5"
+                  className="w-full text-start p-2 rounded-md border transition-all flex items-center gap-2.5"
                   style={{
                     borderColor: active ? '#F5C518' : '#D9D6C6',
                     background: active
@@ -395,7 +383,7 @@ function CreerDemandeModal({
         </div>
       </Field>
 
-      <Field label="Type de demande *">
+      <Field label={tt("Type de demande *")}>
         <select
           value={data.type_demande}
           onChange={(e) => set('type_demande', e.target.value)}
@@ -409,25 +397,25 @@ function CreerDemandeModal({
         </select>
       </Field>
 
-      <Field label="Objet *">
+      <Field label={tt("Objet *")}>
         <Input
           value={data.objet}
           onChange={(e) => set('objet', e.target.value)}
-          placeholder="Ex : Absence non justifiée du 01/06/2026"
+          placeholder={tt("Ex : Absence non justifiée du 01/06/2026")}
         />
       </Field>
 
-      <Field label="Message *">
+      <Field label={tt("Message *")}>
         <textarea
           value={data.message}
           onChange={(e) => set('message', e.target.value)}
           rows={4}
           className="input-base w-full"
-          placeholder="Corps de la lettre adressée à l'employé…"
+          placeholder={tt("Corps de la lettre adressée à l'employé…")}
         />
       </Field>
 
-      <Field label="Délai de réponse (jours ouvrés)">
+      <Field label={tt("Délai de réponse (jours ouvrés)")}>
         <Input
           type="number"
           min={1}
@@ -447,10 +435,8 @@ function CreerDemandeModal({
           className="mt-1 h-4 w-4 accent-accent-500"
         />
         <div>
-          <div className="text-sm font-semibold text-ink-900">Notifier par email interne</div>
-          <div className="text-[11px] text-ink-500">
-            Un email est envoyé à l'employé à la création.
-          </div>
+          <div className="text-sm font-semibold text-ink-900">{tt("Notifier par email interne")}</div>
+          <div className="text-[11px] text-ink-500">{tt("Un email est envoyé à l'employé à la création.")}</div>
         </div>
       </label>
     </ModalShell>
@@ -492,11 +478,9 @@ function DemandeDetailModal({
       onClose={onClose}
       icon={FileWarning}
       eyebrow={demandeTypeLabel(d.type_demande)}
-      title={d.objet || 'Demande'}
+      title={d.objet || tt("Demande")}
       footer={
-        <Button onClick={onClose} className="btn-ghost">
-          Fermer
-        </Button>
+        <Button onClick={onClose} className="btn-ghost">{tt("Fermer")}</Button>
       }
     >
       {loading ? (
@@ -507,14 +491,14 @@ function DemandeDetailModal({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
             <DemandeStatutBadge statut={d.statut} />
-            <span className="tag">Échéance {shortDate(d.date_limite_reponse)}</span>
-            <span className="tag">Créée le {shortDate(d.created_at)}</span>
+            <span className="tag">{tt("Échéance {{shortDate}}", { shortDate: shortDate(d.date_limite_reponse) })}</span>
+            <span className="tag">{tt("Créée le {{shortDate}}", { shortDate: shortDate(d.created_at) })}</span>
           </div>
 
-          <DetailBlock label="Message">{d.message || '—'}</DetailBlock>
+          <DetailBlock label={tt("Message")}>{d.message || '—'}</DetailBlock>
 
           {d.contexte && Object.keys(d.contexte).length > 0 && (
-            <DetailBlock label="Contexte">
+            <DetailBlock label={tt("Contexte")}>
               <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
                 {JSON.stringify(d.contexte, null, 2)}
               </pre>
@@ -522,13 +506,13 @@ function DemandeDetailModal({
           )}
 
           {d.reponse_employe && (
-            <DetailBlock label={`Réponse de l'employé · ${shortDate(d.date_reponse)}`}>
+            <DetailBlock label={tt("Réponse de l'employé · {{shortDate}}", { shortDate: shortDate(d.date_reponse) })}>
               {d.reponse_employe}
             </DetailBlock>
           )}
 
           {d.decision_rh && (
-            <DetailBlock label="Décision RH">
+            <DetailBlock label={tt("Décision RH")}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="tag-accent">{d.decision_rh}</span>
               </div>
@@ -574,7 +558,7 @@ function DeciderDemandeModal({
     }
     if (decision === 'sanction_appliquee') {
       if (!sanction.libelle.trim()) {
-        toast.error('Libellé de la sanction obligatoire')
+        toast.error(tt("Libellé de la sanction obligatoire"))
         return
       }
       payload.sanction_data = normalizeSanction(sanction)
@@ -582,10 +566,10 @@ function DeciderDemandeModal({
     setBusy(true)
     try {
       await discDemandeDecider(demande.id, payload)
-      toast.success('Décision enregistrée')
+      toast.success(tt("Décision enregistrée"))
       await onSaved()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur décision')
+      toast.error(e?.message ?? tt("Erreur décision"))
     } finally {
       setBusy(false)
     }
@@ -595,62 +579,57 @@ function DeciderDemandeModal({
     <ModalShell
       onClose={onClose}
       icon={Scale}
-      eyebrow={`Décision · ${demandeTypeLabel(demande.type_demande)}`}
-      title={demande.objet || 'Décision RH'}
+      eyebrow={tt("Décision · {{demandeTypeLabel}}", { demandeTypeLabel: demandeTypeLabel(demande.type_demande) })}
+      title={demande.objet || tt("Décision RH")}
       footer={
         <>
-          <Button onClick={onClose} className="btn-ghost">
-            Annuler
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
             {busy ? (
               <Spinner className="h-4 w-4" />
             ) : (
               <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />
-            )}{' '}
-            Valider
-          </Button>
+            )}{" "}{tt("Valider")}</Button>
         </>
       }
     >
-      <Field label="Décision *">
+      <Field label={tt("Décision *")}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <DecisionTile
             active={decision === 'sans_suite'}
             onClick={() => setDecision('sans_suite')}
             icon={XCircle}
-            label="Sans suite"
+            label={tt("Sans suite")}
           />
           <DecisionTile
             active={decision === 'accepte'}
             onClick={() => setDecision('accepte')}
             icon={CheckCircle2}
-            label="Accepté"
+            label={tt("Accepté")}
           />
           <DecisionTile
             active={decision === 'sanction_appliquee'}
             onClick={() => setDecision('sanction_appliquee')}
             icon={Gavel}
-            label="Sanction"
+            label={tt("Sanction")}
           />
         </div>
       </Field>
 
-      <Field label="Note de décision">
+      <Field label={tt("Note de décision")}>
         <textarea
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           className="input-base w-full"
-          placeholder="Commentaire RH (optionnel)…"
+          placeholder={tt("Commentaire RH (optionnel)…")}
         />
       </Field>
 
       {decision === 'sanction_appliquee' && (
         <div className="rounded-md border border-accent-300 bg-accent-50/40 p-4 space-y-4">
           <div className="label-micro flex items-center gap-1.5">
-            <Gavel className="h-3 w-3 text-accent-600" /> Détail de la sanction
-          </div>
+            <Gavel className="h-3 w-3 text-accent-600" />{" "}{tt("Détail de la sanction")}</div>
           <SanctionFields value={sanction} onChange={setSanction} hideEmploye />
         </div>
       )}

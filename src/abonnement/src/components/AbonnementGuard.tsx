@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAbonnement } from '@/lib/AbonnementContext';
+import { tt } from '@/i18n/translate';
 
 // Routes accessibles même si l'abonnement est bloqué (expiré / suspendu / introuvable)
 const ALLOWED_WHEN_BLOCKED = [
@@ -42,9 +43,7 @@ export function AbonnementGuard() {
       <div className="flex items-center justify-center min-h-[60vh] animate-fade-in">
         <div className="flex flex-col items-center gap-3 text-ink-500">
           <Loader2 className="w-7 h-7 animate-spin-slow text-accent-600" />
-          <p className="text-sm font-semibold">
-            Vérification de votre abonnement…
-          </p>
+          <p className="text-sm font-semibold">{tt("Vérification de votre abonnement…")}</p>
         </div>
       </div>
     );
@@ -55,9 +54,7 @@ export function AbonnementGuard() {
     return (
       <div className="flex items-center justify-center min-h-[60vh] animate-fade-in">
         <div className="flex flex-col items-center gap-3 text-ink-500 max-w-md text-center">
-          <p className="text-sm font-semibold text-red-600">
-            Impossible de vérifier votre abonnement
-          </p>
+          <p className="text-sm font-semibold text-red-600">{tt("Impossible de vérifier votre abonnement")}</p>
           <p className="text-xs text-ink-500">{error}</p>
         </div>
       </div>
@@ -70,7 +67,7 @@ export function AbonnementGuard() {
       <div className="flex items-center justify-center min-h-[60vh] animate-fade-in">
         <div className="flex flex-col items-center gap-3 text-ink-500">
           <Loader2 className="w-7 h-7 animate-spin-slow text-accent-600" />
-          <p className="text-sm font-semibold">Redirection…</p>
+          <p className="text-sm font-semibold">{tt("Redirection…")}</p>
         </div>
       </div>
     );

@@ -6,6 +6,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIpres() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -30,7 +31,7 @@ export function CalculateurIpres() {
       
       <SectionChamps titre="Assiette de cotisation">
         <NumberSlider
-          label="Salaire brut mensuel"
+          label={tt("Salaire brut mensuel")}
           value={salaire}
           onChange={setSalaire}
           min={0}
@@ -39,7 +40,7 @@ export function CalculateurIpres() {
           unite="FCFA" />
         
         <ToggleField
-          label="Statut cadre"
+          label={tt("Statut cadre")}
           checked={estCadre}
           onChange={setEstCadre}
           aide="Ajoute le régime complémentaire cadres à la réponse." />

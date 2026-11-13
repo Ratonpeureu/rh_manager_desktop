@@ -6,6 +6,7 @@ import {
   CheckCircle2Icon,
 } from 'lucide-react'
 import { apiFetch } from '../../lib/api'
+import { tt } from '@/i18n/translate';
 
 interface DraftResponse {
   status: string
@@ -39,7 +40,7 @@ export function DraftFromReleaseForm() {
       setTitre('')
       setDescription('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : tt("Une erreur est survenue"))
     } finally {
       setLoading(false)
     }
@@ -52,13 +53,8 @@ export function DraftFromReleaseForm() {
           <RocketIcon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-gray-900">
-            Brouillon depuis une nouvelle fonctionnalité
-          </h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Crée un article en brouillon annonçant une sortie. Jamais publié
-            automatiquement : relecture puis publication manuelle.
-          </p>
+          <h2 className="text-base font-semibold text-gray-900">{tt("Brouillon depuis une nouvelle fonctionnalité")}</h2>
+          <p className="mt-1 text-sm text-gray-500">{tt("Crée un article en brouillon annonçant une sortie. Jamais publié automatiquement : relecture puis publication manuelle.")}</p>
         </div>
       </div>
 
@@ -67,16 +63,14 @@ export function DraftFromReleaseForm() {
           <label
             htmlFor="release-titre"
             className="block text-sm font-medium text-gray-700"
-          >
-            Titre de la fonctionnalité
-          </label>
+          >{tt("Titre de la fonctionnalité")}</label>
           <input
             id="release-titre"
             type="text"
             required
             value={titre}
             onChange={(e) => setTitre(e.target.value)}
-            placeholder="Ex. : export de la paie au format bancaire"
+            placeholder={tt("Ex. : export de la paie au format bancaire")}
             className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
           />
         </div>
@@ -85,9 +79,7 @@ export function DraftFromReleaseForm() {
           <label
             htmlFor="release-description"
             className="block text-sm font-medium text-gray-700"
-          >
-            Description
-          </label>
+          >{tt("Description")}</label>
           <textarea
             id="release-description"
             required
@@ -96,18 +88,14 @@ export function DraftFromReleaseForm() {
             onChange={(e) => setDescription(e.target.value)}
             className="mt-2 w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
           />
-          <p className="mt-1 text-xs text-gray-500">
-            Les 160 premiers caractères servent de chapô.
-          </p>
+          <p className="mt-1 text-xs text-gray-500">{tt("Les 160 premiers caractères servent de chapô.")}</p>
         </div>
 
         <div className="sm:w-1/2">
           <label
             htmlFor="release-categorie"
             className="block text-sm font-medium text-gray-700"
-          >
-            Catégorie
-          </label>
+          >{tt("Catégorie")}</label>
           <input
             id="release-categorie"
             type="text"
@@ -125,11 +113,9 @@ export function DraftFromReleaseForm() {
         >
           {loading ? (
             <>
-              <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
-              Création…
-            </>
+              <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />{tt("Création…")}</>
           ) : (
-            'Créer le brouillon'
+            tt("Créer le brouillon")
           )}
         </button>
       </form>

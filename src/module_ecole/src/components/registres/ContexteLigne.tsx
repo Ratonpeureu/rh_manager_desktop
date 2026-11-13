@@ -14,6 +14,7 @@ import { Badge } from "../ui/Badge";
 import { AsyncButton } from "../form/AsyncButton";
 import { ConfirmAction } from "../form/ConfirmAction";
 import { FormAction } from "../form/FormAction";
+import { tt } from '@/i18n/translate';
 
 interface ContexteLigneProps {
   type: TypeRegistre;
@@ -47,15 +48,15 @@ export function ContexteLigne({ type, ws, moteur, ligne, onAction }: ContexteLig
           <span className="ecole_m-muted truncate">{v(C.echeance)}</span>
           {v(C.dateEcheance) && <span className="ecole_m-muted tabular-nums">{v(C.dateEcheance)}</span>}
           {statut && <Badge tone={toneStatutEcheance(statut)}>{statut}</Badge>}
-          {overrideActif && <Badge tone="warning">Statut manuel : {v(C.statutManuel) || "actif"}</Badge>}
+          {overrideActif && <Badge tone="warning">{tt("Statut manuel :")}{" "}{v(C.statutManuel) || "actif"}</Badge>}
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <FormAction
-            label="Statut manuel"
+            label={tt("Statut manuel")}
             icon={PencilIcon}
             size="sm"
             variant="primary"
-            description="Le manuel prime sur l'automatique : l'échéance ne sera plus modifiée par les paiements ni par la détection d'impayés."
+            description={tt("Le manuel prime sur l'automatique : l'échéance ne sera plus modifiée par les paiements ni par la détection d'impayés.")}
             fields={overrideEcheanceFields}
             initial={{
               statut: overrideActif ? str(brut(C.statutManuel)) : undefined,
@@ -76,7 +77,7 @@ export function ContexteLigne({ type, ws, moteur, ligne, onAction }: ContexteLig
           
           {overrideActif &&
           <ConfirmAction
-            label="Retour en automatique"
+            label={tt("Retour en automatique")}
             icon={RotateCcwIcon}
             size="sm"
             message="L'échéance reprendra son calcul automatique à partir des paiements."
@@ -102,7 +103,7 @@ export function ContexteLigne({ type, ws, moteur, ligne, onAction }: ContexteLig
           {v(C.statutFinancier) && <Badge tone={toneStatutEcheance(v(C.statutFinancier))}>{v(C.statutFinancier)}</Badge>}
         </div>
         <AsyncButton
-          label="Exporter sa situation financière"
+          label={tt("Exporter sa situation financière")}
           icon={FileDownIcon}
           size="sm"
           successMessage="Export téléchargé"

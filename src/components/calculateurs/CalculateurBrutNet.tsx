@@ -16,6 +16,7 @@ import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurBrutNet() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -155,33 +156,33 @@ export function CalculateurBrutNet() {
       
       <SectionChamps titre="Poste et barème">
         <OptionSelect
-          label="Secteur de branche"
+          label={tt("Secteur de branche")}
           value={secteurId}
           onChange={setSecteurId}
           options={secteurs.options}
           chargement={secteurs.chargement}
           erreur={secteurs.erreur}
-          placeholder="Aucun (salaire saisi)"
+          placeholder={tt("Aucun (salaire saisi)")}
           aide="Renseigné : le salaire minimum catégoriel et le taux horaire viennent du barème." />
         
         <OptionSelect
-          label="Classe / catégorie"
+          label={tt("Classe / catégorie")}
           value={classeLibelle}
           onChange={setClasseLibelle}
           options={classes.options}
           chargement={classes.chargement}
           erreur={classes.erreur}
-          placeholder={secteurId ? "Sélectionner" : "Choisir un secteur"}
+          placeholder={secteurId ? tt("Sélectionner") : tt("Choisir un secteur")}
           disabled={!secteurId} />
         
         <ToggleField
-          label="Saisir le salaire de base manuellement"
+          label={tt("Saisir le salaire de base manuellement")}
           checked={salaireManuel}
           onChange={setSalaireManuel}
           aide="Désactivé avec un secteur et une classe : applique le salaire du barème." />
         
         <NumberSlider
-          label="Salaire de base mensuel"
+          label={tt("Salaire de base mensuel")}
           value={salaireBase}
           onChange={setSalaireBase}
           min={0}
@@ -191,13 +192,13 @@ export function CalculateurBrutNet() {
           disabled={!salaireManuel && !!secteurId && !!classeLibelle} />
         
         <ToggleField
-          label="Statut cadre"
+          label={tt("Statut cadre")}
           checked={estCadre}
           onChange={setEstCadre}
           aide="Ajoute le régime complémentaire cadres IPRES." />
         
         <NumberSlider
-          label="Ancienneté"
+          label={tt("Ancienneté")}
           value={anciennete}
           onChange={setAnciennete}
           min={0}
@@ -209,7 +210,7 @@ export function CalculateurBrutNet() {
 
       <SectionChamps titre="Compléments de rémunération">
         <NumberSlider
-          label="Primes imposables"
+          label={tt("Primes imposables")}
           value={primes}
           onChange={setPrimes}
           min={0}
@@ -218,7 +219,7 @@ export function CalculateurBrutNet() {
           unite="FCFA" />
         
         <NumberSlider
-          label="Avantages non soumis"
+          label={tt("Avantages non soumis")}
           value={avantages}
           onChange={setAvantages}
           min={0}
@@ -230,7 +231,7 @@ export function CalculateurBrutNet() {
 
       <SectionChamps titre="Heures supplémentaires" repliable ouvertParDefaut={false}>
         <NumberSlider
-          label="Taux horaire réel"
+          label={tt("Taux horaire réel")}
           value={tauxHoraire}
           onChange={setTauxHoraire}
           min={0}
@@ -240,7 +241,7 @@ export function CalculateurBrutNet() {
           aide="Requis dès qu'une heure supplémentaire est saisie, sauf si le barème le fournit." />
         
         <NumberSlider
-          label="8 premières heures"
+          label={tt("8 premières heures")}
           value={hs8}
           onChange={setHs8}
           min={0}
@@ -249,7 +250,7 @@ export function CalculateurBrutNet() {
           unite="h" />
         
         <NumberSlider
-          label="Au-delà de 8 heures"
+          label={tt("Au-delà de 8 heures")}
           value={hsAuDela}
           onChange={setHsAuDela}
           min={0}
@@ -258,7 +259,7 @@ export function CalculateurBrutNet() {
           unite="h" />
         
         <NumberSlider
-          label="Heures de nuit"
+          label={tt("Heures de nuit")}
           value={hsNuit}
           onChange={setHsNuit}
           min={0}
@@ -267,7 +268,7 @@ export function CalculateurBrutNet() {
           unite="h" />
         
         <NumberSlider
-          label="Repos / férié — jour"
+          label={tt("Repos / férié — jour")}
           value={hsFerieJour}
           onChange={setHsFerieJour}
           min={0}
@@ -276,7 +277,7 @@ export function CalculateurBrutNet() {
           unite="h" />
         
         <NumberSlider
-          label="Repos / férié — nuit"
+          label={tt("Repos / férié — nuit")}
           value={hsFerieNuit}
           onChange={setHsFerieNuit}
           min={0}
@@ -288,7 +289,7 @@ export function CalculateurBrutNet() {
 
       <SectionChamps titre="Cotisations et taux variables">
         <OptionSelect
-          label="Taux de risque AT/MP"
+          label={tt("Taux de risque AT/MP")}
           value={tauxRisque}
           onChange={setTauxRisque}
           options={risques.options}
@@ -297,7 +298,7 @@ export function CalculateurBrutNet() {
           required />
         
         <NumberSlider
-          label="Taux AMO — part employeur"
+          label={tt("Taux AMO — part employeur")}
           value={tauxAmoEmployeurPct}
           onChange={setTauxAmoEmployeurPct}
           min={(fourchettes?.amo_employeur.min ?? 0) * 100}
@@ -308,7 +309,7 @@ export function CalculateurBrutNet() {
           aide={erreurFourchettes ?? "Fourchette imposée par le configurateur."} />
         
         <NumberSlider
-          label="Taux AMO — part salariale"
+          label={tt("Taux AMO — part salariale")}
           value={tauxAmoSalariePct}
           onChange={setTauxAmoSalariePct}
           min={(fourchettes?.amo_salarie.min ?? 0) * 100}
@@ -318,13 +319,13 @@ export function CalculateurBrutNet() {
           disabled={!fourchettes} />
         
         <ToggleField
-          label="CSS conventionnelle"
+          label={tt("CSS conventionnelle")}
           checked={cssConvActive}
           onChange={setCssConvActive} />
         
         {cssConvActive &&
         <NumberSlider
-          label="Taux CSS conventionnelle — part salariale"
+          label={tt("Taux CSS conventionnelle — part salariale")}
           value={tauxCssConvPct}
           onChange={setTauxCssConvPct}
           min={(fourchettes?.css_conventionnelle_salarie.min ?? 0) * 100}
@@ -335,7 +336,7 @@ export function CalculateurBrutNet() {
 
         }
         <ToggleField
-          label="IPM mutuelle d'entreprise"
+          label={tt("IPM mutuelle d'entreprise")}
           checked={ipmActive}
           onChange={setIpmActive}
           aide={
@@ -347,7 +348,7 @@ export function CalculateurBrutNet() {
         {ipmActive &&
         <>
             <NumberSlider
-            label="Taux IPM mutuelle — part employeur"
+            label={tt("Taux IPM mutuelle — part employeur")}
             value={tauxIpmEmployeurPct}
             onChange={setTauxIpmEmployeurPct}
             min={(fourchettes?.ipm_mutuelle_employeur.min ?? 0) * 100}
@@ -357,7 +358,7 @@ export function CalculateurBrutNet() {
             disabled={!fourchettes} />
           
             <NumberSlider
-            label="Taux IPM mutuelle — part salariale"
+            label={tt("Taux IPM mutuelle — part salariale")}
             value={tauxIpmSalariePct}
             onChange={setTauxIpmSalariePct}
             min={(fourchettes?.ipm_mutuelle_salarie.min ?? 0) * 100}
@@ -372,14 +373,14 @@ export function CalculateurBrutNet() {
 
       <SectionChamps titre="Impôts (IR / TRIMF)">
         <ToggleField
-          label="Inclure IR et TRIMF"
+          label={tt("Inclure IR et TRIMF")}
           checked={calculerImpot}
           onChange={setCalculerImpot} />
         
         {calculerImpot &&
         <>
             <OptionSelect
-            label="Situation familiale"
+            label={tt("Situation familiale")}
             value={situation}
             onChange={setSituation}
             options={situations.options}
@@ -388,7 +389,7 @@ export function CalculateurBrutNet() {
             required />
           
             <NumberSlider
-            label="Enfants"
+            label={tt("Enfants")}
             value={nbEnfants}
             onChange={setNbEnfants}
             min={0}
@@ -396,7 +397,7 @@ export function CalculateurBrutNet() {
             step={1} />
           
             <NumberSlider
-            label="Enfants handicapés"
+            label={tt("Enfants handicapés")}
             value={nbEnfantsHandicapes}
             onChange={setNbEnfantsHandicapes}
             min={0}

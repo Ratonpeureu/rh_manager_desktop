@@ -16,14 +16,15 @@ import { PaiementAbo } from '@/lib/api_routes/abonnement_api'
 import { formatDateFR, formatDateTimeFR, formatFCFA, cn } from '@/lib/utils';
 import { Panel, EmptyState } from './ui/Panel';
 import { Badge } from './ui/Badge';
+import { tt } from '@/i18n/translate';
 
 const STATUT_BADGE: Record<
   PaiementAbo['statut'],
   { label: string; tone: 'success' | 'warning' | 'danger'; Icon: any }
 > = {
-  confirme:    { label: 'Confirmé',   tone: 'success', Icon: CheckCircle2 },
-  en_attente:  { label: 'En attente', tone: 'warning', Icon: Clock },
-  rejete:      { label: 'Rejeté',     tone: 'danger',  Icon: XCircle },
+  confirme:    { label: tt("Confirmé"),   tone: 'success', Icon: CheckCircle2 },
+  en_attente:  { label: tt("En attente"), tone: 'warning', Icon: Clock },
+  rejete:      { label: tt("Rejeté"),     tone: 'danger',  Icon: XCircle },
 };
 
 function preuveFilename(p: PaiementAbo): string | null {
@@ -42,13 +43,13 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
 
   return (
     <Panel
-      title="Historique des paiements"
-      subtitle={`${paiements.length} transaction${paiements.length > 1 ? 's' : ''}`}
+      title={tt("Historique des paiements")}
+      subtitle={tt("{{count}} transaction(s)", { count: paiements.length })}
       icon={<Receipt className="w-4 h-4" strokeWidth={2.4} />}>
       {paiements.length === 0 ? (
         <EmptyState
-          title="Aucun paiement enregistré"
-          description="Vos paiements et reçus apparaîtront ici après le premier règlement."
+          title={tt("Aucun paiement enregistré")}
+          description={tt("Vos paiements et reçus apparaîtront ici après le premier règlement.")}
           icon={<Wallet className="w-6 h-6" />}
         />
       ) : (
@@ -68,7 +69,7 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
                 style={{ animationDelay: `${i * 40}ms`, animationFillMode: 'both' }}>
                 <button
                   onClick={() => setExpanded(isOpen ? null : p.id)}
-                  className="w-full flex items-center gap-3 p-3.5 hover:bg-ink-50/60 transition text-left">
+                  className="w-full flex items-center gap-3 p-3.5 hover:bg-ink-50/60 transition text-start">
                   <div
                     className="shrink-0 w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-flat"
                     style={{
@@ -83,24 +84,22 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
                     <div className="flex items-center gap-2 flex-wrap mb-0.5">
                       <p className="text-sm font-bold text-ink-900">
                         {formatFCFA(p.montant_fcfa)}
-                        <span className="text-ink-500 font-medium ml-1.5">
-                          · {p.mois_couverts} mois
-                        </span>
+                        <span className="text-ink-500 font-medium ms-1.5">{tt("· {{mois_couverts}} mois", { mois_couverts: p.mois_couverts })}</span>
                       </p>
                       <Badge tone={sb.tone}>
                         <sb.Icon className="w-2.5 h-2.5" /> {sb.label}
                       </Badge>
                       <Badge tone="neutral">
-                        {isParEmploye ? `Par employé${p.nb_employes ? ` (${p.nb_employes})` : ''}` : 'Forfait'}
+                        {isParEmploye ? `Par employé${p.nb_employes ? ` (${p.nb_employes})` : ''}` : tt("Forfait")}
                       </Badge>
                     </div>
                     <p className="text-[11px] text-ink-500 truncate">
-                      {isPaypal ? 'Carte bancaire (PayPal)' : 'Virement bancaire'}
+                      {isPaypal ? tt("Carte bancaire (PayPal)") : tt("Virement bancaire")}
                       {' · '}
                       <span className="font-mono">{p.reference_virement || '—'}</span>
                     </p>
                   </div>
-                  <div className="text-right shrink-0 hidden sm:block">
+                  <div className="text-end shrink-0 hidden sm:block">
                     <p className="text-[11px] text-ink-500">
                       {formatDateFR(p.created_at, { day: '2-digit', month: 'short' })}
                     </p>
@@ -116,27 +115,25 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
                 {isOpen && (
                   <div className="px-4 pb-4 pt-1 border-t border-ink-200/50 bg-ink-50/30 animate-fade-in space-y-3">
                     <div className="grid grid-cols-2 gap-3 text-[12px]">
-                      <Detail label="Montant" value={formatFCFA(p.montant_fcfa)} />
-                      <Detail label="Mois couverts" value={`${p.mois_couverts}`} />
-                      <Detail label="Formule" value={isParEmploye ? 'Par employé' : 'Forfait'} />
+                      <Detail label={tt("Montant")} value={formatFCFA(p.montant_fcfa)} />
+                      <Detail label={tt("Mois couverts")} value={`${p.mois_couverts}`} />
+                      <Detail label={tt("Formule")} value={isParEmploye ? 'Par employé' : 'Forfait'} />
                       <Detail
-                        label="Nb employés"
+                        label={tt("Nb employés")}
                         value={p.nb_employes !== null ? String(p.nb_employes) : '—'}
                       />
-                      <Detail label="Soumis le" value={formatDateTimeFR(p.created_at)} />
+                      <Detail label={tt("Soumis le")} value={formatDateTimeFR(p.created_at)} />
                       <Detail
-                        label="Confirmé le"
+                        label={tt("Confirmé le")}
                         value={p.confirme_le ? formatDateTimeFR(p.confirme_le) : '—'}
                       />
-                      <Detail label="Début période" value={formatDateFR(p.periode_debut)} />
-                      <Detail label="Fin période" value={formatDateFR(p.periode_fin)} />
+                      <Detail label={tt("Début période")} value={formatDateFR(p.periode_debut)} />
+                      <Detail label={tt("Fin période")} value={formatDateFR(p.periode_fin)} />
                     </div>
 
                     {p.note_entreprise && (
                       <div className="rounded-lg bg-white border border-ink-200/50 p-3">
-                        <p className="text-[10px] uppercase tracking-[.14em] font-semibold text-ink-500 mb-1">
-                          Votre note
-                        </p>
+                        <p className="text-[10px] uppercase tracking-[.14em] font-semibold text-ink-500 mb-1">{tt("Votre note")}</p>
                         <p className="text-[12px] text-ink-700">{p.note_entreprise}</p>
                       </div>
                     )}
@@ -144,8 +141,7 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
                     {p.note_admin && (
                       <div className="rounded-lg bg-blue-50 border border-blue-200/50 p-3">
                         <p className="text-[10px] uppercase tracking-[.14em] font-semibold text-blue-700 mb-1 inline-flex items-center gap-1">
-                          <ShieldCheck className="w-3 h-3" /> Réponse administrateur
-                        </p>
+                          <ShieldCheck className="w-3 h-3" />{" "}{tt("Réponse administrateur")}</p>
                         <p className="text-[12px] text-blue-900">{p.note_admin}</p>
                       </div>
                     )}
@@ -161,11 +157,10 @@ export function PaiementsHistorique({ paiements }: { paiements: PaiementAbo[] })
                             href={fullUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-700 hover:text-ink-900">
-                            Voir <ExternalLink className="w-3 h-3" />
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-ink-700 hover:text-ink-900">{tt("Voir")}{" "}<ExternalLink className="w-3 h-3" />
                           </a>
                         )}
-                        <Badge tone="info">Preuve jointe</Badge>
+                        <Badge tone="info">{tt("Preuve jointe")}</Badge>
                       </div>
                     )}
                   </div>

@@ -8,6 +8,7 @@ import { PaneBoundary, showContextMenu } from './ui'
 import { useCommands } from './commands'
 import { TabActiveProvider, TabSignalProvider } from './tabActive'
 import { preloadIntent } from './preload'
+import { tt } from '@/i18n/translate';
 
 /** Un onglet inactif depuis plus de 10 min est démonté (chemin + scroll conservés). */
 const HIBERNATE_AFTER_MS = 10 * 60_000
@@ -30,17 +31,17 @@ export function TabBar() {
   const menu = (t: Tab, i: number) => (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation()
     showContextMenu(e.clientX, e.clientY, [
-      { label: 'Fermer', shortcut: 'Mod+W', icon: X, onClick: () => tabs.closeTab(t.id) },
-      { label: 'Fermer les autres', onClick: () => tabs.closeOthers(t.id) },
-      { label: 'Fermer les onglets à droite', disabled: i === tabs.tabs.length - 1, onClick: () => tabs.closeRight(t.id) },
+      { label: tt("Fermer"), shortcut: 'Mod+W', icon: X, onClick: () => tabs.closeTab(t.id) },
+      { label: tt("Fermer les autres"), onClick: () => tabs.closeOthers(t.id) },
+      { label: tt("Fermer les onglets à droite"), disabled: i === tabs.tabs.length - 1, onClick: () => tabs.closeRight(t.id) },
       { type: 'separator' },
-      { label: t.pinned ? 'Désépingler' : 'Épingler', icon: Pin, onClick: () => tabs.togglePin(t.id) },
-      { label: "Dupliquer", onClick: () => tabs.duplicate(t.id) },
-      { label: 'Recharger', onClick: () => tabs.reload(t.id) },
-      { label: 'Ouvrir dans une nouvelle fenêtre', onClick: () => openWindow(t.path) },
-      { label: 'Ajouter aux favoris', onClick: () => toggleFavorite(t.path.split('?')[0]) },
+      { label: t.pinned ? tt("Désépingler") : tt("Épingler"), icon: Pin, onClick: () => tabs.togglePin(t.id) },
+      { label: tt("Dupliquer"), onClick: () => tabs.duplicate(t.id) },
+      { label: tt("Recharger"), onClick: () => tabs.reload(t.id) },
+      { label: tt("Ouvrir dans une nouvelle fenêtre"), onClick: () => openWindow(t.path) },
+      { label: tt("Ajouter aux favoris"), onClick: () => toggleFavorite(t.path.split('?')[0]) },
       { type: 'separator' },
-      { label: "Rouvrir l'onglet fermé", shortcut: 'Mod+Shift+T', onClick: () => tabs.reopen() },
+      { label: tt("Rouvrir l'onglet fermé"), shortcut: 'Mod+Shift+T', onClick: () => tabs.reopen() },
     ])
   }
 
@@ -66,7 +67,7 @@ export function TabBar() {
               onMouseDown={(e) => { if (e.button === 1) { e.preventDefault(); tabs.closeTab(t.id) } else if (e.button === 0) tabs.activate(t.id) }}
               onContextMenu={menu(t, i)}
               className={[
-                'group relative h-[calc(var(--tabbar)-4px)] flex items-center gap-2 px-3 border border-b-0 rounded-t-md mr-0.5 text-[12px] cursor-default transition-colors',
+                'group relative h-[calc(var(--tabbar)-4px)] flex items-center gap-2 px-3 border border-b-0 rounded-t-md me-0.5 text-[12px] cursor-default transition-colors',
                 t.pinned ? 'w-[44px] justify-center px-0' : 'min-w-[120px] max-w-[210px]',
                 active ? 'bg-white border-ink-200 text-ink-900 font-semibold' : 'bg-transparent border-transparent text-ink-600 hover:bg-white/70',
                 overIdx === i && dragIdx !== null && dragIdx !== i ? 'ring-2 ring-accent-400' : '',
@@ -76,19 +77,19 @@ export function TabBar() {
               {active && <span className="absolute inset-x-0 top-0 h-[2px] rounded-t bg-accent-500" />}
               <n.icon className="h-3.5 w-3.5 shrink-0" />
               {!t.pinned && <span className="flex-1 truncate">{n.label}</span>}
-              {t.pinned ? <Pin className="absolute top-0.5 right-0.5 h-2.5 w-2.5 text-accent-600" /> : (
+              {t.pinned ? <Pin className="absolute top-0.5 end-0.5 h-2.5 w-2.5 text-accent-600" /> : (
                 <button
                   onMouseDown={(e) => e.stopPropagation()}
                   onClick={(e) => { e.stopPropagation(); tabs.closeTab(t.id) }}
                   className="h-4 w-4 rounded inline-flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-ink-200"
-                  aria-label="Fermer l'onglet"
+                  aria-label={tt("Fermer l'onglet")}
                 ><X className="h-3 w-3" /></button>
               )}
             </div>
           )
         })}
       </div>
-      <button onClick={() => run('tab.new')} className="h-7 w-7 mb-0.5 ml-1 inline-flex items-center justify-center rounded-md text-ink-600 hover:bg-white" title="Nouvel onglet (Ctrl+T)">
+      <button onClick={() => run('tab.new')} className="h-7 w-7 mb-0.5 ms-1 inline-flex items-center justify-center rounded-md text-ink-600 hover:bg-white" title={tt("Nouvel onglet (Ctrl+T)")}>
         <Plus className="h-4 w-4" />
       </button>
       <div className="flex-1 h-full" onDoubleClick={() => run('tab.new')} data-ctx="tabbar" data-ctx-only="true" />

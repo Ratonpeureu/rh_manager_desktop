@@ -5,6 +5,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { SectionChamps } from "./ui/SectionChamps";
 import { ToggleField } from "./ui/ToggleField";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurConges() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -41,7 +42,7 @@ export function CalculateurConges() {
       
       <SectionChamps titre="Période de référence">
         <NumberSlider
-          label="Mois de service effectif"
+          label={tt("Mois de service effectif")}
           value={moisService}
           onChange={setMoisService}
           min={0}
@@ -50,7 +51,7 @@ export function CalculateurConges() {
           unite="mois" />
         
         <NumberSlider
-          label="Ancienneté"
+          label={tt("Ancienneté")}
           value={anciennete}
           onChange={setAnciennete}
           min={0}
@@ -59,7 +60,7 @@ export function CalculateurConges() {
           unite="ans" />
         
         <NumberSlider
-          label="Sommes perçues sur la période de référence"
+          label={tt("Sommes perçues sur la période de référence")}
           value={sommes}
           onChange={setSommes}
           min={0}
@@ -72,19 +73,19 @@ export function CalculateurConges() {
 
       <SectionChamps titre="Majorations">
         <ToggleField
-          label="Travailleuse"
+          label={tt("Travailleuse")}
           checked={estFemme}
           onChange={setEstFemme} />
         
         {estFemme &&
         <>
             <ToggleField
-            label="Moins de 21 ans"
+            label={tt("Moins de 21 ans")}
             checked={moins21}
             onChange={setMoins21} />
           
             <NumberSlider
-            label="Enfants à charge"
+            label={tt("Enfants à charge")}
             value={enfants}
             onChange={setEnfants}
             min={0}
@@ -94,12 +95,12 @@ export function CalculateurConges() {
           </>
         }
         <ToggleField
-          label="Logé, gardien, présence continue 24 h"
+          label={tt("Logé, gardien, présence continue 24 h")}
           checked={loge24h}
           onChange={setLoge24h} />
         
         <ToggleField
-          label="Étranger recruté au Sénégal"
+          label={tt("Étranger recruté au Sénégal")}
           checked={etranger}
           onChange={setEtranger}
           aide="Change la base d'acquisition appliquée ." />

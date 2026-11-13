@@ -1,5 +1,6 @@
 import React from "react";
 import type { LucideIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 interface ContextBarProps {
   icon?: LucideIcon;
@@ -10,7 +11,7 @@ interface ContextBarProps {
 
 export function ContextBar({ icon: Icon, title, children, actions }: ContextBarProps) {
   return (
-    <section className="ecole_m-card p-4 md:p-5" aria-label={title ?? "Sélection"}>
+    <section className="ecole_m-card p-4 md:p-5" aria-label={title ?? tt("Sélection")}>
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div className="min-w-0 flex-1">
           {title ?

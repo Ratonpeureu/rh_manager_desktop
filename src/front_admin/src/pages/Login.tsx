@@ -83,7 +83,7 @@ export function Login() {
                 <Loader2 className="animate-spin h-5 w-5" /> :
 
                 <>
-                    <LogIn className="mr-2 h-5 w-5" /> Se connecter
+                    <LogIn className="me-2 h-5 w-5" /> Se connecter
                   </>
                 }
               </button>

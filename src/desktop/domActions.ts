@@ -1,5 +1,6 @@
 import toast from 'react-hot-toast'
 import { saveBlobNative, isTauri } from './platform'
+import { tt } from '@/i18n/translate';
 
 export const activePane = () => document.querySelector<HTMLElement>('[data-tab-pane][data-active="true"]')
 
@@ -53,12 +54,12 @@ export function findBestTable(): HTMLTableElement | null {
 
 export async function exportTableCsv(table: HTMLTableElement | null, name = 'export') {
   const t = table ?? findBestTable()
-  if (!t) { toast.error('Aucun tableau à exporter sur cette page'); return }
+  if (!t) { toast.error(tt("Aucun tableau à exporter sur cette page")); return }
   const blob = new Blob([rowsToCsv(tableRows(t))], { type: 'text/csv;charset=utf-8' })
   const filename = `${name.replace(/[^\w-]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`
   if (isTauri) {
     const p = await saveBlobNative(blob, filename)
-    if (p) toast.success('CSV enregistré')
+    if (p) toast.success(tt("CSV enregistré"))
   } else {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)

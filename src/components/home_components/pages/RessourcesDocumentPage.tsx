@@ -18,6 +18,7 @@ import {
   messageErreur,
 } from "@/components/ressources/utils";
 import { BASE_URL, useSeo } from "@/components/ressources/useSeo";
+import { tt } from '@/i18n/translate';
 
 export function RessourcesDocumentPage() {
   const { categorieCode = "", documentSlug = "" } = useParams();
@@ -112,11 +113,11 @@ export function RessourcesDocumentPage() {
   useSeo({
     // Exactement le même gabarit de title que render_document_html.
     title: doc
-      ? `${doc.titre} — Modèle ${typeFichier} gratuit — RH Manager`
-      : "Document — Ressources RH — RH Manager",
+      ? tt("{{titre}} — Modèle {{typeFichier}} gratuit — RH Manager", { titre: doc.titre, typeFichier })
+      : tt("Document — Ressources RH — RH Manager"),
     description:
       description ||
-      "Modèles de documents RH gratuits à télécharger — RH Manager.",
+      tt("Modèles de documents RH gratuits à télécharger — RH Manager."),
     canonical,
     jsonLd,
     noindex: introuvable,
@@ -127,16 +128,12 @@ export function RessourcesDocumentPage() {
       <div className="min-h-screen w-full bg-ink-50 text-ink-900">
         <Header />
         <main className="mx-auto max-w-3xl px-6 py-24 text-center">
-          <h1 className="font-display text-3xl text-ink-900">Document introuvable</h1>
-          <p className="mt-3 text-base text-ink-600">
-            Ce document n'existe plus ou n'est pas publié.
-          </p>
+          <h1 className="font-display text-3xl text-ink-900">{tt("Document introuvable")}</h1>
+          <p className="mt-3 text-base text-ink-600">{tt("Ce document n'existe plus ou n'est pas publié.")}</p>
           <Link
             to={`/ressources/${categorieCode}`}
             className="btn-primary mt-6 inline-flex items-center gap-1.5"
-          >
-            Voir les documents de cette catégorie
-          </Link>
+          >{tt("Voir les documents de cette catégorie")}</Link>
         </main>
         <Footer />
       </div>
@@ -147,12 +144,10 @@ export function RessourcesDocumentPage() {
     <div className="min-h-screen w-full bg-ink-50 text-ink-900">
       <Header />
       <main className="mx-auto max-w-4xl px-6 py-14">
-        <nav aria-label="Fil d'Ariane" className="mb-8">
+        <nav aria-label={tt("Fil d'Ariane")} className="mb-8">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
             <li>
-              <Link to="/ressources" className="font-medium hover:text-accent-600">
-                Ressources RH
-              </Link>
+              <Link to="/ressources" className="font-medium hover:text-accent-600">{tt("Ressources RH")}</Link>
             </li>
             <li aria-hidden="true">
               <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -211,31 +206,23 @@ export function RessourcesDocumentPage() {
             <div className="mt-8 rounded-2xl border border-ink-200 bg-white p-6">
               <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                    Format
-                  </dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Format")}</dt>
                   <dd className="mt-1 text-sm font-semibold text-ink-900">{typeFichier}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                    Taille
-                  </dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Taille")}</dt>
                   <dd className="mt-1 text-sm font-semibold text-ink-900">
                     {formatTaille(doc.taille_octets)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                    Publié le
-                  </dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Publié le")}</dt>
                   <dd className="mt-1 text-sm font-semibold text-ink-900">
                     {formatDate(doc.date)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-                    Téléchargements
-                  </dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Téléchargements")}</dt>
                   <dd className="mt-1 text-sm font-semibold text-ink-900">
                     {doc.nb_telechargements}
                   </dd>
@@ -248,16 +235,12 @@ export function RessourcesDocumentPage() {
                 rel="nofollow"
                 className="btn-primary mt-6 inline-flex items-center gap-2"
               >
-                <DownloadIcon className="h-4 w-4" aria-hidden="true" />
-                Télécharger ce document ({typeFichier}, {formatTaille(doc.taille_octets)})
-              </a>
+                <DownloadIcon className="h-4 w-4" aria-hidden="true" />{tt("Télécharger ce document ({{typeFichier}}, {{formatTaille}})", { typeFichier, formatTaille: formatTaille(doc.taille_octets) })}</a>
             </div>
 
             {autres.length > 0 && (
               <section className="mt-12">
-                <h2 className="font-display text-xl text-ink-900">
-                  Autres documents — {categorie.libelle}
-                </h2>
+                <h2 className="font-display text-xl text-ink-900">{tt("Autres documents — {{libelle}}", { libelle: categorie.libelle })}</h2>
                 <ul className="mt-4 divide-y divide-ink-100 rounded-xl border border-ink-200 bg-white">
                   {autres.map((autre) => (
                     <li key={autre.id} className="flex items-center gap-3 px-4 py-3">
@@ -276,9 +259,7 @@ export function RessourcesDocumentPage() {
                 <Link
                   to={`/ressources/${categorie.code}`}
                   className="mt-4 inline-block text-sm font-semibold text-accent-600 hover:text-accent-700"
-                >
-                  Voir toute la catégorie {categorie.libelle}
-                </Link>
+                >{tt("Voir toute la catégorie {{libelle}}", { libelle: categorie.libelle })}</Link>
               </section>
             )}
           </article>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { Extension } from '../types/extension';
+import { tt } from '@/i18n/translate';
 
 interface ExtensionBrandMarkProps {
   extension: Extension;
@@ -32,7 +33,7 @@ export function ExtensionBrandMark({
 
   <img
     src={extension.logoSrc}
-    alt={`Logo ${extension.name}`}
+    alt={tt("Logo {{name}}", { name: extension.name })}
     className="relative h-full w-full object-contain"
     loading="lazy"
     decoding="async"

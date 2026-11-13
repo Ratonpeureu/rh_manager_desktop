@@ -9,6 +9,7 @@ import { formatCombo } from './shortcuts'
 // import { useInstalledExtensions } from '@/front_extension_last_v/src/hooks/useInstalledExtensions'
 // import { BrandMark } from '@/front_extension_last_v/src/components/BrandMark'
 import { preloadIntent } from './preload'
+import { tt } from '@/i18n/translate';
 
 export function Sidebar() {
   const prefs = usePrefs()
@@ -30,11 +31,11 @@ export function Sidebar() {
     e.preventDefault(); e.stopPropagation()
     const fav = prefs.favorites.includes(n.path)
     showContextMenu(e.clientX, e.clientY, [
-      { label: 'Ouvrir', onClick: () => tabs.openOrFocus(n.path) },
-      { label: 'Ouvrir dans un nouvel onglet', onClick: () => tabs.openTab(n.path, { forceNew: true }) },
-      { label: 'Ouvrir dans une nouvelle fenêtre', onClick: () => openWindow(n.path) },
+      { label: tt("Ouvrir"), onClick: () => tabs.openOrFocus(n.path) },
+      { label: tt("Ouvrir dans un nouvel onglet"), onClick: () => tabs.openTab(n.path, { forceNew: true }) },
+      { label: tt("Ouvrir dans une nouvelle fenêtre"), onClick: () => openWindow(n.path) },
       { type: 'separator' },
-      { label: fav ? 'Retirer des favoris' : 'Ajouter aux favoris', icon: Star, onClick: () => toggleFavorite(n.path) },
+      { label: fav ? tt("Retirer des favoris") : tt("Ajouter aux favoris"), icon: Star, onClick: () => toggleFavorite(n.path) },
     ])
   }
 
@@ -57,12 +58,12 @@ export function Sidebar() {
         style={isActive ? { background: 'linear-gradient(180deg,#FFFDF2,#FFF8D6)', boxShadow: 'inset 0 0 0 1px #F5C518' } : undefined}
       >
         <n.icon className="h-4 w-4 shrink-0" strokeWidth={isActive ? 2.4 : 2} />
-        {open && <span className="flex-1 truncate text-left">{n.label}</span>}
+        {open && <span className="flex-1 truncate text-start">{n.label}</span>}
         {open && n.shortcut && !count && <span className="text-[10px] font-mono text-ink-400">{formatCombo(n.shortcut)}</span>}
         {count > 0 && (
           open
             ? <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{count > 99 ? '99+' : count}</span>
-            : <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-red-500" />
+            : <span className="absolute top-1 end-2 h-2 w-2 rounded-full bg-red-500" />
         )}
       </button>
     )
@@ -83,14 +84,14 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="dk-chrome relative shrink-0 flex flex-col bg-paper-plain border-r border-ink-200" style={{ width }}>
+    <aside className="dk-chrome relative shrink-0 flex flex-col bg-paper-plain border-e border-ink-200" style={{ width }}>
       <div className="flex items-center gap-1 p-2">
-        <button onClick={() => run('view.sidebar')} className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-ink-100 text-ink-600" title="Réduire / agrandir (Ctrl+B)">
+        <button onClick={() => run('view.sidebar')} className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-ink-100 text-ink-600" title={tt("Réduire / agrandir (Ctrl+B)")}>
           <PanelLeft className="h-4 w-4" />
         </button>
         {open && (
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400" />
+            <Search className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-400" />
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
@@ -98,8 +99,8 @@ export function Sidebar() {
                 if (e.key === 'Enter') { const f = NAV.find(visible); if (f) { tabs.openOrFocus(f.path); setFilter('') } }
                 if (e.key === 'Escape') setFilter('')
               }}
-              placeholder="Filtrer…"
-              className="w-full h-8 pl-7 pr-2 rounded-md border border-ink-200 bg-white text-[12px] outline-none focus:border-accent-500 select-text"
+              placeholder={tt("Filtrer…")}
+              className="w-full h-8 ps-7 pe-2 rounded-md border border-ink-200 bg-white text-[12px] outline-none focus:border-accent-500 select-text"
             />
           </div>
         )}
@@ -108,7 +109,7 @@ export function Sidebar() {
       <nav className="flex-1 overflow-y-auto px-2 pb-2 space-y-3 dk-scroll">
         {!q && favItems.length > 0 && (
           <div>
-            {open && <div className="px-2 pb-1 label-micro flex items-center gap-1"><Star className="h-3 w-3" /> Favoris</div>}
+            {open && <div className="px-2 pb-1 label-micro flex items-center gap-1"><Star className="h-3 w-3" />{" "}{tt("Favoris")}</div>}
             <div className="space-y-0.5">{favItems.map((n) => <Row key={'f' + n.id} n={n} />)}</div>
           </div>
         )}
@@ -154,7 +155,7 @@ export function Sidebar() {
                     style={isActive ? { background: 'linear-gradient(180deg,#FFFDF2,#FFF8D6)', boxShadow: 'inset 0 0 0 1px #F5C518' } : undefined}
                   >
                     <BrandMark slug={x.key} className="h-4 w-4 shrink-0" />
-                    {open && <span className="flex-1 truncate text-left">{x.name}</span>}
+                    {open && <span className="flex-1 truncate text-start">{x.name}</span>}
                   </button>
                 )
               })}
@@ -168,10 +169,10 @@ export function Sidebar() {
 
       <div className="p-2 border-t border-ink-200">
         <button onClick={() => run('settings.open')} className={['w-full h-8 flex items-center gap-2 rounded-md text-[12px] text-ink-600 hover:bg-ink-100', open ? 'px-2.5' : 'justify-center'].join(' ')}>
-          <Settings className="h-4 w-4" />{open && <span>Préférences</span>}
+          <Settings className="h-4 w-4" />{open && <span>{tt("Préférences")}</span>}
         </button>
       </div>
-      {open && <div onMouseDown={startResize} className="absolute top-0 right-[-2px] w-[5px] h-full cursor-col-resize hover:bg-accent-400/50 z-10" />}
+      {open && <div onMouseDown={startResize} className="absolute top-0 end-[-2px] w-[5px] h-full cursor-col-resize hover:bg-accent-400/50 z-10" />}
     </aside>
   )
 }

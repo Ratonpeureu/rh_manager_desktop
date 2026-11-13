@@ -23,6 +23,7 @@ import { Section } from "../layout/Section";
 import { InscriptionResult } from "./InscriptionResult";
 import { CommandBar, Stagger, StaggerItem } from "./EleveMotion";
 import { arr, formatNumber, resolveUrl, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId: string }) {
   const [tick, bump] = useTick();
@@ -30,9 +31,9 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
   return (
     <Stagger className="space-y-5">
       <StaggerItem>
-        <CommandBar hint="Inscription et décisions du conseil de classe">
+        <CommandBar hint={tt("Inscription et décisions du conseil de classe")}>
           <FormAction
-            label="Inscrire dans une classe"
+            label={tt("Inscrire dans une classe")}
             icon={UserPlusIcon}
             size="sm"
             variant="primary"
@@ -44,10 +45,10 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
             onDone={bump}
           />
           <FormAction
-            label="Clôturer l'année"
+            label={tt("Clôturer l'année")}
             icon={GavelIcon}
             size="sm"
-            description="Enregistrez la décision du conseil de classe pour l'année sélectionnée."
+            description={tt("Enregistrez la décision du conseil de classe pour l'année sélectionnée.")}
             fields={clotureFields(anneeId)}
             onSubmit={(b) => cloturerAnneeEleve(eleveId, anneeId, b)}
             successMessage="Année clôturée"
@@ -57,14 +58,14 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
       </StaggerItem>
 
       <StaggerItem>
-        <Section title="Année en cours">
+        <Section title={tt("Année en cours")}>
           <AsyncBlock load={() => getLivretAnnuel(eleveId, anneeId)} deps={[eleveId, anneeId, tick]}>
             {(l) => (
               <div className="space-y-4">
                 <StatGrid
                   items={[
-                    { label: "Moyenne annuelle", value: formatNumber(l.moyenne_annuelle), tone: "accent" },
-                    { label: "Périodes publiées", value: formatNumber(l.nb_periodes_publiees) },
+                    { label: tt("Moyenne annuelle"), value: formatNumber(l.moyenne_annuelle), tone: "accent" },
+                    { label: tt("Périodes publiées"), value: formatNumber(l.nb_periodes_publiees) },
                   ]}
                 />
                 {arr(l.bulletins_periode).length > 0 && <MiniTable rows={arr(l.bulletins_periode)} />}
@@ -76,11 +77,11 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
 
       <div className="grid gap-5 xl:grid-cols-2">
         <StaggerItem>
-          <Section title="Livret scolaire">
+          <Section title={tt("Livret scolaire")}>
             <AsyncBlock
               load={() => getLivretParcours(eleveId)}
               deps={[eleveId, tick]}
-              empty={<EmptyState compact title="Aucune année clôturée" />}
+              empty={<EmptyState compact title={tt("Aucune année clôturée")} />}
             >
               {(rows) => <MiniTable rows={rows} />}
             </AsyncBlock>
@@ -89,10 +90,10 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
 
         <StaggerItem>
           <Section
-            title="Parcours complet"
+            title={tt("Parcours complet")}
             actions={
               <AsyncButton
-                label="Mettre à jour"
+                label={tt("Mettre à jour")}
                 icon={RefreshCwIcon}
                 size="sm"
                 successMessage="Parcours mis à jour"
@@ -110,8 +111,8 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
               empty={
                 <EmptyState
                   compact
-                  title="Parcours pas encore calculé"
-                  text="Cliquez sur « Mettre à jour » pour le générer."
+                  title={tt("Parcours pas encore calculé")}
+                  text={tt("Cliquez sur « Mettre à jour » pour le générer.")}
                 />
               }
             >
@@ -123,11 +124,11 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
 
       <div className="grid gap-5 xl:grid-cols-2">
         <StaggerItem>
-          <Section title="Photos de classe">
+          <Section title={tt("Photos de classe")}>
             <AsyncBlock
               load={() => listerPhotosEleve(eleveId)}
               deps={[eleveId]}
-              empty={<EmptyState compact title="Aucune photo" />}
+              empty={<EmptyState compact title={tt("Aucune photo")} />}
             >
               {(rows) => (
                 <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -136,7 +137,7 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
                       <figure className="overflow-hidden rounded-lg border border-[var(--em-border)] bg-black/[0.02] shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
                         <img
                           src={resolveUrl(str(p.url_photo || p.thumbnail_url))}
-                          alt={str(p.titre) || "Photo de classe"}
+                          alt={str(p.titre) || tt("Photo de classe")}
                           loading="lazy"
                           className="aspect-[4/3] w-full object-cover"
                         />
@@ -155,11 +156,11 @@ export function EleveScolarite({ eleveId, anneeId }: { eleveId: string; anneeId:
         </StaggerItem>
 
         <StaggerItem>
-          <Section title="Emprunts à la bibliothèque">
+          <Section title={tt("Emprunts à la bibliothèque")}>
             <AsyncBlock
               load={() => listerEmprunts({ eleve_id: eleveId })}
               deps={[eleveId]}
-              empty={<EmptyState compact title="Aucun emprunt" />}
+              empty={<EmptyState compact title={tt("Aucun emprunt")} />}
             >
               {(rows) => <MiniTable rows={rows} />}
             </AsyncBlock>

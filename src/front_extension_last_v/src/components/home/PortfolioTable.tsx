@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { extensions } from '../../data/extensions';
 import { BrandMark } from '../BrandMark';
 import { extPath } from '../../routes';
+import { tt } from '@/i18n/translate';
 
 export function PortfolioTable() {
   if (extensions.length === 0) return null;
@@ -13,28 +14,21 @@ export function PortfolioTable() {
     <section className="border-y border-ash-200 bg-paper">
       <div className="mx-auto max-w-shell px-5 py-20 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-ash-900 lg:text-4xl">
-            Vue d’ensemble du portefeuille
-          </h2>
-          <p className="mt-4 text-[16px] leading-8 text-ash-600">
-            Catégorie, public cible{showAdoption ? ', adoption' : ''} et capacité principale pour
-            chaque extension du catalogue.
-          </p>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-ash-900 lg:text-4xl">{tt("Vue d’ensemble du portefeuille")}</h2>
+          <p className="mt-4 text-[16px] leading-8 text-ash-600">{tt("Catégorie, public cible")}{showAdoption ? tt(", adoption") : ''}{" "}{tt("et capacité principale pour chaque extension du catalogue.")}</p>
         </div>
 
         <div className="mt-9 overflow-x-auto rounded-2xl border border-ash-200">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-start text-sm">
             <thead className="bg-ash-50">
               <tr>
-                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">Produit</th>
-                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">Catégorie</th>
-                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">Public cible</th>
+                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">{tt("Produit")}</th>
+                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">{tt("Catégorie")}</th>
+                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">{tt("Public cible")}</th>
                 {showAdoption &&
-                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">Adoption</th>
+                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">{tt("Adoption")}</th>
                 }
-                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">
-                  Capacité principale
-                </th>
+                <th scope="col" className="px-5 py-3.5 font-semibold text-ash-900">{tt("Capacité principale")}</th>
               </tr>
             </thead>
             <tbody>
@@ -79,7 +73,7 @@ export function PortfolioTable() {
                       {extension.rating &&
                   <span className="mt-0.5 block text-xs text-ash-500">
                           {extension.rating} / 5
-                          {extension.reviews ? ` · ${extension.reviews} avis` : ''}
+                          {extension.reviews ? tt("· {{reviews}} avis", { reviews: extension.reviews }) : ''}
                         </span>
                   }
                       {!extension.installs && !extension.rating &&

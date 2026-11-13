@@ -6,6 +6,7 @@ import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
 import { calculerCss, getModesCss, getTauxRisqueAtMp, type CssBody } from "@/lib/calculator_api";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurCss() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -66,7 +67,7 @@ export function CalculateurCss() {
       
       <SectionChamps titre="Assiette employeur">
         <NumberSlider
-          label="Salaire brut mensuel"
+          label={tt("Salaire brut mensuel")}
           value={salaire}
           onChange={setSalaire}
           min={0}
@@ -75,7 +76,7 @@ export function CalculateurCss() {
           unite="FCFA" />
         
         <OptionSelect
-          label="Taux de risque AT/MP"
+          label={tt("Taux de risque AT/MP")}
           value={tauxRisque}
           onChange={setTauxRisque}
           options={risques.options}
@@ -87,7 +88,7 @@ export function CalculateurCss() {
 
       <SectionChamps titre="Prestations familiales">
         <NumberSlider
-          label="Enfants ouvrant droit"
+          label={tt("Enfants ouvrant droit")}
           value={enfants}
           onChange={setEnfants}
           min={0}

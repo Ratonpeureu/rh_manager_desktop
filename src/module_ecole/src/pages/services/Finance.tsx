@@ -36,22 +36,23 @@ import { STATUT_DEMANDE_ACHAT } from "../../data/enums";
 import { F, req } from "../../utils/fieldBuilders";
 import { fromEnum } from "../../utils/options";
 import { arr, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#1B7F3B";
 
 const TABS = [
-{ id: "attente", label: "Paiements à valider", icon: ClockIcon },
-{ id: "grilles", label: "Frais scolaires", icon: TableIcon },
-{ id: "depenses", label: "Dépenses", icon: ReceiptIcon },
-{ id: "achats", label: "Demandes d'achat", icon: ShoppingCartIcon },
-{ id: "categories", label: "Catégories", icon: FolderTreeIcon },
-{ id: "config", label: "Réglages", icon: SettingsIcon }];
+{ id: "attente", label: tt("Paiements à valider"), icon: ClockIcon },
+{ id: "grilles", label: tt("Frais scolaires"), icon: TableIcon },
+{ id: "depenses", label: tt("Dépenses"), icon: ReceiptIcon },
+{ id: "achats", label: tt("Demandes d'achat"), icon: ShoppingCartIcon },
+{ id: "categories", label: tt("Catégories"), icon: FolderTreeIcon },
+{ id: "config", label: tt("Réglages"), icon: SettingsIcon }];
 
 function ConfigPanel() {
   const o = useOptionsGrille();
   return (
     <section className="ecole_m-card mx-auto w-full max-w-4xl overflow-hidden">
-      <PanelHeader icon={SettingsIcon} color={COLOR} title="Réglages financiers de l'établissement" />
+      <PanelHeader icon={SettingsIcon} color={COLOR} title={tt("Réglages financiers de l'établissement")} />
       <div className="p-5 md:p-6">
         <AsyncBlock load={getConfigFinance} deps={[o.mois.length]} isEmpty={() => false}>
           {(c) =>
@@ -76,7 +77,7 @@ export function Finance() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={WalletIcon} color={COLOR} title="Finance" subtitle="Encaissements, frais scolaires et dépenses" />
+        <PageHeader icon={WalletIcon} color={COLOR} title={tt("Finance")} subtitle={tt("Encaissements, frais scolaires et dépenses")} />
       </Reveal>
 
       <Reveal>
@@ -92,24 +93,24 @@ export function Finance() {
                   <ContextBar
                 icon={ClockIcon}
                 color={COLOR}
-                title="Paiements déclarés en attente"
-                text="Validez ou rejetez chaque paiement depuis sa ligne." />
+                title={tt("Paiements déclarés en attente")}
+                text={tt("Validez ou rejetez chaque paiement depuis sa ligne.")} />
                   <ResourceView
                 load={listerPaiementsEnAttente}
                 deps={[]}
                 columns={[
-                { key: "eleve", label: "Élève", render: (r) => <PersonCell name={str(r.eleve)} color={COLOR} /> },
-                { key: "montant_fcfa", label: "Montant" },
-                { key: "mode_paiement", label: "Mode" },
-                { key: "reference_transaction", label: "Référence" },
-                { key: "date_paiement", label: "Date" }]
+                { key: "eleve", label: tt("Élève"), render: (r) => <PersonCell name={str(r.eleve)} color={COLOR} /> },
+                { key: "montant_fcfa", label: tt("Montant") },
+                { key: "mode_paiement", label: tt("Mode") },
+                { key: "reference_transaction", label: tt("Référence") },
+                { key: "date_paiement", label: tt("Date") }]
                 }
                 emptyTitle="Aucun paiement en attente"
                 detailTitle={(r) => str(r.eleve)}
                 rowActions={(r, reload) =>
                 <>
                         <ConfirmAction
-                    label="Valider"
+                    label={tt("Valider")}
                     icon={CheckIcon}
                     iconOnly
                     size="sm"
@@ -120,7 +121,7 @@ export function Finance() {
                     successMessage="Paiement validé"
                     onDone={reload} />
                         <FormAction
-                    label="Rejeter"
+                    label={tt("Rejeter")}
                     icon={XIcon}
                     iconOnly
                     size="sm"
@@ -142,7 +143,7 @@ export function Finance() {
               load={listerDepenses}
               deps={[]}
               actions={(reload) =>
-              <FormAction label="Nouvelle dépense" icon={PlusIcon} variant="primary" fields={depenseFields()} onSubmit={creerDepense} successMessage="Dépense enregistrée" onDone={reload} />
+              <FormAction label={tt("Nouvelle dépense")} icon={PlusIcon} variant="primary" fields={depenseFields()} onSubmit={creerDepense} successMessage="Dépense enregistrée" onDone={reload} />
               }
               emptyTitle="Aucune dépense"
               detailTitle={(r) => str(r.libelle)} />
@@ -150,21 +151,21 @@ export function Finance() {
 
               {tab === "achats" &&
             <>
-                  <ContextBar icon={ShoppingCartIcon} color={COLOR} title="Demandes d'achat" text="Les demandes en attente peuvent être approuvées depuis leur ligne.">
-                    <LoadPicker label="Statut" value={statut} onChange={setStatut} options={fromEnum(STATUT_DEMANDE_ACHAT)} placeholder="Tous" clearable />
+                  <ContextBar icon={ShoppingCartIcon} color={COLOR} title={tt("Demandes d'achat")} text={tt("Les demandes en attente peuvent être approuvées depuis leur ligne.")}>
+                    <LoadPicker label={tt("Statut")} value={statut} onChange={setStatut} options={fromEnum(STATUT_DEMANDE_ACHAT)} placeholder={tt("Tous")} clearable />
                   </ContextBar>
                   <ResourceView
                 load={() => listerDemandesAchat(statut || undefined)}
                 deps={[statut]}
                 actions={(reload) =>
-                <FormAction label="Nouvelle demande" icon={PlusIcon} variant="primary" fields={achatFields} onSubmit={creerDemandeAchat} successMessage="Demande envoyée" onDone={reload} />
+                <FormAction label={tt("Nouvelle demande")} icon={PlusIcon} variant="primary" fields={achatFields} onSubmit={creerDemandeAchat} successMessage="Demande envoyée" onDone={reload} />
                 }
                 emptyTitle="Aucune demande d'achat"
                 detailTitle={(r) => str(r.designation)}
                 rowActions={(r, reload) =>
                 str(r.statut) === "en_attente" ?
                 <ConfirmAction
-                  label="Approuver"
+                  label={tt("Approuver")}
                   icon={CheckIcon}
                   iconOnly
                   size="sm"
@@ -194,10 +195,10 @@ export function Finance() {
                       </span>
               },
               { key: "libelle", render: (r) => <span className="font-medium">{str(r.libelle)}</span> },
-              { key: "compte_comptable_ohada", label: "Compte" }]
+              { key: "compte_comptable_ohada", label: tt("Compte") }]
               }
               actions={(reload) =>
-              <FormAction label="Nouvelle catégorie" icon={PlusIcon} variant="primary" fields={categorieDepenseFields} onSubmit={creerCategorieDepense} successMessage="Catégorie créée" onDone={reload} />
+              <FormAction label={tt("Nouvelle catégorie")} icon={PlusIcon} variant="primary" fields={categorieDepenseFields} onSubmit={creerCategorieDepense} successMessage="Catégorie créée" onDone={reload} />
               }
               emptyTitle="Aucune catégorie"
               detailTitle={(r) => str(r.libelle)}

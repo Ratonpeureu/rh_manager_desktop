@@ -11,6 +11,7 @@ import { useCommands } from './commands'
 import { useTabs } from './TabsContext'
 import { NAV, resolveNav } from './nav'
 import { formatCombo } from './shortcuts'
+import { tt } from '@/i18n/translate';
 
 interface Entry {
   key: string; title: string; hint?: string; group: string; icon: LucideIcon; shortcut?: string;path?: string
@@ -128,7 +129,7 @@ export function CommandPalette() {
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Page, commande…   (> commandes · @ employés · # onglets)"
+            placeholder={tt("Page, commande…   (> commandes · @ employés · # onglets)")}
             className="flex-1 bg-transparent outline-none text-[14px] text-ink-900 placeholder:text-ink-400 select-text"
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(shown.length - 1, i + 1)) }
@@ -138,10 +139,10 @@ export function CommandPalette() {
               else if (e.key === 'Backspace' && q.length === 1 && mode) setQ('')
             }}
           />
-          {mode && <span className="tag-accent">{mode === '>' ? 'Commandes' : mode === '@' ? 'Employés' : 'Onglets'}</span>}
+          {mode && <span className="tag-accent">{mode === '>' ? tt("Commandes") : mode === '@' ? tt("Employés") : tt("Onglets")}</span>}
         </div>
         <div ref={listRef} className="max-h-[52vh] overflow-y-auto py-1">
-          {shown.length === 0 && <div className="py-10 text-center text-sm text-ink-500">{mode === '@' && !emps.length ? 'Chargement des employés…' : 'Aucun résultat'}</div>}
+          {shown.length === 0 && <div className="py-10 text-center text-sm text-ink-500">{mode === '@' && !emps.length ? tt("Chargement des employés…") : tt("Aucun résultat")}</div>}
           {shown.map((e, i) => {
             const header = e.group !== lastGroup ? e.group : null
             lastGroup = e.group
@@ -153,7 +154,7 @@ export function CommandPalette() {
                   data-idx={i}
                   onMouseMove={() => { setIdx(i); if (e.path) preloadIntent(e.path) }}
                   onClick={(ev) => choose(e, ev)}
-                  className={['w-full flex items-center gap-3 px-4 h-9 text-left', i === idx ? 'bg-accent-50' : ''].join(' ')}
+                  className={['w-full flex items-center gap-3 px-4 h-9 text-start', i === idx ? 'bg-accent-50' : ''].join(' ')}
                 >
                   <Icon className="h-4 w-4 text-ink-500 shrink-0" />
                   <span className="text-[13px] font-medium text-ink-900 truncate">{e.title}</span>
@@ -167,7 +168,7 @@ export function CommandPalette() {
           })}
         </div>
         <div className="flex items-center gap-4 px-4 h-8 border-t border-ink-200 bg-ink-50 text-[10.5px] text-ink-500">
-          <span>↑↓ naviguer</span><span>↵ ouvrir</span><span>Maj+↵ nouvel onglet</span><span className="ml-auto">Échap fermer</span>
+          <span>{tt("↑↓ naviguer")}</span><span>{tt("↵ ouvrir")}</span><span>{tt("Maj+↵ nouvel onglet")}</span><span className="ms-auto">{tt("Échap fermer")}</span>
         </div>
       </div>
     </div>,

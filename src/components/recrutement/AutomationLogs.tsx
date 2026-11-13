@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState, Panel } from "@/components/ui/Panel";
 import { getLogStatusMeta, getRuleTriggerLabel } from "./automationConfig";
 import { errorMessage, formatDateTime } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function AutomationLogs({
   logs,
@@ -23,7 +24,7 @@ export function AutomationLogs({
     setCancellingId(log.id);
     try {
       const result = await annulerAutomationLog(log.id);
-      toast.success(result.message || "Automatisation annulée.");
+      toast.success(result.message || tt("Automatisation annulée."));
       await onChanged();
     } catch (error) {
       toast.error(errorMessage(error, "Impossible d’annuler cette automatisation."));
@@ -33,7 +34,7 @@ export function AutomationLogs({
   };
 
   return (
-    <Panel title="Journal des envois" subtitle="Historique d’audit renvoyé  pour cette campagne.">
+    <Panel title={tt("Journal des envois")} subtitle={tt("Historique d’audit renvoyé  pour cette campagne.")}>
       {logs.length ?
       <ol className="overflow-hidden rounded-lg border border-ink-200">
           {logs.map((log) => {
@@ -50,15 +51,15 @@ export function AutomationLogs({
                   </div>
                   <dl className="mt-2 grid gap-x-6 gap-y-1 text-xs text-ink-500 sm:grid-cols-3">
                     <div>
-                      <dt className="inline">Créé : </dt>
+                      <dt className="inline">{tt("Créé :")}{" "}</dt>
                       <dd className="inline text-ink-700">{formatDateTime(log.created_at)}</dd>
                     </div>
                     <div>
-                      <dt className="inline">Programmé : </dt>
+                      <dt className="inline">{tt("Programmé :")}{" "}</dt>
                       <dd className="inline text-ink-700">{formatDateTime(log.scheduled_at)}</dd>
                     </div>
                     <div>
-                      <dt className="inline">Envoyé : </dt>
+                      <dt className="inline">{tt("Envoyé :")}{" "}</dt>
                       <dd className="inline text-ink-700">{formatDateTime(log.sent_at)}</dd>
                     </div>
                   </dl>
@@ -75,9 +76,7 @@ export function AutomationLogs({
                 onClick={() => void cancel(log)}
                 className="self-start sm:self-center">
                 
-                  {cancellingId !== log.id && <X className="h-3.5 w-3.5" />}
-                  Annuler
-                </Button>
+                  {cancellingId !== log.id && <X className="h-3.5 w-3.5" />}{tt("Annuler")}</Button>
               </li>);
 
         })}
@@ -85,8 +84,8 @@ export function AutomationLogs({
 
       <EmptyState
         icon={Clock3}
-        title="Aucune automatisation"
-        description="Aucun journal n’a été renvoyé  pour cette campagne." />
+        title={tt("Aucune automatisation")}
+        description={tt("Aucun journal n’a été renvoyé  pour cette campagne.")} />
 
       }
     </Panel>);

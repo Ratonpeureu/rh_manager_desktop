@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { photos, portraitFallback, profile } from '../../data/profile';
 import { AssetImage } from './AssetImage';
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -95,16 +96,16 @@ export function PhotoDisc({ autoPlayMs = 3800 }: PhotoDiscProps) {
       <button
         type="button"
         onClick={() => go(-1)}
-        aria-label="Photo précédente"
-        className="absolute left-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink-800 bg-paper text-ink-800 shadow-raise transition-transform duration-150 ease-out hover:-translate-y-[calc(50%+2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+        aria-label={tt("Photo précédente")}
+        className="absolute start-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink-800 bg-paper text-ink-800 shadow-raise transition-transform duration-150 ease-out hover:-translate-y-[calc(50%+2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
         
         <ChevronLeftIcon className="h-5 w-5" aria-hidden="true" />
       </button>
       <button
         type="button"
         onClick={() => go(1)}
-        aria-label="Photo suivante"
-        className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink-800 bg-accent-400 text-ink-900 shadow-raise transition-transform duration-150 ease-out hover:-translate-y-[calc(50%+2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+        aria-label={tt("Photo suivante")}
+        className="absolute end-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ink-800 bg-accent-400 text-ink-900 shadow-raise transition-transform duration-150 ease-out hover:-translate-y-[calc(50%+2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
         
         <ChevronRightIcon className="h-5 w-5" aria-hidden="true" />
       </button>

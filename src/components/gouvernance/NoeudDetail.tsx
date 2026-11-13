@@ -18,6 +18,7 @@ import {
   type CheminVersPermission,
 } from '@/lib/api/gouvernance_and_bank'
 import { metaOfType } from './GrapheSection'
+import { tt } from '@/i18n/translate';
 
 /* ═══════════════════════════════════════════════════════════════════
    Backend seul :
@@ -98,7 +99,7 @@ export function NoeudDetail({
         const res = await getCheminsVersPermission(noeud.id)
         if (!annule) setChemins(Array.isArray(res) ? res : [])
       } catch (e: any) {
-        if (!annule) toast.error(e?.message || 'Erreur de chargement des chemins')
+        if (!annule) toast.error(e?.message || tt("Erreur de chargement des chemins"))
       } finally {
         if (!annule) setLoadingChemins(false)
       }
@@ -127,9 +128,9 @@ export function NoeudDetail({
   const copierId = async () => {
     try {
       await navigator.clipboard.writeText(noeud.id)
-      toast.success('Identifiant copié')
+      toast.success(tt("Identifiant copié"))
     } catch {
-      toast.error('Copie impossible')
+      toast.error(tt("Copie impossible"))
     }
   }
 
@@ -167,9 +168,7 @@ export function NoeudDetail({
                   </span>
                 )}
                 {noeud.employe_id && (
-                  <span className="text-[11px] text-ink-500 font-mono truncate">
-                    emp · {noeud.employe_id}
-                  </span>
+                  <span className="text-[11px] text-ink-500 font-mono truncate">{tt("emp · {{employe_id}}", { employe_id: noeud.employe_id })}</span>
                 )}
               </div>
               <h2 className="mt-1.5 text-xl font-black text-ink-900 tracking-tight truncate">
@@ -188,10 +187,10 @@ export function NoeudDetail({
 
           {/* Compteurs */}
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <MiniStat label="Relations" value={relations.length} solid="#64748B" />
-            <MiniStat label="Atteignables" value={rayon.length} solid={meta.solid} />
+            <MiniStat label={tt("Relations")} value={relations.length} solid="#64748B" />
+            <MiniStat label={tt("Atteignables")} value={rayon.length} solid={meta.solid} />
             <MiniStat
-              label="Sauts max"
+              label={tt("Sauts max")}
               value={parDistance.length ? parDistance[parDistance.length - 1][0] : 0}
               solid="#F59E0B"
             />
@@ -209,7 +208,7 @@ export function NoeudDetail({
                   <dt className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold truncate">
                     {k}
                   </dt>
-                  <dd className="text-xs font-mono font-semibold text-ink-900 text-right break-all">
+                  <dd className="text-xs font-mono font-semibold text-ink-900 text-end break-all">
                     {formatValeur(v)}
                   </dd>
                 </div>
@@ -229,23 +228,19 @@ export function NoeudDetail({
             <Radar className={`w-4 h-4 ${loadingRayon ? 'animate-spin' : ''}`} strokeWidth={2.4} />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-              Rayon d'explosion
-            </p>
+            <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Rayon d'explosion")}</p>
             <p className="text-sm font-bold text-ink-900">
-              {loadingRayon ? 'Calcul…' : `${rayon.length} nœud(s) atteignable(s)`}
+              {loadingRayon ? tt("Calcul…") : tt("{{length}} nœud(s) atteignable(s)", { length: rayon.length })}
             </p>
           </div>
           <Select
             value={profondeur}
             onChange={(event) => onProfondeurChange(event.target.value)}
             className="w-auto"
-            aria-label="Profondeur"
+            aria-label={tt("Profondeur")}
           >
             {['1', '2', '3', '4', '5'].map((p) => (
-              <option key={p} value={p}>
-                Profondeur {p}
-              </option>
+              <option key={p} value={p}>{tt("Profondeur {{p}}", { p })}</option>
             ))}
           </Select>
         </div>
@@ -253,8 +248,8 @@ export function NoeudDetail({
         {parDistance.length === 0 ? (
           <p className="px-4 py-6 text-sm text-ink-500">
             {loadingRayon
-              ? 'Propagation en cours…'
-              : 'Aucun nœud atteignable depuis ce nœud.'}
+              ? tt("Propagation en cours…")
+              : tt("Aucun nœud atteignable depuis ce nœud.")}
           </p>
         ) : (
           <div className="divide-y divide-ink-150 max-h-[320px] overflow-y-auto">
@@ -264,10 +259,8 @@ export function NoeudDetail({
                   <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-ink-900 text-white text-[11px] font-black tabular-nums">
                     {distance}
                   </span>
-                  <span className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-                    saut{distance > 1 ? 's' : ''}
-                  </span>
-                  <span className="ml-auto text-xs font-black text-ink-900 tabular-nums">
+                  <span className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("saut(s)", { count: distance })}</span>
+                  <span className="ms-auto text-xs font-black text-ink-900 tabular-nums">
                     {noeuds.length}
                   </span>
                 </div>
@@ -318,17 +311,13 @@ export function NoeudDetail({
             <GitBranch className="w-4 h-4" strokeWidth={2.4} />
           </div>
           <div className="flex-1">
-            <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-              Relations directes
-            </p>
-            <p className="text-sm font-bold text-ink-900">{relations.length} lien(s)</p>
+            <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Relations directes")}</p>
+            <p className="text-sm font-bold text-ink-900">{tt("{{length}} lien(s)", { length: relations.length })}</p>
           </div>
         </div>
 
         {relations.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-ink-500">
-            Aucune relation renvoyée pour ce nœud.
-          </p>
+          <p className="px-4 py-6 text-sm text-ink-500">{tt("Aucune relation renvoyée pour ce nœud.")}</p>
         ) : (
           <ul className="max-h-[300px] overflow-y-auto divide-y divide-ink-150">
             {relations.map((r, i) => {
@@ -339,7 +328,7 @@ export function NoeudDetail({
                   <button
                     type="button"
                     onClick={() => onSelectNoeud(r.autre)}
-                    className="nd-item w-full px-4 py-2.5 flex items-center gap-3 text-left hover:bg-ink-50 transition-colors duration-150"
+                    className="nd-item w-full px-4 py-2.5 flex items-center gap-3 text-start hover:bg-ink-50 transition-colors duration-150"
                     style={{ animationDelay: `${Math.min(i * 20, 320)}ms` }}
                   >
                     <span
@@ -378,11 +367,9 @@ export function NoeudDetail({
               <ShieldAlert className="w-4 h-4" strokeWidth={2.4} />
             </div>
             <div className="flex-1">
-              <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-                Comment ce droit est obtenu
-              </p>
+              <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Comment ce droit est obtenu")}</p>
               <p className="text-sm font-bold text-ink-900">
-                {loadingChemins ? 'Chargement…' : `${chemins.length} chemin(s)`}
+                {loadingChemins ? tt("Chargement…") : tt("{{length}} chemin(s)", { length: chemins.length })}
               </p>
             </div>
           </div>
@@ -390,8 +377,8 @@ export function NoeudDetail({
           {chemins.length === 0 ? (
             <p className="px-4 py-6 text-sm text-ink-500">
               {loadingChemins
-                ? 'Analyse des chemins…'
-                : 'Aucun chemin renvoyé pour cette permission.'}
+                ? tt("Analyse des chemins…")
+                : tt("Aucun chemin renvoyé pour cette permission.")}
             </p>
           ) : (
             <ul className="max-h-[360px] overflow-y-auto divide-y divide-ink-150">
@@ -410,12 +397,10 @@ export function NoeudDetail({
                       {c.identite_label}
                     </button>
                     <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-ink-600">
-                      <Route className="w-3 h-3" />
-                      {c.longueur} saut{c.longueur > 1 ? 's' : ''}
-                    </span>
+                      <Route className="w-3 h-3" />{tt("{{count}} saut(s)", { count: c.longueur })}</span>
                   </div>
-                  <ol className="mt-2.5 relative pl-3">
-                    <span className="absolute left-[5px] top-2 bottom-2 w-px bg-ink-200" />
+                  <ol className="mt-2.5 relative ps-3">
+                    <span className="absolute start-[5px] top-2 bottom-2 w-px bg-ink-200" />
                     {c.chemin.map((etape, i) => {
                       const m = metaOfType(etape.type)
                       return (
@@ -425,13 +410,13 @@ export function NoeudDetail({
                           style={{ animationDelay: `${ci * 40 + i * 50}ms` }}
                         >
                           <span
-                            className="absolute -left-3 w-2.5 h-2.5 rounded-full ring-2 ring-paper"
+                            className="absolute -start-3 w-2.5 h-2.5 rounded-full ring-2 ring-paper"
                             style={{ background: m.solid }}
                           />
                           <button
                             type="button"
                             onClick={() => onSelectNoeud(etape.node_id)}
-                            className="ml-1 min-w-0 flex items-center gap-2 text-left"
+                            className="ms-1 min-w-0 flex items-center gap-2 text-start"
                           >
                             <span className="text-xs font-semibold text-ink-900 truncate max-w-[180px]">
                               {etape.label}
@@ -476,7 +461,7 @@ function MiniStat({
         {value}
       </p>
       <span
-        className="absolute left-0 right-0 bottom-0 h-0.5"
+        className="absolute start-0 end-0 bottom-0 h-0.5"
         style={{ background: solid, opacity: 0.8 }}
       />
     </div>

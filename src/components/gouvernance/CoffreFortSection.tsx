@@ -57,6 +57,8 @@ import porteOuverte from '@/assets/porte-ouverte.jpg'
 import boite from '@/assets/boite.jpg'
 import cadran from '@/assets/cadran.jpg'
 import chambreVide from '@/assets/chambre-vide.jpg'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* Backend seul — coffre-fort zero-knowledge :
    le code secret n'est ni stocké ni mémorisé. Il est saisi, envoyé en header
@@ -144,7 +146,7 @@ function dateLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -155,7 +157,7 @@ function dateHeureLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleString('fr-FR', {
+  return d.toLocaleString(appLocale(), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -182,9 +184,9 @@ function pairesEnContenu(paires: Pair[]): Record<string, string> {
 async function copier(valeur: string, libelle: string) {
   try {
     await navigator.clipboard.writeText(valeur)
-    toast.success(`${libelle} copié`)
+    toast.success(tt("{{libelle}} copié", { libelle }))
   } catch {
-    toast.error('Copie impossible — sélectionnez la valeur manuellement')
+    toast.error(tt("Copie impossible — sélectionnez la valeur manuellement"))
   }
 }
 
@@ -218,7 +220,7 @@ export function CoffreFortSection() {
       const data = await listerCoffres()
       setCoffres(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des coffres')
+      toast.error(e?.message || tt("Erreur de chargement des coffres"))
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -236,7 +238,7 @@ export function CoffreFortSection() {
 
   const createCoffre = async () => {
     if (!nom.trim()) {
-      toast.error('Le nom du coffre est obligatoire')
+      toast.error(tt("Le nom du coffre est obligatoire"))
       return
     }
     setCreating(true)
@@ -253,7 +255,7 @@ export function CoffreFortSection() {
       setOpenCreate(false)
       await load(true)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la création du coffre')
+      toast.error(e?.message || tt("Erreur lors de la création du coffre"))
     } finally {
       setCreating(false)
     }
@@ -285,12 +287,12 @@ export function CoffreFortSection() {
       setItems(Array.isArray(data) ? data : [])
       setUnlocked(true)
       setPorteOuverte(true)
-      toast.success('Coffre ouvert')
+      toast.success(tt("Coffre ouvert"))
       await load(true)
     } catch (e: any) {
       setUnlocked(false)
       setPorteOuverte(false)
-      toast.error(e?.message || 'Ouverture refusée')
+      toast.error(e?.message || tt("Ouverture refusée"))
     } finally {
       setOpening(false)
     }
@@ -305,7 +307,7 @@ export function CoffreFortSection() {
       })
       setItems(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de rechargement des items')
+      toast.error(e?.message || tt("Erreur de rechargement des items"))
     } finally {
       setRechargement(false)
     }
@@ -327,46 +329,46 @@ export function CoffreFortSection() {
 
   const removeItem = async (itemId: string) => {
     if (!selected) return
-    if (!window.confirm('Supprimer définitivement cet item ?')) return
+    if (!window.confirm(tt("Supprimer définitivement cet item ?"))) return
     try {
       await supprimerItemCoffre(selected.id, itemId)
-      toast.success('Item supprimé')
+      toast.success(tt("Item supprimé"))
       if (unlocked) await reloadItems()
       await load(true)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la suppression')
+      toast.error(e?.message || tt("Erreur lors de la suppression"))
     }
   }
 
   const removeCoffre = async (coffreId: string) => {
     if (
       !window.confirm(
-        'Suppression définitive et irréversible de ce coffre et de tous ses items. Continuer ?',
+        tt("Suppression définitive et irréversible de ce coffre et de tous ses items. Continuer ?"),
       )
     )
       return
     setSuppressionCoffre(coffreId)
     try {
       await supprimerCoffre(coffreId)
-      toast.success('Coffre supprimé définitivement')
+      toast.success(tt("Coffre supprimé définitivement"))
       if (selected?.id === coffreId) retourSalle()
       await load(true)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la suppression du coffre')
+      toast.error(e?.message || tt("Erreur lors de la suppression du coffre"))
     } finally {
       setSuppressionCoffre('')
     }
   }
 
-  if (loading) return <LoadingBlock label="Chargement des coffres…" />
+  if (loading) return <LoadingBlock label={tt("Chargement des coffres…")} />
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sécurité · Zero-knowledge"
-        title={`${coffres.length} coffre${coffres.length > 1 ? 's' : ''}`}
-        highlight={totalItems ? `· ${totalItems} secrets scellés` : ''}
-        subtitle="Le code secret n'est connu que du RH créateur : le serveur ne peut rien déchiffrer sans lui, et il n'est jamais conservé par l'interface."
+        eyebrow={tt("Sécurité · Zero-knowledge")}
+        title={tt("{{count}} coffre(s)", { count: coffres.length })}
+        highlight={totalItems ? tt("· {{totalItems}} secrets scellés", { totalItems }) : ''}
+        subtitle={tt("Le code secret n'est connu que du RH créateur : le serveur ne peut rien déchiffrer sans lui, et il n'est jamais conservé par l'interface.")}
         glow="rgba(245,197,24,0.4)"
         icon={Lock}
         actions={
@@ -377,16 +379,14 @@ export function CoffreFortSection() {
               onClick={() => load(true)}
               disabled={refreshing}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              Rafraîchir
-            </Button>
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />{tt("Rafraîchir")}</Button>
             <Button
               variant="accent"
               size="md"
               onClick={() => setOpenCreate((value) => !value)}
             >
               {openCreate ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-              {openCreate ? 'Fermer' : 'Nouveau coffre'}
+              {openCreate ? tt("Fermer") : tt("Nouveau coffre")}
             </Button>
           </div>
         }
@@ -413,7 +413,7 @@ export function CoffreFortSection() {
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-accent-600" strokeWidth={2.6} />
-                  <span className="label-micro">Code secret — affiché une seule fois</span>
+                  <span className="label-micro">{tt("Code secret — affiché une seule fois")}</span>
                 </div>
                 <div className="font-display text-xl font-bold text-ink-900">
                   {created.nom}
@@ -430,24 +430,20 @@ export function CoffreFortSection() {
                     size="sm"
                     onClick={() => copier(created.code_secret, 'Code secret')}
                   >
-                    <Copy className="h-3.5 w-3.5" />
-                    Copier le code
-                  </Button>
+                    <Copy className="h-3.5 w-3.5" />{tt("Copier le code")}</Button>
                   <Button
                     variant="danger"
                     size="sm"
                     onClick={() => {
                       if (
                         window.confirm(
-                          'Confirmer que le code secret a bien été noté ? Il ne sera plus jamais affiché.',
+                          tt("Confirmer que le code secret a bien été noté ? Il ne sera plus jamais affiché."),
                         )
                       )
                         setCreated(null)
                     }}
                   >
-                    <Check className="h-3.5 w-3.5" />
-                    J'ai noté le code
-                  </Button>
+                    <Check className="h-3.5 w-3.5" />{tt("J'ai noté le code")}</Button>
                 </div>
               </div>
             </div>
@@ -470,33 +466,31 @@ export function CoffreFortSection() {
                 <Lock className="h-4 w-4" strokeWidth={2.4} />
               </div>
               <div className="section-rule mb-0 flex-1 pb-3">
-                <div className="label-micro mb-1">Coffre-fort</div>
-                <h2 className="section-title text-2xl">Créer un coffre</h2>
+                <div className="label-micro mb-1">{tt("Coffre-fort")}</div>
+                <h2 className="section-title text-2xl">{tt("Créer un coffre")}</h2>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-              <Field label="Nom" hint="Non chiffré — sert seulement à lister" required>
+              <Field label={tt("Nom")} hint={tt("Non chiffré — sert seulement à lister")} required>
                 <Input
                   value={nom}
                   onChange={(event) => setNom(event.target.value)}
-                  placeholder="Coffre RH — Direction"
+                  placeholder={tt("Coffre RH — Direction")}
                 />
               </Field>
-              <Field label="Employé associé" hint="Optionnel">
+              <Field label={tt("Employé associé")} hint={tt("Optionnel")}>
                 <EmployeSelect value={employeAssocie} onChange={setEmployeAssocie} />
               </Field>
-              <Field label="Description" className="sm:col-span-2">
+              <Field label={tt("Description")} className="sm:col-span-2">
                 <Textarea
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="À quoi sert ce coffre, qui détient le code…"
+                  placeholder={tt("À quoi sert ce coffre, qui détient le code…")}
                 />
               </Field>
             </div>
             <div className="mt-6 flex items-center justify-end gap-2">
-              <Button variant="outline" size="md" onClick={() => setOpenCreate(false)}>
-                Annuler
-              </Button>
+              <Button variant="outline" size="md" onClick={() => setOpenCreate(false)}>{tt("Annuler")}</Button>
               <Button
                 variant="accent"
                 size="md"
@@ -504,9 +498,7 @@ export function CoffreFortSection() {
                 onClick={createCoffre}
                 disabled={!nom.trim()}
               >
-                <Save className="h-3.5 w-3.5" />
-                Créer le coffre
-              </Button>
+                <Save className="h-3.5 w-3.5" />{tt("Créer le coffre")}</Button>
             </div>
           </motion.section>
         )}
@@ -517,20 +509,18 @@ export function CoffreFortSection() {
         coffres.length === 0 ? (
           <EmptyState
             image={IMAGES.chambreVide}
-            title="Aucun coffre"
-            text="Aucun coffre actif. Créez-en un : son code secret ne sera affiché qu'une seule fois."
+            title={tt("Aucun coffre")}
+            text={tt("Aucun coffre actif. Créez-en un : son code secret ne sera affiché qu'une seule fois.")}
             action={
               <Button variant="accent" size="md" onClick={() => setOpenCreate(true)}>
-                <Plus className="h-3.5 w-3.5" />
-                Nouveau coffre
-              </Button>
+                <Plus className="h-3.5 w-3.5" />{tt("Nouveau coffre")}</Button>
             }
           />
         ) : (
           <section className="animate-slide-up">
             <div className="mb-3 flex items-center gap-2">
               <Lock className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">Salle des coffres ({coffres.length})</span>
+              <span className="label-micro">{tt("Salle des coffres ({{length}})", { length: coffres.length })}</span>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {coffres.map((coffre) => (
@@ -556,11 +546,9 @@ export function CoffreFortSection() {
                   onClick={retourSalle}
                   className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-600 transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Salle des coffres
-                </button>
-                <span className={`ml-auto ${unlocked ? 'tag-success' : 'tag'}`}>
-                  {unlocked ? 'Ouvert' : 'Verrouillé'}
+                  <ArrowLeft className="h-3.5 w-3.5" />{tt("Salle des coffres")}</button>
+                <span className={`ms-auto ${unlocked ? 'tag-success' : 'tag'}`}>
+                  {unlocked ? tt("Ouvert") : tt("Verrouillé")}
                 </span>
               </div>
 
@@ -568,7 +556,7 @@ export function CoffreFortSection() {
                 <PorteCoffre ouverte={porteOuverte} enCours={opening} />
 
                 <div className="mt-5">
-                  <div className="label-micro mb-1">Coffre</div>
+                  <div className="label-micro mb-1">{tt("Coffre")}</div>
                   <h2 className="section-title text-2xl">{selected.nom}</h2>
                   {selected.description && (
                     <p className="mt-1 text-[12px] leading-relaxed text-ink-600">
@@ -604,8 +592,8 @@ export function CoffreFortSection() {
                 {!unlocked ? (
                   <div className="mt-5 border-t border-ink-150 pt-5">
                     <Field
-                      label="Code secret"
-                      hint="Envoyé en header, jamais stocké"
+                      label={tt("Code secret")}
+                      hint={tt("Envoyé en header, jamais stocké")}
                       required
                     >
                       <Input
@@ -627,16 +615,12 @@ export function CoffreFortSection() {
                       onClick={openCoffre}
                       disabled={!secret}
                     >
-                      <Unlock className="h-3.5 w-3.5" />
-                      Ouvrir le coffre
-                    </Button>
+                      <Unlock className="h-3.5 w-3.5" />{tt("Ouvrir le coffre")}</Button>
                   </div>
                 ) : (
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-ink-150 pt-5">
                     <span className="tag-success inline-flex items-center gap-1">
-                      <ShieldCheck className="h-3 w-3" />
-                      Session déchiffrée
-                    </span>
+                      <ShieldCheck className="h-3 w-3" />{tt("Session déchiffrée")}</span>
                     <Button
                       variant="outline"
                       size="sm"
@@ -645,13 +629,9 @@ export function CoffreFortSection() {
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${rechargement ? 'animate-spin' : ''}`}
-                      />
-                      Recharger
-                    </Button>
+                      />{tt("Recharger")}</Button>
                     <Button variant="danger" size="sm" onClick={lock}>
-                      <Lock className="h-3.5 w-3.5" />
-                      Verrouiller
-                    </Button>
+                      <Lock className="h-3.5 w-3.5" />{tt("Verrouiller")}</Button>
                   </div>
                 )}
 
@@ -661,9 +641,7 @@ export function CoffreFortSection() {
                     onClick={() => removeCoffre(selected.id)}
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-danger transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Supprimer définitivement ce coffre
-                  </button>
+                    <Trash2 className="h-3.5 w-3.5" />{tt("Supprimer définitivement ce coffre")}</button>
                 </div>
               </div>
             </div>
@@ -679,13 +657,8 @@ export function CoffreFortSection() {
                   aria-hidden="true"
                   className="mb-4 h-28 w-28 rounded-full object-cover shadow-lift"
                 />
-                <div className="font-display text-lg font-bold text-ink-900">
-                  Contenu scellé
-                </div>
-                <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-ink-500">
-                  Le serveur ne déchiffre le contenu que le temps de la requête, après
-                  saisie du code secret. Aucune donnée n'est visible avant l'ouverture.
-                </p>
+                <div className="font-display text-lg font-bold text-ink-900">{tt("Contenu scellé")}</div>
+                <p className="mt-1 max-w-sm text-[12px] leading-relaxed text-ink-500">{tt("Le serveur ne déchiffre le contenu que le temps de la requête, après saisie du code secret. Aucune donnée n'est visible avant l'ouverture.")}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -693,12 +666,12 @@ export function CoffreFortSection() {
                   <div className="min-w-[200px] flex-1">
                     <div className="mb-1.5 flex items-center gap-1.5">
                       <Filter className="h-3.5 w-3.5 text-ink-500" />
-                      <span className="label-micro text-ink-700">Filtrer par employé</span>
+                      <span className="label-micro text-ink-700">{tt("Filtrer par employé")}</span>
                     </div>
                     <EmployeSelect
                       value={filtreEmploye}
                       onChange={changerFiltre}
-                      placeholder="Tous les items"
+                      placeholder={tt("Tous les items")}
                     />
                   </div>
                   <Button
@@ -711,7 +684,7 @@ export function CoffreFortSection() {
                     ) : (
                       <Plus className="h-3.5 w-3.5" />
                     )}
-                    {ajoutOuvert ? 'Fermer' : 'Ajouter un item'}
+                    {ajoutOuvert ? tt("Fermer") : tt("Ajouter un item")}
                   </Button>
                 </div>
 
@@ -737,15 +710,15 @@ export function CoffreFortSection() {
                 </AnimatePresence>
 
                 {rechargement ? (
-                  <LoadingBlock label="Déchiffrement en cours…" />
+                  <LoadingBlock label={tt("Déchiffrement en cours…")} />
                 ) : items.length === 0 ? (
                   <EmptyState
                     icon={Box}
-                    title={filtreEmploye ? 'Aucun item pour cet employé' : 'Coffre vide'}
+                    title={filtreEmploye ? tt("Aucun item pour cet employé") : tt("Coffre vide")}
                     text={
                       filtreEmploye
-                        ? 'Aucun item rattaché à cet employé dans ce coffre.'
-                        : "Ce coffre ne contient aucun item. Ajoutez-en un : il sera chiffré avant d'être stocké."
+                        ? tt("Aucun item rattaché à cet employé dans ce coffre.")
+                        : tt("Ce coffre ne contient aucun item. Ajoutez-en un : il sera chiffré avant d'être stocké.")
                     }
                   />
                 ) : (
@@ -788,7 +761,7 @@ function PorteCoffre({ ouverte, enCours }: { ouverte: boolean; enCours: boolean 
       />
       <motion.img
         src={IMAGES.porteFermee}
-        alt={ouverte ? 'Porte du coffre ouverte' : 'Porte du coffre fermée'}
+        alt={ouverte ? tt("Porte du coffre ouverte") : tt("Porte du coffre fermée")}
         animate={
           reduit
             ? { opacity: ouverte ? 0 : 1 }
@@ -852,13 +825,9 @@ function CoffreCard({
           aria-hidden="true"
           className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
         />
-        <span className="absolute left-3 top-3 tag-accent shadow-raise">
-          {coffre.nb_items} item{coffre.nb_items > 1 ? 's' : ''}
-        </span>
-        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-ink-900/85 px-2.5 py-1 text-[11px] font-semibold text-accent-400">
-          <Lock className="h-3 w-3" />
-          Verrouillé
-        </span>
+        <span className="absolute start-3 top-3 tag-accent shadow-raise">{tt("{{count}} item(s)", { count: coffre.nb_items })}</span>
+        <span className="absolute bottom-3 end-3 inline-flex items-center gap-1 rounded-full bg-ink-900/85 px-2.5 py-1 text-[11px] font-semibold text-accent-400">
+          <Lock className="h-3 w-3" />{tt("Verrouillé")}</span>
       </button>
 
       <div className="flex flex-1 flex-col p-4">
@@ -866,12 +835,12 @@ function CoffreCard({
           {coffre.nom}
         </h3>
         <p className="mt-0.5 line-clamp-2 min-h-[32px] text-[12px] leading-relaxed text-ink-600">
-          {coffre.description || 'Aucune description'}
+          {coffre.description || tt("Aucune description")}
         </p>
 
         <dl className="mt-3 space-y-1.5 border-t border-ink-150 pt-3 text-[12px]">
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-ink-500">Employé associé</dt>
+            <dt className="text-ink-500">{tt("Employé associé")}</dt>
             <dd
               className={`truncate font-semibold ${
                 coffre.employe_id_associe ? 'font-mono text-ink-800' : 'text-ink-400'
@@ -881,7 +850,7 @@ function CoffreCard({
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-ink-500">Dernière ouverture</dt>
+            <dt className="text-ink-500">{tt("Dernière ouverture")}</dt>
             <dd
               className={`font-semibold ${
                 coffre.derniere_ouverture ? 'text-ink-800' : 'text-ink-400'
@@ -889,27 +858,25 @@ function CoffreCard({
             >
               {coffre.derniere_ouverture
                 ? dateHeureLisible(coffre.derniere_ouverture)
-                : 'Jamais'}
+                : tt("Jamais")}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-ink-500">Créé le</dt>
+            <dt className="text-ink-500">{tt("Créé le")}</dt>
             <dd className="font-semibold text-ink-800">{dateLisible(coffre.created_at)}</dd>
           </div>
         </dl>
 
         <div className="mt-auto flex items-center gap-2 pt-4">
           <Button variant="accent" size="md" className="flex-1" onClick={onOpen}>
-            <KeyRound className="h-3.5 w-3.5" />
-            Ouvrir
-            <ArrowRight className="h-3.5 w-3.5" />
+            <KeyRound className="h-3.5 w-3.5" />{tt("Ouvrir")}<ArrowRight className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="danger"
             size="md"
             onClick={onDelete}
             loading={suppression}
-            aria-label={`Supprimer le coffre ${coffre.nom}`}
+            aria-label={tt("Supprimer le coffre {{nom}}", { nom: coffre.nom })}
           >
             {!suppression && <Trash2 className="h-3.5 w-3.5" />}
           </Button>
@@ -966,22 +933,22 @@ function EditeurPaires({
           <Input
             value={pair.key}
             onChange={(event) => maj(index, 'key', event.target.value)}
-            placeholder="Clé (ex. identifiant)"
+            placeholder={tt("Clé (ex. identifiant)")}
             className="w-2/5"
-            aria-label={`Clé ${index + 1}`}
+            aria-label={tt("Clé {{v}}", { v: index + 1 })}
           />
           <Input
             value={pair.value}
             onChange={(event) => maj(index, 'value', event.target.value)}
-            placeholder="Valeur"
+            placeholder={tt("Valeur")}
             className="min-w-0 flex-1"
-            aria-label={`Valeur ${index + 1}`}
+            aria-label={tt("Valeur {{v}}", { v: index + 1 })}
           />
           <button
             type="button"
             onClick={() => onChange(paires.filter((_, i) => i !== index))}
             disabled={paires.length === 1}
-            aria-label="Retirer ce champ"
+            aria-label={tt("Retirer ce champ")}
             className="shrink-0 rounded-md p-2 text-ink-400 transition-colors duration-150 ease-out hover:text-danger disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
           >
             <X className="h-4 w-4" />
@@ -993,9 +960,7 @@ function EditeurPaires({
         onClick={() => onChange([...paires, { key: '', value: '' }])}
         className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-600 transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
       >
-        <Plus className="h-3.5 w-3.5" />
-        Ajouter un champ
-      </button>
+        <Plus className="h-3.5 w-3.5" />{tt("Ajouter un champ")}</button>
     </div>
   )
 }
@@ -1025,7 +990,7 @@ function AjouterItemForm({
 
   const submit = async () => {
     if (!valide) {
-      toast.error('Renseignez au moins un champ')
+      toast.error(tt("Renseignez au moins un champ"))
       return
     }
     setSaving(true)
@@ -1035,12 +1000,12 @@ function AjouterItemForm({
         contenu,
         employe_id: employeId || null,
       })
-      toast.success('Item chiffré et ajouté')
+      toast.success(tt("Item chiffré et ajouté"))
       setPaires([{ key: '', value: '' }])
       setEmployeId('')
       await onDone()
     } catch (e: any) {
-      toast.error(e?.message || "Erreur lors de l'ajout de l'item")
+      toast.error(e?.message || tt("Erreur lors de l'ajout de l'item"))
     } finally {
       setSaving(false)
     }
@@ -1053,13 +1018,13 @@ function AjouterItemForm({
           <Plus className="h-4 w-4" strokeWidth={2.4} />
         </div>
         <div className="section-rule mb-0 flex-1 pb-2.5">
-          <div className="label-micro mb-0.5">Nouvel item</div>
-          <h3 className="section-title text-lg">Sceller un secret</h3>
+          <div className="label-micro mb-0.5">{tt("Nouvel item")}</div>
+          <h3 className="section-title text-lg">{tt("Sceller un secret")}</h3>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
-        <Field label="Type d'item">
+        <Field label={tt("Type d'item")}>
           <Select value={typeItem} onChange={(event) => setTypeItem(event.target.value)}>
             {TYPES_ITEM.map((t) => (
               <option key={t.valeur} value={t.valeur}>
@@ -1068,13 +1033,13 @@ function AjouterItemForm({
             ))}
           </Select>
         </Field>
-        <Field label="Employé concerné" hint="Optionnel">
+        <Field label={tt("Employé concerné")} hint={tt("Optionnel")}>
           <EmployeSelect value={employeId} onChange={setEmployeId} />
         </Field>
       </div>
 
       <div className="mt-4">
-        <div className="label-micro mb-2 text-ink-700">Contenu chiffré</div>
+        <div className="label-micro mb-2 text-ink-700">{tt("Contenu chiffré")}</div>
         <EditeurPaires paires={paires} onChange={setPaires} />
       </div>
 
@@ -1086,9 +1051,7 @@ function AjouterItemForm({
           onClick={submit}
           disabled={!valide}
         >
-          <Save className="h-3.5 w-3.5" />
-          Chiffrer et ajouter
-        </Button>
+          <Save className="h-3.5 w-3.5" />{tt("Chiffrer et ajouter")}</Button>
       </div>
     </section>
   )
@@ -1123,11 +1086,11 @@ function ItemCard({
     setSaving(true)
     try {
       await modifierItemCoffre(coffreId, item.id, secret, pairesEnContenu(paires))
-      toast.success('Item mis à jour')
+      toast.success(tt("Item mis à jour"))
       setEdition(false)
       await onDone()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur lors de la mise à jour')
+      toast.error(e?.message || tt("Erreur lors de la mise à jour"))
     } finally {
       setSaving(false)
     }
@@ -1149,14 +1112,14 @@ function ItemCard({
             {libelleType(item.type_item)}
           </h3>
           <p className="mt-0.5 truncate font-mono text-[11px] text-ink-500">
-            {item.employe_id ? item.employe_id : 'Aucun employé rattaché'}
+            {item.employe_id ? item.employe_id : tt("Aucun employé rattaché")}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => setEdition((value) => !value)}
-            aria-label={edition ? "Annuler l'édition" : "Modifier l'item"}
+            aria-label={edition ? tt("Annuler l'édition") : tt("Modifier l'item")}
             className="rounded-md p-2 text-ink-500 transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
           >
             {edition ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
@@ -1164,7 +1127,7 @@ function ItemCard({
           <button
             type="button"
             onClick={onDelete}
-            aria-label="Supprimer l'item"
+            aria-label={tt("Supprimer l'item")}
             className="rounded-md p-2 text-ink-500 transition-colors duration-150 ease-out hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
           >
             <Trash2 className="h-4 w-4" />
@@ -1183,19 +1146,15 @@ function ItemCard({
                 setPaires(contenuEnPaires(item.contenu))
                 setEdition(false)
               }}
-            >
-              Annuler
-            </Button>
+            >{tt("Annuler")}</Button>
             <Button variant="accent" size="sm" loading={saving} onClick={enregistrer}>
-              <Save className="h-3.5 w-3.5" />
-              Enregistrer
-            </Button>
+              <Save className="h-3.5 w-3.5" />{tt("Enregistrer")}</Button>
           </div>
         </div>
       ) : (
         <dl className="mt-4 space-y-2 border-t border-ink-150 pt-4">
           {champs.length === 0 ? (
-            <p className="text-[12px] text-ink-500">Contenu vide.</p>
+            <p className="text-[12px] text-ink-500">{tt("Contenu vide.")}</p>
           ) : (
             champs.map((champ) => {
               const sensible = estSensible(champ.key)
@@ -1222,7 +1181,7 @@ function ItemCard({
                             [champ.key]: !current[champ.key],
                           }))
                         }
-                        aria-label={revele ? 'Masquer la valeur' : 'Révéler la valeur'}
+                        aria-label={revele ? tt("Masquer la valeur") : tt("Révéler la valeur")}
                         className="shrink-0 rounded-md p-1.5 text-ink-400 transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                       >
                         {revele ? (
@@ -1235,7 +1194,7 @@ function ItemCard({
                     <button
                       type="button"
                       onClick={() => copier(champ.value, champ.key)}
-                      aria-label={`Copier ${champ.key}`}
+                      aria-label={tt("Copier {{key}}", { key: champ.key })}
                       className="shrink-0 rounded-md p-1.5 text-ink-400 transition-colors duration-150 ease-out hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                     >
                       <Copy className="h-3.5 w-3.5" />
@@ -1249,8 +1208,8 @@ function ItemCard({
       )}
 
       <div className="mt-auto flex items-center justify-between gap-3 pt-4 text-[11px] text-ink-500">
-        <span>Créé {dateLisible(item.created_at)}</span>
-        <span>Modifié {dateLisible(item.updated_at)}</span>
+        <span>{tt("Créé {{dateLisible}}", { dateLisible: dateLisible(item.created_at) })}</span>
+        <span>{tt("Modifié {{dateLisible}}", { dateLisible: dateLisible(item.updated_at) })}</span>
       </div>
     </article>
   )

@@ -34,6 +34,7 @@ import {
   type EtatConnecteurs, 
 } from '@/lib/api/gouvernance_and_bank'
 import { NoeudDetail } from './NoeudDetail'
+import { tt } from '@/i18n/translate';
 
 /* ═══════════════════════════════════════════════════════════════════
    Backend seul :
@@ -58,49 +59,49 @@ type TypeMeta = {
 
 export const TYPE_META: Record<string, TypeMeta> = {
   identite: {
-    label: 'Identité',
+    label: tt("Identité"),
     Icon: Users,
     solid: '#F5C518',
     bg: '#FEF7DA',
     text: '#7A5C00',
   },
   application: {
-    label: 'Application',
+    label: tt("Application"),
     Icon: AppWindow,
     solid: '#3B82F6',
     bg: '#DBEAFE',
     text: '#1E40AF',
   },
   groupe: {
-    label: 'Groupe',
+    label: tt("Groupe"),
     Icon: Boxes,
     solid: '#8B5CF6',
     bg: '#EDE9FE',
     text: '#5B21B6',
   },
   permission: {
-    label: 'Permission',
+    label: tt("Permission"),
     Icon: KeyRound,
     solid: '#EF4444',
     bg: '#FEE2E2',
     text: '#991B1B',
   },
   oauth_grant: {
-    label: 'OAuth grant',
+    label: tt("OAuth grant"),
     Icon: Link2,
     solid: '#06B6D4',
     bg: '#CFFAFE',
     text: '#0E7490',
   },
   appareil: {
-    label: 'Appareil',
+    label: tt("Appareil"),
     Icon: Laptop,
     solid: '#10B981',
     bg: '#D1FAE5',
     text: '#065F46',
   },
   autre: {
-    label: 'Autre',
+    label: tt("Autre"),
     Icon: Circle,
     solid: '#78716C',
     bg: '#E7E5E4',
@@ -198,7 +199,7 @@ export function GrapheSection({
       setOrphelins([])
       const status = err instanceof ApiError ? err.status : null
       if (status !== 403) {
-        toast.error(err?.message || 'Erreur de chargement des orphelins')
+        toast.error(err?.message || tt("Erreur de chargement des orphelins"))
       }
     }
 
@@ -235,7 +236,7 @@ export function GrapheSection({
         setRayon([])
         const status = e instanceof ApiError ? e.status : null
         if (status !== 403) {
-          toast.error(e?.message || "Erreur de calcul du rayon d'explosion")
+          toast.error(e?.message || tt("Erreur de calcul du rayon d'explosion"))
         }
       } finally {
         if (!annule) setLoadingRayon(false)
@@ -397,12 +398,12 @@ export function GrapheSection({
         {/* Barre d'outils */}
         <div className="relative flex flex-wrap items-center gap-2 px-4 py-3 border-b border-ink-200/60 bg-ink-50/50">
           <div className="relative flex-1 min-w-[180px]">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
+            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" />
             <Input
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
-              placeholder="Rechercher un nœud…"
-              className="pl-8"
+              placeholder={tt("Rechercher un nœud…")}
+              className="ps-8"
               disabled={interdit}
             />
           </div>
@@ -411,28 +412,28 @@ export function GrapheSection({
             onChange={(e) => setTypeFiltre(e.target.value)}
             disabled={interdit || compteursType.length === 0}
           >
-            <option value="">Tous les types</option>
+            <option value="">{tt("Tous les types")}</option>
             {compteursType.map(([t, n]) => (
               <option key={t} value={t}>
                 {metaOfType(t).label} ({n})
               </option>
             ))}
           </Select>
-          <IconBtn label="Zoom avant" onClick={() => zoom(1.2)}>
+          <IconBtn label={tt("Zoom avant")} onClick={() => zoom(1.2)}>
             <ZoomIn className="w-4 h-4" />
           </IconBtn>
-          <IconBtn label="Zoom arrière" onClick={() => zoom(0.83)}>
+          <IconBtn label={tt("Zoom arrière")} onClick={() => zoom(0.83)}>
             <ZoomOut className="w-4 h-4" />
           </IconBtn>
-          <IconBtn label="Recentrer" onClick={resetView}>
+          <IconBtn label={tt("Recentrer")} onClick={resetView}>
             <Crosshair className="w-4 h-4" />
           </IconBtn>
           {selectedId && (
-            <IconBtn label="Centrer sur la sélection" onClick={focusSelection}>
+            <IconBtn label={tt("Centrer sur la sélection")} onClick={focusSelection}>
               <Radar className="w-4 h-4" />
             </IconBtn>
           )}
-          <IconBtn label="Rafraîchir" onClick={load}>
+          <IconBtn label={tt("Rafraîchir")} onClick={load}>
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </IconBtn>
         </div>
@@ -444,7 +445,7 @@ export function GrapheSection({
             width="100%"
             height="100%"
             role="img"
-            aria-label="Constellation du graphe d'accès"
+            aria-label={tt("Constellation du graphe d'accès")}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -576,8 +577,8 @@ export function GrapheSection({
             <div className="absolute inset-0 flex items-center justify-center px-6">
               <EmptyState
                 icon={ShieldOff}
-                title="Accès non autorisé"
-                text="Le graphe d'accès est réservé aux administrateurs IT."
+                title={tt("Accès non autorisé")}
+                text={tt("Le graphe d'accès est réservé aux administrateurs IT.")}
               />
             </div>
           )}
@@ -586,7 +587,7 @@ export function GrapheSection({
             <div className="absolute inset-0 flex items-center justify-center px-6">
               <EmptyState
                 icon={Network}
-                title="Graphe indisponible"
+                title={tt("Graphe indisponible")}
                 text={erreurGraphe.message}
               />
             </div>
@@ -601,24 +602,17 @@ export function GrapheSection({
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-ink-900 text-white">
                     <Plug className="h-6 w-6" strokeWidth={2.2} />
                   </span>
-                  <p className="mt-4 text-base font-bold text-ink-900">
-                    Aucun outil connecté
-                  </p>
-                  <p className="mt-1 text-sm text-ink-500">
-                    Connectez Microsoft&nbsp;365, Slack ou GitHub pour construire
-                    automatiquement le graphe d'accès.
-                  </p>
+                  <p className="mt-4 text-base font-bold text-ink-900">{tt("Aucun outil connecté")}</p>
+                  <p className="mt-1 text-sm text-ink-500">{tt("Connectez Microsoft 365, Slack ou GitHub pour construire automatiquement le graphe d'accès.")}</p>
                   {onOuvrirConnecteurs && (
-                    <Button className="mt-4" onClick={onOuvrirConnecteurs}>
-                      Connecter un outil
-                    </Button>
+                    <Button className="mt-4" onClick={onOuvrirConnecteurs}>{tt("Connecter un outil")}</Button>
                   )}
                 </div>
               ) : (
                 <EmptyState
                   icon={Network}
-                  title="Synchronisation en cours"
-                  text="Les outils connectés n'ont pas encore renvoyé de données."
+                  title={tt("Synchronisation en cours")}
+                  text={tt("Les outils connectés n'ont pas encore renvoyé de données.")}
                 />
               )}
             </div>
@@ -629,20 +623,16 @@ export function GrapheSection({
 
         {/* Pied de carte */}
         <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-t border-ink-200/60 bg-ink-50/50">
-          <p className="text-[11px] text-ink-500">
-            {noeudsRendus.length} nœud(s) affiché(s)
-            {noeudsFiltres.length > noeudsRendus.length &&
-              ` sur ${noeudsFiltres.length} — affinez la recherche pour voir les autres`}{' '}
-            · {aretesRendues.length} relation(s)
-          </p>
+          <p className="text-[11px] text-ink-500">{tt("{{length}} nœud(s) affiché(s)", { length: noeudsRendus.length })}{noeudsFiltres.length > noeudsRendus.length &&
+              tt("sur {{length}} — affinez la recherche pour voir les autres", { length: noeudsFiltres.length })}{" "}{tt("· {{length}} relation(s)", { length: aretesRendues.length })}</p>
           {selectedId && (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-accent-700">
               <Radar
                 className={`w-3.5 h-3.5 ${loadingRayon ? 'animate-spin' : ''}`}
               />
               {loadingRayon
-                ? 'Propagation en cours…'
-                : `${rayon.length} nœud(s) atteignable(s)`}
+                ? tt("Propagation en cours…")
+                : tt("{{length}} nœud(s) atteignable(s)", { length: rayon.length })}
             </span>
           )}
         </div>
@@ -667,13 +657,8 @@ export function GrapheSection({
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-ink-900 text-white">
               <Network className="h-7 w-7" strokeWidth={2.2} />
             </div>
-            <p className="mt-4 text-lg font-bold text-ink-900">
-              Sélectionnez un nœud
-            </p>
-            <p className="mx-auto mt-1 max-w-xs text-sm text-ink-500">
-              Cliquez un point de la constellation pour afficher ses relations,
-              son rayon d'explosion et ses chemins d'attribution.
-            </p>
+            <p className="mt-4 text-lg font-bold text-ink-900">{tt("Sélectionnez un nœud")}</p>
+            <p className="mx-auto mt-1 max-w-xs text-sm text-ink-500">{tt("Cliquez un point de la constellation pour afficher ses relations, son rayon d'explosion et ses chemins d'attribution.")}</p>
           </section>
         )}
       </div>
@@ -685,17 +670,15 @@ export function GrapheSection({
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Graphe"
-        title="Graphe d'identité"
+        eyebrow={tt("Gouvernance IT · Graphe")}
+        title={tt("Graphe d'identité")}
         highlight=""
-        subtitle="Constellation des identités, applications, groupes et permissions."
+        subtitle={tt("Constellation des identités, applications, groupes et permissions.")}
         glow="rgba(245,197,24,0.4)"
         icon={Network}
         actions={
           <Button variant="outline" size="md" onClick={load} disabled={loading}>
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Rafraîchir
-          </Button>
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />{tt("Rafraîchir")}</Button>
         }
       />
       {content}

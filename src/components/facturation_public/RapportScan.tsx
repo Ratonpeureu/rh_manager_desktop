@@ -2,6 +2,7 @@ import React from "react";
 import { GaugeIcon, InfoIcon, TriangleAlertIcon } from "lucide-react";
 import type { ScanReussi } from "@/lib/api/facturation_public";
 import { formatPourcentage, libelleChamp, valeurLisible } from "./utils";
+import { tt } from '@/i18n/translate';
 
 /**
  * Affichage du résultat renvoyé . La forme interne des champs
@@ -17,20 +18,16 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
 
   return (
     <section
-      aria-label="Résultat de la lecture automatique"
+      aria-label={tt("Résultat de la lecture automatique")}
       className="rounded-2xl border border-ink-200 bg-white"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-200 px-5 py-4">
         <div className="flex items-center gap-2">
           <GaugeIcon className="h-4 w-4 text-accent-600" aria-hidden="true" />
-          <h2 className="text-sm font-semibold text-ink-900">
-            Lecture automatique
-          </h2>
+          <h2 className="text-sm font-semibold text-ink-900">{tt("Lecture automatique")}</h2>
         </div>
         <div className="flex items-center gap-2 text-xs font-semibold">
-          <span className="rounded-full bg-accent-50 px-2 py-0.5 text-accent-700">
-            Confiance {formatPourcentage(resultat.confiance_globale)}
-          </span>
+          <span className="rounded-full bg-accent-50 px-2 py-0.5 text-accent-700">{tt("Confiance {{formatPourcentage}}", { formatPourcentage: formatPourcentage(resultat.confiance_globale) })}</span>
           <span className="rounded-full bg-ink-100 px-2 py-0.5 uppercase tracking-wide text-ink-600">
             {resultat.source}
           </span>
@@ -40,9 +37,7 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
       <div className="space-y-6 px-5 py-5">
         {champs.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-              Champs détectés
-            </h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Champs détectés")}</h3>
             <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               {champs.map(([cle, valeur]) => (
                 <div key={cle} className="min-w-0">
@@ -60,9 +55,7 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
 
         {totaux.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-              Totaux lus sur l'image
-            </h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Totaux lus sur l'image")}</h3>
             <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
               {totaux.map(([cle, valeur]) => (
                 <div key={cle}>
@@ -75,19 +68,13 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
                 </div>
               ))}
             </dl>
-            <p className="mt-3 text-xs text-ink-500">
-              Ces montants sont ceux lus sur la photo. Les totaux du PDF final
-              sont recalculés par le serveur à partir des lignes que vous
-              validez.
-            </p>
+            <p className="mt-3 text-xs text-ink-500">{tt("Ces montants sont ceux lus sur la photo. Les totaux du PDF final sont recalculés par le serveur à partir des lignes que vous validez.")}</p>
           </div>
         )}
 
         {resultat.lignes_detectees?.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-              Lignes détectées ({resultat.lignes_detectees.length})
-            </h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Lignes détectées ({{length}})", { length: resultat.lignes_detectees.length })}</h3>
             <ul className="mt-3 divide-y divide-ink-100 rounded-xl border border-ink-200">
               {resultat.lignes_detectees.map((ligne, i) => (
                 <li key={i} className="px-3 py-2">
@@ -116,9 +103,7 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
 
         {classification.length > 0 && (
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-              Classification OHADA
-            </h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-500">{tt("Classification OHADA")}</h3>
             <dl className="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               {classification.map(([cle, valeur]) => (
                 <div key={cle} className="min-w-0">
@@ -154,10 +139,7 @@ export function RapportScan({ resultat }: { resultat: ScanReussi }) {
         )}
 
         <p className="flex items-start gap-2 text-xs text-ink-500">
-          <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          L'image n'est pas conservée et le résultat de lecture est purgé
-          automatiquement au bout d'une heure.
-        </p>
+          <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{tt("L'image n'est pas conservée et le résultat de lecture est purgé automatiquement au bout d'une heure.")}</p>
       </div>
     </section>
   );

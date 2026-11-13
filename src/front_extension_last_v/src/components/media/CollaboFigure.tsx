@@ -1,15 +1,16 @@
 import React from 'react';
 import type { MediaItem } from '../../types/extension';
 import { MediaAsset } from './MediaAsset';
+import { tt } from '@/i18n/translate';
 
 interface CollaboFigureProps {
   item: MediaItem;
 }
 
 const kindColor: Record<MediaItem['kind'], {bg: string;text: string;label: string;}> = {
-  photo: { bg: 'rgba(77, 124, 255, 0.12)', text: '#4d7cff', label: 'Capture' },
-  gif: { bg: 'rgba(255, 79, 163, 0.12)', text: '#ff4fa3', label: 'Animation' },
-  video: { bg: 'rgba(18, 184, 166, 0.12)', text: '#12b8a6', label: 'Vidéo' }
+  photo: { bg: 'rgba(77, 124, 255, 0.12)', text: '#4d7cff', label: tt("Capture") },
+  gif: { bg: 'rgba(255, 79, 163, 0.12)', text: '#ff4fa3', label: tt("Animation") },
+  video: { bg: 'rgba(18, 184, 166, 0.12)', text: '#12b8a6', label: tt("Vidéo") }
 };
 
 /**

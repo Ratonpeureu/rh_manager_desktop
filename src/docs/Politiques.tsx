@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Footer } from '../components/home_components/sections/footer';
 import { Header } from "@/components/home_components/sections/Header";
+import { tt } from '@/i18n/translate';
 const ENDPOINT = "https://rhmanager.site/api/legal/politique-confidentialite";
 
 type Section = { id: string; title: string; content: string };
@@ -230,20 +231,16 @@ export default function PolitiqueConfidentialite() {
                 />
                 <div className="max-w-7xl mx-auto px-6 relative z-10">
                     <div className="label-micro mb-3 flex items-center gap-2">
-                        <FileText className="h-3.5 w-3.5" />
-                        Confidentialité
-                    </div>
+                        <FileText className="h-3.5 w-3.5" />{tt("Confidentialité")}</div>
                     <h1 className="section-title text-4xl md:text-5xl max-w-3xl">
                         {data?.title ??
                             (loading
-                                ? "Chargement…"
-                                : "Politique de confidentialité")}
+                                ? tt("Chargement…")
+                                : tt("Politique de confidentialité"))}
                     </h1>
                     {data?.lastUpdate && (
                         <span className="tag-accent mt-4 inline-flex items-center gap-1.5">
-                            <CalendarClock className="h-3.5 w-3.5" />
-                            Dernière mise à jour : {data.lastUpdate}
-                        </span>
+                            <CalendarClock className="h-3.5 w-3.5" />{tt("Dernière mise à jour : {{lastUpdate}}", { lastUpdate: data.lastUpdate })}</span>
                     )}
                 </div>
             </section>
@@ -285,22 +282,13 @@ export default function PolitiqueConfidentialite() {
                             <div className="h-12 w-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center mx-auto mb-4">
                                 <ShieldAlert className="h-6 w-6 text-danger" />
                             </div>
-                            <h2 className="font-display text-2xl text-ink-900 mb-2">
-                                Impossible de charger la politique de
-                                confidentialité
-                            </h2>
-                            <p className="text-sm text-ink-600 mb-6">
-                                Une erreur est survenue lors de la récupération
-                                du document. Vérifiez votre connexion et
-                                réessayez.
-                            </p>
+                            <h2 className="font-display text-2xl text-ink-900 mb-2">{tt("Impossible de charger la politique de confidentialité")}</h2>
+                            <p className="text-sm text-ink-600 mb-6">{tt("Une erreur est survenue lors de la récupération du document. Vérifiez votre connexion et réessayez.")}</p>
                             <button
                                 onClick={load}
                                 className="btn-outline inline-flex items-center gap-2"
                             >
-                                <RefreshCw className="h-4 w-4" />
-                                Réessayer
-                            </button>
+                                <RefreshCw className="h-4 w-4" />{tt("Réessayer")}</button>
                         </div>
                     </div>
                 )}
@@ -310,9 +298,7 @@ export default function PolitiqueConfidentialite() {
                     <div className="max-w-xl mx-auto text-center py-16">
                         <div className="panel p-8">
                             <Loader2 className="h-8 w-8 text-ink-400 mx-auto mb-3" />
-                            <p className="text-ink-600">
-                                Aucune section disponible pour le moment.
-                            </p>
+                            <p className="text-ink-600">{tt("Aucune section disponible pour le moment.")}</p>
                         </div>
                     </div>
                 )}
@@ -321,12 +307,10 @@ export default function PolitiqueConfidentialite() {
                 {!loading && !error && sections.length > 0 && (
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                         {/* Sommaire */}
-                        <nav aria-label="Sommaire" className="lg:col-span-1">
+                        <nav aria-label={tt("Sommaire")} className="lg:col-span-1">
                             <div className="lg:sticky lg:top-24 panel p-4">
                                 <div className="label-micro mb-3 flex items-center gap-2">
-                                    <List className="h-3.5 w-3.5" />
-                                    Sommaire
-                                </div>
+                                    <List className="h-3.5 w-3.5" />{tt("Sommaire")}</div>
                                 <ul className="space-y-1">
                                     {sections.map((s) => {
                                         const active = activeId === s.id;
@@ -336,13 +320,13 @@ export default function PolitiqueConfidentialite() {
                                                     onClick={() =>
                                                         scrollTo(s.id)
                                                     }
-                                                    className={`relative w-full text-left px-3 py-2 rounded-md text-sm transition-colors focus:outline-none focus-visible:shadow-focus ${
+                                                    className={`relative w-full text-start px-3 py-2 rounded-md text-sm transition-colors focus:outline-none focus-visible:shadow-focus ${
                                                         active
                                                             ? "nav-link-active"
                                                             : "text-ink-600 hover:bg-ink-100 hover:text-ink-900"
                                                     }`}
                                                 >
-                                                    <span className="font-mono text-xs text-accent-600 mr-1.5">
+                                                    <span className="font-mono text-xs text-accent-600 me-1.5">
                                                         {s.id}.
                                                     </span>
                                                     {s.title}

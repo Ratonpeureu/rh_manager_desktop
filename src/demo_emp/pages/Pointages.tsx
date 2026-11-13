@@ -29,6 +29,8 @@ import {
 import { Panel, EmptyState } from '../components/Panel';
 import { Badge } from '../components/Badge';
 import { Skeleton, SkeletonList } from '../components/Skeleton';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 type Props = {
   onBack?: () => void;
 };
@@ -162,7 +164,7 @@ export function Pointages({ onBack }: Props) {
   };
   const periodeLabel = useMemo(() => {
     const [y, m] = periode.split('-').map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString('fr-FR', {
+    return new Date(y, m - 1, 1).toLocaleDateString(appLocale(), {
       month: 'long',
       year: 'numeric'
     });
@@ -198,14 +200,14 @@ export function Pointages({ onBack }: Props) {
         }}>
         
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
           style={{
             background:
             'radial-gradient(circle, rgba(245,197,24,0.4) 0%, transparent 60%)'
           }} />
         
         <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
           style={{
             background:
             'radial-gradient(circle, rgba(167,139,250,0.35) 0%, transparent 60%)'
@@ -219,18 +221,14 @@ export function Pointages({ onBack }: Props) {
               onClick={onBack}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900 mb-3 transition-colors">
               
-                <ArrowLeft className="w-3.5 h-3.5" /> Retour
-              </button>
+                <ArrowLeft className="w-3.5 h-3.5" />{" "}{tt("Retour")}</button>
             }
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <Clock className="w-3 h-3" /> Pointages & heures sup.
-            </div>
+              <Clock className="w-3 h-3" />{" "}{tt("Pointages & heures sup.")}</div>
             <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight capitalize">
               {periodeLabel}
             </h1>
-            <p className="mt-2 text-sm text-ink-500 max-w-xl">
-              Vos arrivées, départs et heures supplémentaires — au jour le jour.
-            </p>
+            <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Vos arrivées, départs et heures supplémentaires — au jour le jour.")}</p>
           </div>
 
           {/* Sélecteur de mois */}
@@ -238,7 +236,7 @@ export function Pointages({ onBack }: Props) {
             <button
               onClick={() => shiftMonth(-1)}
               className="w-9 h-9 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 flex items-center justify-center transition shadow-raise"
-              aria-label="Mois précédent">
+              aria-label={tt("Mois précédent")}>
               
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -251,7 +249,7 @@ export function Pointages({ onBack }: Props) {
             <button
               onClick={() => shiftMonth(1)}
               className="w-9 h-9 rounded-lg bg-white border border-ink-200 hover:bg-ink-50 text-ink-700 flex items-center justify-center transition shadow-raise"
-              aria-label="Mois suivant">
+              aria-label={tt("Mois suivant")}>
               
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -272,7 +270,7 @@ export function Pointages({ onBack }: Props) {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-          label="Jours travaillés"
+          label={tt("Jours travaillés")}
           value={joursTravailles}
           sub={
           joursAbsence > 0 ?
@@ -285,7 +283,7 @@ export function Pointages({ onBack }: Props) {
           delay={0} />
         
           <StatCard
-          label="Heures travaillées"
+          label={tt("Heures travaillées")}
           value={`${totalTravaillees.toFixed(1)}h`}
           sub={`moyenne ${(joursTravailles ? totalTravaillees / joursTravailles : 0).toFixed(1)}h/j`}
           Icon={Clock}
@@ -294,7 +292,7 @@ export function Pointages({ onBack }: Props) {
           delay={80} />
         
           <StatCard
-          label="Heures sup."
+          label={tt("Heures sup.")}
           value={`${totalHs.toFixed(1)}h`}
           sub={
           joursAvecHs.length === 0 ?
@@ -307,7 +305,7 @@ export function Pointages({ onBack }: Props) {
           delay={160} />
         
           <StatCard
-          label="Retards"
+          label={tt("Retards")}
           value={retards}
           sub={retards === 0 ? 'ponctualité parfaite' : 'à surveiller'}
           Icon={AlertTriangle}
@@ -320,11 +318,11 @@ export function Pointages({ onBack }: Props) {
 
       {/* ONGLETS LISTE / CALENDRIER / GRAPHIQUE / PLANNING */}
       <Panel
-        title="Détail du mois"
+        title={tt("Détail du mois")}
         subtitle={
         loading ?
         '' :
-        `${days.length} jour${days.length > 1 ? 's' : ''} pointé${days.length > 1 ? 's' : ''}`
+        tt("{{count}} jour(s) pointé(s)", { count: days.length })
         }
         icon={<CalendarDays className="w-4 h-4" />}
         right={
@@ -360,8 +358,8 @@ export function Pointages({ onBack }: Props) {
 
         days.length === 0 ?
         <EmptyState
-          title="Aucun pointage"
-          description="Pas encore de données pour cette période."
+          title={tt("Aucun pointage")}
+          description={tt("Pas encore de données pour cette période.")}
           icon={<CheckCircle2 className="w-7 h-7" />} /> :
 
         tab === 'liste' ?
@@ -399,19 +397,10 @@ export function Pointages({ onBack }: Props) {
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] uppercase tracking-[.14em] text-ink-700 font-bold">
-                Récapitulatif heures supplémentaires
-              </p>
-              <p className="mt-1 text-sm text-ink-700">
-                Vous avez accumulé{' '}
-                <span className="font-black text-ink-900 tabular-nums">
+              <p className="text-[11px] uppercase tracking-[.14em] text-ink-700 font-bold">{tt("Récapitulatif heures supplémentaires")}</p>
+              <p className="mt-1 text-sm text-ink-700">{tt("Vous avez accumulé")}{" "}<span className="font-black text-ink-900 tabular-nums">
                   {totalHs.toFixed(1)}h
-                </span>{' '}
-                supplémentaires sur{' '}
-                <span className="font-bold">{joursAvecHs.length}</span> jour
-                {joursAvecHs.length > 1 ? 's' : ''} ce mois-ci. Elles seront
-                valorisées sur votre prochain bulletin de paie.
-              </p>
+                </span>{" "}{tt("supplémentaires sur")}{" "}<span className="font-bold">{joursAvecHs.length}</span>{" "}{tt("jour(s) ce mois-ci. Elles seront valorisées sur votre prochain bulletin de paie.", { count: joursAvecHs.length })}</p>
             </div>
           </div>
         </div>
@@ -450,7 +439,7 @@ function PlanningTab({
       {kpi &&
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <KpiCard
-          label="Score d'évaluation"
+          label={tt("Score d'évaluation")}
           value={
           kpi.score_evaluation != null ?
           `${kpi.score_evaluation.toFixed(1)} / 5` :
@@ -461,7 +450,7 @@ function PlanningTab({
           color="#6366F1" />
         
           <KpiCard
-          label="KPI du mois"
+          label={tt("KPI du mois")}
           value={
           kpi.kpi_atteint === true ?
           'Atteint' :
@@ -480,7 +469,7 @@ function PlanningTab({
           } />
         
           <KpiCard
-          label="Heures travaillées"
+          label={tt("Heures travaillées")}
           value={`${totals.travaillees.toFixed(1)} h`}
           sub={`${totals.hs.toFixed(1)} h sup · ${totals.joursTravailles}j présents · ${totals.joursAbsence}j absents`}
           Icon={TrendingUp}
@@ -499,16 +488,13 @@ function PlanningTab({
       {/* CALENDRIER ENRICHI */}
       {!planning?.jours?.length ?
       <EmptyState
-        title="Aucun planning"
-        description="Aucun planning n'est défini pour ce mois."
+        title={tt("Aucun planning")}
+        description={tt("Aucun planning n'est défini pour ce mois.")}
         icon={<CalendarDays className="w-7 h-7" />} /> :
 
 
       <>
-          <div className="text-[11px] text-ink-500">
-            Source : planning {planning.source_planning} ·{' '}
-            {planning.nb_jours_suspension} jour(s) de suspension
-          </div>
+          <div className="text-[11px] text-ink-500">{tt("Source : planning {{source_planning}} · {{nb_jours_suspension}} jour(s) de suspension", { source_planning: planning.source_planning, nb_jours_suspension: planning.nb_jours_suspension })}</div>
 
           <div className="grid grid-cols-7 gap-1.5">
             {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((j) =>
@@ -536,11 +522,11 @@ function PlanningTab({
           </div>
 
           <div className="mt-2 pt-4 border-t border-ink-150 flex flex-wrap gap-x-4 gap-y-2 text-[11px]">
-            <PlanningLegendItem color="#10B981" label="Présent" />
-            <PlanningLegendItem color="#EF4444" label="Absent" />
-            <PlanningLegendItem color="#F97316" label="Retard" />
-            <PlanningLegendItem color="#DC2626" label="Suspension" />
-            <PlanningLegendItem color="#9CA3AF" label="Repos" />
+            <PlanningLegendItem color="#10B981" label={tt("Présent")} />
+            <PlanningLegendItem color="#EF4444" label={tt("Absent")} />
+            <PlanningLegendItem color="#F97316" label={tt("Retard")} />
+            <PlanningLegendItem color="#DC2626" label={tt("Suspension")} />
+            <PlanningLegendItem color="#9CA3AF" label={tt("Repos")} />
           </div>
         </>
       }
@@ -569,7 +555,7 @@ function KpiCard({
       }}>
       
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
         style={{
           background: `radial-gradient(circle, ${color}55 0%, transparent 70%)`
         }} />
@@ -595,7 +581,7 @@ function KpiCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1"
+        className="absolute start-0 end-0 bottom-0 h-1"
         style={{
           background: color
         }} />
@@ -631,7 +617,7 @@ function PlanningDayCell({
     bg = 'bg-red-50/60 border-red-200';
     dot = '#DC2626';
     tag = {
-      label: 'Suspension',
+      label: tt("Suspension"),
       Icon: Ban,
       color: '#DC2626'
     };
@@ -639,7 +625,7 @@ function PlanningDayCell({
     bg = 'bg-red-50/40 border-red-150';
     dot = '#EF4444';
     tag = {
-      label: 'Absent',
+      label: tt("Absent"),
       Icon: MinusCircle,
       color: '#EF4444'
     };
@@ -647,7 +633,7 @@ function PlanningDayCell({
     bg = 'bg-orange-50/60 border-orange-200';
     dot = '#F97316';
     tag = {
-      label: 'Retard',
+      label: tt("Retard"),
       Icon: AlertCircle,
       color: '#F97316'
     };
@@ -655,7 +641,7 @@ function PlanningDayCell({
     bg = 'bg-ink-50/50 border-ink-150';
     dot = '#9CA3AF';
     tag = {
-      label: 'Repos',
+      label: tt("Repos"),
       Icon: Coffee,
       color: '#9CA3AF'
     };
@@ -663,7 +649,7 @@ function PlanningDayCell({
     bg = 'bg-emerald-50/40 border-emerald-150';
     dot = '#10B981';
     tag = {
-      label: 'Présent',
+      label: tt("Présent"),
       Icon: CheckCircle2,
       color: '#10B981'
     };
@@ -714,7 +700,7 @@ function PlanningDayCell({
       {heures && heures.trav > 0 &&
       <div className="mt-1 text-[10px] font-semibold text-emerald-700 tabular-nums">
           {heures.trav.toFixed(1)}h
-          {heures.sup > 0 ? ` (+${heures.sup.toFixed(1)} sup)` : ''}
+          {heures.sup > 0 ? tt("(+{{toFixed}} sup)", { toFixed: heures.sup.toFixed(1) }) : ''}
         </div>
       }
     </div>);
@@ -747,19 +733,19 @@ function TodayCard({ today }: {today: any;}) {
   const state = !arrivee ? 'pas-pointe' : depart ? 'termine' : 'en-cours';
   const stateMeta = {
     'pas-pointe': {
-      label: 'Pas encore pointé',
+      label: tt("Pas encore pointé"),
       color: '#9CA3AF',
       bg: '#F3F4F6',
       Icon: Clock
     },
     'en-cours': {
-      label: 'Au travail',
+      label: tt("Au travail"),
       color: '#F5C518',
       bg: '#FFF8E0',
       Icon: Activity
     },
     termine: {
-      label: 'Journée terminée',
+      label: tt("Journée terminée"),
       color: '#10B981',
       bg: '#D1FAE5',
       Icon: CheckCircle2
@@ -785,9 +771,7 @@ function TodayCard({ today }: {today: any;}) {
             <stateMeta.Icon className="w-6 h-6" strokeWidth={2.4} />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-              Aujourd'hui
-            </p>
+            <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Aujourd'hui")}</p>
             <p className="text-lg font-black text-ink-900">{stateMeta.label}</p>
           </div>
         </div>
@@ -795,13 +779,13 @@ function TodayCard({ today }: {today: any;}) {
         <div className="flex items-center gap-4 flex-wrap">
           <TimeBlock
             Icon={LogIn}
-            label="Arrivée"
+            label={tt("Arrivée")}
             value={arrivee}
             color="#10B981" />
           
           <TimeBlock
             Icon={LogOut}
-            label="Départ"
+            label={tt("Départ")}
             value={depart}
             color="#EF4444" />
           
@@ -815,10 +799,8 @@ function TodayCard({ today }: {today: any;}) {
             
               <Sparkles className="w-4 h-4" />
               <div className="text-sm">
-                <div className="text-[10px] uppercase tracking-wider opacity-80 font-bold">
-                  HS
-                </div>
-                <div className="font-black tabular-nums">+{hs.toFixed(1)}h</div>
+                <div className="text-[10px] uppercase tracking-wider opacity-80 font-bold">{tt("HS")}</div>
+                <div className="font-black tabular-nums">{tt("+{{toFixed}}h", { toFixed: hs.toFixed(1) })}</div>
               </div>
             </div>
           }
@@ -889,7 +871,7 @@ function StatCard({
       }}>
       
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-30 blur-2xl"
         style={{
           background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`
         }} />
@@ -915,7 +897,7 @@ function StatCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1"
+        className="absolute start-0 end-0 bottom-0 h-1"
         style={{
           background: gradient
         }} />
@@ -949,11 +931,11 @@ function DayRow({ d, delay }: {d: DayMerged;delay: number;}) {
       }}>
       
       {isToday &&
-      <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent-500" />
+      <span className="absolute start-0 top-2 bottom-2 w-1 rounded-e-full bg-accent-500" />
       }
       <div className="shrink-0 w-14 text-center">
         <div className="text-[10px] uppercase tracking-wider text-ink-500 font-semibold">
-          {dt.toLocaleDateString('fr-FR', {
+          {dt.toLocaleDateString(appLocale(), {
             weekday: 'short'
           })}
         </div>
@@ -967,7 +949,7 @@ function DayRow({ d, delay }: {d: DayMerged;delay: number;}) {
       <div className="min-w-0 flex-1">
         {isAbsent ?
         <div className="text-sm font-medium text-ink-500 italic">
-            {isWeekend ? 'Jour off' : 'Absent / non pointé'}
+            {isWeekend ? tt("Jour off") : tt("Absent / non pointé")}
           </div> :
 
         <>
@@ -999,9 +981,7 @@ function DayRow({ d, delay }: {d: DayMerged;delay: number;}) {
                 }} />
               
                 </div>
-                <span className="text-[11px] text-ink-500 tabular-nums font-semibold">
-                  +{d.heures_sup.toFixed(1)}h sup
-                </span>
+                <span className="text-[11px] text-ink-500 tabular-nums font-semibold">{tt("+{{toFixed}}h sup", { toFixed: d.heures_sup.toFixed(1) })}</span>
               </div>
           }
           </>
@@ -1009,17 +989,17 @@ function DayRow({ d, delay }: {d: DayMerged;delay: number;}) {
       </div>
 
       <div className="shrink-0 flex items-center gap-1.5">
-        {isToday && <Badge label="Aujourd'hui" tone="accent" />}
+        {isToday && <Badge label={tt("Aujourd'hui")} tone="accent" />}
         {hasHs ?
-        <Badge label={`+${d.heures_sup.toFixed(1)}h`} tone="accent" /> :
+        <Badge label={tt("+{{toFixed}}h", { toFixed: d.heures_sup.toFixed(1) })} tone="accent" /> :
         isRetard ?
-        <Badge label="Retard" tone="warn" /> :
+        <Badge label={tt("Retard")} tone="warn" /> :
         isAbsent && !isWeekend ?
-        <Badge label="Absent" tone="danger" /> :
+        <Badge label={tt("Absent")} tone="danger" /> :
         isAbsent ?
-        <Badge label="Off" tone="neutral" /> :
+        <Badge label={tt("Off")} tone="neutral" /> :
 
-        <Badge label="Présent" tone="success" />
+        <Badge label={tt("Présent")} tone="success" />
         }
       </div>
     </div>);
@@ -1121,7 +1101,7 @@ function CalendarGrid({
               }
               {hasHs &&
               <div
-                className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full"
+                className="absolute top-0.5 end-0.5 w-2 h-2 rounded-full"
                 style={{
                   background: '#7C3AED'
                 }} />
@@ -1140,23 +1120,23 @@ function Legend() {
   const items = [
   {
     color: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)',
-    label: 'Avec heures sup.'
+    label: tt("Avec heures sup.")
   },
   {
     color: '#D1FAE5',
-    label: 'Présent'
+    label: tt("Présent")
   },
   {
     color: '#FEF3C7',
-    label: 'Retard'
+    label: tt("Retard")
   },
   {
     color: '#FEE2E2',
-    label: 'Absent'
+    label: tt("Absent")
   },
   {
     color: '#F3F4F6',
-    label: 'Jour off / Weekend'
+    label: tt("Jour off / Weekend")
   }];
 
   return (

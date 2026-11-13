@@ -43,7 +43,7 @@ function SlidePanelLayoutRoot({
     <aside
       role="complementary"
       aria-hidden={!open}
-      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'right-0' : 'left-0'} ${className}`}
+      className={`fixed flex flex-col overflow-y-auto bg-ink-50 shadow-raise-lg transition-transform duration-300 ${isRight ? 'end-0' : 'start-0'} ${className}`}
       style={{
         top, // ← commence sous le header (var CSS)
         bottom: 0, // ← jusqu'en bas du viewport

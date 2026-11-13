@@ -31,7 +31,8 @@ import { applyZoom, callRust, checkForUpdates, isTauri, notifyNative, windowLabe
 import { NAV, resolveNav } from './nav'
 
 import { appReady, splashStatus } from './splashBridge'
-import './contextProviders' // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
+import './contextProviders'
+import { tt } from '@/i18n/translate'; // enregistre les menus contextuels (cartes, fenêtre, barre d'onglets)
 
 
 /* ── Raccourcis clavier globaux ── */
@@ -218,9 +219,8 @@ function ShellInner() {
       </div>
       {!prefs.zen && prefs.statusbar && <StatusBar />}
       {prefs.zen && (
-        <button onClick={() => setPrefs({ zen: false })} className="dk-chrome fixed top-2 right-3 z-[90] h-7 px-3 rounded-full bg-ink-900/80 text-white text-[11px] inline-flex items-center gap-1.5 opacity-30 hover:opacity-100 transition-opacity">
-          <EyeOff className="h-3 w-3" /> Quitter le mode zen
-        </button>
+        <button onClick={() => setPrefs({ zen: false })} className="dk-chrome fixed top-2 end-3 z-[90] h-7 px-3 rounded-full bg-ink-900/80 text-white text-[11px] inline-flex items-center gap-1.5 opacity-30 hover:opacity-100 transition-opacity">
+          <EyeOff className="h-3 w-3" />{" "}{tt("Quitter le mode zen")}</button>
       )}
       <CallOverlay />
       <CommandPalette />

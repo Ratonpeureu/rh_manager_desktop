@@ -27,6 +27,8 @@ import {
   assistantPrefs, assistantUI, MASCOT_MODES,
   openAssistant, closeAssistant, minimizeAssistant, toggleAssistantDock,
 } from '@/desktop/assistantStore';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ═══════════════════════════════════════════════════════════════════
    Types & constantes
@@ -68,10 +70,10 @@ const MIN_W = 360;
 const MIN_H = 400;
 
 const SUGGESTIONS: { label: string; text: string; send?: boolean; withPage?: boolean }[] = [
-  { label: 'Résume cette page', text: 'Résume le contenu de cette page en points clés.', send: true, withPage: true },
-  { label: 'Aide-moi à rédiger', text: 'Aide-moi à rédiger ' },
-  { label: 'Explique-moi…', text: 'Explique-moi ' },
-  { label: 'Idées créatives', text: 'Donne-moi des idées créatives pour ' },
+  { label: tt("Résume cette page"), text: tt("Résume le contenu de cette page en points clés."), send: true, withPage: true },
+  { label: tt("Aide-moi à rédiger"), text: tt("Aide-moi à rédiger ") },
+  { label: tt("Explique-moi…"), text: tt("Explique-moi ") },
+  { label: tt("Idées créatives"), text: tt("Donne-moi des idées créatives pour ") },
 ];
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -80,7 +82,7 @@ const SUGGESTIONS: { label: string; text: string; send?: boolean; withPage?: boo
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 const formatTime = (ts: number) =>
-  new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  new Date(ts).toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
 
 function formatBytes(b: number) {
   if (b < 1024) return `${b} B`;
@@ -185,7 +187,7 @@ function getPageContext(): { label: string; text: string } | null {
 /** Enregistrement natif (boîte « Enregistrer sous ») — compatible avec installNativeLinks */
 async function downloadGeneratedDocument(doc: GeneratedDocument) {
   if (!doc.file_b64) {
-    toast.error('Document plus disponible — redemandez-le à Rubi.');
+    toast.error(tt("Document plus disponible — redemandez-le à Rubi."));
     return;
   }
   try {
@@ -195,7 +197,7 @@ async function downloadGeneratedDocument(doc: GeneratedDocument) {
     const blob = new Blob([bytes], { type: doc.mime });
     if (isTauri) {
       const p = await saveBlobNative(blob, doc.filename);
-      if (p) toast.success('Document enregistré');
+      if (p) toast.success(tt("Document enregistré"));
       return;
     }
     const url = URL.createObjectURL(blob);
@@ -205,7 +207,7 @@ async function downloadGeneratedDocument(doc: GeneratedDocument) {
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   } catch (e: any) {
-    toast.error(e?.message || 'Enregistrement impossible');
+    toast.error(e?.message || tt("Enregistrement impossible"));
   }
 }
 
@@ -241,10 +243,10 @@ function Launcher({ hasUnread, shortcut }: { hasUnread: boolean; shortcut?: stri
   const force = hasUnread ? 'alert' : hovered ? 'greet' : null;
 
   const menu = useContextMenu(() => [
-    { label: "Ouvrir l'assistant", icon: MessageSquare, shortcut, onClick: openAssistant },
+    { label: tt("Ouvrir l'assistant"), icon: MessageSquare, shortcut, onClick: openAssistant },
     { type: 'separator' },
     {
-      label: 'Mascotte', icon: Sparkles,
+      label: tt("Mascotte"), icon: Sparkles,
       submenu: MASCOT_MODES.map((m) => ({
         label: `${m.l} — ${m.hint}`,
         checked: mascot === m.v,
@@ -285,21 +287,19 @@ function Launcher({ hasUnread, shortcut }: { hasUnread: boolean; shortcut?: stri
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="group absolute bottom-0 right-0 z-[2] pointer-events-auto h-14 w-14 rounded-full flex items-center justify-center text-ink-900 border border-accent-600 transition-all duration-200 hover:scale-105 active:scale-95"
+        className="group absolute bottom-0 end-0 z-[2] pointer-events-auto h-14 w-14 rounded-full flex items-center justify-center text-ink-900 border border-accent-600 transition-all duration-200 hover:scale-105 active:scale-95"
         style={{
           background: 'linear-gradient(180deg, #FFE26B 0%, #F5C518 100%)',
           boxShadow: '0 1px 0 0 rgb(184 136 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.7), 0 12px 28px -6px rgba(245,197,24,0.6)',
         }}
-        aria-label="Ouvrir l'assistant IA">
+        aria-label={tt("Ouvrir l'assistant IA")}>
         <MessageSquare className="h-6 w-6" strokeWidth={2.4} />
         {hasUnread && (
-          <span className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-ink-900 border-2 border-accent-300 animate-pulse" />
+          <span className="absolute -top-1 -end-1 h-3.5 w-3.5 rounded-full bg-ink-900 border-2 border-accent-300 animate-pulse" />
         )}
         <span
-          className="pointer-events-none absolute right-full mr-3 px-2.5 py-1 rounded-md text-[11px] font-semibold text-white bg-ink-900 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-raise">
-          Assistant IA
-          {shortcut && (
-            <kbd className="ml-1.5 px-1 py-0.5 rounded bg-ink-700 text-[9px] font-mono">{formatCombo(shortcut)}</kbd>
+          className="pointer-events-none absolute end-full me-3 px-2.5 py-1 rounded-md text-[11px] font-semibold text-white bg-ink-900 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-raise">{tt("Assistant IA")}{shortcut && (
+            <kbd className="ms-1.5 px-1 py-0.5 rounded bg-ink-700 text-[9px] font-mono">{formatCombo(shortcut)}</kbd>
           )}
         </span>
       </button>
@@ -325,7 +325,7 @@ function PillBuddy({ unread }: { unread: number }) {
     return () => clearInterval(id);
   }, [unread, active]);
   return (
-    <span className="pointer-events-none absolute right-5 bottom-full -mb-[6px]">
+    <span className="pointer-events-none absolute end-5 bottom-full -mb-[6px]">
       <AraSprite pose={pose} size={56} shadow={false} />
     </span>
   );
@@ -337,20 +337,20 @@ function MinimizedPill({ unread }: { unread: number }) {
   return (
     <button
       onClick={openAssistant}
-      className="dk-chrome fixed z-[70] h-12 pl-2 pr-4 rounded-full inline-flex items-center gap-2.5 bg-white border border-ink-200 text-ink-900 transition-all duration-200 hover:border-accent-400 hover:shadow-raise-lg animate-slide-up"
+      className="dk-chrome fixed z-[70] h-12 ps-2 pe-4 rounded-full inline-flex items-center gap-2.5 bg-white border border-ink-200 text-ink-900 transition-all duration-200 hover:border-accent-400 hover:shadow-raise-lg animate-slide-up"
       style={{
         right: 16,
         bottom: `calc(${inset} + 16px)`,
         boxShadow: '0 1px 0 0 rgb(15 14 10 / 0.06), 0 12px 28px -8px rgba(15,14,10,0.25), inset 0 1px 0 0 rgba(255,255,255,0.7)',
       }}
-      aria-label="Reprendre la conversation">
+      aria-label={tt("Reprendre la conversation")}>
       {mascot !== 'masque' && <PillBuddy unread={unread} />}
       <span
         className="h-9 w-9 rounded-full flex items-center justify-center text-ink-900 border border-accent-600"
         style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}>
         <Sparkles className="h-4 w-4" strokeWidth={2.4} />
       </span>
-      <span className="text-sm font-semibold">Assistant IA</span>
+      <span className="text-sm font-semibold">{tt("Assistant IA")}</span>
       {unread > 0 && (
         <span
           className="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold flex items-center justify-center text-ink-900 border-2 border-white"
@@ -369,7 +369,7 @@ function AttachmentChip({ att, onRemove }: { att: Attachment; onRemove: () => vo
   const Icon = iconForKind(att.kind);
   return (
     <div
-      className="relative flex items-center gap-2 pl-1 pr-2 py-1 bg-white border border-ink-200 rounded-md shadow-flat max-w-[200px]"
+      className="relative flex items-center gap-2 ps-1 pe-2 py-1 bg-white border border-ink-200 rounded-md shadow-flat max-w-[200px]"
       title={att.name}>
       {att.url ? (
         <img src={att.url} alt="" className="h-7 w-7 rounded object-cover border border-ink-200 shrink-0" />
@@ -384,7 +384,7 @@ function AttachmentChip({ att, onRemove }: { att: Attachment; onRemove: () => vo
         <div className="text-[11px] font-semibold text-ink-900 truncate">{att.name}</div>
         <div className="text-[10px] font-mono text-ink-500 tabular-nums">{formatBytes(att.size)}</div>
       </div>
-      <button onClick={onRemove} className="shrink-0 text-ink-400 hover:text-danger transition-colors" aria-label="Retirer le fichier">
+      <button onClick={onRemove} className="shrink-0 text-ink-400 hover:text-danger transition-colors" aria-label={tt("Retirer le fichier")}>
         <XCircle className="h-3.5 w-3.5" />
       </button>
     </div>
@@ -397,9 +397,9 @@ function AttachmentInMessage({ att }: { att: Attachment }) {
     if (!att.file) return;
     try {
       const p = await saveBlobNative(att.file, att.name);
-      if (p) toast.success('Fichier enregistré');
+      if (p) toast.success(tt("Fichier enregistré"));
     } catch (e: any) {
-      toast.error(e?.message || 'Enregistrement impossible');
+      toast.error(e?.message || tt("Enregistrement impossible"));
     }
   };
 
@@ -408,7 +408,7 @@ function AttachmentInMessage({ att }: { att: Attachment }) {
       <button
         type="button"
         onClick={save}
-        className="block max-w-[260px] text-left rounded-lg overflow-hidden border border-ink-200 bg-white shadow-flat hover:shadow-raise transition-shadow">
+        className="block max-w-[260px] text-start rounded-lg overflow-hidden border border-ink-200 bg-white shadow-flat hover:shadow-raise transition-shadow">
         <img src={att.url} alt={att.name} className="block w-full h-auto max-h-[220px] object-cover" />
         <div className="px-2.5 py-1.5 flex items-center gap-2 border-t border-ink-200 bg-white">
           <ImageIcon className="h-3 w-3 text-ink-500 shrink-0" />
@@ -424,8 +424,8 @@ function AttachmentInMessage({ att }: { att: Attachment }) {
       type="button"
       onClick={save}
       disabled={!att.file}
-      title={att.file ? 'Enregistrer sous…' : 'Fichier non conservé après redémarrage'}
-      className="group flex items-center gap-2.5 px-2.5 py-2 rounded-lg border bg-white border-ink-200 hover:border-accent-400 transition-colors max-w-[260px] text-left disabled:opacity-70 disabled:hover:border-ink-200">
+      title={att.file ? tt("Enregistrer sous…") : tt("Fichier non conservé après redémarrage")}
+      className="group flex items-center gap-2.5 px-2.5 py-2 rounded-lg border bg-white border-ink-200 hover:border-accent-400 transition-colors max-w-[260px] text-start disabled:opacity-70 disabled:hover:border-ink-200">
       <span
         className="h-9 w-9 rounded-md flex items-center justify-center text-ink-900 border border-accent-600 shrink-0"
         style={{ background: 'linear-gradient(135deg, #FFF8D6 0%, #FFE26B 100%)' }}>
@@ -551,7 +551,7 @@ const RichText = memo(function RichText({ text }: { text: string }) {
               <tr style={{ background: 'linear-gradient(180deg, #FFF8D6 0%, #FFEFA8 100%)' }}>
                 {head.map((h, hi) => (
                   <th key={hi}
-                    className="px-2.5 py-1.5 text-left align-top font-semibold text-ink-900 border-b border-accent-600 whitespace-pre-line"
+                    className="px-2.5 py-1.5 text-start align-top font-semibold text-ink-900 border-b border-accent-600 whitespace-pre-line"
                     style={{ borderRight: hi < head.length - 1 ? '1px solid #E6E3D8' : undefined }}>
                     {renderInline(h, `th${hi}`)}
                   </th>
@@ -596,7 +596,7 @@ const RichText = memo(function RichText({ text }: { text: string }) {
       const buf: string[] = [];
       while (i < lines.length && /^\s*>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^\s*>\s?/, ''));
       blocks.push(
-        <blockquote key={`q${key++}`} className="pl-2.5 border-l-[3px] border-accent-500 text-ink-700 italic whitespace-pre-line">
+        <blockquote key={`q${key++}`} className="ps-2.5 border-s-[3px] border-accent-500 text-ink-700 italic whitespace-pre-line">
           {renderInline(buf.join('\n'), `q${key}`)}
         </blockquote>
       );
@@ -607,7 +607,7 @@ const RichText = memo(function RichText({ text }: { text: string }) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*+•]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*+•]\s+/, ''));
       blocks.push(
-        <ul key={`u${key++}`} className="space-y-0.5 pl-1">
+        <ul key={`u${key++}`} className="space-y-0.5 ps-1">
           {items.map((it, ii) => (
             <li key={ii} className="flex gap-2">
               <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-accent-600" aria-hidden />
@@ -623,7 +623,7 @@ const RichText = memo(function RichText({ text }: { text: string }) {
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+[.)]\s+/, ''));
       blocks.push(
-        <ol key={`o${key++}`} className="space-y-0.5 pl-1">
+        <ol key={`o${key++}`} className="space-y-0.5 ps-1">
           {items.map((it, ii) => (
             <li key={ii} className="flex gap-2">
               <span className="mt-[1px] shrink-0 font-mono text-[11px] font-bold text-accent-700 tabular-nums">{ii + 1}.</span>
@@ -665,10 +665,10 @@ const MessageBubble = memo(function MessageBubble({
   const menu = useContextMenu(() => {
     const sel = window.getSelection()?.toString().trim();
     const items: any[] = [];
-    if (sel) items.push({ label: 'Copier la sélection', icon: Copy, onClick: () => { void copyText(sel); } });
-    items.push({ label: 'Copier le message', icon: Copy, onClick: () => { void copyText(msg.content); toast.success('Message copié'); } });
+    if (sel) items.push({ label: tt("Copier la sélection"), icon: Copy, onClick: () => { void copyText(sel); } });
+    items.push({ label: tt("Copier le message"), icon: Copy, onClick: () => { void copyText(msg.content); toast.success(tt("Message copié")); } });
     if (msg.document?.file_b64) {
-      items.push({ label: `Enregistrer ${msg.document.filename}`, icon: Download, onClick: () => { void downloadGeneratedDocument(msg.document!); } });
+      items.push({ label: tt("Enregistrer {{filename}}", { filename: msg.document.filename }), icon: Download, onClick: () => { void downloadGeneratedDocument(msg.document!); } });
     }
     return items;
   });
@@ -697,7 +697,7 @@ const MessageBubble = memo(function MessageBubble({
         {msg.content && (
           <div
             className={`relative w-full px-3.5 py-2.5 text-[13.5px] leading-relaxed shadow-flat text-ink-900 ${
-              isUser ? 'rounded-2xl rounded-tr-md pr-4' : 'bg-white border border-ink-200 rounded-2xl rounded-tl-md pl-4'
+              isUser ? 'rounded-2xl rounded-se-md pe-4' : 'bg-white border border-ink-200 rounded-2xl rounded-ss-md ps-4'
             }`}
             style={{
               wordBreak: 'break-word',
@@ -712,7 +712,7 @@ const MessageBubble = memo(function MessageBubble({
                 : {}),
             }}>
             <span
-              className={`absolute top-2 bottom-2 w-[3px] rounded-r-sm ${isUser ? 'right-0 rounded-l-sm rounded-r-none' : 'left-0'}`}
+              className={`absolute top-2 bottom-2 w-[3px] rounded-e-sm ${isUser ? 'end-0 rounded-s-sm rounded-e-none' : 'start-0'}`}
               style={{
                 background: isUser
                   ? 'linear-gradient(180deg, #B88800 0%, #8C6900 100%)'
@@ -728,10 +728,10 @@ const MessageBubble = memo(function MessageBubble({
             type="button"
             onClick={() => downloadGeneratedDocument(msg.document!)}
             disabled={!msg.document.file_b64}
-            className="mt-2 flex items-center gap-2 rounded-lg border border-accent-600 bg-white px-3 py-2 text-left text-xs font-semibold text-ink-900 shadow-flat transition hover:bg-accent-50 hover:shadow-raise disabled:opacity-60">
+            className="mt-2 flex items-center gap-2 rounded-lg border border-accent-600 bg-white px-3 py-2 text-start text-xs font-semibold text-ink-900 shadow-flat transition hover:bg-accent-50 hover:shadow-raise disabled:opacity-60">
             <Download className="h-4 w-4 text-accent-700" />
             <span className="min-w-0 truncate">
-              {msg.document.file_b64 ? `Enregistrer ${msg.document.filename}` : `${msg.document.filename} (non conservé)`}
+              {msg.document.file_b64 ? tt("Enregistrer {{filename}}", { filename: msg.document.filename }) : tt("{{filename}} (non conservé)", { filename: msg.document.filename })}
             </span>
           </button>
         )}
@@ -741,8 +741,7 @@ const MessageBubble = memo(function MessageBubble({
             type="button"
             onClick={onRetry}
             className="mt-2 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-ink-200 bg-white text-[11px] font-semibold text-ink-700 hover:border-accent-400 hover:bg-accent-50 transition-colors">
-            <RotateCcw className="h-3 w-3" /> Réessayer
-          </button>
+            <RotateCcw className="h-3 w-3" />{" "}{tt("Réessayer")}</button>
         )}
 
         <span className="mt-1 text-[10px] font-mono text-ink-400 tabular-nums px-1">{formatTime(msg.createdAt)}</span>
@@ -759,7 +758,7 @@ function TypingDots() {
         style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}>
         <Bot className="h-3.5 w-3.5" strokeWidth={2.4} />
       </div>
-      <div className="bg-white border border-ink-200 rounded-2xl rounded-tl-md shadow-flat px-4 py-3 flex items-center gap-1.5">
+      <div className="bg-white border border-ink-200 rounded-2xl rounded-ss-md shadow-flat px-4 py-3 flex items-center gap-1.5">
         {[0, 160, 320].map((d) => (
           <span key={d} className="h-1.5 w-1.5 rounded-full bg-ink-400 animate-bounce" style={{ animationDelay: `${d}ms` }} />
         ))}
@@ -918,11 +917,11 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
     setError(null);
     const arr = Array.from(files);
     const slots = Math.max(0, MAX_FILES - pending.length);
-    if (slots === 0) { setError(`Maximum ${MAX_FILES} fichiers.`); return; }
-    if (arr.length > slots) setError(`Seuls ${slots} fichier(s) supplémentaires acceptés (max ${MAX_FILES}).`);
+    if (slots === 0) { setError(tt("Maximum {{MAX_FILES}} fichiers.", { MAX_FILES })); return; }
+    if (arr.length > slots) setError(tt("Seuls {{slots}} fichier(s) supplémentaires acceptés (max {{MAX_FILES}}).", { slots, MAX_FILES }));
     const next: Attachment[] = [];
     for (const f of arr.slice(0, slots)) {
-      if (f.size > MAX_FILE_SIZE) { setError(`« ${f.name} » dépasse ${formatBytes(MAX_FILE_SIZE)}.`); continue; }
+      if (f.size > MAX_FILE_SIZE) { setError(tt("« {{name}} » dépasse {{formatBytes}}.", { name: f.name, formatBytes: formatBytes(MAX_FILE_SIZE) })); continue; }
       const kind = kindFromMime(f.type, f.name);
       next.push({
         id: uid(), name: f.name, size: f.size, type: f.type || 'application/octet-stream', kind,
@@ -978,13 +977,13 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
     <div
       ref={panelRef}
       role="dialog"
-      aria-label="Assistant IA"
+      aria-label={tt("Assistant IA")}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeAssistant(); } }}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={`dk-chrome fixed z-[95] flex flex-col bg-paper border border-ink-200 overflow-hidden animate-slide-up ${
-        isSide ? 'rounded-none border-y-0 border-r-0' : 'rounded-2xl'
+        isSide ? 'rounded-none border-y-0 border-e-0' : 'rounded-2xl'
       }`}
       style={{
         ...geometry,
@@ -996,20 +995,20 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
       <div
         onPointerDown={(e) => onResizeStart(e, 'w')} onPointerMove={onResizeMove}
         onPointerUp={onResizeEnd} onPointerCancel={onResizeEnd}
-        className="absolute left-0 top-0 bottom-0 w-2 z-40 cursor-ew-resize hover:bg-accent-300/40"
-        title="Redimensionner la largeur" aria-hidden />
+        className="absolute start-0 top-0 bottom-0 w-2 z-40 cursor-ew-resize hover:bg-accent-300/40"
+        title={tt("Redimensionner la largeur")} aria-hidden />
       {!isSide && (
         <>
           <div
             onPointerDown={(e) => onResizeStart(e, 'n')} onPointerMove={onResizeMove}
             onPointerUp={onResizeEnd} onPointerCancel={onResizeEnd}
-            className="absolute top-0 left-0 right-0 h-2 z-40 cursor-ns-resize hover:bg-accent-300/40"
-            title="Redimensionner la hauteur" aria-hidden />
+            className="absolute top-0 start-0 end-0 h-2 z-40 cursor-ns-resize hover:bg-accent-300/40"
+            title={tt("Redimensionner la hauteur")} aria-hidden />
           <div
             onPointerDown={(e) => onResizeStart(e, 'nw')} onPointerMove={onResizeMove}
             onPointerUp={onResizeEnd} onPointerCancel={onResizeEnd}
-            className="absolute top-0 left-0 h-4 w-4 z-40 cursor-nwse-resize"
-            title="Redimensionner" aria-hidden />
+            className="absolute top-0 start-0 h-4 w-4 z-40 cursor-nwse-resize"
+            title={tt("Redimensionner")} aria-hidden />
         </>
       )}
 
@@ -1020,8 +1019,8 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
           <div className="text-center flex flex-col items-center">
             {mascot !== 'masque' && <AraSprite pose="happy" size={96} track={false} />}
             <Paperclip className="h-6 w-6 text-accent-700 mx-auto mt-1 mb-1" />
-            <div className="font-display text-xl text-ink-900">Déposez vos fichiers</div>
-            <div className="text-xs text-ink-500 mt-1">Images, PDF, documents… jusqu'à {formatBytes(MAX_FILE_SIZE)}</div>
+            <div className="font-display text-xl text-ink-900">{tt("Déposez vos fichiers")}</div>
+            <div className="text-xs text-ink-500 mt-1">{tt("Images, PDF, documents… jusqu'à {{formatBytes}}", { formatBytes: formatBytes(MAX_FILE_SIZE) })}</div>
           </div>
         </div>
       )}
@@ -1041,25 +1040,25 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
           )}
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">Assistant</div>
-          <div className="font-display text-lg text-ink-900 leading-none truncate">Rubi · Aide IA</div>
+          <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">{tt("Assistant")}</div>
+          <div className="font-display text-lg text-ink-900 leading-none truncate">{tt("Rubi · Aide IA")}</div>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={onClear} title="Effacer la conversation" aria-label="Effacer"
+          <button onClick={onClear} title={tt("Effacer la conversation")} aria-label={tt("Effacer")}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors">
             <Trash2 className="h-3.5 w-3.5" />
           </button>
           <ConfigIA />
           <button onClick={toggleAssistantDock}
-            title={isSide ? 'Vue flottante' : 'Ancrer à droite (décale la page)'} aria-label="Changer la disposition"
+            title={isSide ? tt("Vue flottante") : tt("Ancrer à droite (décale la page)")} aria-label={tt("Changer la disposition")}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors">
             {isSide ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
-          <button onClick={minimizeAssistant} title="Réduire" aria-label="Réduire"
+          <button onClick={minimizeAssistant} title={tt("Réduire")} aria-label={tt("Réduire")}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors">
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <button onClick={closeAssistant} title="Fermer (Échap)" aria-label="Fermer"
+          <button onClick={closeAssistant} title={tt("Fermer (Échap)")} aria-label={tt("Fermer")}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors">
             <X className="h-4 w-4" />
           </button>
@@ -1072,10 +1071,8 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             {mascot !== 'masque' && <AraSprite pose="wave" size={96} track={false} />}
-            <div className="font-display text-2xl text-ink-900 leading-tight mt-2">Bonjour 👋</div>
-            <p className="mt-1.5 text-sm text-ink-500 max-w-[280px]">
-              Je suis Rubi. Posez-moi une question, joignez un fichier, ou demandez-moi de résumer la page ouverte.
-            </p>
+            <div className="font-display text-2xl text-ink-900 leading-tight mt-2">{tt("Bonjour 👋")}</div>
+            <p className="mt-1.5 text-sm text-ink-500 max-w-[280px]">{tt("Je suis Rubi. Posez-moi une question, joignez un fichier, ou demandez-moi de résumer la page ouverte.")}</p>
             <div className="mt-5 grid grid-cols-2 gap-2 w-full max-w-[300px]">
               {SUGGESTIONS.map((s) => (
                 <button key={s.label}
@@ -1083,7 +1080,7 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
                     if (s.send) onSend(s.text, [], !!s.withPage);
                     else { setInput(s.text); inputRef.current?.focus(); }
                   }}
-                  className="text-left px-3 py-2 text-[12px] font-medium text-ink-700 bg-white border border-ink-200 rounded-md shadow-flat hover:border-accent-400 hover:bg-accent-50 hover:text-ink-900 transition-all">
+                  className="text-start px-3 py-2 text-[12px] font-medium text-ink-700 bg-white border border-ink-200 rounded-md shadow-flat hover:border-accent-400 hover:bg-accent-50 hover:text-ink-900 transition-all">
                   {s.label}
                 </button>
               ))}
@@ -1129,21 +1126,20 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
 
         {includePage && (
           <div className="mb-2 inline-flex items-center gap-1.5 px-2 h-6 rounded-md border border-accent-300 bg-accent-50 text-[11px] font-semibold text-accent-800">
-            <FileText className="h-3 w-3" /> Contenu de la page active joint à chaque message
-          </div>
+            <FileText className="h-3 w-3" />{" "}{tt("Contenu de la page active joint à chaque message")}</div>
         )}
 
         {error && (
           <div className="mb-2 px-2.5 py-1.5 rounded-md bg-red-50 border border-red-200 text-[11px] font-medium text-red-700 flex items-start gap-2">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="ml-auto text-red-500 hover:text-red-700" aria-label="Fermer l'erreur">
+            <button onClick={() => setError(null)} className="ms-auto text-red-500 hover:text-red-700" aria-label={tt("Fermer l'erreur")}>
               <X className="h-3 w-3" />
             </button>
           </div>
         )}
 
         <div className="relative flex items-end gap-1 bg-white border border-ink-200 rounded-xl shadow-flat focus-within:border-accent-500 focus-within:shadow-focus transition-all">
-          <button onClick={() => fileInputRef.current?.click()} title="Joindre un fichier" aria-label="Joindre un fichier"
+          <button onClick={() => fileInputRef.current?.click()} title={tt("Joindre un fichier")} aria-label={tt("Joindre un fichier")}
             className="m-1.5 h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-ink-600 hover:text-ink-900 hover:bg-ink-100 transition-colors">
             <Paperclip className="h-4 w-4" strokeWidth={2.2} />
           </button>
@@ -1153,8 +1149,8 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
 
           <button
             onClick={() => assistantPrefs.set({ includePage: !includePage })}
-            title={includePage ? 'Ne plus joindre la page ouverte' : 'Joindre le contenu de la page ouverte à mes questions'}
-            aria-pressed={includePage} aria-label="Joindre la page ouverte"
+            title={includePage ? tt("Ne plus joindre la page ouverte") : tt("Joindre le contenu de la page ouverte à mes questions")}
+            aria-pressed={includePage} aria-label={tt("Joindre la page ouverte")}
             className={`my-1.5 h-9 w-9 shrink-0 rounded-lg flex items-center justify-center transition-colors ${
               includePage ? 'bg-accent-100 text-ink-900 border border-accent-400' : 'text-ink-600 hover:text-ink-900 hover:bg-ink-100'
             }`}>
@@ -1167,17 +1163,17 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKey}
             rows={1}
-            placeholder="Écrivez un message ou déposez un fichier…"
-            className="select-text flex-1 min-w-0 resize-none bg-transparent py-2.5 pr-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none max-h-[140px] min-h-[40px] leading-relaxed"
+            placeholder={tt("Écrivez un message ou déposez un fichier…")}
+            className="select-text flex-1 min-w-0 resize-none bg-transparent py-2.5 pe-2 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none max-h-[140px] min-h-[40px] leading-relaxed"
             style={{ overflowWrap: 'anywhere', wordBreak: 'break-word' }} />
 
           {typing ? (
-            <button onClick={onStop} aria-label="Arrêter" title="Arrêter la réponse"
+            <button onClick={onStop} aria-label={tt("Arrêter")} title={tt("Arrêter la réponse")}
               className="m-1.5 h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-white bg-ink-900 border border-ink-900 hover:bg-ink-700 transition-colors">
               <Square className="h-3.5 w-3.5" fill="currentColor" />
             </button>
           ) : (
-            <button onClick={handleSubmit} disabled={!input.trim() && pending.length === 0} aria-label="Envoyer"
+            <button onClick={handleSubmit} disabled={!input.trim() && pending.length === 0} aria-label={tt("Envoyer")}
               className="m-1.5 h-9 w-9 shrink-0 rounded-lg flex items-center justify-center text-ink-900 border border-accent-600 transition-all duration-150 hover:scale-105 active:translate-y-px disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
               style={{
                 background: 'linear-gradient(180deg, #FFE26B 0%, #F5C518 100%)',
@@ -1191,7 +1187,7 @@ function ChatPanel({ messages, typing, shortcut, onSend, onStop, onRetry, onClea
         <div className="mt-2 px-1 flex items-center justify-between text-[10px] font-mono text-ink-400 uppercase tracking-[0.12em] gap-2">
           <span className="inline-flex items-center gap-1 truncate">
             <CornerDownLeft className="h-3 w-3 shrink-0" />
-            <span className="truncate">Entrée pour envoyer · Maj+Entrée pour saut de ligne</span>
+            <span className="truncate">{tt("Entrée pour envoyer · Maj+Entrée pour saut de ligne")}</span>
           </span>
           {shortcut && <span className="shrink-0">{formatCombo(shortcut)}</span>}
         </div>
@@ -1260,7 +1256,7 @@ export function ChatWidget() {
         if (ctx) {
           payload = `[Contexte — page « ${ctx.label} » affichée à l'écran]\n${ctx.text}\n[Fin du contexte]\n\n${clean}`;
         } else {
-          toast('Aucun contenu de page à joindre', { icon: 'ℹ️' });
+          toast(tt("Aucun contenu de page à joindre"), { icon: 'ℹ️' });
         }
       }
       const files = attachments.flatMap((a) => (a.file ? [a.file] : []));

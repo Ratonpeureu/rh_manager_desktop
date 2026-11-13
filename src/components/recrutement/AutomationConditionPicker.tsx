@@ -9,12 +9,13 @@ import {
   type ConditionMode,
   type RegleForm } from
 "./automationConfig";
+import { tt } from '@/i18n/translate';
 
 const MODES: Array<{value: Exclude<ConditionMode, "backend">;title: string;description: string;}> = [
-{ value: "aucune", title: "Toujours", description: "À chaque déclenchement." },
-{ value: "verdict", title: "Selon le score", description: "Ex. profil faible ou inadéquat." },
-{ value: "decision_rh", title: "Selon la décision RH", description: "Ex. recruter ou refuser." },
-{ value: "categorie_ia", title: "Selon le message candidat", description: "Après classification d’un message." }];
+{ value: "aucune", title: tt("Toujours"), description: tt("À chaque déclenchement.") },
+{ value: "verdict", title: tt("Selon le score"), description: tt("Ex. profil faible ou inadéquat.") },
+{ value: "decision_rh", title: tt("Selon la décision RH"), description: tt("Ex. recruter ou refuser.") },
+{ value: "categorie_ia", title: tt("Selon le message candidat"), description: tt("Après classification d’un message.") }];
 
 
 export function AutomationConditionPicker({
@@ -31,21 +32,16 @@ export function AutomationConditionPicker({
   if (form.conditionMode === "backend") {
     return (
       <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3">
-        <p className="text-sm font-semibold text-amber-900">Conditions déjà définies </p>
-        <p className="mt-1 text-xs leading-relaxed text-amber-800">
-          Cette règle contient des conditions dont la structure n’est pas documentée par l’API.
-          Elles sont conservées exactement telles quelles tant que vous n’en choisissez pas une autre.
-        </p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => onModeChange("aucune")}>
-          Retirer les conditions
-        </Button>
+        <p className="text-sm font-semibold text-amber-900">{tt("Conditions déjà définies")}{" "}</p>
+        <p className="mt-1 text-xs leading-relaxed text-amber-800">{tt("Cette règle contient des conditions dont la structure n’est pas documentée par l’API. Elles sont conservées exactement telles quelles tant que vous n’en choisissez pas une autre.")}</p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => onModeChange("aucune")}>{tt("Retirer les conditions")}</Button>
       </div>);
 
   }
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Condition d’envoi">
+      <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={tt("Condition d’envoi")}>
         {MODES.map((mode) => {
           const active = form.conditionMode === mode.value;
           return (
@@ -55,7 +51,7 @@ export function AutomationConditionPicker({
               role="radio"
               aria-checked={active}
               onClick={() => onModeChange(mode.value)}
-              className={`flex items-start gap-3 rounded-md border p-3 text-left transition-[background-color,border-color] duration-150 focus-visible:outline-none focus-visible:shadow-focus ${
+              className={`flex items-start gap-3 rounded-md border p-3 text-start transition-[background-color,border-color] duration-150 focus-visible:outline-none focus-visible:shadow-focus ${
               active ? "border-accent-500 bg-accent-50" : "border-ink-200 bg-white hover:bg-ink-50"}`
               }>
               
@@ -77,7 +73,7 @@ export function AutomationConditionPicker({
 
       {form.conditionMode === "verdict" &&
       <ValueSelector
-        title="Profils concernés"
+        title={tt("Profils concernés")}
         options={VERDICT_OPTIONS}
         values={form.conditionValues}
         onToggle={onToggleValue} />
@@ -85,9 +81,9 @@ export function AutomationConditionPicker({
       }
 
       {form.conditionMode === "decision_rh" &&
-      <Field label="Décision RH concernée">
+      <Field label={tt("Décision RH concernée")}>
           <Select value={form.conditionValues[0] ?? ""} onChange={(event) => onDecisionChange(event.target.value)}>
-            <option value="">Sélectionner une décision</option>
+            <option value="">{tt("Sélectionner une décision")}</option>
             {DECISION_OPTIONS.map((option) =>
           <option key={option.value} value={option.value}>
                 {option.label}
@@ -99,7 +95,7 @@ export function AutomationConditionPicker({
 
       {form.conditionMode === "categorie_ia" &&
       <ValueSelector
-        title="Types de messages concernés"
+        title={tt("Types de messages concernés")}
         options={CATEGORY_IA_OPTIONS}
         values={form.conditionValues}
         onToggle={onToggleValue} />

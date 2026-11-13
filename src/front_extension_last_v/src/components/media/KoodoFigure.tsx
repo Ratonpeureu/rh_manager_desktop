@@ -1,6 +1,7 @@
 import React from 'react';
 import type { MediaItem } from '../../types/extension';
 import { MediaAsset } from './MediaAsset';
+import { tt } from '@/i18n/translate';
 
 interface KoodoFigureProps {
   item: MediaItem;
@@ -24,16 +25,14 @@ export function KoodoFigure({ item, live = false }: KoodoFigureProps) {
       <div className="relative overflow-hidden bg-koodo-ink/5">
         <MediaAsset item={item} className="w-full" />
         {live &&
-        <span className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-2xl bg-paper/90 px-2.5 py-1 text-[11px] font-semibold text-koodo-ink">
+        <span className="absolute end-3 top-3 inline-flex items-center gap-2 rounded-2xl bg-paper/90 px-2.5 py-1 text-[11px] font-semibold text-koodo-ink">
             <span className="relative flex h-2 w-2">
               <span
               className="absolute inline-flex h-2 w-2 rounded-full bg-koodo-mint animate-pulse-ring"
               aria-hidden="true" />
             
               <span className="relative inline-flex h-2 w-2 rounded-full bg-koodo-mint" aria-hidden="true" />
-            </span>
-            En direct
-          </span>
+            </span>{tt("En direct")}</span>
         }
       </div>
       <figcaption className="p-4">

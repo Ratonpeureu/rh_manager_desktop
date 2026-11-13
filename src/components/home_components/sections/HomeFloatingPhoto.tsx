@@ -6,10 +6,10 @@ export type FloatingPhotoVariant = 'card-bottom-left' | 'round-top-left'
 const variantClassName: Record<FloatingPhotoVariant, string> = {
   // Carte inclinée, débordant légèrement sous la colonne (section paie)
   'card-bottom-left':
-    'absolute -bottom-10 -left-6 w-44 h-32 rounded-2xl rotate-6',
+    'absolute -bottom-10 -start-6 w-44 h-32 rounded-2xl rotate-6',
   // Vignette ronde, débordant légèrement au-dessus de la colonne (pointage)
   'round-top-left':
-    'absolute -top-10 -left-6 w-40 h-40 rounded-full -rotate-6',
+    'absolute -top-10 -start-6 w-40 h-40 rounded-full -rotate-6',
 }
 
 export function HomeFloatingPhoto({

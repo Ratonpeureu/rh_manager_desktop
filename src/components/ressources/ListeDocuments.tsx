@@ -7,6 +7,7 @@ import {
   type DocumentCategorie,
 } from "@/lib/api/ressources_api";
 import { formatDate, formatTaille, messageErreur } from "./utils";
+import { tt } from '@/i18n/translate';
 
 export function ListeDocuments({ categorieId }: { categorieId: string }) {
   const [documents, setDocuments] = useState<DocumentCategorie[]>([]);
@@ -63,12 +64,8 @@ export function ListeDocuments({ categorieId }: { categorieId: string }) {
     return (
       <div className="rounded-xl border border-dashed border-ink-300 bg-white p-10 text-center">
         <InboxIcon className="mx-auto h-6 w-6 text-ink-400" aria-hidden="true" />
-        <p className="mt-3 text-sm font-semibold text-ink-900">
-          Aucun document publié dans cette catégorie
-        </p>
-        <p className="mt-1 text-sm text-ink-500">
-          Proposez le premier : il sera publié après validation.
-        </p>
+        <p className="mt-3 text-sm font-semibold text-ink-900">{tt("Aucun document publié dans cette catégorie")}</p>
+        <p className="mt-1 text-sm text-ink-500">{tt("Proposez le premier : il sera publié après validation.")}</p>
       </div>
     );
   }
@@ -98,7 +95,7 @@ export function ListeDocuments({ categorieId }: { categorieId: string }) {
                 <span className="font-semibold uppercase">{doc.extension}</span>
                 <span>{formatTaille(doc.taille_octets)}</span>
                 <span>{formatDate(doc.date)}</span>
-                <span>{doc.nb_telechargements} téléchargements</span>
+                <span>{tt("{{nb_telechargements}} téléchargements", { nb_telechargements: doc.nb_telechargements })}</span>
               </p>
             </div>
 
@@ -107,9 +104,7 @@ export function ListeDocuments({ categorieId }: { categorieId: string }) {
               onClick={() => telechargerDocument(doc.id)}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
             >
-              <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              Télécharger
-            </button>
+              <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Télécharger")}</button>
           </li>
         ))}
       </ul>
@@ -123,9 +118,7 @@ export function ListeDocuments({ categorieId }: { categorieId: string }) {
         >
           {chargement && (
             <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
-          )}
-          Charger 50 documents de plus
-        </button>
+          )}{tt("Charger 50 documents de plus")}</button>
       )}
 
       {erreur && documents.length > 0 && (

@@ -18,7 +18,7 @@ export function PageHeader({ icon: Icon, color, title, subtitle, actions }: Page
       transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}
       className="relative overflow-hidden rounded-[12px] border border-black/[0.06] bg-white/75 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.03)] backdrop-blur-xl">
       <span className="pointer-events-none absolute inset-0" style={{ background: `${color}0D` }} aria-hidden="true" />
-      <span className="absolute inset-y-4 left-0 w-[3px] rounded-r-full" style={{ background: color }} aria-hidden="true" />
+      <span className="absolute inset-y-4 start-0 w-[3px] rounded-e-full" style={{ background: color }} aria-hidden="true" />
 
       <div className="relative flex flex-wrap items-center gap-4 px-5 py-5 sm:px-6">
         <motion.span

@@ -26,6 +26,7 @@ import {
   TYPE_DOC_SIGNATURE,
   TYPE_SALLE } from
 "../enums";
+import { tt } from '@/i18n/translate';
 
 // ── Finance ───────────────────────────────────────────────────────────────
 export const grilleFields = (anneeId: string, niveaux: OptionItem[]): FieldDef[] => [
@@ -73,7 +74,7 @@ F.text("justificatif_url", "Lien du justificatif")];
 export const achatFields: FieldDef[] = [
 F.text("designation", "Désignation", { ...req, full: true }),
 F.number("quantite", "Quantité", { ...req, min: 1 }),
-F.text("unite", "Unité", { placeholder: "unité, lot, rame…" }),
+F.text("unite", "Unité", { placeholder: tt("unité, lot, rame…") }),
 F.number("cout_estime_fcfa", "Coût estimé (FCFA)", { min: 0 }),
 F.area("justification", "Justification")];
 
@@ -115,8 +116,8 @@ F.number("nb_exemplaires_total", "Nombre d'exemplaires", { min: 1 })];
 export const empruntFields = (ouvrageId?: string): FieldDef[] => [
 ...(ouvrageId ? [] : [F.select("ouvrage_id", "Ouvrage", { ...req, load: optOuvrages, searchable: true, full: true })]),
 enumField("_type", "Emprunteur", [
-{ value: "eleve", label: "Un élève" },
-{ value: "employe", label: "Un enseignant" }],
+{ value: "eleve", label: tt("Un élève") },
+{ value: "employe", label: tt("Un enseignant") }],
 { ...req, defaultValue: "eleve", full: true }),
 eleveField({ full: true, showIf: (v) => v._type === "eleve" }),
 enseignantField("employe_id", "Enseignant", { ...req, full: true, showIf: (v) => v._type === "employe" })];
@@ -138,7 +139,7 @@ F.select("vehicule_id", "Véhicule", { ...req, load: optVehicules }),
 enumField("sens", "Sens", fromEnum(SENS_CIRCUIT), req),
 F.time("heure_depart", "Heure de départ", req),
 F.list("arrets", "Arrêts", {
-  addLabel: "Ajouter un arrêt",
+  addLabel: tt("Ajouter un arrêt"),
   itemFields: [
   F.text("nom", "Arrêt", req),
   F.number("ordre", "Ordre", { ...req, min: 1 }),
@@ -169,7 +170,7 @@ F.text("nom", "Nom de la salle", req),
 enumField("type_salle", "Type", fromEnum(TYPE_SALLE)),
 F.number("capacite", "Capacité", { min: 1 }),
 F.bool("actif", "Disponible", { defaultValue: true }),
-F.tags("equipements", "Équipements", { placeholder: "Ex. : vidéoprojecteur, puis Entrée" })];
+F.tags("equipements", "Équipements", { placeholder: tt("Ex. : vidéoprojecteur, puis Entrée") })];
 
 
 export const materielPedaFields: FieldDef[] = [

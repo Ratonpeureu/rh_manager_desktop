@@ -39,7 +39,9 @@ import { createPortal } from 'react-dom'
 import * as pdfjsLib from 'pdfjs-dist'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-;(pdfjsLib as any).GlobalWorkerOptions.workerSrc = pdfWorker
+;
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';(pdfjsLib as any).GlobalWorkerOptions.workerSrc = pdfWorker
 /* ═══════════════════════════════════════════════════════════════════════
    CLIENTS API — 100% backend (polling task via api())
    États financiers : /api/etats-financiers
@@ -109,7 +111,7 @@ function rapportPdf(rapportId: string) {
 const FCFA = (v: any) =>
   v == null || isNaN(Number(v))
     ? '—'
-    : new Intl.NumberFormat('fr-FR').format(Math.round(Number(v))) + ' FCFA'
+    : new Intl.NumberFormat(appLocale()).format(Math.round(Number(v))) + ' FCFA'
 const labelPeriode = (e: any) => `T${e?.trimestre}/${e?.annee}`
 const TRIMESTRE_LABELS: Record<number, string> = {
   1: 'T1 · Jan–Mar',
@@ -127,23 +129,23 @@ function StatutTag({ statut }: { statut?: string }) {
   > = {
     brouillon: {
       cls: 'tag',
-      label: 'Brouillon',
+      label: tt("Brouillon"),
     },
     valide: {
       cls: 'tag-success',
-      label: 'Validé',
+      label: tt("Validé"),
     },
     generation: {
       cls: 'tag-accent',
-      label: 'Génération…',
+      label: tt("Génération…"),
     },
     pret: {
       cls: 'tag-success',
-      label: 'Prêt',
+      label: tt("Prêt"),
     },
     erreur: {
       cls: 'tag-danger',
-      label: 'Erreur',
+      label: tt("Erreur"),
     },
   }
   const m = map[statut ?? ''] ?? {
@@ -178,7 +180,7 @@ async function chargerPdfBytes(etatId: string): Promise<Uint8Array> {
   if (cached) return cached
   const res = await etatPdf(etatId)
   const b64 = res?.pdf_b64
-  if (!b64) throw new Error('PDF indisponible')
+  if (!b64) throw new Error(tt("PDF indisponible"))
   const bytes = b64ToBytes(b64)
   pdfBytesCache.set(etatId, bytes)
   return bytes
@@ -190,7 +192,7 @@ async function chargerRapportPdfBytes(rapportId: string): Promise<Uint8Array> {
   if (cached) return cached
   const res = await rapportPdf(rapportId)
   const b64 = res?.pdf_b64
-  if (!b64) throw new Error('PDF indisponible')
+  if (!b64) throw new Error(tt("PDF indisponible"))
   const bytes = b64ToBytes(b64)
   rapportPdfBytesCache.set(rapportId, bytes)
   return bytes
@@ -273,8 +275,8 @@ function EtatCard({
       {/* Aperçu document — cliquable pour ouvrir le viewer */}
       <button
         onClick={onOpen}
-        title="Ouvrir le document PDF"
-        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-left"
+        title={tt("Ouvrir le document PDF")}
+        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-start"
         style={{
           aspectRatio: '210 / 297',
           maxHeight: 320,
@@ -301,24 +303,21 @@ function EtatCard({
                 color: '#B8B49F',
               }}
             />
-            <span className="text-[11px] text-ink-500">
-              Aperçu indisponible
-            </span>
+            <span className="text-[11px] text-ink-500">{tt("Aperçu indisponible")}</span>
           </div>
         )}
         {/* Overlay au survol */}
         <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 group-hover:bg-ink-900/25 transition-all opacity-0 group-hover:opacity-100">
           <span className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-white shadow-lift text-[12px] font-semibold text-ink-900">
-            <Eye size={15} /> Ouvrir le PDF
-          </span>
+            <Eye size={15} />{" "}{tt("Ouvrir le PDF")}</span>
         </div>
         {/* Badge période */}
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 start-2">
           <span className="inline-flex items-center gap-1 px-2 h-6 rounded-md bg-white/95 shadow-flat text-[11px] font-mono font-bold text-ink-900">
             {labelPeriode(etat)}
           </span>
         </div>
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 end-2">
           <StatutTag statut={etat.statut} />
         </div>
       </button>
@@ -327,13 +326,13 @@ function EtatCard({
       <div className="p-3.5 flex flex-col gap-3 flex-1">
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <div className="label-micro">Coût total</div>
+            <div className="label-micro">{tt("Coût total")}</div>
             <div className="font-mono text-[13px] font-semibold text-ink-900 tabular-nums">
               {FCFA(etat.cout_total_entreprise)}
             </div>
           </div>
-          <div className="text-right">
-            <div className="label-micro">Effectif</div>
+          <div className="text-end">
+            <div className="label-micro">{tt("Effectif")}</div>
             <div className="font-mono text-[13px] font-semibold text-ink-900 tabular-nums">
               {effectif}
             </div>
@@ -341,8 +340,7 @@ function EtatCard({
         </div>
         <div className="mt-auto flex items-center gap-1.5">
           <Button onClick={onOpen} className="btn-outline h-8 flex-1">
-            <Eye size={14} /> Voir
-          </Button>
+            <Eye size={14} />{" "}{tt("Voir")}</Button>
           {etat.statut === 'brouillon' && (
             <Button
               onClick={onValider}
@@ -358,9 +356,7 @@ function EtatCard({
                     color: '#059669',
                   }}
                 />
-              )}
-              Valider
-            </Button>
+              )}{tt("Valider")}</Button>
           )}
           {etat.statut === 'valide' && (
             <Button
@@ -372,9 +368,7 @@ function EtatCard({
                 <Spinner className="h-3.5 w-3.5" />
               ) : (
                 <Sparkles size={14} />
-              )}
-              Rapport IA
-            </Button>
+              )}{tt("Rapport IA")}</Button>
           )}
         </div>
       </div>
@@ -450,8 +444,8 @@ function RapportCard({
       {/* Aperçu document — cliquable pour ouvrir le détail (vue inchangée) */}
       <button
         onClick={onOpen}
-        title="Ouvrir le rapport"
-        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-left"
+        title={tt("Ouvrir le rapport")}
+        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-start"
         style={{
           aspectRatio: '210 / 297',
           maxHeight: 320,
@@ -478,24 +472,21 @@ function RapportCard({
                 color: '#B8B49F',
               }}
             />
-            <span className="text-[11px] text-ink-500">
-              Aperçu indisponible
-            </span>
+            <span className="text-[11px] text-ink-500">{tt("Aperçu indisponible")}</span>
           </div>
         )}
         {/* Overlay au survol */}
         <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 group-hover:bg-ink-900/25 transition-all opacity-0 group-hover:opacity-100">
           <span className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-white shadow-lift text-[12px] font-semibold text-ink-900">
-            <Eye size={15} /> Ouvrir le rapport
-          </span>
+            <Eye size={15} />{" "}{tt("Ouvrir le rapport")}</span>
         </div>
         {/* Badge période */}
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 start-2">
           <span className="inline-flex items-center gap-1 px-2 h-6 rounded-md bg-white/95 shadow-flat text-[11px] font-mono font-bold text-ink-900">
             {labelPeriode(rapport)}
           </span>
         </div>
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 end-2">
           <StatutTag statut={rapport.statut} />
         </div>
       </button>
@@ -504,15 +495,15 @@ function RapportCard({
       <div className="p-3.5 flex flex-col gap-3 flex-1">
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <div className="label-micro">Généré le</div>
+            <div className="label-micro">{tt("Généré le")}</div>
             <div className="font-mono text-[13px] font-semibold text-ink-900 tabular-nums">
               {rapport.date_generation
-                ? new Date(rapport.date_generation).toLocaleDateString('fr-FR')
+                ? new Date(rapport.date_generation).toLocaleDateString(appLocale())
                 : '—'}
             </div>
           </div>
-          <div className="text-right">
-            <div className="label-micro">Périodes comparées</div>
+          <div className="text-end">
+            <div className="label-micro">{tt("Périodes comparées")}</div>
             <div className="font-mono text-[13px] font-semibold text-ink-900 tabular-nums">
               {nbPeriodes}
             </div>
@@ -520,8 +511,7 @@ function RapportCard({
         </div>
         <div className="mt-auto flex items-center gap-1.5">
           <Button onClick={onOpen} className="btn-outline h-8 flex-1">
-            <Eye size={14} /> Voir
-          </Button>
+            <Eye size={14} />{" "}{tt("Voir")}</Button>
         </div>
       </div>
     </div>
@@ -579,7 +569,7 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
         if (!cancelled) setLoading(false)
       } catch (e: any) {
         if (!cancelled) {
-          setError(e?.message ?? 'PDF indisponible')
+          setError(e?.message ?? tt("PDF indisponible"))
           setLoading(false)
         }
       }
@@ -604,9 +594,9 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
         `etat_financier_${labelPeriode(etat)}.pdf`,
         'application/pdf',
       )
-      toast.success('PDF téléchargé')
+      toast.success(tt("PDF téléchargé"))
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur téléchargement PDF')
+      toast.error(e?.message ?? tt("Erreur téléchargement PDF"))
     } finally {
       setDownloadingPdf(false)
     }
@@ -616,15 +606,15 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
     try {
       const res = await etatDocx(etat.id)
       const b64 = res?.docx_b64
-      if (!b64) throw new Error('DOCX indisponible')
+      if (!b64) throw new Error(tt("DOCX indisponible"))
       downloadBytes(
         b64ToBytes(b64),
         `etat_financier_${labelPeriode(etat)}.docx`,
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       )
-      toast.success('Word (.docx) téléchargé')
+      toast.success(tt("Word (.docx) téléchargé"))
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur téléchargement DOCX')
+      toast.error(e?.message ?? tt("Erreur téléchargement DOCX"))
     } finally {
       setDownloadingDocx(false)
     }
@@ -642,12 +632,8 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
           <FileBarChart size={18} />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="label-micro">
-            État financier · {labelPeriode(etat)}
-          </div>
-          <div className="font-display text-lg text-ink-900 leading-tight truncate">
-            Document officiel
-          </div>
+          <div className="label-micro">{tt("État financier · {{labelPeriode}}", { labelPeriode: labelPeriode(etat) })}</div>
+          <div className="font-display text-lg text-ink-900 leading-tight truncate">{tt("Document officiel")}</div>
         </div>
         <StatutTag statut={etat.statut} />
         <div className="hidden sm:flex items-center gap-1 mx-1">
@@ -656,7 +642,7 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
               setZoom((z) => Math.max(0.6, +(z - 0.15).toFixed(2)))
             }
             className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center"
-            title="Dézoomer"
+            title={tt("Dézoomer")}
           >
             <ZoomOut size={15} />
           </button>
@@ -668,7 +654,7 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
               setZoom((z) => Math.min(2.2, +(z + 0.15).toFixed(2)))
             }
             className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center"
-            title="Zoomer"
+            title={tt("Zoomer")}
           >
             <ZoomIn size={15} />
           </button>
@@ -682,9 +668,7 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
             <Spinner className="h-4 w-4" />
           ) : (
             <Download size={15} />
-          )}
-          PDF
-        </Button>
+          )}{tt("PDF")}</Button>
         <Button
           onClick={handleDownloadDocx}
           disabled={downloadingDocx}
@@ -694,13 +678,11 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
             <Spinner className="h-4 w-4" />
           ) : (
             <FileType2 size={15} />
-          )}
-          Word
-        </Button>
+          )}{tt("Word")}</Button>
         <button
           onClick={onClose}
           className="h-9 w-9 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center shrink-0"
-          title="Fermer"
+          title={tt("Fermer")}
         >
           <X size={18} />
         </button>
@@ -715,9 +697,7 @@ function PdfViewer({ etat, onClose }: { etat: any; onClose: () => void }) {
         ) : error ? (
           <div className="max-w-md mx-auto mt-16 rounded-md border border-red-200 bg-red-50 p-4 text-[13px] text-red-800">
             <div className="flex items-center gap-2 font-semibold mb-1">
-              <AlertTriangle size={16} />
-              Erreur
-            </div>
+              <AlertTriangle size={16} />{tt("Erreur")}</div>
             {error}
           </div>
         ) : (
@@ -748,7 +728,7 @@ function RapportDetail({
         const r = await rapportGet(rapportId, true)
         if (!cancelled) setRapport(r)
       } catch (e: any) {
-        if (!cancelled) toast.error(e?.message ?? 'Rapport introuvable')
+        if (!cancelled) toast.error(e?.message ?? tt("Rapport introuvable"))
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -762,15 +742,15 @@ function RapportDetail({
     try {
       const res = await rapportPdf(rapportId)
       const b64 = res?.pdf_b64
-      if (!b64) throw new Error('PDF indisponible')
+      if (!b64) throw new Error(tt("PDF indisponible"))
       downloadBytes(
         b64ToBytes(b64),
         `rapport_financier_${rapport ? labelPeriode(rapport) : rapportId}.pdf`,
         'application/pdf',
       )
-      toast.success('PDF téléchargé')
+      toast.success(tt("PDF téléchargé"))
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur téléchargement PDF')
+      toast.error(e?.message ?? tt("Erreur téléchargement PDF"))
     } finally {
       setDownloading(false)
     }
@@ -797,12 +777,9 @@ function RapportDetail({
             <Sparkles size={22} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="label-micro">
-              Rapport financier IA {rapport ? `· ${labelPeriode(rapport)}` : ''}
+            <div className="label-micro">{tt("Rapport financier IA")}{" "}{rapport ? `· ${labelPeriode(rapport)}` : ''}
             </div>
-            <div className="font-display text-2xl text-ink-900 leading-tight truncate">
-              Analyse trimestrielle
-            </div>
+            <div className="font-display text-2xl text-ink-900 leading-tight truncate">{tt("Analyse trimestrielle")}</div>
           </div>
           {rapport && <StatutTag statut={rapport.statut} />}
           <Button
@@ -814,9 +791,7 @@ function RapportDetail({
               <Spinner className="h-4 w-4" />
             ) : (
               <Download size={16} />
-            )}
-            PDF
-          </Button>
+            )}{tt("PDF")}</Button>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center shrink-0"
@@ -831,38 +806,29 @@ function RapportDetail({
               <Spinner className="h-6 w-6" />
             </div>
           ) : !rapport ? (
-            <div className="py-16 text-center text-sm text-ink-500">
-              Rapport introuvable
-            </div>
+            <div className="py-16 text-center text-sm text-ink-500">{tt("Rapport introuvable")}</div>
           ) : rapport.statut === 'erreur' ? (
             <div className="rounded-md border border-red-200 bg-red-50 p-4 text-[13px] text-red-800">
               <div className="flex items-center gap-2 font-semibold mb-1">
-                <AlertTriangle size={16} />
-                Génération en erreur
-              </div>
-              {rapport.erreur || 'Erreur inconnue'}
+                <AlertTriangle size={16} />{tt("Génération en erreur")}</div>
+              {rapport.erreur || tt("Erreur inconnue")}
             </div>
           ) : (
             <>
               {Array.isArray(rapport.periodes_comparees) &&
                 rapport.periodes_comparees.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="label-micro mr-1">
-                      Périodes comparées :
-                    </span>
+                    <span className="label-micro me-1">{tt("Périodes comparées :")}</span>
                     {rapport.periodes_comparees.map((p: any, i: number) => (
                       <span key={i} className="tag">
-                        <Calendar size={11} />T{p.trimestre}/{p.annee}
-                      </span>
+                        <Calendar size={11} />{tt("T{{trimestre}}/{{annee}}", { trimestre: p.trimestre, annee: p.annee })}</span>
                     ))}
                   </div>
                 )}
 
               <div>
                 <div className="label-micro mb-2 flex items-center gap-1.5">
-                  <FileText size={13} />
-                  Synthèse exécutive
-                </div>
+                  <FileText size={13} />{tt("Synthèse exécutive")}</div>
                 <p className="text-[13px] text-ink-700 leading-relaxed whitespace-pre-line">
                   {rapport.synthese_executive || '—'}
                 </p>
@@ -870,9 +836,7 @@ function RapportDetail({
 
               <div>
                 <div className="label-micro mb-2 flex items-center gap-1.5">
-                  <TrendingUp size={13} />
-                  Analyse comparative
-                </div>
+                  <TrendingUp size={13} />{tt("Analyse comparative")}</div>
                 <p className="text-[13px] text-ink-700 leading-relaxed whitespace-pre-line">
                   {rapport.analyse_comparative || '—'}
                 </p>
@@ -881,9 +845,7 @@ function RapportDetail({
               {pointsAttention.length > 0 && (
                 <div>
                   <div className="label-micro mb-2 flex items-center gap-1.5">
-                    <AlertTriangle size={13} />
-                    Points d'attention
-                  </div>
+                    <AlertTriangle size={13} />{tt("Points d'attention")}</div>
                   <ul className="space-y-1.5">
                     {pointsAttention.map((pt: string, i: number) => (
                       <li
@@ -901,9 +863,7 @@ function RapportDetail({
               {graphiques.length > 0 && (
                 <div className="space-y-4">
                   <div className="label-micro flex items-center gap-1.5">
-                    <Layers size={13} />
-                    Graphiques & analyses
-                  </div>
+                    <Layers size={13} />{tt("Graphiques & analyses")}</div>
                   {graphiques.map((g: any) => (
                     <div
                       key={g.id ?? g.code}
@@ -935,9 +895,7 @@ function RapportDetail({
 
               <div>
                 <div className="label-micro mb-2 flex items-center gap-1.5">
-                  <CheckCircle size={13} />
-                  Recommandations
-                </div>
+                  <CheckCircle size={13} />{tt("Recommandations")}</div>
                 <p className="text-[13px] text-ink-700 leading-relaxed whitespace-pre-line">
                   {rapport.recommandations || '—'}
                 </p>
@@ -947,9 +905,7 @@ function RapportDetail({
         </div>
 
         <div className="px-6 py-4 border-t border-ink-200 bg-gradient-to-t from-ink-50/40 to-transparent flex items-center justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">
-            Fermer
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Fermer")}</Button>
         </div>
       </div>
     </div>,
@@ -986,11 +942,11 @@ function GenererEtatModal({
     setBusy(true)
     try {
       await etatGenerer(annee, trimestre, generePar)
-      toast.success(`État T${trimestre}/${annee} généré`)
+      toast.success(tt("État T{{trimestre}}/{{annee}} généré", { trimestre, annee }))
       await onDone()
       onClose()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur génération')
+      toast.error(e?.message ?? tt("Erreur génération"))
     } finally {
       setBusy(false)
     }
@@ -1008,10 +964,8 @@ function GenererEtatModal({
             <Plus size={22} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="label-micro">Nouvel état financier</div>
-            <div className="font-display text-2xl text-ink-900 leading-tight">
-              Agréger un trimestre
-            </div>
+            <div className="label-micro">{tt("Nouvel état financier")}</div>
+            <div className="font-display text-2xl text-ink-900 leading-tight">{tt("Agréger un trimestre")}</div>
           </div>
           <button
             onClick={onClose}
@@ -1023,7 +977,7 @@ function GenererEtatModal({
 
         <div className="px-6 py-5 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Année *">
+            <Field label={tt("Année *")}>
               <select
                 className="input-base"
                 value={annee}
@@ -1036,7 +990,7 @@ function GenererEtatModal({
                 ))}
               </select>
             </Field>
-            <Field label="Trimestre *">
+            <Field label={tt("Trimestre *")}>
               <select
                 className="input-base"
                 value={trimestre}
@@ -1052,13 +1006,13 @@ function GenererEtatModal({
           </div>
 
           <Field
-            label="Généré par"
-            hint="Optionnel — nom ou identifiant de l'auteur"
+            label={tt("Généré par")}
+            hint={tt("Optionnel — nom ou identifiant de l'auteur")}
           >
             <Input
               value={generePar}
               onChange={(e) => setGenerePar(e.target.value)}
-              placeholder="Ex : Service comptabilité"
+              placeholder={tt("Ex : Service comptabilité")}
             />
           </Field>
 
@@ -1070,25 +1024,18 @@ function GenererEtatModal({
                 marginTop: 2,
               }}
             />
-            <div className="text-[11px] text-ink-600 leading-relaxed">
-              L'état agrège tous les bulletins validés du trimestre. Un état
-              brouillon existant pour cette période sera remplacé.
-            </div>
+            <div className="text-[11px] text-ink-600 leading-relaxed">{tt("L'état agrège tous les bulletins validés du trimestre. Un état brouillon existant pour cette période sera remplacé.")}</div>
           </div>
         </div>
 
         <div className="px-6 py-4 border-t border-ink-200 bg-gradient-to-t from-ink-50/40 to-transparent flex items-center justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">
-            Annuler
-          </Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button
             onClick={handleGenerer}
             disabled={busy}
             className="btn-accent"
           >
-            {busy ? <Spinner className="h-4 w-4" /> : <Plus size={16} />}
-            Générer l'état
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Plus size={16} />}{tt("Générer l'état")}</Button>
         </div>
       </div>
     </div>,
@@ -1124,7 +1071,7 @@ export default function RapportFinancierTab() {
       setEtats(Array.isArray(es) ? es : [])
       setRapports(Array.isArray(rs) ? rs : [])
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur de chargement')
+      toast.error(e?.message ?? tt("Erreur de chargement"))
     } finally {
       setLoading(false)
     }
@@ -1163,10 +1110,10 @@ export default function RapportFinancierTab() {
     setValidating(etat.id)
     try {
       await etatValider(etat.id, validePar)
-      toast.success(`État ${labelPeriode(etat)} validé`)
+      toast.success(tt("État {{labelPeriode}} validé", { labelPeriode: labelPeriode(etat) }))
       await refresh()
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur validation')
+      toast.error(e?.message ?? tt("Erreur validation"))
     } finally {
       setValidating(null)
     }
@@ -1175,11 +1122,11 @@ export default function RapportFinancierTab() {
     setGeneratingRapport(etat.id)
     try {
       const res = await rapportGenerer(etat.id)
-      toast.success('Rapport IA généré')
+      toast.success(tt("Rapport IA généré"))
       await refresh()
       if (res?.id) setOpenRapportId(res.id)
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur génération rapport')
+      toast.error(e?.message ?? tt("Erreur génération rapport"))
     } finally {
       setGeneratingRapport(null)
     }
@@ -1193,7 +1140,7 @@ export default function RapportFinancierTab() {
     }),
     [etats, rapports],
   )
-  if (loading) return <LoadingBlock label="Chargement…" />
+  if (loading) return <LoadingBlock label={tt("Chargement…")} />
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
       <Toaster position="top-right" />
@@ -1215,7 +1162,7 @@ export default function RapportFinancierTab() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{
             background:
               'radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, transparent 70%)',
@@ -1230,15 +1177,11 @@ export default function RapportFinancierTab() {
                 style={{
                   color: '#D97706',
                 }}
-              />
-              Paie · Rapport financier
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              États &{' '}
-              <em className="not-italic relative inline-block">
+              />{tt("Paie · Rapport financier")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("États &")}{" "}<em className="not-italic relative inline-block">
                 <span className="relative z-10 text-gradient-y">rapports</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                  className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                   style={{
                     background:
                       'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)',
@@ -1246,10 +1189,7 @@ export default function RapportFinancierTab() {
                 />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Agrégez les bulletins validés en{' '}
-              <strong>états financiers trimestriels</strong> (SYSOHADA) et
-              générez des <strong>rapports IA</strong> comparatifs.
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Agrégez les bulletins validés en")}{" "}<strong>{tt("états financiers trimestriels")}</strong>{" "}{tt("(SYSOHADA) et générez des")}{" "}<strong>{tt("rapports IA")}</strong> comparatifs.
             </p>
           </div>
 
@@ -1259,14 +1199,10 @@ export default function RapportFinancierTab() {
                 onClick={() => setShowGenererEtat(true)}
                 className="btn-accent"
               >
-                <Plus size={16} />
-                Nouvel état
-              </Button>
+                <Plus size={16} />{tt("Nouvel état")}</Button>
             )}
             <Button onClick={refresh} className="btn-outline">
-              <RefreshCw size={16} />
-              Actualiser
-            </Button>
+              <RefreshCw size={16} />{tt("Actualiser")}</Button>
           </div>
         </div>
 
@@ -1275,14 +1211,14 @@ export default function RapportFinancierTab() {
             active={sousTab === 'etats'}
             onClick={() => setSousTab('etats')}
             icon={<FileBarChart size={16} />}
-            label="États financiers"
+            label={tt("États financiers")}
             count={etats.length}
           />
           <TabButton
             active={sousTab === 'rapports'}
             onClick={() => setSousTab('rapports')}
             icon={<Sparkles size={16} />}
-            label="Rapports IA"
+            label={tt("Rapports IA")}
             count={rapports.length}
           />
         </div>
@@ -1290,23 +1226,23 @@ export default function RapportFinancierTab() {
 
       {/* COMPTEURS */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <Counter label="États financiers" value={stats.etats} tone="ink" />
-        <Counter label="États validés" value={stats.valides} tone="emerald" />
-        <Counter label="Rapports IA" value={stats.rapports} tone="amber" />
-        <Counter label="Rapports prêts" value={stats.prets} tone="rose" />
+        <Counter label={tt("États financiers")} value={stats.etats} tone="ink" />
+        <Counter label={tt("États validés")} value={stats.valides} tone="emerald" />
+        <Counter label={tt("Rapports IA")} value={stats.rapports} tone="amber" />
+        <Counter label={tt("Rapports prêts")} value={stats.prets} tone="rose" />
       </section>
 
       {/* ─────────────── ONGLET ÉTATS FINANCIERS (cartes d'aperçu) ─────────────── */}
       {sousTab === 'etats' && (
         <>
           <section className="panel p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center animate-slide-up">
-            <Field label="Filtrer par année">
+            <Field label={tt("Filtrer par année")}>
               <select
                 className="input-base w-56"
                 value={filtreAnnee}
                 onChange={(e) => setFiltreAnnee(e.target.value)}
               >
-                <option value="">Toutes les années</option>
+                <option value="">{tt("Toutes les années")}</option>
                 {anneesFiltre.map((y) => (
                   <option key={y} value={String(y)}>
                     {y}
@@ -1314,9 +1250,7 @@ export default function RapportFinancierTab() {
                 ))}
               </select>
             </Field>
-            <div className="text-xs text-ink-500 font-semibold lg:ml-auto self-end pb-2.5">
-              {etats.length} état(s)
-            </div>
+            <div className="text-xs text-ink-500 font-semibold lg:ms-auto self-end pb-2.5">{tt("{{length}} état(s)", { length: etats.length })}</div>
           </section>
 
           {etats.length === 0 ? (
@@ -1329,17 +1263,13 @@ export default function RapportFinancierTab() {
                   }}
                 />
               </div>
-              <div className="text-sm text-ink-600 font-medium">
-                Aucun état financier
-              </div>
+              <div className="text-sm text-ink-600 font-medium">{tt("Aucun état financier")}</div>
               <div className="mt-4 flex justify-center">
                 <Button
                   onClick={() => setShowGenererEtat(true)}
                   className="btn-accent"
                 >
-                  <Plus size={16} />
-                  Générer mon premier état
-                </Button>
+                  <Plus size={16} />{tt("Générer mon premier état")}</Button>
               </div>
             </section>
           ) : (
@@ -1368,13 +1298,13 @@ export default function RapportFinancierTab() {
       {sousTab === 'rapports' && (
         <>
           <section className="panel p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center animate-slide-up">
-            <Field label="Filtrer par année">
+            <Field label={tt("Filtrer par année")}>
               <select
                 className="input-base w-56"
                 value={filtreAnneeRapport}
                 onChange={(e) => setFiltreAnneeRapport(e.target.value)}
               >
-                <option value="">Toutes les années</option>
+                <option value="">{tt("Toutes les années")}</option>
                 {anneesFiltreRapport.map((y) => (
                   <option key={y} value={String(y)}>
                     {y}
@@ -1382,9 +1312,7 @@ export default function RapportFinancierTab() {
                 ))}
               </select>
             </Field>
-            <div className="text-xs text-ink-500 font-semibold lg:ml-auto self-end pb-2.5">
-              {rapportsFiltres.length} rapport(s)
-            </div>
+            <div className="text-xs text-ink-500 font-semibold lg:ms-auto self-end pb-2.5">{tt("{{length}} rapport(s)", { length: rapportsFiltres.length })}</div>
           </section>
 
           {rapportsFiltres.length === 0 ? (
@@ -1397,12 +1325,8 @@ export default function RapportFinancierTab() {
                   }}
                 />
               </div>
-              <div className="text-sm text-ink-600 font-medium">
-                Aucun rapport IA
-              </div>
-              <div className="text-[11px] text-ink-400 mt-1">
-                Générez un rapport depuis un état financier validé.
-              </div>
+              <div className="text-sm text-ink-600 font-medium">{tt("Aucun rapport IA")}</div>
+              <div className="text-[11px] text-ink-400 mt-1">{tt("Générez un rapport depuis un état financier validé.")}</div>
             </section>
           ) : (
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

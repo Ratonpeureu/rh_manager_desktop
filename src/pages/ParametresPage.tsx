@@ -33,6 +33,8 @@ import { Textarea } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
 import { LoadingBlock } from '@/components/ui/Spinner';
 import { Link } from 'react-router-dom';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 // Import dynamique de la carte (identique à RegisterPage)
 const MapComponent = lazy(() => import('@/components/register_map'));
@@ -133,7 +135,7 @@ export default function ParametresPage() {
         setProfile(p || {});
         setInfo(i || null);
       } catch (e: any) {
-        toast.error(e?.message || 'Erreur de chargement');
+        toast.error(e?.message || tt("Erreur de chargement"));
       } finally {
         setLoading(false);
       }
@@ -171,9 +173,9 @@ export default function ParametresPage() {
     setSaving(true);
     try {
       await authUpdateProfile(profile);
-      toast.success('Profil mis à jour');
+      toast.success(tt("Profil mis à jour"));
     } catch (err: any) {
-      toast.error(err?.message || 'Échec de la mise à jour');
+      toast.error(err?.message || tt("Échec de la mise à jour"));
     } finally {
       setSaving(false);
     }
@@ -186,7 +188,7 @@ export default function ParametresPage() {
     setUploading(true);
     try {
       const res = await paramsLoadSchedule(f);
-      toast.success('Planning chargé');
+      toast.success(tt("Planning chargé"));
       setInfo({
         file_name: f.name,
         uploaded_at: new Date().toISOString(),
@@ -195,7 +197,7 @@ export default function ParametresPage() {
         unknown: res?.unknown ?? 0,
       });
     } catch (err: any) {
-      toast.error(err?.message || 'Échec du chargement');
+      toast.error(err?.message || tt("Échec du chargement"));
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -221,7 +223,7 @@ export default function ParametresPage() {
         setResult({ ...r, semaine });
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur de recherche');
+      toast.error(err?.message || tt("Erreur de recherche"));
     } finally {
       setSearching(false);
     }
@@ -242,9 +244,9 @@ export default function ParametresPage() {
         siege_lat: profile.siege_lat,
         siege_lon: profile.siege_lon,
       });
-      toast.success('Localisation enregistrée');
+      toast.success(tt("Localisation enregistrée"));
     } catch (err: any) {
-      toast.error(err?.message || 'Échec de l’enregistrement');
+      toast.error(err?.message || tt("Échec de l’enregistrement"));
     } finally {
       setSavingLocation(false);
     }
@@ -271,54 +273,48 @@ export default function ParametresPage() {
           }}
         />
         <div
-          className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+          className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.35) 0%, transparent 70%)' }}
         />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
 
         <div className="relative px-6 lg:px-8 py-6">
           <div className="label-micro mb-3 flex items-center gap-2">
-            <Sparkles className="h-3 w-3 text-accent-600" />
-            Configuration · Administration
-          </div>
-          <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-            Paramètres de{' '}
-            <em className="not-italic relative inline-block">
-              <span className="relative z-10 text-gradient-y">l'entreprise</span>
+            <Sparkles className="h-3 w-3 text-accent-600" />{tt("Configuration · Administration")}</div>
+          <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Paramètres de")}{" "}<em className="not-italic relative inline-block">
+              <span className="relative z-10 text-gradient-y">{tt("l'entreprise")}</span>
               <span
-                className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm"
+                className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm"
                 style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }}
               />
             </em>
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-ink-600">
-            Profil, planning hebdomadaire, localisation, sécurité IP.
-          </p>
+          <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Profil, planning hebdomadaire, localisation, sécurité IP.")}</p>
         </div>
       </header>
 
       {/* ═══════ SECTION 1 : PROFIL ═══════ */}
-      <Section step="1" eyebrow="Identité" title="Profil entreprise" icon={Building2}>
+      <Section step="1" eyebrow={tt("Identité")} title={tt("Profil entreprise")} icon={Building2}>
         
 
         <form onSubmit={onSaveProfile} className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-          <Field label="Nom de l'entreprise" required>
+          <Field label={tt("Nom de l'entreprise")} required>
             <Input
               value={profile.nom || ''}
               onChange={(e) => setProfile({ ...profile, nom: e.target.value })}
-              placeholder="Ex. EmploiDakar SARL"
+              placeholder={tt("Ex. EmploiDakar SARL")}
             />
           </Field>
 
-          <Field label="Secteur d'activité">
+          <Field label={tt("Secteur d'activité")}>
             <Input
               value={profile.secteur || ''}
               onChange={(e) => setProfile({ ...profile, secteur: e.target.value })}
-              placeholder="Ex. Services"
+              placeholder={tt("Ex. Services")}
             />
           </Field>
 
-          <Field label="Téléphone">
+          <Field label={tt("Téléphone")}>
             <Input
               value={profile.telephone || ''}
               onChange={(e) => setProfile({ ...profile, telephone: e.target.value })}
@@ -326,7 +322,7 @@ export default function ParametresPage() {
             />
           </Field>
 
-          <Field label="Site web">
+          <Field label={tt("Site web")}>
             <Input
               value={profile.site_web || ''}
               onChange={(e) => setProfile({ ...profile, site_web: e.target.value })}
@@ -335,17 +331,17 @@ export default function ParametresPage() {
           </Field>
 
           <div className="md:col-span-2">
-            <Field label="Adresse">
+            <Field label={tt("Adresse")}>
               <Input
                 value={profile.adresse || ''}
                 onChange={(e) => setProfile({ ...profile, adresse: e.target.value })}
-                placeholder="Adresse complète"
+                placeholder={tt("Adresse complète")}
               />
             </Field>
           </div>
 
           <div className="md:col-span-2">
-            <Field label="Description" hint="Brève présentation de l'entreprise">
+            <Field label={tt("Description")} hint={tt("Brève présentation de l'entreprise")}>
               <Textarea
                 rows={3}
                 value={profile.description || ''}
@@ -356,25 +352,20 @@ export default function ParametresPage() {
 
           <div className="md:col-span-2 flex justify-end pt-2">
             <Button type="submit" variant="accent" loading={saving}>
-              <Settings className="h-3.5 w-3.5" />
-              Enregistrer le profil
-            </Button>
+              <Settings className="h-3.5 w-3.5" />{tt("Enregistrer le profil")}</Button>
           </div>
         </form>
       </Section>
 
       {/* ═══════ SECTION 2 : LOCALISATION DU SIÈGE ═══════ */}
-      <Section step="2" eyebrow="Géographie" title="Localisation du siège" icon={MapPin}>
+      <Section step="2" eyebrow={tt("Géographie")} title={tt("Localisation du siège")} icon={MapPin}>
         <div className="space-y-4">
           <div className="panel-accent p-4">
             <div className="flex items-start gap-3">
               <MapPin className="w-5 h-5 text-accent-600 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-semibold text-ink-800">Référence du pointage</p>
-                <p className="text-xs text-ink-600 mt-1">
-                  La position du siège sert de point de référence pour le pointage géolocalisé
-                  de vos employés.
-                </p>
+                <p className="text-sm font-semibold text-ink-800">{tt("Référence du pointage")}</p>
+                <p className="text-xs text-ink-600 mt-1">{tt("La position du siège sert de point de référence pour le pointage géolocalisé de vos employés.")}</p>
               </div>
             </div>
           </div>
@@ -394,14 +385,14 @@ export default function ParametresPage() {
                   <MapPin className="w-5 h-5 text-accent-600" />
                 </div>
                 <div>
-                  <p className="text-xs text-ink-500">Coordonnées sélectionnées</p>
+                  <p className="text-xs text-ink-500">{tt("Coordonnées sélectionnées")}</p>
                   <p className="text-sm font-mono font-medium text-ink-800">
                     {profile.siege_lat.toFixed(6)}, {profile.siege_lon.toFixed(6)}
                   </p>
                 </div>
                 <button
                   onClick={() => setProfile({ ...profile, siege_lat: null, siege_lon: null })}
-                  className="ml-auto btn-ghost h-8 px-2"
+                  className="ms-auto btn-ghost h-8 px-2"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -411,18 +402,14 @@ export default function ParametresPage() {
 
           <div className="flex justify-end">
             <Button onClick={saveLocation} variant="accent" loading={savingLocation} disabled={!profile.siege_lat}>
-              <MapPin className="h-3.5 w-3.5" />
-              Enregistrer la position
-            </Button>
+              <MapPin className="h-3.5 w-3.5" />{tt("Enregistrer la position")}</Button>
           </div>
-          <p className="text-xs text-ink-400">
-            Cliquez sur la carte pour définir l'emplacement exact de votre siège social.
-          </p>
+          <p className="text-xs text-ink-400">{tt("Cliquez sur la carte pour définir l'emplacement exact de votre siège social.")}</p>
         </div>
       </Section>
 
       {/* ═══════ SECTION 3 : APPLICATION MOBILE & QR CODE ═══════ */}
-      <Section step="3" eyebrow="Distribution" title="Application mobile employé" icon={Smartphone}>
+      <Section step="3" eyebrow={tt("Distribution")} title={tt("Application mobile employé")} icon={Smartphone}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* ── Colonne gauche : QR code ── */}
@@ -440,7 +427,7 @@ export default function ParametresPage() {
               {!qrLoading && qrData && !qrImgFailed && (
                 <img
                   src={qrData.qr_url}
-                  alt="QR code de téléchargement de l'application employé"
+                  alt={tt("QR code de téléchargement de l'application employé")}
                   className="w-[220px] h-[220px] rounded-lg block"
                   loading="lazy"
                   onError={() => setQrImgFailed(true)}
@@ -450,9 +437,7 @@ export default function ParametresPage() {
               {!qrLoading && (qrImgFailed || !qrData) && (
                 <div className="w-[220px] h-[220px] flex flex-col items-center justify-center text-center gap-2">
                   <QrCode className="h-12 w-12 text-ink-300" />
-                  <p className="text-xs text-ink-500 px-3">
-                    QR indisponible. Vérifiez que l'API mobile est déployée.
-                  </p>
+                  <p className="text-xs text-ink-500 px-3">{tt("QR indisponible. Vérifiez que l'API mobile est déployée.")}</p>
                   <button
                     type="button"
                     onClick={async () => {
@@ -472,16 +457,12 @@ export default function ParametresPage() {
                       }
                     }}
                     className="mt-1 text-xs font-semibold text-accent-700 underline"
-                  >
-                    Réessayer
-                  </button>
+                  >{tt("Réessayer")}</button>
                 </div>
               )}
             </div>
 
-            <p className="mt-3 text-xs text-ink-500 text-center max-w-[220px]">
-              Scannez avec l'appareil photo de votre téléphone
-            </p>
+            <p className="mt-3 text-xs text-ink-500 text-center max-w-[220px]">{tt("Scannez avec l'appareil photo de votre téléphone")}</p>
           </div>
 
           {/* ── Colonne droite : infos + actions ── */}
@@ -505,15 +486,15 @@ export default function ParametresPage() {
                   <Download className="h-5 w-5 text-ink-900" strokeWidth={2.4} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="label-micro mb-1">Version disponible</div>
+                  <div className="label-micro mb-1">{tt("Version disponible")}</div>
                   <div className="font-display text-xl text-ink-900 leading-tight truncate">
-                    {apkInfo ? apkInfo.filename : 'Aucune version publiée'}
+                    {apkInfo ? apkInfo.filename : tt("Aucune version publiée")}
                   </div>
                   {apkInfo && (
                     <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink-600 font-mono tabular-nums">
-                      <span>{apkInfo.size_mb} Mo</span>
+                      <span>{tt("{{size_mb}} Mo", { size_mb: apkInfo.size_mb })}</span>
                       <span>·</span>
-                      <span>{new Date(apkInfo.modified_at).toLocaleDateString('fr-FR')}</span>
+                      <span>{new Date(apkInfo.modified_at).toLocaleDateString(appLocale())}</span>
                     </div>
                   )}
                 </div>
@@ -525,10 +506,8 @@ export default function ParametresPage() {
                   style={{ background: '#FFFBEB', border: '1px solid #FCD34D' }}
                 >
                   <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-800 leading-relaxed">
-                    Placez un fichier <code className="font-mono">sirh-employe-latest.apk</code>{' '}
-                    dans <code className="font-mono">/app/data/apks/</code> pour activer la distribution.
-                  </p>
+                  <p className="text-xs text-amber-800 leading-relaxed">{tt("Placez un fichier")}{" "}<code className="font-mono">sirh-employe-latest.apk</code>{' '}
+                    dans <code className="font-mono">/app/data/apks/</code>{" "}{tt("pour activer la distribution.")}</p>
                 </div>
               )}
             </div>
@@ -544,9 +523,7 @@ export default function ParametresPage() {
                     boxShadow: '0 1px 0 0 rgb(184 136 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.7)',
                   }}
                 >
-                  <QrCode className="h-4 w-4" />
-                  Télécharger le QR
-                </a>
+                  <QrCode className="h-4 w-4" />{tt("Télécharger le QR")}</a>
               )}
 
               <a
@@ -562,9 +539,7 @@ export default function ParametresPage() {
                   pointerEvents: qrData ? 'auto' : 'none',
                 }}
               >
-                <Download className="h-4 w-4" />
-                Télécharger l'APK
-              </a>
+                <Download className="h-4 w-4" />{tt("Télécharger l'APK")}</a>
 
               <button
                 type="button"
@@ -580,38 +555,31 @@ export default function ParametresPage() {
                     if (versions.status === 'fulfilled' && versions.value.latest) {
                       setApkInfo(versions.value.latest);
                     }
-                    toast.success('QR code rafraîchi');
+                    toast.success(tt("QR code rafraîchi"));
                   } finally {
                     setQrLoading(false);
                   }
                 }}
                 className="inline-flex items-center gap-2 h-11 px-4 rounded-md font-semibold text-sm text-ink-700 transition-colors hover:bg-ink-900/5"
               >
-                <RefreshCw className="h-4 w-4" />
-                Rafraîchir
-              </button>
+                <RefreshCw className="h-4 w-4" />{tt("Rafraîchir")}</button>
             </div>
 
             <div
               className="rounded-lg p-4 text-xs text-ink-600 leading-relaxed"
               style={{ background: '#F6F5EE' }}
             >
-              <p className="font-semibold text-ink-800 mb-1">Comment ça marche</p>
-              <p>
-                Le QR code encode le lien{' '}
-                <code className="font-mono text-ink-900">
+              <p className="font-semibold text-ink-800 mb-1">{tt("Comment ça marche")}</p>
+              <p>{tt("Le QR code encode le lien")}{" "}<code className="font-mono text-ink-900">
                   {qrData?.target_url ?? '…/api/app-mobile/latest'}
-                </code>
-                . Scanné avec un téléphone Android, il ouvre directement le
-                téléchargement de l'APK. Partagez ce QR ou imprimez-le sur un affichage interne.
-              </p>
+                </code>{tt(". Scanné avec un téléphone Android, il ouvre directement le téléchargement de l'APK. Partagez ce QR ou imprimez-le sur un affichage interne.")}</p>
             </div>
           </div>
         </div>
       </Section>
 
       {/* ═══════ SECTION 4 : APPLICATION DESKTOP ═══════ */}
-      <Section step="4" eyebrow="Distribution" title="Application desktop Collabo" icon={Monitor}>
+      <Section step="4" eyebrow={tt("Distribution")} title={tt("Application desktop Collabo")} icon={Monitor}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* ── Colonne gauche : logo dans un cadre ── */}
@@ -622,14 +590,12 @@ export default function ParametresPage() {
             >
               <img
                 src={logoDesktopCollabo}
-                alt="Collabo Desktop"
+                alt={tt("Collabo Desktop")}
                 className="w-[200px] h-[200px] object-contain"
                 loading="lazy"
               />
             </div>
-            <p className="mt-3 text-xs text-ink-500 text-center max-w-[220px]">
-              Application native pour Windows 10 et 11
-            </p>
+            <p className="mt-3 text-xs text-ink-500 text-center max-w-[220px]">{tt("Application native pour Windows 10 et 11")}</p>
           </div>
 
           {/* ── Colonne droite : infos + action ── */}
@@ -653,15 +619,15 @@ export default function ParametresPage() {
                   <Monitor className="h-5 w-5 text-ink-900" strokeWidth={2.4} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="label-micro mb-1">Version disponible</div>
+                  <div className="label-micro mb-1">{tt("Version disponible")}</div>
                   <div className="font-display text-xl text-ink-900 leading-tight truncate">
-                    {desktopInfo ? desktopInfo.filename : 'Aucune version publiée'}
+                    {desktopInfo ? desktopInfo.filename : tt("Aucune version publiée")}
                   </div>
                   {desktopInfo && (
                     <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink-600 font-mono tabular-nums">
-                      <span>{desktopInfo.size_mb} Mo</span>
+                      <span>{tt("{{size_mb}} Mo", { size_mb: desktopInfo.size_mb })}</span>
                       <span>·</span>
-                      <span>{new Date(desktopInfo.modified_at).toLocaleDateString('fr-FR')}</span>
+                      <span>{new Date(desktopInfo.modified_at).toLocaleDateString(appLocale())}</span>
                     </div>
                   )}
                 </div>
@@ -673,12 +639,8 @@ export default function ParametresPage() {
                   style={{ background: '#FFFBEB', border: '1px solid #FCD34D' }}
                 >
                   <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="text-xs text-amber-800 leading-relaxed">
-                    Placez un fichier{' '}
-                    <code className="font-mono">Collabo_1.0.0_x64-setup.exe</code>{' '}
-                    dans <code className="font-mono">/app/data/app_desktop_collabo/</code>{' '}
-                    pour activer la distribution.
-                  </p>
+                  <p className="text-xs text-amber-800 leading-relaxed">{tt("Placez un fichier")}{" "}<code className="font-mono">Collabo_1.0.0_x64-setup.exe</code>{' '}
+                    dans <code className="font-mono">/app/data/app_desktop_collabo/</code>{" "}{tt("pour activer la distribution.")}</p>
                 </div>
               )}
             </div>
@@ -701,9 +663,9 @@ export default function ParametresPage() {
                     a.click();
                     document.body.removeChild(a);
                     setTimeout(() => URL.revokeObjectURL(url), 1000);
-                    toast.success('Téléchargement lancé');
+                    toast.success(tt("Téléchargement lancé"));
                   } catch (err: any) {
-                    toast.error(err?.message || 'Téléchargement impossible');
+                    toast.error(err?.message || tt("Téléchargement impossible"));
                   } finally {
                     setDesktopDownloading(false);
                   }
@@ -720,14 +682,10 @@ export default function ParametresPage() {
               >
                 {desktopDownloading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Téléchargement…
-                  </>
+                    <Loader2 className="h-4 w-4 animate-spin" />{tt("Téléchargement…")}</>
                 ) : (
                   <>
-                    <Download className="h-4 w-4" />
-                    Télécharger pour Windows
-                  </>
+                    <Download className="h-4 w-4" />{tt("Télécharger pour Windows")}</>
                 )}
               </button>
             </div>
@@ -736,13 +694,8 @@ export default function ParametresPage() {
               className="rounded-lg p-4 text-xs text-ink-600 leading-relaxed"
               style={{ background: '#F6F5EE' }}
             >
-              <p className="font-semibold text-ink-800 mb-1">À propos</p>
-              <p>
-                Collabo Desktop est l'application native pour Windows de votre espace
-                de travail collaboratif. Elle offre les mêmes fonctionnalités que la
-                version web, avec un accès plus rapide et un mode hors-ligne partiel.
-                Compatible Windows 10 et 11 (64 bits).
-              </p>
+              <p className="font-semibold text-ink-800 mb-1">{tt("À propos")}</p>
+              <p>{tt("Collabo Desktop est l'application native pour Windows de votre espace de travail collaboratif. Elle offre les mêmes fonctionnalités que la version web, avec un accès plus rapide et un mode hors-ligne partiel. Compatible Windows 10 et 11 (64 bits).")}</p>
             </div>
           </div>
         </div>
@@ -750,7 +703,7 @@ export default function ParametresPage() {
 
       
       {/* ═══════ SECTION 5 : PLANNING ═══════ */}
-      <Section step="5" eyebrow="Données" title="Planning hebdomadaire" icon={FileSpreadsheet}>
+      <Section step="5" eyebrow={tt("Données")} title={tt("Planning hebdomadaire")} icon={FileSpreadsheet}>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           {/* ── Upload ── */}
@@ -764,7 +717,7 @@ export default function ParametresPage() {
               }}
             >
               <div
-                className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none"
+                className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none"
                 style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.3) 0%, transparent 70%)' }}
               />
               <div className="relative">
@@ -779,8 +732,8 @@ export default function ParametresPage() {
                     <FileUp className="h-4 w-4 text-ink-900" strokeWidth={2.4} />
                   </div>
                   <div>
-                    <div className="label-micro">Fichier actuel</div>
-                    <div className="font-display text-lg text-ink-900 leading-tight">Source de données</div>
+                    <div className="label-micro">{tt("Fichier actuel")}</div>
+                    <div className="font-display text-lg text-ink-900 leading-tight">{tt("Source de données")}</div>
                   </div>
                 </div>
 
@@ -788,20 +741,20 @@ export default function ParametresPage() {
                   <div className="bg-white rounded-md border border-ink-200 p-3 shadow-flat mb-4">
                     <div className="flex items-center gap-2 mb-1">
                       <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" strokeWidth={2.6} />
-                      <span className="label-micro text-success normal-case tracking-normal">Chargé</span>
+                      <span className="label-micro text-success normal-case tracking-normal">{tt("Chargé")}</span>
                     </div>
                     <div className="text-sm font-semibold text-ink-900 truncate">{info.file_name}</div>
                     {info.uploaded_at && (
                       <div className="text-[11px] font-mono tabular-nums text-ink-500 mt-1">
-                        {new Date(info.uploaded_at).toLocaleString('fr-FR')}
+                        {new Date(info.uploaded_at).toLocaleString(appLocale())}
                       </div>
                     )}
                   </div>
                 ) : (
                   <div className="bg-white rounded-md border-2 border-dashed border-ink-300 p-5 text-center mb-4">
                     <FileSpreadsheet className="h-7 w-7 text-ink-400 mx-auto mb-2" strokeWidth={1.5} />
-                    <div className="text-sm font-semibold text-ink-700">Aucun fichier chargé</div>
-                    <div className="text-[11px] text-ink-500 mt-0.5">Téléversez un planning pour commencer</div>
+                    <div className="text-sm font-semibold text-ink-700">{tt("Aucun fichier chargé")}</div>
+                    <div className="text-[11px] text-ink-500 mt-0.5">{tt("Téléversez un planning pour commencer")}</div>
                   </div>
                 )}
 
@@ -820,7 +773,7 @@ export default function ParametresPage() {
                   className="w-full"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  {info?.file_name ? 'Remplacer le fichier' : 'Charger un fichier'}
+                  {info?.file_name ? tt("Remplacer le fichier") : tt("Charger un fichier")}
                 </Button>
                 <div className="mt-3 flex items-center justify-center gap-1.5 flex-wrap">
                   <span className="tag font-mono">.xlsx</span>
@@ -837,19 +790,19 @@ export default function ParametresPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <StatCard
                   icon={User}
-                  label="Total fichier"
+                  label={tt("Total fichier")}
                   value={total}
                   tone="ink"
                 />
                 <KpiCardBar
-                  label="Reconnus"
+                  label={tt("Reconnus")}
                   value={reconnus}
                   total={total}
                   tone="emerald"
                   icon={CheckCircle2}
                 />
                 <KpiCardBar
-                  label="Inconnus"
+                  label={tt("Inconnus")}
                   value={inconnus}
                   total={total}
                   tone="rose"
@@ -873,13 +826,8 @@ export default function ParametresPage() {
                     <AlertTriangle className="h-4 w-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-amber-900 mb-0.5">
-                      {inconnus} matricule{inconnus > 1 ? 's' : ''} non reconnu{inconnus > 1 ? 's' : ''}
-                    </div>
-                    <div className="text-[12px] text-amber-800/80 leading-relaxed">
-                      Vérifiez la cohérence du fichier avec votre base employés. Les matricules
-                      doivent correspondre exactement.
-                    </div>
+                    <div className="text-sm font-bold text-amber-900 mb-0.5">{tt("{{count}} matricule(s) non reconnu(s)", { count: inconnus })}</div>
+                    <div className="text-[12px] text-amber-800/80 leading-relaxed">{tt("Vérifiez la cohérence du fichier avec votre base employés. Les matricules doivent correspondre exactement.")}</div>
                   </div>
                 </div>
               )}
@@ -900,12 +848,8 @@ export default function ParametresPage() {
                     <CheckCircle2 className="h-4 w-4" strokeWidth={2.5} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-emerald-900 mb-0.5">
-                      Tous les matricules ont été reconnus
-                    </div>
-                    <div className="text-[12px] text-emerald-800/80 leading-relaxed">
-                      Le fichier est parfaitement aligné avec votre base employés.
-                    </div>
+                    <div className="text-sm font-bold text-emerald-900 mb-0.5">{tt("Tous les matricules ont été reconnus")}</div>
+                    <div className="text-[12px] text-emerald-800/80 leading-relaxed">{tt("Le fichier est parfaitement aligné avec votre base employés.")}</div>
                   </div>
                 </div>
               )}
@@ -917,10 +861,8 @@ export default function ParametresPage() {
                   >
                     <FileSpreadsheet className="h-6 w-6 text-ink-400" />
                   </div>
-                  <div className="font-display text-lg text-ink-900">Aucune donnée à analyser</div>
-                  <p className="mt-1 text-xs text-ink-500 px-4">
-                    Chargez un fichier pour voir les statistiques de reconnaissance.
-                  </p>
+                  <div className="font-display text-lg text-ink-900">{tt("Aucune donnée à analyser")}</div>
+                  <p className="mt-1 text-xs text-ink-500 px-4">{tt("Chargez un fichier pour voir les statistiques de reconnaissance.")}</p>
                 </div>
               )}
             </div>
@@ -929,30 +871,28 @@ export default function ParametresPage() {
       </Section>
 
       {/* ═══════ SECTION 4 : RECHERCHE ═══════ */}
-      <Section step="6" eyebrow="Consultation" title="Recherche par matricule" icon={Search}>
+      <Section step="6" eyebrow={tt("Consultation")} title={tt("Recherche par matricule")} icon={Search}>
         <form onSubmit={onSearch} className="flex flex-col sm:flex-row gap-3 max-w-2xl mb-5">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <Input
               value={matricule}
               onChange={(e) => setMatricule(e.target.value)}
-              placeholder="Saisir un matricule (ex : EMP-001)"
-              className="pl-9 pr-9 font-mono h-11"
+              placeholder={tt("Saisir un matricule (ex : EMP-001)")}
+              className="ps-9 pe-9 font-mono h-11"
             />
             {matricule && (
               <button
                 type="button"
                 onClick={() => { setMatricule(''); setResult(null); setNotFound(false); }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
           <Button type="submit" variant="accent" loading={searching} disabled={!matricule.trim()}>
-            <Search className="h-3.5 w-3.5" />
-            Rechercher
-          </Button>
+            <Search className="h-3.5 w-3.5" />{tt("Rechercher")}</Button>
         </form>
 
         {notFound && (
@@ -962,10 +902,8 @@ export default function ParametresPage() {
             >
               <Search className="h-6 w-6 text-ink-400" />
             </div>
-            <div className="font-display text-lg text-ink-900 mb-1">Aucun résultat</div>
-            <p className="text-xs text-ink-500">
-              Aucun planning trouvé pour le matricule{' '}
-              <span className="font-mono font-semibold text-ink-900 bg-ink-100 px-1.5 py-0.5 rounded">
+            <div className="font-display text-lg text-ink-900 mb-1">{tt("Aucun résultat")}</div>
+            <p className="text-xs text-ink-500">{tt("Aucun planning trouvé pour le matricule")}{" "}<span className="font-mono font-semibold text-ink-900 bg-ink-100 px-1.5 py-0.5 rounded">
                 {matricule}
               </span>
             </p>
@@ -980,7 +918,7 @@ export default function ParametresPage() {
               style={{ background: 'linear-gradient(180deg, #FFFDF2 0%, #FFFFFF 100%)' }}
             >
               <div
-                className="absolute -top-12 -right-12 h-32 w-32 rounded-full pointer-events-none"
+                className="absolute -top-12 -end-12 h-32 w-32 rounded-full pointer-events-none"
                 style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.25) 0%, transparent 70%)' }}
               />
               <div className="relative flex items-center gap-4">
@@ -1018,30 +956,26 @@ export default function ParametresPage() {
                 >
                   <Calendar className="h-3.5 w-3.5" strokeWidth={2.4} />
                 </div>
-                <div className="font-display text-base text-ink-900 leading-tight">Semaine type</div>
-                <span className="ml-auto tag-accent">
-                  {result.semaine.filter((r) => r.debut || r.fin).length} jour{result.semaine.filter((r) => r.debut || r.fin).length > 1 ? 's' : ''} travaillé{result.semaine.filter((r) => r.debut || r.fin).length > 1 ? 's' : ''}
-                </span>
+                <div className="font-display text-base text-ink-900 leading-tight">{tt("Semaine type")}</div>
+                <span className="ms-auto tag-accent">
+                  {result.semaine.filter((r) => r.debut || r.fin).length}{" "}{tt("jour(s) travaillé(s)", { count: result.semaine.filter((r) => r.debut || r.fin).length })}</span>
               </div>
 
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b-2 border-ink-200 bg-ink-100/40">
-                    <th className="text-left px-4 py-2.5 label-micro">Jour</th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">{tt("Jour")}</th>
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3 w-3" /> Début
-                      </span>
+                        <Clock className="h-3 w-3" />{" "}{tt("Début")}</span>
                     </th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3 w-3" /> Fin
-                      </span>
+                        <Clock className="h-3 w-3" />{" "}{tt("Fin")}</span>
                     </th>
-                    <th className="text-left px-4 py-2.5 label-micro">
+                    <th className="text-start px-4 py-2.5 label-micro">
                       <span className="inline-flex items-center gap-1.5">
-                        <Coffee className="h-3 w-3" /> Pause
-                      </span>
+                        <Coffee className="h-3 w-3" />{" "}{tt("Pause")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -1084,9 +1018,7 @@ export default function ParametresPage() {
                               {row.jour}
                             </span>
                             {off && (
-                              <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>
-                                Repos
-                              </span>
+                              <span className="tag" style={{ background: '#F4F2E6', color: '#6A6657' }}>{tt("Repos")}</span>
                             )}
                           </div>
                         </td>
@@ -1132,11 +1064,9 @@ export default function ParametresPage() {
             <Database className="h-5 w-5 text-ink-900" strokeWidth={2.2} />
           </div>
           <div className="flex-1">
-            <div className="label-micro mb-1">Import avancé</div>
-            <h3 className="font-display text-xl text-ink-900">Base de données externe</h3>
-            <p className="text-sm text-ink-600 mt-1">
-              Connectez MySQL, PostgreSQL, MongoDB ou importez via SSH.
-            </p>
+            <div className="label-micro mb-1">{tt("Import avancé")}</div>
+            <h3 className="font-display text-xl text-ink-900">{tt("Base de données externe")}</h3>
+            <p className="text-sm text-ink-600 mt-1">{tt("Connectez MySQL, PostgreSQL, MongoDB ou importez via SSH.")}</p>
           </div>
           <div className="h-10 w-10 rounded-full bg-ink-100 flex items-center justify-center">
             <ArrowRight className="h-4 w-4 text-ink-500" />
@@ -1171,7 +1101,7 @@ function Section({
           }}
         >
           <Icon className="h-4 w-4" strokeWidth={2.4} />
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>

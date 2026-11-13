@@ -5,6 +5,7 @@ import { DocBlocks } from './DocBlocks';
 import { mediaForSection } from '../../data/media';
 import { MediaGallery } from '../media/MediaGallery';
 import { parseMarkdownBlocks } from '../../utils/markdown';
+import { tt } from '@/i18n/translate';
 
 interface GuideViewProps {
   extension: Extension;
@@ -44,20 +45,17 @@ export function GuideView({ extension }: GuideViewProps) {
   if (!guide) {
     return (
       <div className="rounded-2xl border border-ash-200 bg-paper p-8">
-        <h2 className="font-display text-xl font-semibold text-ash-900">Guide indisponible</h2>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-ash-600">
-          rh_manager n’a pas renvoyé de guide pour {extension.name}. Rechargez la page une fois le
-          guide publié.
-        </p>
+        <h2 className="font-display text-xl font-semibold text-ash-900">{tt("Guide indisponible")}</h2>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-ash-600">{tt("rh_manager n’a pas renvoyé de guide pour {{name}}. Rechargez la page une fois le guide publié.", { name: extension.name })}</p>
       </div>);
 
   }
 
   return (
     <div className="grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
-      <nav aria-label="Sommaire du guide" className="lg:sticky lg:top-28 lg:self-start">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">Sommaire</p>
-        <div className="rail mt-4 max-h-[60vh] space-y-0.5 overflow-y-auto pr-2">
+      <nav aria-label={tt("Sommaire du guide")} className="lg:sticky lg:top-28 lg:self-start">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ash-400">{tt("Sommaire")}</p>
+        <div className="rail mt-4 max-h-[60vh] space-y-0.5 overflow-y-auto pe-2">
           {sections.map((section) => {
             const isActive = activeId === section.id;
             const hasMedia = mediaForSection(extension.media, section.id).length > 0;
@@ -74,7 +72,7 @@ export function GuideView({ extension }: GuideViewProps) {
                 <span className="w-4 shrink-0 tabular-nums text-ash-400">{section.index}</span>
                 <span className="flex-1">{section.title}</span>
                 {hasMedia &&
-                <ImageIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ash-400" aria-label="Section illustrée" />
+                <ImageIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ash-400" aria-label={tt("Section illustrée")} />
                 }
               </a>);
 
@@ -88,9 +86,7 @@ export function GuideView({ extension }: GuideViewProps) {
               color: activeId === 'faq' ? signature : '#5a5a52',
               fontWeight: activeId === 'faq' ? 600 : 500
             }}>
-              <span className="w-4 shrink-0 text-ash-400">?</span>
-              Foire aux questions
-            </a>
+              <span className="w-4 shrink-0 text-ash-400">?</span>{tt("Foire aux questions")}</a>
           }
         </div>
       </nav>
@@ -98,9 +94,7 @@ export function GuideView({ extension }: GuideViewProps) {
       <div className="min-w-0">
         <div className="rounded-2xl border border-ash-200 bg-paper p-6">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">
-              Guide utilisateur {extension.name}
-            </h2>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ash-900">{tt("Guide utilisateur {{name}}", { name: extension.name })}</h2>
             {guide.readingTime &&
             <span className="inline-flex items-center gap-1.5 rounded-md bg-ash-100 px-2 py-1 text-xs font-medium text-ash-600">
                 <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,9 +132,7 @@ export function GuideView({ extension }: GuideViewProps) {
 
           {faq.length > 0 &&
           <section id="faq" className="doc-scroll">
-              <h2 className="font-display text-[26px] font-bold tracking-tight text-ash-900">
-                Foire aux questions
-              </h2>
+              <h2 className="font-display text-[26px] font-bold tracking-tight text-ash-900">{tt("Foire aux questions")}</h2>
               <div className="mt-5 max-w-3xl divide-y divide-ash-200 overflow-hidden rounded-2xl border border-ash-200 bg-paper">
                 {faq.map((item, index) => {
                 const isOpen = openFaq === index;
@@ -150,7 +142,7 @@ export function GuideView({ extension }: GuideViewProps) {
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : index)}
                       aria-expanded={isOpen}
-                      className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-150 ease-out hover:bg-ash-50">
+                      className="flex w-full items-center gap-4 px-5 py-4 text-start transition-colors duration-150 ease-out hover:bg-ash-50">
                         <span className="flex-1 text-[15px] font-semibold text-ash-900">{item.question}</span>
                         <ChevronDownIcon
                         className="h-4 w-4 shrink-0 text-ash-500 transition-transform duration-200 ease-out"

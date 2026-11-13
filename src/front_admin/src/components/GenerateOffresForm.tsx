@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { BriefcaseIcon, Loader2Icon, AlertCircleIcon, CheckCircle2Icon } from 'lucide-react'
 import { apiFetch } from '../lib/api'
+import { tt } from '@/i18n/translate';
 
 interface GenerateResponse {
   task_id: string
@@ -35,7 +36,7 @@ export function GenerateOffresForm() {
       setResult(data)
       setPrompt('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : tt("Une erreur est survenue"))
     } finally {
       setLoading(false)
     }
@@ -48,51 +49,40 @@ export function GenerateOffresForm() {
           <BriefcaseIcon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-gray-900">
-            Générer des offres d'emploi
-          </h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Recherche via Serper, résumé réécrit et redirection vers l'offre d'origine
-            pour postuler. Lancé en tâche de fond.
-          </p>
+          <h2 className="text-base font-semibold text-gray-900">{tt("Générer des offres d'emploi")}</h2>
+          <p className="mt-1 text-sm text-gray-500">{tt("Recherche via Serper, résumé réécrit et redirection vers l'offre d'origine pour postuler. Lancé en tâche de fond.")}</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <div>
-          <label htmlFor="emploi-prompt" className="block text-sm font-medium text-gray-700">
-            Type de poste recherché
-          </label>
+          <label htmlFor="emploi-prompt" className="block text-sm font-medium text-gray-700">{tt("Type de poste recherché")}</label>
           <textarea
             id="emploi-prompt"
             required
             rows={3}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Ex. : développeur Python, comptable, chargé de recrutement"
+            placeholder={tt("Ex. : développeur Python, comptable, chargé de recrutement")}
             className="mt-2 w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
           />
         </div>
 
         <div className="grid gap-5 sm:grid-cols-3">
           <div>
-            <label htmlFor="emploi-ville" className="block text-sm font-medium text-gray-700">
-              Ville (optionnel)
-            </label>
+            <label htmlFor="emploi-ville" className="block text-sm font-medium text-gray-700">{tt("Ville (optionnel)")}</label>
             <input
               id="emploi-ville"
               type="text"
               value={ville}
               onChange={(e) => setVille(e.target.value)}
-              placeholder="Ex. : Dakar"
+              placeholder={tt("Ex. : Dakar")}
               className="mt-2 w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
             />
           </div>
 
           <div>
-            <label htmlFor="emploi-nb" className="block text-sm font-medium text-gray-700">
-              Nombre d'offres
-            </label>
+            <label htmlFor="emploi-nb" className="block text-sm font-medium text-gray-700">{tt("Nombre d'offres")}</label>
             <input
               id="emploi-nb"
               type="number"
@@ -111,9 +101,7 @@ export function GenerateOffresForm() {
                 checked={autoPublish}
                 onChange={(e) => setAutoPublish(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
-              />
-              Publier automatiquement
-            </label>
+              />{tt("Publier automatiquement")}</label>
           </div>
         </div>
 
@@ -124,11 +112,9 @@ export function GenerateOffresForm() {
         >
           {loading ? (
             <>
-              <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
-              Lancement…
-            </>
+              <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />{tt("Lancement…")}</>
           ) : (
-            'Lancer la génération'
+            tt("Lancer la génération")
           )}
         </button>
       </form>

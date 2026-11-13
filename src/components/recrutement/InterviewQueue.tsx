@@ -6,6 +6,7 @@ import {
   getStepFromStatut,
   getStepIndex } from
 "./interviewSteps";
+import { tt } from '@/i18n/translate';
 
 export function InterviewQueue({
   sessions,
@@ -21,10 +22,8 @@ export function InterviewQueue({
   return (
     <aside className="panel overflow-hidden xl:sticky xl:top-0">
       <div className="border-b border-ink-200 px-4 py-3">
-        <p className="label-micro">File d’entretiens</p>
-        <p className="mt-1 text-xs text-ink-500">
-          Dans l’ordre défini à la création de la file.
-        </p>
+        <p className="label-micro">{tt("File d’entretiens")}</p>
+        <p className="mt-1 text-xs text-ink-500">{tt("Dans l’ordre défini à la création de la file.")}</p>
       </div>
       <ol className="max-h-[70vh] space-y-1 overflow-y-auto p-2">
         {sessions.map((session, index) => {
@@ -40,7 +39,7 @@ export function InterviewQueue({
                 type="button"
                 onClick={() => onSelect(session.id)}
                 aria-current={active ? "true" : undefined}
-                className={`flex w-full items-start gap-3 rounded-md border p-3 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+                className={`flex w-full items-start gap-3 rounded-md border p-3 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
                 active ?
                 "border-accent-400 bg-accent-50" :
                 "border-transparent hover:bg-ink-50"}`

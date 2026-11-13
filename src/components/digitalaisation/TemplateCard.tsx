@@ -12,6 +12,7 @@ import {
 import { StatutBadge } from './DocSection'
 import { getOrConvertDocxHtml } from './docHtmlCache'
 import { LIBELLE_OBJET, estBulletinPaie, libelleCategorie, messageHumain } from './docxRender'
+import { tt } from '@/i18n/translate';
 
 /**
  * Carte d'un modèle. L'aperçu affiche la version imprimable (espaces vides à la place des champs) :
@@ -74,10 +75,10 @@ export function TemplateCard({
 
   const reanalyser = async () => {
     setBusy('analyse')
-    const t = toast.loading('Nouvelle analyse du document…')
+    const t = toast.loading(tt("Nouvelle analyse du document…"))
     try {
       await documentTemplateReanalyser(tpl.id)
-      toast.success('Analyse terminée', { id: t })
+      toast.success(tt("Analyse terminée"), { id: t })
       onChanged()
     } catch (e: unknown) {
       toast.error(messageHumain(e), { id: t })
@@ -87,12 +88,12 @@ export function TemplateCard({
   }
 
   const supprimer = async () => {
-    if (!window.confirm(`Supprimer le modèle « ${tpl.nom} » ?`)) return
+    if (!window.confirm(tt("Supprimer le modèle « {{nom}} » ?", { nom: tpl.nom }))) return
     setBusy('suppression')
-    const t = toast.loading('Suppression…')
+    const t = toast.loading(tt("Suppression…"))
     try {
       await documentTemplateDelete(tpl.id)
-      toast.success('Modèle supprimé', { id: t })
+      toast.success(tt("Modèle supprimé"), { id: t })
       onChanged()
     } catch (e: unknown) {
       toast.error(messageHumain(e), { id: t })
@@ -115,8 +116,8 @@ export function TemplateCard({
       <button
         type="button"
         onClick={onOpen}
-        title="Ouvrir le modèle"
-        className="relative block w-full overflow-hidden border-b border-ink-200 bg-ink-50/50 text-left"
+        title={tt("Ouvrir le modèle")}
+        className="relative block w-full overflow-hidden border-b border-ink-200 bg-ink-50/50 text-start"
         style={{ aspectRatio: '210 / 297', maxHeight: 320 }}
       >
         <div className="absolute inset-0 overflow-hidden px-5 py-6">
@@ -132,14 +133,14 @@ export function TemplateCard({
         {tpl.statut === 'analysing' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink-50/70 px-4 text-center">
             <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
-            <span className="text-[11px] font-medium text-ink-600">Lecture du document en cours…</span>
+            <span className="text-[11px] font-medium text-ink-600">{tt("Lecture du document en cours…")}</span>
           </div>
         )}
 
         {tpl.statut === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
             <AlertTriangle size={26} className="text-red-400" />
-            <span className="text-[11px] font-medium text-red-700">L&apos;analyse a échoué</span>
+            <span className="text-[11px] font-medium text-red-700">{tt("L'analyse a échoué")}</span>
             {tpl.erreur_analyse && <span className="line-clamp-3 text-[11px] text-ink-500">{tpl.erreur_analyse}</span>}
           </div>
         )}
@@ -153,18 +154,17 @@ export function TemplateCard({
         {pret && state === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
             <FileText size={28} className="text-ink-300" />
-            <span className="text-[11px] text-ink-500">Aperçu indisponible</span>
+            <span className="text-[11px] text-ink-500">{tt("Aperçu indisponible")}</span>
           </div>
         )}
 
         <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 opacity-0 transition-[opacity,background-color] duration-200 group-hover:bg-ink-900/25 group-hover:opacity-100">
           <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-[12px] font-semibold text-ink-900 shadow-lift">
-            <Eye size={15} /> Ouvrir
-          </span>
+            <Eye size={15} />{" "}{tt("Ouvrir")}</span>
         </div>
 
         {tpl.categorie_document && (
-          <div className="absolute left-2 top-2 max-w-[60%]">
+          <div className="absolute start-2 top-2 max-w-[60%]">
             {bulletin ? (
               <span className="inline-flex h-6 max-w-full items-center gap-1 rounded-md border border-accent-300 bg-accent-50 px-2 text-[11px] font-bold text-accent-700 shadow-flat">
                 <Receipt size={11} className="shrink-0" />
@@ -178,7 +178,7 @@ export function TemplateCard({
             )}
           </div>
         )}
-        <div className="absolute right-2 top-2">
+        <div className="absolute end-2 top-2">
           <StatutBadge statut={tpl.statut} />
         </div>
       </button>
@@ -187,13 +187,13 @@ export function TemplateCard({
         <div className="min-w-0">
           <div className="truncate font-medium text-ink-900">{tpl.nom}</div>
           <div className="mt-0.5 text-[11px] text-ink-500">
-            {`${nbChamps} champ(s) · ${nbAuto} rempli(s) automatiquement`}
+            {tt("{{nbChamps}} champ(s) · {{nbAuto}} rempli(s) automatiquement", { nbChamps, nbAuto })}
           </div>
           {bulletin && (
             <div className={`mt-1 text-[11px] font-medium ${pret ? 'text-accent-700' : 'text-ink-500'}`}>
               {pret
-                ? 'Disponible dans la Paie › Modèles de bulletin'
-                : 'Sera disponible dans la Paie une fois prêt'}
+                ? tt("Disponible dans la Paie › Modèles de bulletin")
+                : tt("Sera disponible dans la Paie une fois prêt")}
             </div>
           )}
           {(tpl.objets_lies ?? []).length > 0 && !bulletin && (
@@ -209,16 +209,15 @@ export function TemplateCard({
 
         <div className="mt-auto flex items-center gap-1.5">
           <Button onClick={onOpen} variant="outline" size="sm" className="flex-1">
-            <Eye size={14} /> Ouvrir
-          </Button>
+            <Eye size={14} />{" "}{tt("Ouvrir")}</Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={reanalyser}
             loading={busy === 'analyse'}
             disabled={busy !== null}
-            title="Relancer l'analyse"
-            aria-label="Relancer l'analyse"
+            title={tt("Relancer l'analyse")}
+            aria-label={tt("Relancer l'analyse")}
           >
             <RefreshCw size={14} />
           </Button>
@@ -228,8 +227,8 @@ export function TemplateCard({
             onClick={supprimer}
             loading={busy === 'suppression'}
             disabled={busy !== null}
-            title="Supprimer le modèle"
-            aria-label="Supprimer le modèle"
+            title={tt("Supprimer le modèle")}
+            aria-label={tt("Supprimer le modèle")}
           >
             <Trash2 size={14} />
           </Button>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Field";
 import { InterviewCriterion } from "./InterviewCriterion";
 import { formatDateTime } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function InterviewEvaluation({
   dossier,
@@ -53,11 +54,9 @@ export function InterviewEvaluation({
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h4 id="evaluation-title" className="flex items-center gap-2 text-lg font-semibold text-ink-900">
-                <ClipboardList className="h-4 w-4 text-accent-700" />
-                Grille d’évaluation
-              </h4>
+                <ClipboardList className="h-4 w-4 text-accent-700" />{tt("Grille d’évaluation")}</h4>
               <p className="mt-1 text-sm text-ink-500">
-                {grille?.nom || "Aucune grille liée à cette session"}
+                {grille?.nom || tt("Aucune grille liée à cette session")}
               </p>
             </div>
             {criteres.length > 0 &&
@@ -79,32 +78,25 @@ export function InterviewEvaluation({
 
             ) :
 
-            <p className="text-sm leading-relaxed text-ink-500">
-                Aucune grille n’est liée à cette session. Vous pouvez tout de
-                même prendre des notes et poursuivre jusqu’à la décision.
-              </p>
+            <p className="text-sm leading-relaxed text-ink-500">{tt("Aucune grille n’est liée à cette session. Vous pouvez tout de même prendre des notes et poursuivre jusqu’à la décision.")}</p>
             }
           </div>
           {criteres.length > 0 &&
-          <p className="mt-2 text-xs text-ink-500">
-              Chaque réponse est enregistrée automatiquement.
-            </p>
+          <p className="mt-2 text-xs text-ink-500">{tt("Chaque réponse est enregistrée automatiquement.")}</p>
           }
         </section>
 
         <section aria-labelledby="notes-title">
           <h4 id="notes-title" className="flex items-center gap-2 text-lg font-semibold text-ink-900">
-            <MessageSquare className="h-4 w-4 text-accent-700" />
-            Notes du recruteur
-          </h4>
-          <p className="mt-1 text-sm text-ink-500">Observations pendant l’entretien</p>
+            <MessageSquare className="h-4 w-4 text-accent-700" />{tt("Notes du recruteur")}</h4>
+          <p className="mt-1 text-sm text-ink-500">{tt("Observations pendant l’entretien")}</p>
 
           {!isClosed &&
           <div className="mt-4">
               <Textarea
               value={noteText}
               onChange={(event) => onNoteTextChange(event.target.value)}
-              placeholder="Point fort, réserve, information à vérifier…"
+              placeholder={tt("Point fort, réserve, information à vérifier…")}
               className="min-h-[100px]" />
             
               <div className="mt-2 flex justify-end">
@@ -115,9 +107,7 @@ export function InterviewEvaluation({
                 disabled={!noteText.trim()}
                 onClick={onAddNote}>
                 
-                  {!savingNote && <MessageSquare className="h-3.5 w-3.5" />}
-                  Ajouter la note
-                </Button>
+                  {!savingNote && <MessageSquare className="h-3.5 w-3.5" />}{tt("Ajouter la note")}</Button>
               </div>
             </div>
           }
@@ -130,13 +120,13 @@ export function InterviewEvaluation({
                     {note.contenu}
                   </p>
                   <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-ink-400">
-                    {note.auteur || "RH"} · {formatDateTime(note.created_at)}
+                    {note.auteur || tt("RH")} · {formatDateTime(note.created_at)}
                   </p>
                 </li>
             )}
             </ol> :
 
-          <p className="mt-4 text-xs text-ink-400">Aucune note pour le moment.</p>
+          <p className="mt-4 text-xs text-ink-400">{tt("Aucune note pour le moment.")}</p>
           }
         </section>
       </div>
@@ -144,10 +134,8 @@ export function InterviewEvaluation({
       {!isClosed &&
       <div className="flex flex-col gap-4 rounded-lg border border-ink-900 bg-ink-900 px-5 py-4 text-white sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Entretien terminé ?</p>
-            <p className="mt-0.5 text-xs leading-relaxed text-ink-300">
-              La synthèse IA croise le CV, le scoring, la grille et vos notes.
-            </p>
+            <p className="text-sm font-semibold">{tt("Entretien terminé ?")}</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-ink-300">{tt("La synthèse IA croise le CV, le scoring, la grille et vos notes.")}</p>
           </div>
           {canFinish ?
         <Button
@@ -157,12 +145,10 @@ export function InterviewEvaluation({
           onClick={onFinish}>
           
               {!finishing && !synthesisRunning && <Sparkles className="h-4 w-4" />}
-              {synthesisRunning ? "Analyse IA en cours…" : "Terminer et générer la synthèse"}
+              {synthesisRunning ? tt("Analyse IA en cours…") : tt("Terminer et générer la synthèse")}
             </Button> :
 
-        <Button variant="accent" onClick={onGoSynthesis}>
-              Voir la synthèse
-              <ArrowRight className="h-4 w-4" />
+        <Button variant="accent" onClick={onGoSynthesis}>{tt("Voir la synthèse")}<ArrowRight className="h-4 w-4" />
             </Button>
         }
         </div>

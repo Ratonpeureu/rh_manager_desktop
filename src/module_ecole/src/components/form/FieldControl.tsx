@@ -5,6 +5,8 @@ import type { FieldDef, FormValue, FormValues, OptionItem } from "../../types/ui
 import { Select } from "../ui/Select";
 import { ListField } from "./ListField";
 import { TagInput } from "./TagInput";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 interface FieldControlProps {
   field: FieldDef;
@@ -27,7 +29,7 @@ const INPUT =
 
 function Required() {
   return (
-    <span className="ml-0.5 text-[var(--em-danger)]" aria-hidden>
+    <span className="ms-0.5 text-[var(--em-danger)]" aria-hidden>
       *
     </span>
   );
@@ -94,7 +96,7 @@ export function FieldControl({ field, value, values, onChange, error }: FieldCon
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute left-1 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-black/60 transition-[transform,background-color,width] duration-150 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] peer-checked:translate-x-5 peer-checked:bg-white peer-active:w-3.5"
+            className="pointer-events-none absolute start-1 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-black/60 transition-[transform,background-color,width] duration-150 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] peer-checked:translate-x-5 peer-checked:bg-white peer-active:w-3.5"
           />
         </span>
         <span className="min-w-0">
@@ -192,16 +194,16 @@ export function FieldControl({ field, value, values, onChange, error }: FieldCon
             </AnimatePresence>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13.5px] font-medium">{file ? file.name : "Choisir un fichier"}</span>
+            <span className="block truncate text-[13.5px] font-medium">{file ? file.name : tt("Choisir un fichier")}</span>
             <span className="ecole_m-muted block truncate text-[12px]">
               {file
-                ? `${Math.max(1, Math.round(file.size / 1024)).toLocaleString("fr-FR")} Ko`
+                ? tt("{{toLocaleString}} Ko", { toLocaleString: Math.max(1, Math.round(file.size / 1024)).toLocaleString(appLocale()) })
                 : field.accept
-                  ? `Formats acceptés : ${field.accept}`
-                  : "Cliquez pour parcourir vos fichiers"}
+                  ? tt("Formats acceptés : {{accept}}", { accept: field.accept })
+                  : tt("Cliquez pour parcourir vos fichiers")}
             </span>
           </span>
-          {file && <span className="shrink-0 text-[12px] font-semibold text-[var(--em-accent)]">Changer</span>}
+          {file && <span className="shrink-0 text-[12px] font-semibold text-[var(--em-accent)]">{tt("Changer")}</span>}
           <input
             id={id}
             type="file"

@@ -1,13 +1,14 @@
 import React from "react";
 import { Badge } from "../ui/Badge";
 import { formatValue, isStatusKey, statusTone, valueLabel } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
-const DASH = <span className="text-[#A0A0A0]" aria-label="Non renseigné">—</span>;
+const DASH = <span className="text-[#A0A0A0]" aria-label={tt("Non renseigné")}>—</span>;
 
 export function CellValue({ k, v }: { k: string; v: unknown }) {
   if (v === null || v === undefined || v === "") return DASH;
 
-  if (typeof v === "boolean") return <Badge tone={v ? "success" : "neutral"}>{v ? "Oui" : "Non"}</Badge>;
+  if (typeof v === "boolean") return <Badge tone={v ? "success" : "neutral"}>{v ? tt("Oui") : tt("Non")}</Badge>;
 
   if (isStatusKey(k) && typeof v === "string") return <Badge tone={statusTone(v)}>{valueLabel(v)}</Badge>;
 
@@ -28,12 +29,11 @@ export function CellValue({ k, v }: { k: string; v: unknown }) {
     }
     return (
       <span className="inline-flex h-6 items-center gap-1.5 rounded-[5px] bg-[var(--em-accent,#0067C0)]/[0.08] px-2 text-[12px] font-medium text-[var(--em-accent,#0067C0)]">
-        <span className="tabular-nums">{v.length}</span> élément(s)
-      </span>
+        <span className="tabular-nums">{v.length}</span>{" "}{tt("élément(s)")}</span>
     );
   }
 
-  if (typeof v === "object") return <span className="text-[12.5px] font-medium text-[var(--em-accent,#0067C0)]">Voir le détail</span>;
+  if (typeof v === "object") return <span className="text-[12.5px] font-medium text-[var(--em-accent,#0067C0)]">{tt("Voir le détail")}</span>;
 
   return <>{formatValue(k, v)}</>;
 }

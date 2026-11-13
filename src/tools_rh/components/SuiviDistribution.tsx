@@ -61,6 +61,8 @@ import {
   StatutActivite,
   ChampAgentStandard,
 } from '@/lib/api_distribution'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 // ─────────────────────────────────────────────────────────────
 //  Constantes & métadonnées d'affichage (alignées au backend)
 // ─────────────────────────────────────────────────────────────
@@ -71,43 +73,43 @@ const STANDARD_FIELDS: {
 }[] = [
   {
     code: 'matricule',
-    label: 'Matricule',
+    label: tt("Matricule"),
   },
   {
     code: 'nom',
-    label: 'Nom',
+    label: tt("Nom"),
   },
   {
     code: 'prenom',
-    label: 'Prénom',
+    label: tt("Prénom"),
   },
   {
     code: 'poste',
-    label: 'Poste',
+    label: tt("Poste"),
   },
   {
     code: 'departement',
-    label: 'Département',
+    label: tt("Département"),
   },
   {
     code: 'type_contrat',
-    label: 'Type de contrat',
+    label: tt("Type de contrat"),
   },
   {
     code: 'telephone',
-    label: 'Téléphone',
+    label: tt("Téléphone"),
   },
   {
     code: 'email',
-    label: 'Email',
+    label: tt("Email"),
   },
   {
     code: 'date_embauche',
-    label: "Date d'embauche",
+    label: tt("Date d'embauche"),
   },
   {
     code: 'date_naissance',
-    label: 'Date de naissance',
+    label: tt("Date de naissance"),
   },
 ]
 // TYPES_COLONNE_AUTORISES du backend
@@ -117,23 +119,23 @@ const TYPES_COLONNE: {
 }[] = [
   {
     value: 'text',
-    label: 'Texte',
+    label: tt("Texte"),
   },
   {
     value: 'number',
-    label: 'Nombre',
+    label: tt("Nombre"),
   },
   {
     value: 'date',
-    label: 'Date',
+    label: tt("Date"),
   },
   {
     value: 'boolean',
-    label: 'Oui / Non',
+    label: tt("Oui / Non"),
   },
   {
     value: 'select',
-    label: 'Liste déroulante',
+    label: tt("Liste déroulante"),
   },
 ]
 const TYPES_ACTIVITE: {
@@ -142,19 +144,19 @@ const TYPES_ACTIVITE: {
 }[] = [
   {
     value: 'prime',
-    label: 'Prime',
+    label: tt("Prime"),
   },
   {
     value: 'materiel',
-    label: 'Matériel',
+    label: tt("Matériel"),
   },
   {
     value: 'avantage',
-    label: 'Avantage',
+    label: tt("Avantage"),
   },
   {
     value: 'autre',
-    label: 'Autre',
+    label: tt("Autre"),
   },
 ]
 // Statuts autorisés par mettre_a_jour_activite du backend
@@ -165,17 +167,17 @@ const STATUTS: {
 }[] = [
   {
     value: 'brouillon',
-    label: 'Brouillon',
+    label: tt("Brouillon"),
     class: 'tag',
   },
   {
     value: 'en_cours',
-    label: 'En cours',
+    label: tt("En cours"),
     class: 'tag-accent',
   },
   {
     value: 'cloturee',
-    label: 'Clôturée',
+    label: tt("Clôturée"),
     class: 'tag-success',
   },
 ]
@@ -195,7 +197,7 @@ function formatDateStr(d?: string | null) {
   if (!d) return '—'
   const parsed = new Date(d)
   if (isNaN(parsed.getTime())) return d
-  return parsed.toLocaleDateString('fr-FR', {
+  return parsed.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -292,7 +294,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
       onCreated(created)
       onClose()
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de la création de l'activité.")
+      setError(err?.message || tt("Erreur lors de la création de l'activité."))
     } finally {
       setSaving(false)
     }
@@ -307,14 +309,12 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
         <div className="sticky top-0 z-10 bg-white border-b border-ink-200 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <PackageOpen className="h-5 w-5 text-accent-600" />
-            <h2 className="font-serif text-xl text-ink-900">
-              Nouvelle activité de distribution
-            </h2>
+            <h2 className="font-serif text-xl text-ink-900">{tt("Nouvelle activité de distribution")}</h2>
           </div>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 transition-colors"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -327,17 +327,17 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
             </div>
           )}
 
-          <Field label="Nom de l'activité" required>
+          <Field label={tt("Nom de l'activité")} required>
             <Input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
-              placeholder="ex: Distribution primes de fin d'année"
+              placeholder={tt("ex: Distribution primes de fin d'année")}
               required
             />
           </Field>
 
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Type d'activité" required>
+            <Field label={tt("Type d'activité")} required>
               <Select
                 value={typeActivite}
                 onChange={(e) =>
@@ -351,7 +351,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                 ))}
               </Select>
             </Field>
-            <Field label="Date de l'activité">
+            <Field label={tt("Date de l'activité")}>
               <Input
                 type="date"
                 value={dateActivite}
@@ -360,18 +360,18 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
             </Field>
           </div>
 
-          <Field label="Description">
+          <Field label={tt("Description")}>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Description de l'activité…"
+              placeholder={tt("Description de l'activité…")}
               className="min-h-[80px]"
             />
           </Field>
 
           {/* Colonnes agent affichées */}
           <div className="space-y-2">
-            <Label>Colonnes agent affichées</Label>
+            <Label>{tt("Colonnes agent affichées")}</Label>
             <div className="flex flex-wrap gap-2">
               {STANDARD_FIELDS.map((f) => {
                 const active = colonnesAgent.includes(f.code)
@@ -398,17 +398,13 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
           {/* Colonnes personnalisées */}
           <div className="space-y-3 pt-2 border-t border-ink-100">
             <div className="flex items-center justify-between">
-              <Label>Colonnes personnalisées</Label>
+              <Label>{tt("Colonnes personnalisées")}</Label>
               <Button type="button" variant="outline" onClick={addColonne}>
-                <Plus className="h-4 w-4" /> Ajouter une colonne
-              </Button>
+                <Plus className="h-4 w-4" />{" "}{tt("Ajouter une colonne")}</Button>
             </div>
 
             {colonnes.length === 0 ? (
-              <p className="text-xs text-ink-500">
-                Aucune colonne personnalisée. Vous pourrez aussi en ajouter plus
-                tard.
-              </p>
+              <p className="text-xs text-ink-500">{tt("Aucune colonne personnalisée. Vous pourrez aussi en ajouter plus tard.")}</p>
             ) : (
               <div className="space-y-3">
                 {colonnes.map((c, idx) => (
@@ -417,20 +413,18 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                     className="border border-ink-200 rounded-lg p-3 space-y-3 bg-ink-50/40"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-ink-500">
-                        Colonne #{idx + 1}
-                      </span>
+                      <span className="text-xs font-semibold text-ink-500">{tt("Colonne #{{v}}", { v: idx + 1 })}</span>
                       <button
                         type="button"
                         onClick={() => removeColonne(idx)}
                         className="text-ink-400 hover:text-danger"
-                        aria-label="Retirer la colonne"
+                        aria-label={tt("Retirer la colonne")}
                       >
                         <X className="h-4 w-4" />
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <Field label="Code" required>
+                      <Field label={tt("Code")} required>
                         <Input
                           value={c.code}
                           onChange={(e) =>
@@ -441,7 +435,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                           placeholder="ex: nbr_enfants"
                         />
                       </Field>
-                      <Field label="Libellé">
+                      <Field label={tt("Libellé")}>
                         <Input
                           value={c.label || ''}
                           onChange={(e) =>
@@ -449,12 +443,12 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                               label: e.target.value,
                             })
                           }
-                          placeholder="ex: Nombre d'enfants"
+                          placeholder={tt("ex: Nombre d'enfants")}
                         />
                       </Field>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <Field label="Type">
+                      <Field label={tt("Type")}>
                         <Select
                           value={c.type}
                           onChange={(e) =>
@@ -470,7 +464,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                           ))}
                         </Select>
                       </Field>
-                      <Field label="Valeur par défaut">
+                      <Field label={tt("Valeur par défaut")}>
                         <Input
                           value={(c.valeur_defaut as string) ?? ''}
                           onChange={(e) =>
@@ -482,7 +476,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                       </Field>
                     </div>
                     {c.type === 'select' && (
-                      <Field label="Options" hint="Séparées par des virgules">
+                      <Field label={tt("Options")} hint={tt("Séparées par des virgules")}>
                         <Input
                           value={(c as any).options || ''}
                           onChange={(e) =>
@@ -490,7 +484,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                               options: e.target.value as any,
                             })
                           }
-                          placeholder="ex: Petit, Moyen, Grand"
+                          placeholder={tt("ex: Petit, Moyen, Grand")}
                         />
                       </Field>
                     )}
@@ -504,9 +498,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                           })
                         }
                         className="w-4 h-4 rounded border-ink-300 text-accent-500 focus:ring-accent-400"
-                      />
-                      Obligatoire
-                    </label>
+                      />{tt("Obligatoire")}</label>
                   </div>
                 ))}
               </div>
@@ -519,9 +511,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
               variant="outline"
               onClick={onClose}
               disabled={saving}
-            >
-              Annuler
-            </Button>
+            >{tt("Annuler")}</Button>
             <Button
               type="submit"
               variant="accent"
@@ -531,9 +521,7 @@ function CreateActiviteModal({ onClose, onCreated }: CreateActiviteModalProps) {
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Check className="h-4 w-4" />
-              )}
-              Créer l'activité
-            </Button>
+              )}{tt("Créer l'activité")}</Button>
           </div>
         </form>
       </div>
@@ -590,7 +578,7 @@ function EditActiviteModal({
       onSaved(updated)
       onClose()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la mise à jour.')
+      setError(err?.message || tt("Erreur lors de la mise à jour."))
     } finally {
       setSaving(false)
     }
@@ -603,13 +591,11 @@ function EditActiviteModal({
       />
       <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-raise-lg animate-slide-up">
         <div className="sticky top-0 z-10 bg-white border-b border-ink-200 px-6 py-4 flex items-center justify-between">
-          <h2 className="font-serif text-xl text-ink-900">
-            Modifier l'activité
-          </h2>
+          <h2 className="font-serif text-xl text-ink-900">{tt("Modifier l'activité")}</h2>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -622,7 +608,7 @@ function EditActiviteModal({
             </div>
           )}
 
-          <Field label="Nom de l'activité" required>
+          <Field label={tt("Nom de l'activité")} required>
             <Input
               value={nom}
               onChange={(e) => setNom(e.target.value)}
@@ -631,7 +617,7 @@ function EditActiviteModal({
           </Field>
 
           <div className="grid grid-cols-3 gap-4">
-            <Field label="Type">
+            <Field label={tt("Type")}>
               <Select
                 value={typeActivite}
                 onChange={(e) =>
@@ -645,14 +631,14 @@ function EditActiviteModal({
                 ))}
               </Select>
             </Field>
-            <Field label="Date">
+            <Field label={tt("Date")}>
               <Input
                 type="date"
                 value={dateActivite}
                 onChange={(e) => setDateActivite(e.target.value)}
               />
             </Field>
-            <Field label="Statut">
+            <Field label={tt("Statut")}>
               <Select
                 value={statut}
                 onChange={(e) => setStatut(e.target.value as StatutActivite)}
@@ -666,7 +652,7 @@ function EditActiviteModal({
             </Field>
           </div>
 
-          <Field label="Description">
+          <Field label={tt("Description")}>
             <Textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -675,7 +661,7 @@ function EditActiviteModal({
           </Field>
 
           <div className="space-y-2">
-            <Label>Colonnes agent affichées</Label>
+            <Label>{tt("Colonnes agent affichées")}</Label>
             <div className="flex flex-wrap gap-2">
               {STANDARD_FIELDS.map((f) => {
                 const active = colonnesAgent.includes(f.code)
@@ -705,17 +691,13 @@ function EditActiviteModal({
               variant="outline"
               onClick={onClose}
               disabled={saving}
-            >
-              Annuler
-            </Button>
+            >{tt("Annuler")}</Button>
             <Button type="submit" variant="accent" disabled={saving}>
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Save className="h-4 w-4" />
-              )}
-              Enregistrer
-            </Button>
+              )}{tt("Enregistrer")}</Button>
           </div>
         </form>
       </div>
@@ -779,7 +761,7 @@ function ColonnesModal({
       setObligatoire(false)
       onChanged()
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de l'ajout de la colonne.")
+      setError(err?.message || tt("Erreur lors de l'ajout de la colonne."))
     } finally {
       setAdding(false)
     }
@@ -787,7 +769,7 @@ function ColonnesModal({
   const handleRemove = async (codeColonne: string) => {
     if (
       !confirm(
-        `Supprimer la colonne « ${codeColonne} » ? Les valeurs saisies seront effacées.`,
+        tt("Supprimer la colonne « {{codeColonne}} » ? Les valeurs saisies seront effacées.", { codeColonne }),
       )
     )
       return
@@ -797,7 +779,7 @@ function ColonnesModal({
       await distribSupprimerColonne(activiteId, codeColonne)
       onChanged()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la suppression de la colonne.')
+      setError(err?.message || tt("Erreur lors de la suppression de la colonne."))
     } finally {
       setRemovingCode(null)
     }
@@ -812,14 +794,12 @@ function ColonnesModal({
         <div className="sticky top-0 z-10 bg-white border-b border-ink-200 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Columns3 className="h-5 w-5 text-accent-600" />
-            <h2 className="font-serif text-xl text-ink-900">
-              Colonnes personnalisées
-            </h2>
+            <h2 className="font-serif text-xl text-ink-900">{tt("Colonnes personnalisées")}</h2>
           </div>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -834,11 +814,9 @@ function ColonnesModal({
 
           {/* Colonnes existantes */}
           <div className="space-y-2">
-            <Label>Colonnes existantes</Label>
+            <Label>{tt("Colonnes existantes")}</Label>
             {customCols.length === 0 ? (
-              <p className="text-xs text-ink-500">
-                Aucune colonne personnalisée pour l'instant.
-              </p>
+              <p className="text-xs text-ink-500">{tt("Aucune colonne personnalisée pour l'instant.")}</p>
             ) : (
               <div className="border border-ink-200 rounded-lg divide-y divide-ink-100">
                 {customCols.map((c) => (
@@ -854,7 +832,7 @@ function ColonnesModal({
                         {c.code} ·{' '}
                         {TYPES_COLONNE.find((t) => t.value === c.type)?.label ||
                           c.type}
-                        {c.obligatoire ? ' · obligatoire' : ''}
+                        {c.obligatoire ? tt(" · obligatoire") : ''}
                       </p>
                     </div>
                     <button
@@ -862,7 +840,7 @@ function ColonnesModal({
                       onClick={() => handleRemove(c.code)}
                       disabled={removingCode === c.code}
                       className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-danger hover:bg-red-50"
-                      title="Supprimer la colonne"
+                      title={tt("Supprimer la colonne")}
                     >
                       {removingCode === c.code ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -881,25 +859,25 @@ function ColonnesModal({
             onSubmit={handleAdd}
             className="space-y-4 pt-2 border-t border-ink-100"
           >
-            <Label>Ajouter une colonne</Label>
+            <Label>{tt("Ajouter une colonne")}</Label>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Code" required>
+              <Field label={tt("Code")} required>
                 <Input
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="ex: nbr_enfants"
                 />
               </Field>
-              <Field label="Libellé">
+              <Field label={tt("Libellé")}>
                 <Input
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  placeholder="ex: Nombre d'enfants"
+                  placeholder={tt("ex: Nombre d'enfants")}
                 />
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <Field label="Type">
+              <Field label={tt("Type")}>
                 <Select
                   value={type}
                   onChange={(e) => setType(e.target.value as TypeColonne)}
@@ -911,7 +889,7 @@ function ColonnesModal({
                   ))}
                 </Select>
               </Field>
-              <Field label="Valeur par défaut">
+              <Field label={tt("Valeur par défaut")}>
                 <Input
                   value={valeurDefaut}
                   onChange={(e) => setValeurDefaut(e.target.value)}
@@ -919,11 +897,11 @@ function ColonnesModal({
               </Field>
             </div>
             {type === 'select' && (
-              <Field label="Options" hint="Séparées par des virgules">
+              <Field label={tt("Options")} hint={tt("Séparées par des virgules")}>
                 <Input
                   value={options}
                   onChange={(e) => setOptions(e.target.value)}
-                  placeholder="ex: Petit, Moyen, Grand"
+                  placeholder={tt("ex: Petit, Moyen, Grand")}
                 />
               </Field>
             )}
@@ -933,9 +911,7 @@ function ColonnesModal({
                 checked={obligatoire}
                 onChange={(e) => setObligatoire(e.target.checked)}
                 className="w-4 h-4 rounded border-ink-300 text-accent-500 focus:ring-accent-400"
-              />
-              Obligatoire
-            </label>
+              />{tt("Obligatoire")}</label>
             <div className="flex justify-end">
               <Button
                 type="submit"
@@ -946,9 +922,7 @@ function ColonnesModal({
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Plus className="h-4 w-4" />
-                )}
-                Ajouter la colonne
-              </Button>
+                )}{tt("Ajouter la colonne")}</Button>
             </div>
           </form>
         </div>
@@ -1035,7 +1009,7 @@ function AddEmployesModal({
       onAdded()
       onClose()
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de l'ajout des employés.")
+      setError(err?.message || tt("Erreur lors de l'ajout des employés."))
     } finally {
       setSaving(false)
     }
@@ -1050,14 +1024,12 @@ function AddEmployesModal({
         <div className="border-b border-ink-200 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 text-accent-600" />
-            <h2 className="font-serif text-xl text-ink-900">
-              Ajouter des employés
-            </h2>
+            <h2 className="font-serif text-xl text-ink-900">{tt("Ajouter des employés")}</h2>
           </div>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -1071,12 +1043,12 @@ function AddEmployesModal({
           )}
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 pointer-events-none" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400 pointer-events-none" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher un employé (nom, poste, département…)"
-              className="pl-9"
+              placeholder={tt("Rechercher un employé (nom, poste, département…)")}
+              className="ps-9"
             />
           </div>
 
@@ -1088,30 +1060,26 @@ function AddEmployesModal({
             >
               <CheckCheck className="h-3 w-3" />
               {allFilteredSelected
-                ? 'Tout désélectionner'
-                : 'Tout sélectionner'}
+                ? tt("Tout désélectionner")
+                : tt("Tout sélectionner")}
               {search && filtered.length !== disponibles.length && (
-                <span className="text-ink-500 ml-1">({filtered.length})</span>
+                <span className="text-ink-500 ms-1">({filtered.length})</span>
               )}
             </button>
             {selected.size > 0 && (
-              <span className="tag-accent">
-                {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
-              </span>
+              <span className="tag-accent">{tt("{{count}} sélectionné(s)", { count: selected.size })}</span>
             )}
           </div>
 
           <div className="border border-ink-200 rounded-lg max-h-[320px] overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-10 text-ink-500">
-                <Loader2 className="h-4 w-4 animate-spin mr-2" /> Chargement des
-                employés…
-              </div>
+                <Loader2 className="h-4 w-4 animate-spin me-2" />{" "}{tt("Chargement des employés…")}</div>
             ) : filtered.length === 0 ? (
               <div className="py-10 text-center text-sm text-ink-500">
                 {disponibles.length === 0
-                  ? 'Tous les employés sont déjà dans cette activité.'
-                  : 'Aucun employé pour cette recherche.'}
+                  ? tt("Tous les employés sont déjà dans cette activité.")
+                  : tt("Aucun employé pour cette recherche.")}
               </div>
             ) : (
               <div className="divide-y divide-ink-100">
@@ -1163,9 +1131,7 @@ function AddEmployesModal({
             variant="outline"
             onClick={onClose}
             disabled={saving}
-          >
-            Annuler
-          </Button>
+          >{tt("Annuler")}</Button>
           <Button
             type="button"
             variant="accent"
@@ -1176,8 +1142,7 @@ function AddEmployesModal({
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <UserPlus className="h-4 w-4" />
-            )}
-            Ajouter{selected.size > 0 ? ` (${selected.size})` : ''}
+            )}{tt("Ajouter")}{selected.size > 0 ? ` (${selected.size})` : ''}
           </Button>
         </div>
       </div>
@@ -1237,7 +1202,7 @@ function EditLigneModal({
       onSaved()
       onClose()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la mise à jour de la ligne.')
+      setError(err?.message || tt("Erreur lors de la mise à jour de la ligne."))
     } finally {
       setSaving(false)
     }
@@ -1251,15 +1216,13 @@ function EditLigneModal({
       <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-raise-lg animate-slide-up">
         <div className="sticky top-0 z-10 bg-white border-b border-ink-200 px-6 py-4 flex items-center justify-between">
           <div className="min-w-0">
-            <h2 className="font-serif text-xl text-ink-900 leading-tight">
-              Modifier la ligne
-            </h2>
+            <h2 className="font-serif text-xl text-ink-900 leading-tight">{tt("Modifier la ligne")}</h2>
             <p className="text-xs text-ink-500 truncate">{nomEmploye}</p>
           </div>
           <button
             onClick={onClose}
             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-            aria-label="Fermer"
+            aria-label={tt("Fermer")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -1273,10 +1236,7 @@ function EditLigneModal({
           )}
 
           {customCols.length === 0 ? (
-            <p className="text-sm text-ink-500">
-              Aucune colonne personnalisée à renseigner. Vous pouvez ajouter une
-              note.
-            </p>
+            <p className="text-sm text-ink-500">{tt("Aucune colonne personnalisée à renseigner. Vous pouvez ajouter une note.")}</p>
           ) : (
             customCols.map((c) => (
               <Field key={c.code} label={c.label} required={c.obligatoire}>
@@ -1286,8 +1246,8 @@ function EditLigneModal({
                     onChange={(e) => setVal(c.code, e.target.value === 'true')}
                   >
                     <option value="">—</option>
-                    <option value="true">Oui</option>
-                    <option value="false">Non</option>
+                    <option value="true">{tt("Oui")}</option>
+                    <option value="false">{tt("Non")}</option>
                   </Select>
                 ) : c.type === 'select' ? (
                   <Select
@@ -1323,7 +1283,7 @@ function EditLigneModal({
             ))
           )}
 
-          <Field label="Note">
+          <Field label={tt("Note")}>
             <Textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -1337,17 +1297,13 @@ function EditLigneModal({
               variant="outline"
               onClick={onClose}
               disabled={saving}
-            >
-              Annuler
-            </Button>
+            >{tt("Annuler")}</Button>
             <Button type="submit" variant="accent" disabled={saving}>
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Save className="h-4 w-4" />
-              )}
-              Enregistrer
-            </Button>
+              )}{tt("Enregistrer")}</Button>
           </div>
         </form>
       </div>
@@ -1386,7 +1342,7 @@ function ActiviteDetail({
       const t = await distribGetTableau(activiteId)
       setTableau(t)
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors du chargement du tableau.')
+      setError(err?.message || tt("Erreur lors du chargement du tableau."))
     } finally {
       setLoading(false)
     }
@@ -1419,13 +1375,13 @@ function ActiviteDetail({
       await distribValiderLigne(activiteId, employeId, valide)
       await load()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la validation.')
+      setError(err?.message || tt("Erreur lors de la validation."))
     } finally {
       setBusy(null)
     }
   }
   const handleRetirer = async (employeId: string) => {
-    if (!confirm("Retirer cet employé de l'activité ?")) return
+    if (!confirm(tt("Retirer cet employé de l'activité ?"))) return
     setBusy(employeId)
     try {
       await distribRetirerEmploye(activiteId, employeId)
@@ -1436,7 +1392,7 @@ function ActiviteDetail({
       })
       await load()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors du retrait.')
+      setError(err?.message || tt("Erreur lors du retrait."))
     } finally {
       setBusy(null)
     }
@@ -1449,7 +1405,7 @@ function ActiviteDetail({
       setSelectedRows(new Set())
       await load()
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors de la validation en lot.')
+      setError(err?.message || tt("Erreur lors de la validation en lot."))
     } finally {
       setValidatingLot(false)
     }
@@ -1463,21 +1419,21 @@ function ActiviteDetail({
         `${tableau.activite.nom || 'distribution'}.xlsx`,
       )
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de l'export Excel.")
+      setError(err?.message || tt("Erreur lors de l'export Excel."))
     } finally {
       setExporting(false)
     }
   }
   const handleDeleteActivite = async () => {
     if (
-      !confirm('Supprimer définitivement cette activité et toutes ses lignes ?')
+      !confirm(tt("Supprimer définitivement cette activité et toutes ses lignes ?"))
     )
       return
     try {
       await distribSupprimerActivite(activiteId)
       onDeleted()
     } catch (err: any) {
-      setError(err?.message || "Erreur lors de la suppression de l'activité.")
+      setError(err?.message || tt("Erreur lors de la suppression de l'activité."))
     }
   }
   const renderCellValue = (col: ColonneTableau, value: any) => {
@@ -1491,9 +1447,7 @@ function ActiviteDetail({
     return (
       <Panel>
         <div className="flex items-center justify-center py-16 text-ink-500">
-          <Loader2 className="h-5 w-5 animate-spin mr-2" /> Chargement du
-          tableau…
-        </div>
+          <Loader2 className="h-5 w-5 animate-spin me-2" />{" "}{tt("Chargement du tableau…")}</div>
       </Panel>
     )
   }
@@ -1502,9 +1456,7 @@ function ActiviteDetail({
       <Panel>
         <div className="py-12 text-center space-y-3">
           <p className="text-sm text-danger">{error}</p>
-          <Button variant="outline" onClick={onBack}>
-            Retour à la liste
-          </Button>
+          <Button variant="outline" onClick={onBack}>{tt("Retour à la liste")}</Button>
         </div>
       </Panel>
     )
@@ -1531,7 +1483,7 @@ function ActiviteDetail({
         <div className="flex items-start gap-3">
           <button
             onClick={onBack}
-            title="Retour à la liste"
+            title={tt("Retour à la liste")}
             className="mt-1 h-10 w-10 rounded-lg flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 border border-ink-200 bg-white transition-colors"
           >
             <ChevronRight className="h-4 w-4 rotate-180" />
@@ -1548,7 +1500,7 @@ function ActiviteDetail({
               {activite.date_activite
                 ? ` · ${formatDateStr(activite.date_activite)}`
                 : ''}
-              {` · ${nb_valides}/${nb_employes} validé${nb_valides > 1 ? 's' : ''}`}
+              {tt("· {{count}}/{{nb_employes}} validé(s)", { count: nb_valides, nb_employes })}
             </p>
             {activite.description && (
               <p className="mt-1 text-sm text-ink-600 max-w-2xl">
@@ -1560,38 +1512,28 @@ function ActiviteDetail({
 
         <div className="flex items-center gap-2 flex-wrap">
           <Button variant="outline" onClick={load}>
-            <RefreshCw className="h-4 w-4" /> Rafraîchir
-          </Button>
+            <RefreshCw className="h-4 w-4" />{" "}{tt("Rafraîchir")}</Button>
           <Button variant="outline" onClick={() => setColonnesModal(true)}>
-            <Columns3 className="h-4 w-4" /> Colonnes
-          </Button>
+            <Columns3 className="h-4 w-4" />{" "}{tt("Colonnes")}</Button>
           <Button variant="outline" onClick={() => setEditModal(true)}>
-            <Edit className="h-4 w-4" /> Modifier
-          </Button>
+            <Edit className="h-4 w-4" />{" "}{tt("Modifier")}</Button>
           <Button variant="outline" onClick={handleExport} disabled={exporting}>
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Download className="h-4 w-4" />
-            )}{' '}
-            Export Excel
-          </Button>
+            )}{" "}{tt("Export Excel")}</Button>
           <Button variant="outline" onClick={handleDeleteActivite}>
-            <Trash2 className="h-4 w-4" /> Supprimer
-          </Button>
+            <Trash2 className="h-4 w-4" />{" "}{tt("Supprimer")}</Button>
           <Button variant="accent" onClick={() => setAddEmployesModal(true)}>
-            <UserPlus className="h-4 w-4" /> Ajouter des employés
-          </Button>
+            <UserPlus className="h-4 w-4" />{" "}{tt("Ajouter des employés")}</Button>
         </div>
       </div>
 
       {/* Barre d'action lot */}
       {selectedRows.size > 0 && (
         <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-accent-50 border border-accent-200">
-          <span className="text-sm font-medium text-ink-800">
-            {selectedRows.size} ligne{selectedRows.size > 1 ? 's' : ''}{' '}
-            sélectionnée{selectedRows.size > 1 ? 's' : ''}
-          </span>
+          <span className="text-sm font-medium text-ink-800">{tt("{{count}} ligne(s) sélectionnée(s)", { count: selectedRows.size })}</span>
           <Button
             variant="accent"
             onClick={handleValiderLot}
@@ -1601,15 +1543,11 @@ function ActiviteDetail({
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <CheckCheck className="h-4 w-4" />
-            )}
-            Valider la sélection
-          </Button>
+            )}{tt("Valider la sélection")}</Button>
           <button
             onClick={() => setSelectedRows(new Set())}
             className="text-xs text-ink-500 hover:text-ink-900 underline"
-          >
-            Effacer
-          </button>
+          >{tt("Effacer")}</button>
         </div>
       )}
 
@@ -1618,15 +1556,14 @@ function ActiviteDetail({
         <Panel>
           <EmptyState
             icon={Users}
-            title="Aucun employé"
-            description="Ajoutez des employés à cette activité pour commencer le suivi."
+            title={tt("Aucun employé")}
+            description={tt("Ajoutez des employés à cette activité pour commencer le suivi.")}
             action={
               <Button
                 variant="accent"
                 onClick={() => setAddEmployesModal(true)}
               >
-                <UserPlus className="h-4 w-4" /> Ajouter des employés
-              </Button>
+                <UserPlus className="h-4 w-4" />{" "}{tt("Ajouter des employés")}</Button>
             }
           />
         </Panel>
@@ -1648,9 +1585,9 @@ function ActiviteDetail({
                 {colonnes.map((c) => (
                   <th key={`${c.source}-${c.code}`}>{c.label}</th>
                 ))}
-                <th>Statut</th>
-                <th>Validé par</th>
-                <th>Date validation</th>
+                <th>{tt("Statut")}</th>
+                <th>{tt("Validé par")}</th>
+                <th>{tt("Date validation")}</th>
                 <th className="w-40"></th>
               </tr>
             </thead>
@@ -1682,10 +1619,9 @@ function ActiviteDetail({
                     <td>
                       {l.valide ? (
                         <span className="tag-success">
-                          <Check className="h-3 w-3 inline" /> Validé
-                        </span>
+                          <Check className="h-3 w-3 inline" />{" "}{tt("Validé")}</span>
                       ) : (
-                        <span className="tag">Non validé</span>
+                        <span className="tag">{tt("Non validé")}</span>
                       )}
                     </td>
                     <td className="text-ink-600">{l.valide_par || '—'}</td>
@@ -1703,7 +1639,7 @@ function ActiviteDetail({
                             }
                             disabled={isBusy}
                             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-amber-700 hover:bg-amber-50"
-                            title="Dévalider"
+                            title={tt("Dévalider")}
                           >
                             {isBusy ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1718,7 +1654,7 @@ function ActiviteDetail({
                             }
                             disabled={isBusy}
                             className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-emerald-700 hover:bg-emerald-50"
-                            title="Valider"
+                            title={tt("Valider")}
                           >
                             {isBusy ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1730,7 +1666,7 @@ function ActiviteDetail({
                         <button
                           onClick={() => setEditLigne(l)}
                           className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100"
-                          title="Modifier la ligne"
+                          title={tt("Modifier la ligne")}
                         >
                           <Edit className="h-4 w-4" />
                         </button>
@@ -1738,7 +1674,7 @@ function ActiviteDetail({
                           onClick={() => handleRetirer(l.employe_id)}
                           disabled={isBusy}
                           className="h-8 w-8 rounded-md flex items-center justify-center text-ink-500 hover:text-danger hover:bg-red-50"
-                          title="Retirer de l'activité"
+                          title={tt("Retirer de l'activité")}
                         >
                           {isBusy ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1829,7 +1765,7 @@ export default function SuiviDistribution({
       const list = await distribListerActivites()
       setActivites(Array.isArray(list) ? list : [])
     } catch (err: any) {
-      setError(err?.message || 'Erreur lors du chargement des activités.')
+      setError(err?.message || tt("Erreur lors du chargement des activités."))
     } finally {
       setLoading(false)
     }
@@ -1892,7 +1828,7 @@ export default function SuiviDistribution({
             <Link
               to="/app/outils"
               relative="path"
-              title="Retour au tableau de bord"
+              title={tt("Retour au tableau de bord")}
               className="mt-1 h-10 w-10 rounded-lg flex items-center justify-center text-ink-500 hover:text-ink-900 hover:bg-ink-100 border border-ink-200 bg-white transition-colors"
             >
               <LayoutDashboard className="h-4 w-4" />
@@ -1900,7 +1836,7 @@ export default function SuiviDistribution({
             <div>
               <h1 className="font-serif text-3xl text-ink-900">{pageTitle}</h1>
               <p className="mt-1 text-sm text-ink-500">
-                {loading ? 'Chargement…' : pageSubtitle}
+                {loading ? tt("Chargement…") : pageSubtitle}
               </p>
             </div>
           </div>
@@ -1912,12 +1848,9 @@ export default function SuiviDistribution({
             >
               <RefreshCw
                 className={cn('h-4 w-4', refreshing && 'animate-spin')}
-              />{' '}
-              Rafraîchir
-            </Button>
+              />{" "}{tt("Rafraîchir")}</Button>
             <Button variant="accent" onClick={() => setCreateModal(true)}>
-              <Plus className="h-4 w-4" /> Nouvelle activité
-            </Button>
+              <Plus className="h-4 w-4" />{" "}{tt("Nouvelle activité")}</Button>
           </div>
         </div>
 
@@ -1936,12 +1869,12 @@ export default function SuiviDistribution({
         {/* Toolbar */}
         <div className="flex items-center gap-3 flex-wrap">
           <div className="relative flex-1 min-w-[200px] max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher une activité…"
-              className="pl-9"
+              placeholder={tt("Rechercher une activité…")}
+              className="ps-9"
             />
           </div>
           <Select
@@ -1949,7 +1882,7 @@ export default function SuiviDistribution({
             onChange={(e) => setStatusFilter(e.target.value)}
             className="w-44"
           >
-            <option value="all">Tous les statuts</option>
+            <option value="all">{tt("Tous les statuts")}</option>
             {STATUTS.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -1962,20 +1895,17 @@ export default function SuiviDistribution({
         {loading ? (
           <Panel>
             <div className="flex items-center justify-center py-16 text-ink-500">
-              <Loader2 className="h-5 w-5 animate-spin mr-2" /> Chargement des
-              activités…
-            </div>
+              <Loader2 className="h-5 w-5 animate-spin me-2" />{" "}{tt("Chargement des activités…")}</div>
           </Panel>
         ) : filtered.length === 0 ? (
           <Panel>
             <EmptyState
               icon={PackageOpen}
-              title="Aucune activité de distribution"
-              description="Créez votre première activité pour suivre une distribution (primes, matériel, avantages…)."
+              title={tt("Aucune activité de distribution")}
+              description={tt("Créez votre première activité pour suivre une distribution (primes, matériel, avantages…).")}
               action={
                 <Button variant="accent" onClick={() => setCreateModal(true)}>
-                  <Plus className="h-4 w-4" /> Nouvelle activité
-                </Button>
+                  <Plus className="h-4 w-4" />{" "}{tt("Nouvelle activité")}</Button>
               }
             />
           </Panel>
@@ -1990,7 +1920,7 @@ export default function SuiviDistribution({
                 <button
                   key={a.id}
                   onClick={() => setSelectedId(a.id)}
-                  className="panel panel-hover p-5 text-left group flex flex-col"
+                  className="panel panel-hover p-5 text-start group flex flex-col"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div
@@ -2025,9 +1955,7 @@ export default function SuiviDistribution({
                   <div className="mt-auto pt-3 border-t border-ink-100 space-y-2">
                     <div className="flex items-center justify-between text-xs text-ink-600">
                       <span className="inline-flex items-center gap-1">
-                        <Users className="h-3 w-3" /> {nb} employé
-                        {nb > 1 ? 's' : ''}
-                      </span>
+                        <Users className="h-3 w-3" />{" "}{tt("{{count}} employé(s)", { count: nb })}</span>
                       <span className="tabular-nums">
                         {nbV}/{nb} validé{nbV > 1 ? 's' : ''}
                       </span>

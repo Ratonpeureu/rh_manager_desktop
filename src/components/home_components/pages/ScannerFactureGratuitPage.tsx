@@ -28,6 +28,7 @@ import {
   versBodyPdf,
   type FormulaireFacturePublique,
 } from "@/components/facturation_public/utils";
+import { tt } from '@/i18n/translate';
 
 const DESCRIPTION =
   "Scannez la photo d'une facture et obtenez un PDF conforme en quelques secondes. Outil gratuit, sans compte, sans stockage : extraction automatique des lignes, des totaux et de la classification OHADA.";
@@ -178,7 +179,7 @@ export function ScannerFactureGratuitPage() {
 
   useSeo({
     title:
-      "Scanner de facture gratuit — Photo en facture PDF en 30 secondes — RH Manager",
+      tt("Scanner de facture gratuit — Photo en facture PDF en 30 secondes — RH Manager"),
     description: DESCRIPTION,
     canonical,
     jsonLd,
@@ -188,33 +189,22 @@ export function ScannerFactureGratuitPage() {
     <div className="min-h-screen w-full bg-ink-50 text-ink-900">
       <Header />
       <main className="mx-auto max-w-5xl px-6 py-14">
-        <nav aria-label="Fil d'Ariane" className="mb-8">
+        <nav aria-label={tt("Fil d'Ariane")} className="mb-8">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
             <li>
-              <Link to="/" className="font-medium hover:text-accent-600">
-                Acceuil
-              </Link>
+              <Link to="/" className="font-medium hover:text-accent-600">{tt("Acceuil")}</Link>
             </li>
             <li aria-hidden="true">
               <ChevronRightIcon className="h-3.5 w-3.5" />
             </li>
-            <li className="font-semibold text-ink-900" aria-current="page">
-              Scanner de facture
-            </li>
+            <li className="font-semibold text-ink-900" aria-current="page">{tt("Scanner de facture")}</li>
           </ol>
         </nav>
 
         <header className="max-w-3xl">
-          <div className="label-micro">Outil gratuit</div>
-          <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-5xl">
-            Scanner de facture gratuit
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-600">
-            Prenez la photo d'une facture : les données sont extraites
-            automatiquement, vous les corrigez, et le PDF est généré par nos
-            serveurs. Sans compte, sans carte bancaire, sans stockage de vos
-            documents.
-          </p>
+          <div className="label-micro">{tt("Outil gratuit")}</div>
+          <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-5xl">{tt("Scanner de facture gratuit")}</h1>
+          <p className="mt-4 text-lg leading-relaxed text-ink-600">{tt("Prenez la photo d'une facture : les données sont extraites automatiquement, vous les corrigez, et le PDF est généré par nos serveurs. Sans compte, sans carte bancaire, sans stockage de vos documents.")}</p>
           <div className="mt-4">
             <StatsPubliques />
           </div>

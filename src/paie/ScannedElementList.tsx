@@ -16,13 +16,15 @@ import {
   getScannedElements,
   type ScannedElementListItem,
 } from '@/lib/scan_sign_api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type Filtre = '' | 'signature' | 'tampon'
 
 const FILTRES: { value: Filtre; label: string; icon: any }[] = [
-  { value: '', label: 'Tous', icon: Layers },
-  { value: 'signature', label: 'Signatures', icon: PenLine },
-  { value: 'tampon', label: 'Tampons', icon: Stamp },
+  { value: '', label: tt("Tous"), icon: Layers },
+  { value: 'signature', label: tt("Signatures"), icon: PenLine },
+  { value: 'tampon', label: tt("Tampons"), icon: Stamp },
 ]
 
 export default function ScannedElementsTab() {
@@ -38,7 +40,7 @@ export default function ScannedElementsTab() {
       const res = await getScannedElements(filtre || undefined)
       setItems(Array.isArray(res) ? res : [])
     } catch (e: any) {
-      setError(e?.message ?? 'Erreur lors du chargement des éléments scannés.')
+      setError(e?.message ?? tt("Erreur lors du chargement des éléments scannés."))
       setItems([])
     } finally {
       setLoading(false)
@@ -54,8 +56,7 @@ export default function ScannedElementsTab() {
       {/* Barre : filtres + rafraîchir */}
       <section className="panel p-4 flex flex-wrap items-center gap-3 justify-between">
         <div className="label-micro flex items-center gap-1.5">
-          <Layers className="h-3 w-3 text-accent-600" /> Éléments scannés
-        </div>
+          <Layers className="h-3 w-3 text-accent-600" />{" "}{tt("Éléments scannés")}</div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1">
@@ -87,9 +88,7 @@ export default function ScannedElementsTab() {
             <RefreshCw
               className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
               strokeWidth={2.6}
-            />
-            Actualiser
-          </button>
+            />{tt("Actualiser")}</button>
         </div>
       </section>
 
@@ -97,27 +96,24 @@ export default function ScannedElementsTab() {
       {loading ? (
         <div className="panel p-10 flex flex-col items-center justify-center gap-3 text-ink-500">
           <RefreshCw className="h-6 w-6 animate-spin text-accent-600" />
-          <span className="text-sm">Chargement des éléments scannés…</span>
+          <span className="text-sm">{tt("Chargement des éléments scannés…")}</span>
         </div>
       ) : error ? (
         <div className="panel p-10 flex flex-col items-center justify-center gap-2 text-center">
           <ImageOff className="h-8 w-8 text-ink-400" />
-          <div className="font-semibold text-ink-900">Erreur</div>
+          <div className="font-semibold text-ink-900">{tt("Erreur")}</div>
           <div className="text-sm text-ink-500">{error}</div>
           <button
             onClick={load}
             className="mt-2 inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-ink-200 bg-white text-ink-700 text-sm font-semibold hover:bg-ink-50"
           >
-            <RefreshCw className="h-4 w-4" /> Réessayer
-          </button>
+            <RefreshCw className="h-4 w-4" />{" "}{tt("Réessayer")}</button>
         </div>
       ) : items.length === 0 ? (
         <div className="panel p-10 flex flex-col items-center justify-center gap-2 text-center">
           <ImageOff className="h-8 w-8 text-ink-400" />
-          <div className="font-semibold text-ink-900">Aucun élément</div>
-          <div className="text-sm text-ink-500">
-            Aucune signature ou tampon scanné pour ce filtre.
-          </div>
+          <div className="font-semibold text-ink-900">{tt("Aucun élément")}</div>
+          <div className="text-sm text-ink-500">{tt("Aucune signature ou tampon scanné pour ce filtre.")}</div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -153,11 +149,11 @@ function ScannedCard({ item }: { item: ScannedElementListItem }) {
         ) : (
           <div className="flex flex-col items-center gap-1 text-ink-400">
             <ImageOff className="h-6 w-6" />
-            <span className="text-[11px]">Pas d'aperçu</span>
+            <span className="text-[11px]">{tt("Pas d'aperçu")}</span>
           </div>
         )}
 
-        <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ink-900 text-accent-400 text-[10px] font-bold uppercase tracking-wider">
+        <span className="absolute top-2 start-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ink-900 text-accent-400 text-[10px] font-bold uppercase tracking-wider">
           <TypeIcon className="h-3 w-3" /> {item.type_image}
         </span>
       </div>
@@ -187,9 +183,7 @@ function ScannedCard({ item }: { item: ScannedElementListItem }) {
         )}
         {item.notes && <MetaRow icon={StickyNote} value={item.notes} />}
 
-        <div className="pt-1 text-[11px] text-ink-500">
-          Scanné le {formatDate(item.created_at)}
-        </div>
+        <div className="pt-1 text-[11px] text-ink-500">{tt("Scanné le {{formatDate}}", { formatDate: formatDate(item.created_at) })}</div>
       </div>
     </div>
   )
@@ -207,5 +201,5 @@ function MetaRow({ icon: Icon, value }: { icon: any; value: React.ReactNode }) {
 function formatDate(v?: string) {
   if (!v) return '—'
   const d = new Date(v)
-  return isNaN(d.getTime()) ? v : d.toLocaleString('fr-FR')
+  return isNaN(d.getTime()) ? v : d.toLocaleString(appLocale())
 }

@@ -7,6 +7,7 @@ import {
   DocumentPreviewData,
 } from '@/lib/manage_docs'
 import { Button } from '@/tools_rh/components/ui/custom-button'
+import { tt } from '@/i18n/translate';
 interface DocumentPreviewProps {
   docId: string
 }
@@ -35,7 +36,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
         setError(
           caughtError instanceof Error
             ? caughtError.message
-            : 'Impossible de charger l’aperçu du document.',
+            : tt("Impossible de charger l’aperçu du document."),
         )
       } finally {
         if (active) setLoading(false)
@@ -58,7 +59,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
       setError(
         caughtError instanceof Error
           ? caughtError.message
-          : 'Impossible de télécharger le document.',
+          : tt("Impossible de télécharger le document."),
       )
     } finally {
       setDownloading(false)
@@ -75,7 +76,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
     return (
       <div className="flex h-[60vh] flex-col items-center justify-center gap-3 rounded-md border border-ink-200 bg-ink-50 text-sm text-ink-500">
         <FolderOpen className="h-8 w-8 text-ink-300" />
-        <span>{error || 'Aucun aperçu disponible.'}</span>
+        <span>{error || tt("Aucun aperçu disponible.")}</span>
         <Button
           type="button"
           variant="outline"
@@ -86,9 +87,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Download className="h-4 w-4" />
-          )}
-          Télécharger le document
-        </Button>
+          )}{tt("Télécharger le document")}</Button>
       </div>
     )
   }
@@ -103,7 +102,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
       <div className="h-[60vh] overflow-hidden rounded-md border border-ink-200 bg-ink-50">
         <iframe
           src={preview.url}
-          title={`Aperçu de ${preview.filename}`}
+          title={tt("Aperçu de {{filename}}", { filename: preview.filename })}
           className="h-full w-full bg-white"
         />
       </div>
@@ -124,9 +123,7 @@ export function DocumentPreview({ docId }: DocumentPreviewProps) {
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Download className="h-4 w-4" />
-          )}
-          Télécharger
-        </Button>
+          )}{tt("Télécharger")}</Button>
       </div>
     </div>
   )

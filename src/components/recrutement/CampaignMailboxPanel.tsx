@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { EmptyState, Panel } from "@/components/ui/Panel";
 import { errorMessage, formatDateTime } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
   const [mailbox, setMailbox] = useState<MailboxCampagne | null>(null);
@@ -49,9 +50,7 @@ export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
     return (
       <Panel>
         <div className="flex items-center justify-center py-20 text-sm text-ink-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-600" />
-          Chargement de la boîte mail…
-        </div>
+          <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-600" />{tt("Chargement de la boîte mail…")}</div>
       </Panel>);
 
   }
@@ -61,13 +60,11 @@ export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
       <Panel>
         <EmptyState
           icon={Inbox}
-          title="Boîte mail indisponible"
-          description="Le statut de disponibilité est transmis ."
+          title={tt("Boîte mail indisponible")}
+          description={tt("Le statut de disponibilité est transmis .")}
           action={
           <Button variant="outline" size="sm" onClick={() => void load()}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Réessayer
-            </Button>
+              <RefreshCw className="h-3.5 w-3.5" />{tt("Réessayer")}</Button>
           } />
         
       </Panel>);
@@ -76,12 +73,10 @@ export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
 
   return (
     <Panel
-      title="Messages de campagne"
+      title={tt("Messages de campagne")}
       subtitle={
       <span className="inline-flex flex-wrap items-center gap-2">
-          <span>
-            {mailbox.total} message{mailbox.total > 1 ? "s" : ""}
-          </span>
+          <span>{tt("{{count}} message(s)", { count: mailbox.total })}</span>
           <span className="inline-flex items-center gap-1 font-medium text-accent-800">
             <Mail className="h-3.5 w-3.5" />
             {mailbox.email_dedie}
@@ -95,9 +90,7 @@ export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
         loading={refreshing}
         onClick={() => void load(true)}>
         
-          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}
-          Actualiser
-        </Button>
+          {!refreshing && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
       }>
       
       {mailbox.messages.length ?
@@ -112,8 +105,8 @@ export function CampaignMailboxPanel({ campagneId }: {campagneId: string;}) {
 
       <EmptyState
         icon={Inbox}
-        title="Aucun message"
-        description="Aucun message n’a été renvoyé  pour cette campagne." />
+        title={tt("Aucun message")}
+        description={tt("Aucun message n’a été renvoyé  pour cette campagne.")} />
 
       }
     </Panel>);
@@ -132,33 +125,31 @@ function MailboxRow({ message }: {message: MailboxMessage;}) {
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
         received ? "bg-accent-50 text-accent-800" : "bg-emerald-50 text-emerald-700"}`
         }
-        aria-label={received ? "Reçu" : "Envoyé"}>
+        aria-label={received ? tt("Reçu") : tt("Envoyé")}>
         
         {received ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="truncate text-xs font-semibold text-ink-600">
-            {received ? "De " : "À "}
+            {received ? tt("De ") : tt("À ")}
             {contact}
           </p>
           <time className="shrink-0 text-xs text-ink-500">{formatDateTime(message.date)}</time>
         </div>
         <h3 className="mt-1 text-sm font-semibold text-ink-900">
-          {message.sujet || "Sans sujet"}
+          {message.sujet || tt("Sans sujet")}
         </h3>
         <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-600">
           {message.extrait || "—"}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           <span className={received ? "tag-accent" : "tag-success"}>
-            {received ? "Reçu" : "Envoyé"}
+            {received ? tt("Reçu") : tt("Envoyé")}
           </span>
           {message.ics &&
           <span className="tag">
-              <CalendarDays className="h-3 w-3" />
-              Invitation ICS
-            </span>
+              <CalendarDays className="h-3 w-3" />{tt("Invitation ICS")}</span>
           }
           {!!message.pieces_jointes &&
           <span className="tag">

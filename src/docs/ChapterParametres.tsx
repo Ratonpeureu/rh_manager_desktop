@@ -31,6 +31,7 @@ import {
   LabelMicro,
 } from '../components/ui/Primitives'
 import styles from './docs.module.css'
+import { tt } from '@/i18n/translate';
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 15 — PARAMÈTRES & IMPORT DE DONNÉES
    ════════════════════════════════════════════════════════════════ */
@@ -40,81 +41,61 @@ export function Chapter15Parametres() {
       <ChapterShell id="ch-15">
         <SectionTitle
           step="15"
-          eyebrow="Administration · Configuration"
-          title="Paramètres de l'entreprise"
-          description="Un seul écran centralise tout ce qui définit votre entreprise dans le système : identité, géolocalisation du siège, sécurité IP, planning hebdomadaire, recherche par matricule et import de vos employés depuis n'importe quelle source."
+          eyebrow={tt("Administration · Configuration")}
+          title={tt("Paramètres de l'entreprise")}
+          description={tt("Un seul écran centralise tout ce qui définit votre entreprise dans le système : identité, géolocalisation du siège, sécurité IP, planning hebdomadaire, recherche par matricule et import de vos employés depuis n'importe quelle source.")}
           Icon={Settings}
           gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)"
         />
 
         <div className="doc-prose">
-          <p>
-            La page <strong>Paramètres</strong> est le point d'entrée pour
-            configurer l'environnement de votre entreprise. Toute action sensible
-            (modification du profil, IP autorisée, géolocalisation) demande la{' '}
-            <Pill tone="accent">phrase secrète</Pill> que vous avez définie à
-            l'inscription — c'est votre sceau d'approbation personnel.
-          </p>
+          <p>{tt("La page")}{" "}<strong>{tt("Paramètres")}</strong>{" "}{tt("est le point d'entrée pour configurer l'environnement de votre entreprise. Toute action sensible (modification du profil, IP autorisée, géolocalisation) demande la")}{" "}<Pill tone="accent">{tt("phrase secrète")}</Pill>{" "}{tt("que vous avez définie à l'inscription — c'est votre sceau d'approbation personnel.")}</p>
         </div>
 
         {/* ═══ Sceau commun : phrase secrète ═══ */}
         <Callout
           variant="security"
-          title="Phrase secrète — obligatoire pour toute modification"
+          title={tt("Phrase secrète — obligatoire pour toute modification")}
           Icon={Shield}
         >
-          <p>
-            Chaque section de cette page partage un même garde-fou : la{' '}
-            <strong>phrase secrète</strong>. Elle vous est demandée pour
-            enregistrer le profil, ajouter ou retirer une IP autorisée,
-            enregistrer la position du siège. Sans elle, aucune écriture n'est
-            acceptée — même si vous êtes connecté.
-          </p>
+          <p>{tt("Chaque section de cette page partage un même garde-fou : la")}{" "}<strong>{tt("phrase secrète")}</strong>{tt(". Elle vous est demandée pour enregistrer le profil, ajouter ou retirer une IP autorisée, enregistrer la position du siège. Sans elle, aucune écriture n'est acceptée — même si vous êtes connecté.")}</p>
         </Callout>
 
         {/* ════════ SECTION 1 — PROFIL ENTREPRISE ════════ */}
         <ParametreSection
           num="1"
           Icon={Building2}
-          eyebrow="Identité"
-          title="Profil entreprise"
+          eyebrow={tt("Identité")}
+          title={tt("Profil entreprise")}
           gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)"
         >
-          <p className="doc-prose">
-            Décrivez votre entreprise : c'est ce nom et ces coordonnées qui
-            apparaîtront sur vos bulletins de paie, vos rapports Excel et vos
-            communications SecureSend.
-          </p>
+          <p className="doc-prose">{tt("Décrivez votre entreprise : c'est ce nom et ces coordonnées qui apparaîtront sur vos bulletins de paie, vos rapports Excel et vos communications SecureSend.")}</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <FieldDoc
-              label="Nom de l'entreprise"
+              label={tt("Nom de l'entreprise")}
               required
-              hint="Ex. EmploiDakar SARL"
+              hint={tt("Ex. EmploiDakar SARL")}
             />
-            <FieldDoc label="Secteur d'activité" hint="Ex. Services, BTP, Tech" />
-            <FieldDoc label="Téléphone" hint="Format international +221 ..." />
-            <FieldDoc label="Site web" hint="URL complète https://..." />
+            <FieldDoc label={tt("Secteur d'activité")} hint={tt("Ex. Services, BTP, Tech")} />
+            <FieldDoc label={tt("Téléphone")} hint={tt("Format international +221 ...")} />
+            <FieldDoc label={tt("Site web")} hint={tt("URL complète https://...")} />
             <FieldDoc
-              label="Adresse"
+              label={tt("Adresse")}
               wide
-              hint="Adresse postale complète du siège"
+              hint={tt("Adresse postale complète du siège")}
             />
             <FieldDoc
-              label="Description"
+              label={tt("Description")}
               wide
-              hint="Brève présentation — apparaît dans certains exports"
+              hint={tt("Brève présentation — apparaît dans certains exports")}
             />
           </div>
           <Callout
             variant="tip"
-            title="Le bouton Enregistrer est verrouillé sans la phrase secrète"
+            title={tt("Le bouton Enregistrer est verrouillé sans la phrase secrète")}
             Icon={KeyRound}
           >
-            <p>
-              Saisissez d'abord votre phrase secrète en haut de section, puis
-              modifiez ce que vous voulez. Une seule saisie suffit pour la session
-              de modification en cours.
-            </p>
+            <p>{tt("Saisissez d'abord votre phrase secrète en haut de section, puis modifiez ce que vous voulez. Une seule saisie suffit pour la session de modification en cours.")}</p>
           </Callout>
         </ParametreSection>
 
@@ -122,15 +103,11 @@ export function Chapter15Parametres() {
         <ParametreSection
           num="2"
           Icon={MapPin}
-          eyebrow="Géographie"
-          title="Localisation du siège"
+          eyebrow={tt("Géographie")}
+          title={tt("Localisation du siège")}
           gradient="linear-gradient(135deg, #F87171 0%, #B91C1C 100%)"
         >
-          <p className="doc-prose">
-            Cliquez directement sur la carte pour positionner votre siège social.
-            Les coordonnées <strong>latitude / longitude</strong> apparaissent en
-            temps réel sous la carte.
-          </p>
+          <p className="doc-prose">{tt("Cliquez directement sur la carte pour positionner votre siège social. Les coordonnées")}{" "}<strong>{tt("latitude / longitude")}</strong>{" "}{tt("apparaissent en temps réel sous la carte.")}</p>
 
           <div
             className="panel p-5 relative overflow-hidden"
@@ -145,33 +122,25 @@ export function Chapter15Parametres() {
                 size="md"
               />
               <div>
-                <div className="font-display text-lg text-ink-900 leading-tight">
-                  Zone de sécurité géographique
-                </div>
-                <p className="text-[13.5px] text-ink-600 leading-relaxed mt-1.5">
-                  La position du siège définit un{' '}
-                  <strong>périmètre de 40 km</strong> autour duquel les connexions
-                  provenant d'IPs publiques sont considérées comme cohérentes. Une
-                  connexion depuis un autre continent déclenchera une alerte de
-                  sécurité, même avec les bons identifiants.
-                </p>
+                <div className="font-display text-lg text-ink-900 leading-tight">{tt("Zone de sécurité géographique")}</div>
+                <p className="text-[13.5px] text-ink-600 leading-relaxed mt-1.5">{tt("La position du siège définit un")}{" "}<strong>{tt("périmètre de 40 km")}</strong>{" "}{tt("autour duquel les connexions provenant d'IPs publiques sont considérées comme cohérentes. Une connexion depuis un autre continent déclenchera une alerte de sécurité, même avec les bons identifiants.")}</p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <KvCard
-              label="Champ stocké"
+              label={tt("Champ stocké")}
               value="siege_lat"
               sub="Latitude, 6 décimales"
             />
             <KvCard
-              label="Champ stocké"
+              label={tt("Champ stocké")}
               value="siege_lon"
               sub="Longitude, 6 décimales"
             />
             <KvCard
-              label="Rayon de tolérance"
+              label={tt("Rayon de tolérance")}
               value="40 km"
               sub="Périmètre de cohérence IP"
             />
@@ -182,26 +151,21 @@ export function Chapter15Parametres() {
         <ParametreSection
           num="3"
           Icon={Wifi}
-          eyebrow="Sécurité réseau"
-          title="Adresses IP autorisées"
+          eyebrow={tt("Sécurité réseau")}
+          title={tt("Adresses IP autorisées")}
           gradient="linear-gradient(135deg, #2F2D24 0%, #0F0E0A 100%)"
         >
-          <p className="doc-prose">
-            Restreignez l'accès à votre espace RH Manager à une liste de{' '}
-            <strong>10 adresses IP maximum</strong>. Toute connexion depuis une IP
-            non listée — même avec les bons identifiants — sera refusée à la
-            racine.
-          </p>
+          <p className="doc-prose">{tt("Restreignez l'accès à votre espace RH Manager à une liste de")}{" "}<strong>{tt("10 adresses IP maximum")}</strong>{tt(". Toute connexion depuis une IP non listée — même avec les bons identifiants — sera refusée à la racine.")}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <KvCard label="Capacité" value="10 IPs" sub="Limite par entreprise" />
+            <KvCard label={tt("Capacité")} value="10 IPs" sub="Limite par entreprise" />
             <KvCard
-              label="Formats acceptés"
+              label={tt("Formats acceptés")}
               value="IPv4 / IPv6"
               sub="Validation côté serveur"
             />
             <KvCard
-              label="Champs"
+              label={tt("Champs")}
               value="ip_address · label"
               sub="L'étiquette est libre, optionnelle"
             />
@@ -209,20 +173,14 @@ export function Chapter15Parametres() {
 
           <Callout
             variant="warning"
-            title="Activez la whitelist uniquement après avoir testé"
+            title={tt("Activez la whitelist uniquement après avoir testé")}
             Icon={Globe}
           >
-            <p>
-              Si vous ajoutez une IP erronée et qu'aucune IP correcte ne couvre
-              votre connexion actuelle, vous risquez de{' '}
-              <strong>vous bloquer vous-même</strong>. Ajoutez d'abord l'IP de
-              votre poste actuel, vérifiez l'accès, puis ajoutez les autres
-              (bureaux distants, VPN d'entreprise).
-            </p>
+            <p>{tt("Si vous ajoutez une IP erronée et qu'aucune IP correcte ne couvre votre connexion actuelle, vous risquez de")}{" "}<strong>{tt("vous bloquer vous-même")}</strong>{tt(". Ajoutez d'abord l'IP de votre poste actuel, vérifiez l'accès, puis ajoutez les autres (bureaux distants, VPN d'entreprise).")}</p>
           </Callout>
 
           <CodeBlock
-            title="Forme d'une IP autorisée enregistrée"
+            title={tt("Forme d'une IP autorisée enregistrée")}
             language="json"
             code={`{
     "ip_address": "196.207.123.45",
@@ -235,31 +193,25 @@ export function Chapter15Parametres() {
         <ParametreSection
           num="4"
           Icon={FileSpreadsheet}
-          eyebrow="Données opérationnelles"
-          title="Planning hebdomadaire"
+          eyebrow={tt("Données opérationnelles")}
+          title={tt("Planning hebdomadaire")}
           gradient="linear-gradient(135deg, #34D399 0%, #047857 100%)"
         >
-          <p className="doc-prose">
-            Téléversez un fichier Excel/CSV décrivant les horaires hebdomadaires
-            de vos employés. Le système rapproche chaque ligne avec un{' '}
-            <strong>matricule existant</strong>. Les matricules reconnus
-            enrichissent leur fiche ; les inconnus sont signalés pour
-            vérification.
-          </p>
+          <p className="doc-prose">{tt("Téléversez un fichier Excel/CSV décrivant les horaires hebdomadaires de vos employés. Le système rapproche chaque ligne avec un")}{" "}<strong>{tt("matricule existant")}</strong>{tt(". Les matricules reconnus enrichissent leur fiche ; les inconnus sont signalés pour vérification.")}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <KvCard
-              label="Formats acceptés"
+              label={tt("Formats acceptés")}
               value=".xlsx · .xls · .csv"
               sub="Détection automatique"
             />
             <KvCard
-              label="Stat — reconnus"
+              label={tt("Stat — reconnus")}
               value="recognized"
               sub="Matricules trouvés"
             />
             <KvCard
-              label="Stat — inconnus"
+              label={tt("Stat — inconnus")}
               value="unknown"
               sub="À vérifier manuellement"
             />
@@ -267,15 +219,10 @@ export function Chapter15Parametres() {
 
           <Callout
             variant="info"
-            title="Recherche par matricule — consultation rapide"
+            title={tt("Recherche par matricule — consultation rapide")}
             Icon={Search}
           >
-            <p>
-              Une fois le planning chargé, saisissez un matricule dans le champ de
-              recherche pour obtenir la semaine type d'un employé : début, fin,
-              pause par jour, et une indication visuelle des jours de repos.
-              Aucune modification ici — c'est une vue de consultation.
-            </p>
+            <p>{tt("Une fois le planning chargé, saisissez un matricule dans le champ de recherche pour obtenir la semaine type d'un employé : début, fin, pause par jour, et une indication visuelle des jours de repos. Aucune modification ici — c'est une vue de consultation.")}</p>
           </Callout>
         </ParametreSection>
 
@@ -288,7 +235,7 @@ export function Chapter15Parametres() {
           }}
         >
           <div
-            className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none"
+            className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none"
             style={{
               background:
                 'radial-gradient(circle, rgba(245,197,24,0.28) 0%, transparent 70%)',
@@ -310,18 +257,9 @@ export function Chapter15Parametres() {
               badge="5"
             />
             <div className="flex-1 min-w-0">
-              <LabelMicro className="mb-1.5">
-                Sous-section · Migration depuis une base existante
-              </LabelMicro>
-              <h3 className="section-title text-2xl md:text-[28px]">
-                Importer vos employés
-              </h3>
-              <p className="mt-2 text-sm text-ink-600 max-w-3xl leading-relaxed">
-                L'import de données est désormais{' '}
-                <strong>intégré aux Paramètres</strong>. Connectez-vous
-                directement à votre base existante ou téléversez un fichier — la
-                source est détectée et préservée tout au long du processus.
-              </p>
+              <LabelMicro className="mb-1.5">{tt("Sous-section · Migration depuis une base existante")}</LabelMicro>
+              <h3 className="section-title text-2xl md:text-[28px]">{tt("Importer vos employés")}</h3>
+              <p className="mt-2 text-sm text-ink-600 max-w-3xl leading-relaxed">{tt("L'import de données est désormais")}{" "}<strong>{tt("intégré aux Paramètres")}</strong>{tt(". Connectez-vous directement à votre base existante ou téléversez un fichier — la source est détectée et préservée tout au long du processus.")}</p>
             </div>
           </div>
 
@@ -336,23 +274,21 @@ export function Chapter15Parametres() {
               >
                 1
               </span>
-              <span className="font-display text-base text-ink-900">
-                Choisir la source
-              </span>
+              <span className="font-display text-base text-ink-900">{tt("Choisir la source")}</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2">
               <SourceTileDoc
-                label="Fichier"
+                label={tt("Fichier")}
                 sub="Excel · CSV · JSON"
                 tone="ink"
               />
-              <SourceTileDoc label="MySQL" sub="Relationnel" tone="blue" />
-              <SourceTileDoc label="PostgreSQL" sub="Relationnel" tone="blue" />
-              <SourceTileDoc label="MariaDB" sub="Relationnel" tone="blue" />
-              <SourceTileDoc label="SQL Server" sub="Relationnel" tone="red" />
-              <SourceTileDoc label="Oracle" sub="Relationnel" tone="red" />
-              <SourceTileDoc label="MongoDB" sub="NoSQL" tone="green" />
-              <SourceTileDoc label="SSH Tunnel" sub="Avancé" tone="ink" />
+              <SourceTileDoc label={tt("MySQL")} sub="Relationnel" tone="blue" />
+              <SourceTileDoc label={tt("PostgreSQL")} sub="Relationnel" tone="blue" />
+              <SourceTileDoc label={tt("MariaDB")} sub="Relationnel" tone="blue" />
+              <SourceTileDoc label={tt("SQL Server")} sub="Relationnel" tone="red" />
+              <SourceTileDoc label={tt("Oracle")} sub="Relationnel" tone="red" />
+              <SourceTileDoc label={tt("MongoDB")} sub="NoSQL" tone="green" />
+              <SourceTileDoc label={tt("SSH Tunnel")} sub="Avancé" tone="ink" />
             </div>
           </div>
 
@@ -367,15 +303,13 @@ export function Chapter15Parametres() {
               >
                 2
               </span>
-              <span className="font-display text-base text-ink-900">
-                Configurer et importer
-              </span>
+              <span className="font-display text-base text-ink-900">{tt("Configurer et importer")}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ImportModeCard
                 Icon={FileUp}
-                title="Mode Fichier"
+                title={tt("Mode Fichier")}
                 gradient="linear-gradient(135deg, #34D399 0%, #047857 100%)"
                 endpoint="dbImportFile(file)"
                 bullets={[
@@ -386,7 +320,7 @@ export function Chapter15Parametres() {
               />
               <ImportModeCard
                 Icon={Database}
-                title="Mode SQL"
+                title={tt("Mode SQL")}
                 gradient="linear-gradient(135deg, #4169E1 0%, #1E3A8A 100%)"
                 endpoint="dbImportFromDb(payload)"
                 bullets={[
@@ -397,7 +331,7 @@ export function Chapter15Parametres() {
               />
               <ImportModeCard
                 Icon={Database}
-                title="Mode MongoDB"
+                title={tt("Mode MongoDB")}
                 gradient="linear-gradient(135deg, #34D399 0%, #047857 100%)"
                 endpoint="dbImportFromDb({ db_type: 'mongodb', ... })"
                 bullets={[
@@ -408,7 +342,7 @@ export function Chapter15Parametres() {
               />
               <ImportModeCard
                 Icon={Server}
-                title="Mode SSH Tunnel"
+                title={tt("Mode SSH Tunnel")}
                 gradient="linear-gradient(135deg, #2F2D24 0%, #0F0E0A 100%)"
                 endpoint="dbImportFromSsh(payload)"
                 bullets={[
@@ -422,20 +356,20 @@ export function Chapter15Parametres() {
 
           {/* Ports par défaut */}
           <div>
-            <LabelMicro className="mb-2">Ports SQL par défaut</LabelMicro>
+            <LabelMicro className="mb-2">{tt("Ports SQL par défaut")}</LabelMicro>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-              <PortChip label="MySQL" port="3306" />
-              <PortChip label="MariaDB" port="3306" />
-              <PortChip label="PostgreSQL" port="5432" />
-              <PortChip label="SQL Server" port="1433" />
-              <PortChip label="Oracle" port="1521" />
+              <PortChip label={tt("MySQL")} port="3306" />
+              <PortChip label={tt("MariaDB")} port="3306" />
+              <PortChip label={tt("PostgreSQL")} port="5432" />
+              <PortChip label={tt("SQL Server")} port="1433" />
+              <PortChip label={tt("Oracle")} port="1521" />
             </div>
           </div>
 
           {/* Payload exemples */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <CodeBlock
-              title="Payload SQL — Test / Aperçu / Import"
+              title={tt("Payload SQL — Test / Aperçu / Import")}
               language="json"
               code={`{
     "driver": "mysql",
@@ -449,7 +383,7 @@ export function Chapter15Parametres() {
   }`}
             />
             <CodeBlock
-              title="Payload SSH — tunnel + base distante"
+              title={tt("Payload SSH — tunnel + base distante")}
               language="json"
               code={`{
     "ssh_host": "ssh.exemple.com",
@@ -469,24 +403,24 @@ export function Chapter15Parametres() {
 
           {/* Actions */}
           <div>
-            <LabelMicro className="mb-2">Trois actions, un flux clair</LabelMicro>
+            <LabelMicro className="mb-2">{tt("Trois actions, un flux clair")}</LabelMicro>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <ActionCard
                 Icon={Plug}
-                title="Tester"
-                desc="Valide les identifiants et la joignabilité. Aucun import."
+                title={tt("Tester")}
+                desc={tt("Valide les identifiants et la joignabilité. Aucun import.")}
                 tone="ink"
               />
               <ActionCard
                 Icon={Eye}
-                title="Aperçu"
-                desc="Exécute la requête sur un échantillon (50 lignes max) sans rien écrire."
+                title={tt("Aperçu")}
+                desc={tt("Exécute la requête sur un échantillon (50 lignes max) sans rien écrire.")}
                 tone="outline"
               />
               <ActionCard
                 Icon={ArrowRight}
-                title="Importer"
-                desc="Insère les lignes dans votre base RH Manager. Retourne le compteur final."
+                title={tt("Importer")}
+                desc={tt("Insère les lignes dans votre base RH Manager. Retourne le compteur final.")}
                 tone="accent"
               />
             </div>
@@ -494,48 +428,30 @@ export function Chapter15Parametres() {
 
           <Callout
             variant="warning"
-            title="Les identifiants ne sont jamais persistés"
+            title={tt("Les identifiants ne sont jamais persistés")}
             Icon={Lock}
           >
-            <p>
-              Lorsque vous renseignez un mot de passe DB, un URI Mongo ou une clé
-              SSH, ces secrets sont envoyés{' '}
-              <strong>uniquement le temps de l'import</strong>. Aucune trace n'en
-              est gardée côté serveur après l'opération. Pour réimporter,
-              ressaisissez les identifiants.
-            </p>
+            <p>{tt("Lorsque vous renseignez un mot de passe DB, un URI Mongo ou une clé SSH, ces secrets sont envoyés")}{" "}<strong>{tt("uniquement le temps de l'import")}</strong>{tt(". Aucune trace n'en est gardée côté serveur après l'opération. Pour réimporter, ressaisissez les identifiants.")}</p>
           </Callout>
         </div>
 
         {/* ════════ TIPS FINAUX ════════ */}
         <Callout
           variant="tip"
-          title="Workflow recommandé pour une nouvelle entreprise"
+          title={tt("Workflow recommandé pour une nouvelle entreprise")}
           Icon={Settings}
         >
           <ul className="space-y-2 text-[14px]">
             <li>
-              <strong>1.</strong> Renseignez d'abord le <em>Profil</em> — nom,
-              secteur, adresse.
-            </li>
+              <strong>1.</strong>{" "}{tt("Renseignez d'abord le")}{" "}<em>{tt("Profil")}</em>{" "}{tt("— nom, secteur, adresse.")}</li>
             <li>
-              <strong>2.</strong> Posez le pin de votre <em>siège</em> sur la
-              carte pour activer la zone géographique de 40 km.
-            </li>
+              <strong>2.</strong>{" "}{tt("Posez le pin de votre")}{" "}<em>{tt("siège")}</em>{" "}{tt("sur la carte pour activer la zone géographique de 40 km.")}</li>
             <li>
-              <strong>3.</strong> Importez vos employés via la sous-section{' '}
-              <em>Importer vos employés</em> (fichier, SQL ou tunnel SSH).
-            </li>
+              <strong>3.</strong>{" "}{tt("Importez vos employés via la sous-section")}{" "}<em>{tt("Importer vos employés")}</em>{" "}{tt("(fichier, SQL ou tunnel SSH).")}</li>
             <li>
-              <strong>4.</strong> Téléversez le <em>planning hebdomadaire</em>{' '}
-              pour que les pointages se rapprochent automatiquement des
-              matricules.
-            </li>
+              <strong>4.</strong>{" "}{tt("Téléversez le")}{" "}<em>{tt("planning hebdomadaire")}</em>{" "}{tt("pour que les pointages se rapprochent automatiquement des matricules.")}</li>
             <li>
-              <strong>5.</strong> Enfin, activez les <em>IPs autorisées</em> —
-              cette étape se fait <strong>en dernier</strong> pour ne pas vous
-              bloquer pendant la configuration.
-            </li>
+              <strong>5.</strong>{" "}{tt("Enfin, activez les")}{" "}<em>{tt("IPs autorisées")}</em>{" "}{tt("— cette étape se fait")}{" "}<strong>{tt("en dernier")}</strong>{" "}{tt("pour ne pas vous bloquer pendant la configuration.")}</li>
           </ul>
         </Callout>
       </ChapterShell>

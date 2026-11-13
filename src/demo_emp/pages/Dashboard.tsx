@@ -36,6 +36,8 @@ import { Badge } from "../components/Badge";
 import { Skeleton, SkeletonList } from "../components/Skeleton";
 import { useFetch } from "../lib/useFetch";
 import { useAppData } from "../contexts/AppDataContext";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 type Props = {
     pendingForms?: any[];
     pendingFormsLoading?: boolean;
@@ -66,7 +68,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
     );
     const today = useMemo(
         () =>
-            new Date().toLocaleDateString("fr-FR", {
+            new Date().toLocaleDateString(appLocale(), {
                 weekday: "long",
                 day: "2-digit",
                 month: "long",
@@ -111,7 +113,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                 }}
             >
                 <div
-                    className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+                    className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
                     style={{
                         background:
                             "radial-gradient(circle, rgba(245,197,24,0.4) 0%, transparent 60%)",
@@ -122,21 +124,17 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                 <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                     <div>
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-                            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-                            Espace employé · en direct
-                        </div>
-                        <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-                            Bonjour{" "}
-                            <span className="font-display italic font-normal">
+                            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Espace employé · en direct")}</div>
+                        <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Bonjour")}{" "}<span className="font-display italic font-normal">
                                 {user?.prenom || ""}
                             </span>
                             ,
-                            <span className="relative inline-block ml-2">
+                            <span className="relative inline-block ms-2">
                                 <span className="relative z-10 capitalize">
                                     {today}
                                 </span>
                                 <span
-                                    className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                                    className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                                     style={{
                                         background:
                                             "linear-gradient(90deg, #F5C518 0%, transparent 100%)",
@@ -144,24 +142,19 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                 />
                             </span>
                         </h1>
-                        <p className="mt-2 text-sm text-ink-500 max-w-xl">
-                            Votre journée en un coup d'œil — pointage, paie,
-                            formulaires et messagerie synchronisés.
-                        </p>
+                        <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Votre journée en un coup d'œil — pointage, paie, formulaires et messagerie synchronisés.")}</p>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
                         <button
                             onClick={() => go("/pointages")}
                             className="btn-accent shadow-glow-y"
                         >
-                            <Clock className="w-4 h-4" /> Pointage
-                        </button>
+                            <Clock className="w-4 h-4" />{" "}{tt("Pointage")}</button>
                         <button
                             onClick={() => go("/reunions")}
                             className="btn-outline"
                         >
-                            <CalendarIcon className="w-4 h-4" /> Réunions
-                        </button>
+                            <CalendarIcon className="w-4 h-4" />{" "}{tt("Réunions")}</button>
                     </div>
                 </div>
             </div>
@@ -176,7 +169,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
             ) : (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <KpiCard
-                        label="Demandes en attente"
+                        label={tt("Demandes en attente")}
                         value={pendingDemandes.length}
                         sub={
                             pendingDemandes.length === 0
@@ -191,7 +184,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                     />
 
                     <KpiCard
-                        label="Formulaires à remplir"
+                        label={tt("Formulaires à remplir")}
                         value={pendingForms.length}
                         sub={
                             pendingForms.length === 0
@@ -206,7 +199,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                     />
 
                     <KpiCard
-                        label="Réunions planifiées"
+                        label={tt("Réunions planifiées")}
                         value={upcomingMeets.length}
                         sub={
                             nextMeet
@@ -221,7 +214,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                     />
 
                     <KpiCard
-                        label="Messages non lus"
+                        label={tt("Messages non lus")}
                         value={unreadEmails.length}
                         sub={
                             unreadEmails.length === 0 ? "boîte vide" : "à lire"
@@ -260,11 +253,11 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div className="lg:col-span-2">
                     <Panel
-                        title="Formulaires à remplir"
+                        title={tt("Formulaires à remplir")}
                         subtitle={
                             pendingFormsLoading
                                 ? ""
-                                : `${pendingForms.length} en attente`
+                                : tt("{{length}} en attente", { length: pendingForms.length })
                         }
                         icon={<FileSpreadsheet className="w-4 h-4" />}
                         right={
@@ -272,8 +265,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                 <button
                                     onClick={() => go("/formulaires")}
                                     className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1 transition-colors"
-                                >
-                                    Voir tous <ArrowRight className="w-3 h-3" />
+                                >{tt("Voir tous")}{" "}<ArrowRight className="w-3 h-3" />
                                 </button>
                             )
                         }
@@ -282,8 +274,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                             <SkeletonList count={3} height="h-16" />
                         ) : pendingForms.length === 0 ? (
                             <EmptyState
-                                title="Tout est à jour"
-                                description="Vous avez répondu à tous les formulaires qui vous sont assignés."
+                                title={tt("Tout est à jour")}
+                                description={tt("Vous avez répondu à tous les formulaires qui vous sont assignés.")}
                                 icon={<CheckCircle2 className="w-7 h-7" />}
                             />
                         ) : (
@@ -303,8 +295,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
 
                 <div className="space-y-5">
                     <Panel
-                        title="Aujourd'hui"
-                        subtitle="Pointage du jour"
+                        title={tt("Aujourd'hui")}
+                        subtitle={tt("Pointage du jour")}
                         icon={<Clock className="w-4 h-4" />}
                     >
                         <PointageTimeline
@@ -314,7 +306,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                     </Panel>
 
                     <Panel
-                        title="Dernier message"
+                        title={tt("Dernier message")}
                         icon={<Mail className="w-4 h-4" />}
                         right={
                             emails &&
@@ -322,8 +314,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                 <button
                                     onClick={() => go("/messagerie")}
                                     className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1 transition-colors"
-                                >
-                                    Boîte <ArrowRight className="w-3 h-3" />
+                                >{tt("Boîte")}{" "}<ArrowRight className="w-3 h-3" />
                                 </button>
                             )
                         }
@@ -332,8 +323,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                             <Skeleton height="h-16" />
                         ) : emails.length === 0 ? (
                             <EmptyState
-                                title="Boîte vide"
-                                description="Aucun message pour le moment."
+                                title={tt("Boîte vide")}
+                                description={tt("Aucun message pour le moment.")}
                                 icon={<MailOpen className="w-6 h-6" />}
                             />
                         ) : (
@@ -342,7 +333,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                 return (
                                     <button
                                         onClick={() => go("/messagerie")}
-                                        className="w-full text-left flex items-start gap-3 p-3 rounded-xl hover:bg-ink-50 transition-colors"
+                                        className="w-full text-start flex items-start gap-3 p-3 rounded-xl hover:bg-ink-50 transition-colors"
                                     >
                                         <div
                                             className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-ink-900 shadow-raise"
@@ -386,15 +377,14 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
             {/* DEMANDES + NOTIFS */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <Panel
-                    title="Demandes récentes"
-                    subtitle={demandes ? `${demandes.length} au total` : ""}
+                    title={tt("Demandes récentes")}
+                    subtitle={demandes ? tt("{{length}} au total", { length: demandes.length }) : ""}
                     icon={<FileText className="w-4 h-4" />}
                     right={
                         <button
                             onClick={() => go("/demandes")}
                             className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1 transition-colors"
-                        >
-                            Voir toutes <ArrowRight className="w-3 h-3" />
+                        >{tt("Voir toutes")}{" "}<ArrowRight className="w-3 h-3" />
                         </button>
                     }
                 >
@@ -402,8 +392,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                         <SkeletonList count={3} height="h-12" />
                     ) : demandes.length === 0 ? (
                         <EmptyState
-                            title="Aucune demande"
-                            description="Vos congés, RTT et autres demandes apparaîtront ici."
+                            title={tt("Aucune demande")}
+                            description={tt("Vos congés, RTT et autres demandes apparaîtront ici.")}
                         />
                     ) : (
                         <div className="space-y-2">
@@ -415,7 +405,7 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                 </Panel>
 
                 <Panel
-                    title="Notifications"
+                    title={tt("Notifications")}
                     icon={<Bell className="w-4 h-4" />}
                 >
                     {unreadEmails.length === 0 &&
@@ -423,8 +413,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                     pendingDemandes.length === 0 &&
                     securePending.length === 0 ? (
                         <EmptyState
-                            title="Tout est calme"
-                            description="Aucune action requise pour le moment."
+                            title={tt("Tout est calme")}
+                            description={tt("Aucune action requise pour le moment.")}
                             icon={<CheckCircle2 className="w-7 h-7" />}
                         />
                     ) : (
@@ -434,8 +424,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                     icon={ShieldCheck}
                                     gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)"
                                     solid="#1F2937"
-                                    title={`${securePending.length} message${securePending.length > 1 ? "s" : ""} sécurisé${securePending.length > 1 ? "s" : ""}`}
-                                    description="À ouvrir avec le code communiqué hors-bande."
+                                    title={tt("{{count}} message(s) sécurisé(s)", { count: securePending.length })}
+                                    description={tt("À ouvrir avec le code communiqué hors-bande.")}
                                     onClick={() => go("/messagerie")}
                                 />
                             )}
@@ -444,8 +434,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                     icon={FileSpreadsheet}
                                     gradient="linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)"
                                     solid="#F5C518"
-                                    title={`${pendingForms.length} formulaire${pendingForms.length > 1 ? "s" : ""} à remplir`}
-                                    description="Pensez à y répondre avant l'échéance."
+                                    title={tt("{{count}} formulaire(s) à remplir", { count: pendingForms.length })}
+                                    description={tt("Pensez à y répondre avant l'échéance.")}
                                     onClick={() => go("/formulaires")}
                                 />
                             )}
@@ -454,8 +444,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                     icon={Mail}
                                     gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)"
                                     solid="#10B981"
-                                    title={`${unreadEmails.length} message${unreadEmails.length > 1 ? "s" : ""} non lu${unreadEmails.length > 1 ? "s" : ""}`}
-                                    description="Consultez votre boîte interne."
+                                    title={tt("{{count}} message(s) non lu(s)", { count: unreadEmails.length })}
+                                    description={tt("Consultez votre boîte interne.")}
                                     onClick={() => go("/messagerie")}
                                 />
                             )}
@@ -464,8 +454,8 @@ export function Dashboard({ onNavigate, onOpenForm }: Props = {}) {
                                     icon={FileText}
                                     gradient="linear-gradient(135deg, #FBBF24 0%, #D97706 100%)"
                                     solid="#F59E0B"
-                                    title={`${pendingDemandes.length} demande${pendingDemandes.length > 1 ? "s" : ""} en attente`}
-                                    description="Réponse RH à venir."
+                                    title={tt("{{count}} demande(s) en attente", { count: pendingDemandes.length })}
+                                    description={tt("Réponse RH à venir.")}
                                     onClick={() => go("/demandes")}
                                 />
                             )}
@@ -492,14 +482,14 @@ function HeuresSupCard({
     return (
         <button
             onClick={onOpen}
-            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-left transition-all hover:-translate-y-1 hover:shadow-raise-lg"
+            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-start transition-all hover:-translate-y-1 hover:shadow-raise-lg"
             style={{
                 boxShadow:
                     "0 1px 0 rgba(255,255,255,.6) inset, 0 8px 18px -10px rgba(40,30,5,.18)",
             }}
         >
             <div
-                className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+                className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
                 style={{
                     background:
                         "radial-gradient(circle, #8B5CF655 0%, transparent 70%)",
@@ -508,18 +498,14 @@ function HeuresSupCard({
 
             <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-                        Heures sup. ce mois
-                    </p>
+                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Heures sup. ce mois")}</p>
                     <p className="mt-2 text-3xl font-black tracking-tight text-ink-900 tabular-nums">
                         {total.toFixed(1)}
                         <span className="text-lg text-ink-500 font-bold">
                             h
                         </span>
                     </p>
-                    <p className="mt-1.5 text-xs text-ink-500">
-                        sur {travaillees.toFixed(1)}h travaillées
-                    </p>
+                    <p className="mt-1.5 text-xs text-ink-500">{tt("sur {{toFixed}}h travaillées", { toFixed: travaillees.toFixed(1) })}</p>
                 </div>
                 <div
                     className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-raise"
@@ -532,7 +518,7 @@ function HeuresSupCard({
                 </div>
             </div>
             <div
-                className="absolute left-0 right-0 bottom-0 h-1"
+                className="absolute start-0 end-0 bottom-0 h-1"
                 style={{
                     background:
                         "linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)",
@@ -555,7 +541,7 @@ function BulletinCard({
     return (
         <button
             onClick={onOpen}
-            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-left transition-all hover:-translate-y-1 hover:shadow-raise-lg"
+            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-start transition-all hover:-translate-y-1 hover:shadow-raise-lg"
             style={{
                 boxShadow:
                     "0 1px 0 rgba(255,255,255,.6) inset, 0 8px 18px -10px rgba(40,30,5,.18)",
@@ -563,17 +549,13 @@ function BulletinCard({
         >
             <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-                        Dernier bulletin
-                    </p>
+                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Dernier bulletin")}</p>
                     {bulletin ? (
                         <>
                             <p className="mt-2 text-2xl font-black tracking-tight text-ink-900 tabular-nums leading-tight">
                                 {fmtFcfa(bulletin.net_a_payer)}
                             </p>
-                            <p className="mt-1.5 text-xs text-ink-500">
-                                Net · {bulletin.periode} ·{" "}
-                                <Badge
+                            <p className="mt-1.5 text-xs text-ink-500">{tt("Net · {{periode}} ·", { periode: bulletin.periode })}{" "}<Badge
                                     label={bulletin.statut}
                                     tone={
                                         bulletin.statut === "paye"
@@ -588,9 +570,7 @@ function BulletinCard({
                             <p className="mt-2 text-2xl font-black tracking-tight text-ink-400 leading-tight">
                                 —
                             </p>
-                            <p className="mt-1.5 text-xs text-ink-500">
-                                Aucun bulletin disponible
-                            </p>
+                            <p className="mt-1.5 text-xs text-ink-500">{tt("Aucun bulletin disponible")}</p>
                         </>
                     )}
                 </div>
@@ -605,7 +585,7 @@ function BulletinCard({
                 </div>
             </div>
             <div
-                className="absolute left-0 right-0 bottom-0 h-1"
+                className="absolute start-0 end-0 bottom-0 h-1"
                 style={{
                     background:
                         "linear-gradient(135deg, #34D399 0%, #059669 100%)",
@@ -628,7 +608,7 @@ function SecureCard({
     return (
         <button
             onClick={onOpen}
-            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-left transition-all hover:-translate-y-1 hover:shadow-raise-lg"
+            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-start transition-all hover:-translate-y-1 hover:shadow-raise-lg"
             style={{
                 boxShadow:
                     "0 1px 0 rgba(255,255,255,.6) inset, 0 8px 18px -10px rgba(40,30,5,.18)",
@@ -636,14 +616,12 @@ function SecureCard({
         >
             <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">
-                        Paquets sécurisés
-                    </p>
+                    <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Paquets sécurisés")}</p>
                     <p className="mt-2 text-3xl font-black tracking-tight text-ink-900 tabular-nums">
                         {count}
                     </p>
                     <p className="mt-1.5 text-xs text-ink-500">
-                        {count === 0 ? "aucun en attente" : "à déchiffrer"}
+                        {count === 0 ? tt("aucun en attente") : tt("à déchiffrer")}
                     </p>
                 </div>
                 <div
@@ -657,7 +635,7 @@ function SecureCard({
                 </div>
             </div>
             <div
-                className="absolute left-0 right-0 bottom-0 h-1"
+                className="absolute start-0 end-0 bottom-0 h-1"
                 style={{
                     background:
                         "linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)",
@@ -689,7 +667,7 @@ function KpiCard({
     return (
         <button
             onClick={onClick}
-            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-raise-lg animate-slide-up"
+            className="group relative overflow-hidden rounded-2xl bg-white border border-ink-200/70 p-5 text-start transition-all duration-300 hover:-translate-y-1 hover:shadow-raise-lg animate-slide-up"
             style={{
                 animationDelay: `${delay}ms`,
                 animationFillMode: "both",
@@ -698,7 +676,7 @@ function KpiCard({
             }}
         >
             <div
-                className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+                className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
                 style={{
                     background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`,
                 }}
@@ -727,7 +705,7 @@ function KpiCard({
                 </div>
             </div>
             <div
-                className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
+                className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
                 style={{
                     background: gradient,
                 }}
@@ -747,7 +725,7 @@ function FormRow({
     return (
         <button
             onClick={onOpen}
-            className="w-full text-left flex items-center gap-3 px-3 py-3 rounded-xl border border-ink-150 hover:border-accent-300 hover:bg-accent-50/40 transition-all animate-fade-in"
+            className="w-full text-start flex items-center gap-3 px-3 py-3 rounded-xl border border-ink-150 hover:border-accent-300 hover:bg-accent-50/40 transition-all animate-fade-in"
             style={{
                 animationDelay: `${delay}ms`,
                 animationFillMode: "both",
@@ -767,17 +745,15 @@ function FormRow({
                     {a.form_name}
                 </div>
                 <div className="text-[11px] text-ink-500 mt-0.5">
-                    {a.form_type || "standard"} · Assigné{" "}
-                    {fmtRelative(a.assigned_at)}
-                </div>
+                    {a.form_type || "standard"}{" "}{tt("· Assigné {{fmtRelative}}", { fmtRelative: fmtRelative(a.assigned_at) })}</div>
             </div>
             <div className="shrink-0">
                 {a.is_anonymous ? (
-                    <Badge label="Anonyme" tone="accent" />
+                    <Badge label={tt("Anonyme")} tone="accent" />
                 ) : a.is_public ? (
-                    <Badge label="Public" tone="success" />
+                    <Badge label={tt("Public")} tone="success" />
                 ) : (
-                    <Badge label="Nominatif" />
+                    <Badge label={tt("Nominatif")} />
                 )}
             </div>
             <ArrowRight className="w-4 h-4 text-ink-400 shrink-0" />
@@ -839,16 +815,16 @@ function AlertRow({
     return (
         <button
             onClick={onClick}
-            className="relative w-full text-left pl-3 pr-3 py-2.5 rounded-xl border border-ink-200/60 bg-white hover:shadow-raise transition-all animate-fade-in"
+            className="relative w-full text-start ps-3 pe-3 py-2.5 rounded-xl border border-ink-200/60 bg-white hover:shadow-raise transition-all animate-fade-in"
         >
             <span
-                className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full"
+                className="absolute start-0 top-2 bottom-2 w-1 rounded-e-full"
                 style={{
                     background: gradient,
                 }}
             />
 
-            <div className="ml-2 flex items-start gap-3">
+            <div className="ms-2 flex items-start gap-3">
                 <div
                     className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-raise"
                     style={{
@@ -968,7 +944,7 @@ function fmtD(s?: string): string {
     if (!s) return "—";
     const d = new Date(s);
     if (isNaN(d.getTime())) return s;
-    return d.toLocaleDateString("fr-FR", {
+    return d.toLocaleDateString(appLocale(), {
         day: "2-digit",
         month: "short",
     });

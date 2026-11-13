@@ -1,3 +1,4 @@
+import { tt } from '@/i18n/translate';
 export type Funnel = "TOFU" | "MOFU" | "BOFU";
 
 export const KEYWORDS: Record<Funnel, string[]> = {
@@ -50,9 +51,9 @@ export const SEO: Record<string, PageSeo> = {
       "Documents RH chiffrés et messagerie sécurisée",
       "Tarifs du logiciel SIRH en FCFA",
     ],
-    title: "RH Manager — Logiciel SIRH & paie conforme Sénégal pour PME",
+    title: tt("RH Manager — Logiciel SIRH & paie conforme Sénégal pour PME"),
     description:
-      "RH Manager centralise la paie conforme Sénégal (IPRES, CSS, TRIMF, IR), le pointage temps réel, les congés et les documents RH chiffrés. SIRH pensé pour les PME d'Afrique francophone.",
+      tt("RH Manager centralise la paie conforme Sénégal (IPRES, CSS, TRIMF, IR), le pointage temps réel, les congés et les documents RH chiffrés. SIRH pensé pour les PME d'Afrique francophone."),
     funnel: "TOFU",
   },
   modules: {
@@ -63,25 +64,25 @@ export const SEO: Record<string, PageSeo> = {
       "Module congés et absences",
       "Module recrutement et discipline RH",
     ],
-    title: "Modules SIRH : paie, pointage, congés, recrutement | RH Manager",
+    title: tt("Modules SIRH : paie, pointage, congés, recrutement | RH Manager"),
     description:
-      "Détail des modules RH Manager : configuration de paie, masse salariale, pointage, congés, contrats, discipline RH, documents et rapports.",
+      tt("Détail des modules RH Manager : configuration de paie, masse salariale, pointage, congés, contrats, discipline RH, documents et rapports."),
     funnel: "MOFU",
   },
   portfolio: {
     h1: "Réalisations et cas d'usage RH Manager",
     h2: ["Projets déployés", "Secteurs accompagnés", "Résultats obtenus"],
-    title: "Réalisations & cas d'usage SIRH | RH Manager",
+    title: tt("Réalisations & cas d'usage SIRH | RH Manager"),
     description:
-      "Découvrez les réalisations et cas d'usage de RH Manager : déploiements SIRH, paie et gestion du personnel en Afrique francophone.",
+      tt("Découvrez les réalisations et cas d'usage de RH Manager : déploiements SIRH, paie et gestion du personnel en Afrique francophone."),
     funnel: "MOFU",
   },
   extensions: {
     h1: "Extensions et intégrations du SIRH RH Manager",
     h2: ["Extensions de paie", "Extensions de gestion du temps", "Intégrations métier"],
-    title: "Extensions & intégrations SIRH | RH Manager",
+    title: tt("Extensions & intégrations SIRH | RH Manager"),
     description:
-      "Étendez votre SIRH avec les extensions RH Manager : paie, temps de travail, documents et intégrations métier.",
+      tt("Étendez votre SIRH avec les extensions RH Manager : paie, temps de travail, documents et intégrations métier."),
     funnel: "MOFU",
   },
   blog: {
@@ -91,17 +92,17 @@ export const SEO: Record<string, PageSeo> = {
       "Gestion des ressources humaines en PME",
       "Digitalisation RH en Afrique",
     ],
-    title: "Actualités RH, paie et digitalisation | RH Manager",
+    title: tt("Actualités RH, paie et digitalisation | RH Manager"),
     description:
-      "Guides et actualités sur la gestion des ressources humaines, la réglementation de la paie et la digitalisation RH en Afrique francophone.",
+      tt("Guides et actualités sur la gestion des ressources humaines, la réglementation de la paie et la digitalisation RH en Afrique francophone."),
     funnel: "TOFU",
   },
   politique: {
     h1: "Politique de confidentialité",
     h2: ["Données collectées", "Durée de conservation", "Vos droits"],
-    title: "Politique de confidentialité | RH Manager",
+    title: tt("Politique de confidentialité | RH Manager"),
     description:
-      "Politique de confidentialité de RH Manager : données collectées, finalités, durées de conservation et exercice de vos droits.",
+      tt("Politique de confidentialité de RH Manager : données collectées, finalités, durées de conservation et exercice de vos droits."),
     funnel: "TOFU",
   },
   guideConfigPaie: {
@@ -111,9 +112,9 @@ export const SEO: Record<string, PageSeo> = {
       "Barèmes TRIMF et impôt sur le revenu",
       "Heures normales et majorations d'heures supplémentaires",
     ],
-    title: "Guide de configuration de la paie (IPRES, CSS, TRIMF, IR) | RH Manager",
+    title: tt("Guide de configuration de la paie (IPRES, CSS, TRIMF, IR) | RH Manager"),
     description:
-      "Pas à pas pour configurer la paie dans RH Manager : tranches IPRES A et B, CSS maladie et AT/PF, barèmes TRIMF et IR, heures supplémentaires.",
+      tt("Pas à pas pour configurer la paie dans RH Manager : tranches IPRES A et B, CSS maladie et AT/PF, barèmes TRIMF et IR, heures supplémentaires."),
     funnel: "MOFU",
   },
   guideMessagerie: {
@@ -123,9 +124,9 @@ export const SEO: Record<string, PageSeo> = {
       "Révocation et expiration des accès",
       "Bonnes pratiques de sécurité",
     ],
-    title: "Guide de la messagerie RH chiffrée | RH Manager",
+    title: tt("Guide de la messagerie RH chiffrée | RH Manager"),
     description:
-      "Utiliser la messagerie chiffrée de bout en bout de RH Manager : envoi sécurisé, révocation d'accès, expiration et bonnes pratiques.",
+      tt("Utiliser la messagerie chiffrée de bout en bout de RH Manager : envoi sécurisé, révocation d'accès, expiration et bonnes pratiques."),
     funnel: "MOFU",
   },
 };

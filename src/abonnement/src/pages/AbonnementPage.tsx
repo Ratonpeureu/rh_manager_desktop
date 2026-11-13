@@ -17,6 +17,7 @@ import { PaiementsHistorique } from '../components/PaiementsHistorique';
 import { Panel, EmptyState } from '../components/ui/Panel';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
+import { tt } from '@/i18n/translate';
 
 export default function AbonnementPage() {
   const { status, loading, error, refresh, isActif } = useAbonnement();
@@ -36,24 +37,20 @@ export default function AbonnementPage() {
     return (
       <div className="abonnement-scope">
         <Panel
-          title="Abonnement"
-          subtitle="Gestion de votre abonnement"
+          title={tt("Abonnement")}
+          subtitle={tt("Gestion de votre abonnement")}
           icon={<Receipt className="w-4 h-4" strokeWidth={2.4} />}>
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-red-100 text-red-600">
               <AlertTriangle className="w-5 h-5" strokeWidth={2.4} />
             </div>
-            <p className="text-sm font-semibold text-red-700">
-              Impossible de charger votre abonnement
-            </p>
+            <p className="text-sm font-semibold text-red-700">{tt("Impossible de charger votre abonnement")}</p>
             <p className="text-xs text-ink-500">{error}</p>
             <Button
               variant="primary"
               size="sm"
               leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
-              onClick={() => refresh()}>
-              Réessayer
-            </Button>
+              onClick={() => refresh()}>{tt("Réessayer")}</Button>
           </div>
         </Panel>
       </div>
@@ -68,12 +65,8 @@ export default function AbonnementPage() {
       {/* En-tête + action de rafraîchissement */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="font-display text-2xl font-black text-ink-900 tracking-tight">
-            Mon abonnement
-          </h1>
-          <p className="text-sm text-ink-500 mt-0.5">
-            Statut, échéances et historique de paiement.
-          </p>
+          <h1 className="font-display text-2xl font-black text-ink-900 tracking-tight">{tt("Mon abonnement")}</h1>
+          <p className="text-sm text-ink-500 mt-0.5">{tt("Statut, échéances et historique de paiement.")}</p>
         </div>
         <Button
           variant="ghost"
@@ -84,9 +77,7 @@ export default function AbonnementPage() {
             />
           }
           onClick={() => refresh()}
-          disabled={loading}>
-          Actualiser
-        </Button>
+          disabled={loading}>{tt("Actualiser")}</Button>
       </div>
 
       {/* Carte de statut (statut, tarif, échéance, quota employés…) */}
@@ -94,8 +85,8 @@ export default function AbonnementPage() {
 
       {/* Actions */}
       <Panel
-        title="Gérer mon abonnement"
-        subtitle="Activer, prolonger ou changer de formule"
+        title={tt("Gérer mon abonnement")}
+        subtitle={tt("Activer, prolonger ou changer de formule")}
         icon={<Repeat className="w-4 h-4" strokeWidth={2.4} />}>
         <div className="flex flex-col sm:flex-row gap-2">
           <Link to="/app/abonnement/upgrade" className="sm:flex-1">
@@ -104,7 +95,7 @@ export default function AbonnementPage() {
               fullWidth
               size="lg"
               rightIcon={<ArrowRight className="w-4 h-4" />}>
-              {isActif ? 'Prolonger mon abonnement' : 'Activer mon abonnement'}
+              {isActif ? tt("Prolonger mon abonnement") : tt("Activer mon abonnement")}
             </Button>
           </Link>
         </div>
@@ -116,10 +107,8 @@ export default function AbonnementPage() {
       {/* Historique des changements de formule (si présent côté backend) */}
       {historiqueFormule.length > 0 && (
         <Panel
-          title="Historique des formules"
-          subtitle={`${historiqueFormule.length} changement${
-            historiqueFormule.length > 1 ? 's' : ''
-          }`}
+          title={tt("Historique des formules")}
+          subtitle={tt("{{count}} changement(s)", { count: historiqueFormule.length })}
           icon={<History className="w-4 h-4" strokeWidth={2.4} />}>
           <div className="space-y-2">
             {historiqueFormule.map((h, i) => (
@@ -133,13 +122,13 @@ export default function AbonnementPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge tone="neutral">
-                      {h.ancienne === 'par_employe' ? 'Par employé' : 'Forfait'}
+                      {h.ancienne === 'par_employe' ? tt("Par employé") : tt("Forfait")}
                     </Badge>
                     <ArrowRight className="w-3.5 h-3.5 text-ink-500" />
                     <Badge tone="info">
                       {h.nouvelle === 'par_employe'
                         ? `Par employé${h.nb_employes ? ` (${h.nb_employes})` : ''}`
-                        : 'Forfait'}
+                        : tt("Forfait")}
                     </Badge>
                   </div>
                   <p className="text-[11px] text-ink-500 mt-0.5">
@@ -155,11 +144,11 @@ export default function AbonnementPage() {
       {/* Aucun paiement / aucune donnée — état vide cohérent */}
       {!loading && status && paiements.length === 0 && historiqueFormule.length === 0 && (
         <Panel
-          title="Historique"
+          title={tt("Historique")}
           icon={<Receipt className="w-4 h-4" strokeWidth={2.4} />}>
           <EmptyState
-            title="Aucun historique pour le moment"
-            description="Vos paiements et changements de formule apparaîtront ici."
+            title={tt("Aucun historique pour le moment")}
+            description={tt("Vos paiements et changements de formule apparaîtront ici.")}
             icon={
               <Loader2 className="w-6 h-6" />
             }

@@ -10,6 +10,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIrTrimf() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -42,7 +43,7 @@ export function CalculateurIrTrimf() {
       
       <SectionChamps titre="Base imposable">
         <NumberSlider
-          label="Salaire brut mensuel"
+          label={tt("Salaire brut mensuel")}
           value={salaire}
           onChange={setSalaire}
           min={0}
@@ -51,7 +52,7 @@ export function CalculateurIrTrimf() {
           unite="FCFA" />
         
         <NumberSlider
-          label="Cotisations sociales salariales mensuelles"
+          label={tt("Cotisations sociales salariales mensuelles")}
           value={cotisations}
           onChange={setCotisations}
           min={0}
@@ -63,7 +64,7 @@ export function CalculateurIrTrimf() {
 
       <SectionChamps titre="Situation du foyer">
         <OptionSelect
-          label="Situation familiale"
+          label={tt("Situation familiale")}
           value={situation}
           onChange={setSituation}
           options={situations.options}
@@ -72,7 +73,7 @@ export function CalculateurIrTrimf() {
           required />
         
         <NumberSlider
-          label="Enfants"
+          label={tt("Enfants")}
           value={enfants}
           onChange={setEnfants}
           min={0}
@@ -80,7 +81,7 @@ export function CalculateurIrTrimf() {
           step={1} />
         
         <NumberSlider
-          label="Enfants handicapés"
+          label={tt("Enfants handicapés")}
           value={enfantsHandicapes}
           onChange={setEnfantsHandicapes}
           min={0}

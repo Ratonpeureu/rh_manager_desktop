@@ -11,6 +11,7 @@ import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { OptionSelect } from "./ui/OptionSelect";
 import { SectionChamps } from "./ui/SectionChamps";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIndemniteDeplacement() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -40,7 +41,7 @@ export function CalculateurIndemniteDeplacement() {
       
       <SectionChamps titre="Situation de déplacement">
         <OptionSelect
-          label="Catégorie du salarié"
+          label={tt("Catégorie du salarié")}
           value={categorie}
           onChange={setCategorie}
           options={categories.options}
@@ -49,7 +50,7 @@ export function CalculateurIndemniteDeplacement() {
           required />
         
         <OptionSelect
-          label="Formule"
+          label={tt("Formule")}
           value={formule}
           onChange={setFormule}
           options={formules.options}
@@ -61,7 +62,7 @@ export function CalculateurIndemniteDeplacement() {
 
       <SectionChamps titre="Base horaire">
         <NumberSlider
-          label="Taux horaire de base"
+          label={tt("Taux horaire de base")}
           value={tauxHoraire}
           onChange={setTauxHoraire}
           min={0}

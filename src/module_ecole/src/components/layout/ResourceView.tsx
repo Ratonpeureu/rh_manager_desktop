@@ -7,6 +7,7 @@ import { DataTable } from "../data/DataTable";
 import { EmptyState, ErrorState, LoadingState } from "../data/States";
 import { ObjectView } from "../data/ObjectView";
 import { DetailPanel } from "./DetailPanel";
+import { tt } from '@/i18n/translate';
 
 export interface DetailCtx {
   reload: () => void;
@@ -125,7 +126,7 @@ export function ResourceView({
           <DetailPanel
             key={selKey ?? "detail"}
             wide={wide}
-            title={detailTitle ? detailTitle(selected) : "Détail"}
+            title={detailTitle ? detailTitle(selected) : tt("Détail")}
             subtitle={detailSubtitle ? detailSubtitle(selected) : undefined}
             onClose={close}>
             {renderDetail ? renderDetail(selected, { reload, close }) : <ObjectView data={selected} />}

@@ -8,12 +8,13 @@ import type {
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Field";
 import { formatDateTime } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 const DECISIONS: Array<{value: DecisionRh;label: string;activeClass: string;}> = [
-{ value: "recrute", label: "Recruter", activeClass: "border-emerald-400 bg-emerald-50 text-emerald-800" },
-{ value: "a_revoir", label: "À revoir", activeClass: "border-amber-400 bg-amber-50 text-amber-800" },
-{ value: "en_attente", label: "En attente", activeClass: "border-accent-400 bg-accent-50 text-accent-800" },
-{ value: "refuse", label: "Refuser", activeClass: "border-rose-400 bg-rose-50 text-rose-800" }];
+{ value: "recrute", label: tt("Recruter"), activeClass: "border-emerald-400 bg-emerald-50 text-emerald-800" },
+{ value: "a_revoir", label: tt("À revoir"), activeClass: "border-amber-400 bg-amber-50 text-amber-800" },
+{ value: "en_attente", label: tt("En attente"), activeClass: "border-accent-400 bg-accent-50 text-accent-800" },
+{ value: "refuse", label: tt("Refuser"), activeClass: "border-rose-400 bg-rose-50 text-rose-800" }];
 
 
 export function InterviewDecision({
@@ -45,7 +46,7 @@ export function InterviewDecision({
       <section>
         {isClosed && recorded ?
         <div className={`rounded-lg border p-5 ${recorded.activeClass}`}>
-            <p className="label-micro !text-current">Décision enregistrée</p>
+            <p className="label-micro !text-current">{tt("Décision enregistrée")}</p>
             <p className="mt-1 font-display text-3xl">{recorded.label}</p>
             {session.decision_at &&
           <p className="mt-1 text-xs opacity-80">le {formatDateTime(session.decision_at)}</p>
@@ -58,14 +59,12 @@ export function InterviewDecision({
           </div> :
 
         <>
-            <h4 className="text-lg font-semibold text-ink-900">Décision finale</h4>
-            <p className="mt-1 text-sm text-ink-600">
-              La recommandation IA est une aide. La décision finale appartient toujours au RH.
-            </p>
+            <h4 className="text-lg font-semibold text-ink-900">{tt("Décision finale")}</h4>
+            <p className="mt-1 text-sm text-ink-600">{tt("La recommandation IA est une aide. La décision finale appartient toujours au RH.")}</p>
             <div
             className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4"
             role="radiogroup"
-            aria-label="Décision RH">
+            aria-label={tt("Décision RH")}>
             
               {DECISIONS.map((option) => {
               const active = decision === option.value;
@@ -92,24 +91,20 @@ export function InterviewDecision({
             value={notes}
             disabled={isClosed}
             onChange={(event) => onNotesChange(event.target.value)}
-            placeholder="Motif ou commentaire de décision (optionnel)"
+            placeholder={tt("Motif ou commentaire de décision (optionnel)")}
             className="mt-4 min-h-[100px]" />
           
             <div className="mt-4 flex justify-end">
               <Button variant="accent" loading={saving} disabled={!decision} onClick={onSave}>
-                {!saving && <Check className="h-4 w-4" strokeWidth={3} />}
-                Enregistrer la décision
-              </Button>
+                {!saving && <Check className="h-4 w-4" strokeWidth={3} />}{tt("Enregistrer la décision")}</Button>
             </div>
           </>
         }
 
         {isClosed && onNextSession &&
         <div className="mt-4 flex flex-col gap-3 rounded-lg border border-ink-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
-            <p className="min-w-0 flex-1 text-sm text-ink-600">Dossier clos. Candidat suivant dans la file.</p>
-            <Button variant="primary" size="sm" onClick={onNextSession}>
-              Entretien suivant
-              <ArrowRight className="h-3.5 w-3.5" />
+            <p className="min-w-0 flex-1 text-sm text-ink-600">{tt("Dossier clos. Candidat suivant dans la file.")}</p>
+            <Button variant="primary" size="sm" onClick={onNextSession}>{tt("Entretien suivant")}<ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         }
@@ -117,9 +112,7 @@ export function InterviewDecision({
 
       <aside className="h-fit rounded-lg border border-ink-200 bg-ink-50 p-4">
         <p className="flex items-center gap-2 text-sm font-semibold text-ink-900">
-          <Sparkles className="h-4 w-4 text-accent-700" />
-          Rappel de la recommandation IA
-        </p>
+          <Sparkles className="h-4 w-4 text-accent-700" />{tt("Rappel de la recommandation IA")}</p>
         {synthesis ?
         <>
             <p className="mt-2 text-sm font-semibold capitalize text-ink-900">
@@ -130,9 +123,7 @@ export function InterviewDecision({
             </p>
           </> :
 
-        <p className="mt-2 text-xs leading-relaxed text-ink-500">
-            Aucune synthèse IA disponible pour cette session.
-          </p>
+        <p className="mt-2 text-xs leading-relaxed text-ink-500">{tt("Aucune synthèse IA disponible pour cette session.")}</p>
         }
       </aside>
     </div>);

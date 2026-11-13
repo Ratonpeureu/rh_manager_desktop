@@ -10,6 +10,8 @@ import { RemplissageList } from "../components/dashboard/RemplissageList";
 import { modules } from "../data/modules";
 import { str } from "../utils/format";
 import { SeedDemoButton } from "../components/dashboard/SeedDemoButton";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 export function Dashboard() {
@@ -17,7 +19,7 @@ export function Dashboard() {
   const reduce = useReducedMotion();
 
   const aujourdhui = useMemo(
-    () => new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
+    () => new Date().toLocaleDateString(appLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
     []
   );
 
@@ -46,10 +48,10 @@ export function Dashboard() {
             <div className="min-w-0">
               <p className="ecole_m-muted text-[13px] capitalize">{aujourdhui}</p>
               <h1 className="truncate text-[24px] font-semibold leading-tight tracking-tight md:text-[28px]">
-                {entreprise?.nom ? `Bonjour, ${entreprise.nom}` : "Bonjour"}
+                {entreprise?.nom ? tt("Bonjour, {{nom}}", { nom: entreprise.nom }) : tt("Bonjour")}
               </h1>
               <p className="ecole_m-muted mt-0.5 text-[14px]">
-                {annee ? `Année scolaire ${str(annee.libelle)}` : "Vue d'ensemble de l'établissement"}
+                {annee ? tt("Année scolaire {{str}}", { str: str(annee.libelle) }) : tt("Vue d'ensemble de l'établissement")}
               </p>
             </div>
           </div>
@@ -57,7 +59,7 @@ export function Dashboard() {
           {annee ?
           <div className="flex shrink-0 items-center gap-2 self-start rounded-full border border-[var(--em-border)] bg-[var(--em-surface,transparent)] px-3.5 py-1.5 md:self-auto">
               <CheckCircle2Icon className="h-4 w-4 text-[var(--em-accent)]" aria-hidden="true" />
-              <span className="whitespace-nowrap text-[13px] font-medium">{str(annee.libelle)} en cours</span>
+              <span className="whitespace-nowrap text-[13px] font-medium">{tt("{{str}} en cours", { str: str(annee.libelle) })}</span>
             </div> :
           null}
         </div>
@@ -91,10 +93,8 @@ export function Dashboard() {
                   <SchoolIcon className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="remplissage-title" className="text-[15px] font-semibold leading-tight">
-                    Remplissage des classes
-                  </h2>
-                  <p className="ecole_m-muted text-[13px]">Effectifs inscrits par rapport à la capacité de chaque classe</p>
+                  <h2 id="remplissage-title" className="text-[15px] font-semibold leading-tight">{tt("Remplissage des classes")}</h2>
+                  <p className="ecole_m-muted text-[13px]">{tt("Effectifs inscrits par rapport à la capacité de chaque classe")}</p>
                 </div>
               </div>
               <RemplissageList anneeId={anneeId} />
@@ -105,8 +105,6 @@ export function Dashboard() {
 
 
       <p className="ecole_m-muted flex items-center justify-center gap-1.5 pb-2 text-[12px]">
-        <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden="true" />
-        Données fournies en temps réel par l'établissement
-      </p>
+        <CalendarDaysIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Données fournies en temps réel par l'établissement")}</p>
     </div>);
 }

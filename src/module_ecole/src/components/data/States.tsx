@@ -2,13 +2,14 @@ import React from "react";
 import { motion } from "framer-motion";
 import { CircleAlertIcon, InboxIcon, RefreshCwIcon, BoxIcon } from "lucide-react";
 import { buttonClasses } from "../ui/Button";
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
 export function LoadingState({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-1 p-3" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Chargement…</span>
+      <span className="sr-only">{tt("Chargement…")}</span>
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 rounded-[8px] px-2 py-2.5" style={{ opacity: 1 - i * 0.14 }}>
           <div className="h-9 w-9 shrink-0 animate-pulse rounded-[8px] bg-black/[0.06]" />
@@ -35,14 +36,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
         <CircleAlertIcon className="h-6 w-6" aria-hidden="true" />
       </span>
       <div>
-        <p className="text-[15px] font-semibold text-[#1A1A1A]">Impossible d'afficher ces informations</p>
+        <p className="text-[15px] font-semibold text-[#1A1A1A]">{tt("Impossible d'afficher ces informations")}</p>
         <p className="mx-auto mt-1.5 max-w-md whitespace-pre-line rounded-[8px] bg-[#C42B1C]/[0.05] px-3 py-2 text-[13px] text-[#5D5D5D]">{message}</p>
       </div>
       {onRetry && (
         <button type="button" className={buttonClasses({ variant: "secondary", size: "sm", className: "group" })} onClick={onRetry}>
-          <RefreshCwIcon className="h-4 w-4 transition-transform duration-300 ease-out group-hover:rotate-180" aria-hidden="true" />
-          Réessayer
-        </button>
+          <RefreshCwIcon className="h-4 w-4 transition-transform duration-300 ease-out group-hover:rotate-180" aria-hidden="true" />{tt("Réessayer")}</button>
       )}
     </motion.div>
   );

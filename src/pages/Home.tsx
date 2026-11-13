@@ -70,6 +70,8 @@ import { ExtensionsShowcase } from "../components/home_components/sections/Exten
 import { FooterExtensions } from "../components/home_components/sections/FooterExtension";
 import { ModulesShowcase } from "../components/home_components/sections/ModulesShowcase";
 import { RegimeRegles } from "../components/home_components/sections/RegimeRegles";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const PRIX_PAR_EMPLOYE = 2000; // FCFA / employé / mois
 const PRIX_FORFAIT = 25000; // FCFA / mois (illimité)
@@ -77,7 +79,7 @@ const PALIERS = [1, 3, 6, 12];
 const DUREES = [1, 3, 6, 12];
 
 function formatFCFA(n: number) {
-    return new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+    return new Intl.NumberFormat(appLocale()).format(n) + " FCFA";
 }
 
 // Mois offerts sur les longs engagements
@@ -161,7 +163,7 @@ function InlinePhotoAccent({
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className={`relative isolate my-10 ${
-                side === "right" ? "ml-auto" : "mr-auto"
+                side === "right" ? "ms-auto" : "me-auto"
             } w-full md:w-[62%]`}
         >
             <div
@@ -206,9 +208,9 @@ function PricingSection() {
         <section id="pricing" className="py-24 bg-ink-50 border-t border-ink-200">
             <div className="max-w-7xl mx-auto px-6">
                 <SectionHeader
-                    eyebrow="Tarifs"
-                    title="Une tarification simple, adaptée à votre structure"
-                    description="Choisissez votre formule, votre durée d'engagement et votre mode de paiement. Le récapitulatif se met à jour en temps réel."
+                    eyebrow={tt("Tarifs")}
+                    title={tt("Une tarification simple, adaptée à votre structure")}
+                    description={tt("Choisissez votre formule, votre durée d'engagement et votre mode de paiement. Le récapitulatif se met à jour en temps réel.")}
                     align="center"
                 />
 
@@ -219,34 +221,32 @@ function PricingSection() {
                         <div className="panel p-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <Sparkles className="h-4 w-4 text-accent-600" />
-                                <span className="label-micro !mb-0">
-                                    Type de formule
-                                </span>
+                                <span className="label-micro !mb-0">{tt("Type de formule")}</span>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <FormuleCard
                                     active={formule === "forfait"}
                                     onClick={() => setFormule("forfait")}
                                     Icon={Sparkles}
-                                    title="Forfait illimité"
-                                    subtitle="Employés illimités"
+                                    title={tt("Forfait illimité")}
+                                    subtitle={tt("Employés illimités")}
                                     hint={`${formatFCFA(PRIX_FORFAIT)} / mois`}
                                 />
                                 <FormuleCard
                                     active={formule === "par_employe"}
                                     onClick={() => setFormule("par_employe")}
                                     Icon={Users}
-                                    title="Par employé"
-                                    subtitle="Évolutif par paliers"
+                                    title={tt("Par employé")}
+                                    subtitle={tt("Évolutif par paliers")}
                                     hint={`${formatFCFA(PRIX_PAR_EMPLOYE)} / employé`}
                                 />
                                 <FormuleCard
                                     active={formule === "sur_mesure"}
                                     onClick={() => setFormule("sur_mesure")}
                                     Icon={Server}
-                                    title="Sur mesure"
-                                    subtitle="Local / On-premise"
-                                    hint="Sur devis"
+                                    title={tt("Sur mesure")}
+                                    subtitle={tt("Local / On-premise")}
+                                    hint={tt("Sur devis")}
                                 />
                             </div>
                         </div>
@@ -256,9 +256,7 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Users className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Nombre d'employés
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Nombre d'employés")}</span>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {PALIERS.map((p) => (
@@ -271,7 +269,7 @@ function PricingSection() {
                                                 {p}
                                             </span>
                                             <span className="text-[11px] uppercase tracking-wider font-bold text-ink-500 mt-1">
-                                                {p > 1 ? "employés" : "employé"}
+                                                {p > 1 ? tt("employés") : tt("employé")}
                                             </span>
                                         </SelectTile>
                                     ))}
@@ -284,9 +282,7 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Clock className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Durée d'engagement
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Durée d'engagement")}</span>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {DUREES.map((m) => {
@@ -305,10 +301,7 @@ function PricingSection() {
                                                 </span>
                                                 {off > 0 && (
                                                     <span className="tag-success mt-2 inline-flex items-center gap-1">
-                                                        <TrendingDown className="h-3 w-3" />
-                                                        +{off} offert
-                                                        {off > 1 ? "s" : ""}
-                                                    </span>
+                                                        <TrendingDown className="h-3 w-3" />{tt("+{{count}} offert(s)", { count: off })}</span>
                                                 )}
                                             </SelectTile>
                                         );
@@ -322,24 +315,22 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <CreditCard className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Mode de paiement
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Mode de paiement")}</span>
                                 </div>
                                 <div className="grid sm:grid-cols-2 gap-3">
                                     <MethodTile
                                         active={method === "paypal"}
                                         onClick={() => setMethod("paypal")}
                                         Icon={CreditCard}
-                                        title="Carte bancaire"
-                                        subtitle="PayPal · Visa, Mastercard"
+                                        title={tt("Carte bancaire")}
+                                        subtitle={tt("PayPal · Visa, Mastercard")}
                                     />
                                     <MethodTile
                                         active={method === "virement"}
                                         onClick={() => setMethod("virement")}
                                         Icon={Wallet}
-                                        title="Virement bancaire"
-                                        subtitle="Local · Devise FCFA"
+                                        title={tt("Virement bancaire")}
+                                        subtitle={tt("Local · Devise FCFA")}
                                     />
                                 </div>
                             </div>
@@ -353,43 +344,17 @@ function PricingSection() {
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                                        <h3 className="font-display text-xl text-ink-900">
-                                            Cloud aujourd'hui, autonomie totale
-                                            demain
-                                        </h3>
-                                        <span className="tag-accent">
-                                            Formule sur mesure
-                                        </span>
+                                        <h3 className="font-display text-xl text-ink-900">{tt("Cloud aujourd'hui, autonomie totale demain")}</h3>
+                                        <span className="tag-accent">{tt("Formule sur mesure")}</span>
                                     </div>
-                                    <p className="text-sm text-ink-600 leading-relaxed mb-4">
-                                        rh_manager fonctionne par défaut{" "}
-                                        <strong>en mode cloud</strong> géré et
-                                        sécurisé. Mais il peut aussi être{" "}
-                                        <strong>
-                                            installé directement sur
-                                            l'infrastructure réseau de votre
-                                            entreprise
-                                        </strong>{" "}
-                                        — en local, sur vos propres serveurs,
-                                        pour une{" "}
-                                        <strong>
-                                            maîtrise et une autonomie totales
-                                        </strong>{" "}
-                                        de vos données RH sensibles.
-                                    </p>
+                                    <p className="text-sm text-ink-600 leading-relaxed mb-4">{tt("rh_manager fonctionne par défaut")}{" "}<strong>{tt("en mode cloud")}</strong>{" "}{tt("géré et sécurisé. Mais il peut aussi être")}{" "}<strong>{tt("installé directement sur l'infrastructure réseau de votre entreprise")}</strong>{" "}{tt("— en local, sur vos propres serveurs, pour une")}{" "}<strong>{tt("maîtrise et une autonomie totales")}</strong>{" "}{tt("de vos données RH sensibles.")}</p>
                                     <div className="flex flex-wrap gap-2">
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Cloud className="h-3.5 w-3.5 text-accent-600" />
-                                            Cloud managé
-                                        </span>
+                                            <Cloud className="h-3.5 w-3.5 text-accent-600" />{tt("Cloud managé")}</span>
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Server className="h-3.5 w-3.5 text-accent-600" />
-                                            On-premise / réseau local
-                                        </span>
+                                            <Server className="h-3.5 w-3.5 text-accent-600" />{tt("On-premise / réseau local")}</span>
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Network className="h-3.5 w-3.5 text-accent-600" />
-                                            Données 100 % chez vous
-                                        </span>
+                                            <Network className="h-3.5 w-3.5 text-accent-600" />{tt("Données 100 % chez vous")}</span>
                                     </div>
                                 </div>
                             </div>
@@ -401,14 +366,12 @@ function PricingSection() {
                         <div className="lg:sticky lg:top-24 panel p-6">
                             <div className="flex items-center gap-2 mb-5">
                                 <Check className="h-4 w-4 text-accent-600" />
-                                <span className="label-micro !mb-0">
-                                    Récapitulatif
-                                </span>
+                                <span className="label-micro !mb-0">{tt("Récapitulatif")}</span>
                             </div>
 
                             <div className="space-y-3">
                                 <RecapRow
-                                    label="Formule"
+                                    label={tt("Formule")}
                                     value={
                                         formule === "forfait"
                                             ? "Forfait illimité"
@@ -421,24 +384,24 @@ function PricingSection() {
                                 {formule !== "sur_mesure" && (
                                     <>
                                         <RecapRow
-                                            label="Durée"
+                                            label={tt("Durée")}
                                             value={`${mois} mois`}
                                             small
                                         />
                                         {sim.offerts > 0 && (
                                             <RecapRow
-                                                label="Mois offerts"
+                                                label={tt("Mois offerts")}
                                                 value={`+${sim.offerts}`}
                                                 small
                                             />
                                         )}
                                         <RecapRow
-                                            label="Tarif mensuel"
+                                            label={tt("Tarif mensuel")}
                                             value={formatFCFA(sim.mensuel)}
                                             small
                                         />
                                         <RecapRow
-                                            label="Méthode"
+                                            label={tt("Méthode")}
                                             value={
                                                 method === "paypal"
                                                     ? "Carte bancaire"
@@ -454,12 +417,12 @@ function PricingSection() {
                                 <div className="flex items-baseline justify-between">
                                     <span className="text-[11px] uppercase tracking-wider font-semibold text-ink-500">
                                         {sim.surDevis
-                                            ? "Tarif"
-                                            : "Total à régler"}
+                                            ? tt("Tarif")
+                                            : tt("Total à régler")}
                                     </span>
                                     <span className="font-display text-2xl text-ink-900 tabular-nums">
                                         {sim.surDevis
-                                            ? "Sur devis"
+                                            ? tt("Sur devis")
                                             : formatFCFA(sim.total)}
                                     </span>
                                 </div>
@@ -470,9 +433,7 @@ function PricingSection() {
                                     <Link
                                         to="/signup"
                                         className="btn-accent w-full inline-flex items-center justify-center"
-                                    >
-                                        Demander un devis
-                                        <ArrowRight className="h-4 w-4 ml-2" />
+                                    >{tt("Demander un devis")}<ArrowRight className="h-4 w-4 ms-2" />
                                     </Link>
                                 ) : (
                                     <Link
@@ -480,41 +441,30 @@ function PricingSection() {
                                         className="btn-accent w-full inline-flex items-center justify-center"
                                     >
                                         {method === "paypal"
-                                            ? "Payer par carte"
-                                            : "Procéder au virement"}
-                                        <ArrowRight className="h-4 w-4 ml-2" />
+                                            ? tt("Payer par carte")
+                                            : tt("Procéder au virement")}
+                                        <ArrowRight className="h-4 w-4 ms-2" />
                                     </Link>
                                 )}
                                 <Link
                                     to="/modules"
                                     className="btn-outline w-full inline-flex items-center justify-center"
-                                >
-                                    Voir les modules
-                                </Link>
+                                >{tt("Voir les modules")}</Link>
                             </div>
 
                             <div className="mt-5 pt-5 border-t border-ink-200 space-y-2 text-[11px] text-ink-500">
                                 <div className="flex items-center gap-2">
-                                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                                    Paiement sécurisé
-                                </div>
+                                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />{tt("Paiement sécurisé")}</div>
                                 <div className="flex items-center gap-2">
-                                    <Globe className="h-3.5 w-3.5 text-blue-600" />
-                                    Conversion EUR au taux BCEAO
-                                </div>
+                                    <Globe className="h-3.5 w-3.5 text-blue-600" />{tt("Conversion EUR au taux BCEAO")}</div>
                                 <div className="flex items-center gap-2">
-                                    <Sparkles className="h-3.5 w-3.5 text-accent-600" />
-                                    Accès immédiat après confirmation
-                                </div>
+                                    <Sparkles className="h-3.5 w-3.5 text-accent-600" />{tt("Accès immédiat après confirmation")}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="mt-12 text-center text-sm text-ink-500">
-                    Période d'essai gratuite disponible. Aucun moyen de paiement
-                    requis pour tester.
-                </div>
+                <div className="mt-12 text-center text-sm text-ink-500">{tt("Période d'essai gratuite disponible. Aucun moyen de paiement requis pour tester.")}</div>
             </div>
         </section>
     );
@@ -539,7 +489,7 @@ function FormuleCard({
         <button
             type="button"
             onClick={onClick}
-            className={`panel panel-hover text-left p-5 transition-all ${active ? "border-accent-500 ring-1 ring-accent-500 shadow-raise" : ""}`}
+            className={`panel panel-hover text-start p-5 transition-all ${active ? "border-accent-500 ring-1 ring-accent-500 shadow-raise" : ""}`}
         >
             <div className="flex items-start justify-between mb-3">
                 <div
@@ -578,7 +528,7 @@ function SelectTile({
             className={`panel panel-hover relative flex flex-col items-center text-center p-4 transition-all ${active ? "border-accent-500 ring-1 ring-accent-500 shadow-raise" : ""}`}
         >
             {active && (
-                <Check className="absolute top-2 right-2 h-3.5 w-3.5 text-accent-600" />
+                <Check className="absolute top-2 end-2 h-3.5 w-3.5 text-accent-600" />
             )}
             {children}
         </button>
@@ -602,7 +552,7 @@ function MethodTile({
         <button
             type="button"
             onClick={onClick}
-            className={`panel panel-hover text-left p-4 flex items-center gap-3 transition-all ${active ? "border-accent-500 ring-1 ring-accent-500 shadow-raise" : ""}`}
+            className={`panel panel-hover text-start p-4 flex items-center gap-3 transition-all ${active ? "border-accent-500 ring-1 ring-accent-500 shadow-raise" : ""}`}
         >
             <div className="h-10 w-10 rounded-lg bg-ink-50 border border-ink-200 flex items-center justify-center shadow-flat shrink-0">
                 <Icon className="h-5 w-5 text-accent-600" />
@@ -645,108 +595,108 @@ function RecapRow({
 
 const FEATURES = [
     {
-        title: "Configuration de Paie",
+        title: tt("Configuration de Paie"),
         icon: Calculator,
         color: "text-violet-600",
         bg: "bg-violet-50",
-        desc: "Paramétrez les taux légaux sénégalais : IPRES (tranches A & B), CSS maladie + AT/PF, barèmes TRIMF & IR, heures normales et majorations HS — modifiable à tout moment.",
-        tags: ["IPRES & CSS", "Barèmes TRIMF/IR", "Régime par défaut"],
+        desc: tt("Paramétrez les taux légaux sénégalais : IPRES (tranches A & B), CSS maladie + AT/PF, barèmes TRIMF & IR, heures normales et majorations HS — modifiable à tout moment."),
+        tags: [tt("IPRES & CSS"), tt("Barèmes TRIMF/IR"), tt("Régime par défaut")],
     },
     {
-        title: "Masse Salariale & Éléments Manuels",
+        title: tt("Masse Salariale & Éléments Manuels"),
         icon: Receipt,
         color: "text-rose-600",
         bg: "bg-rose-50",
-        desc: "Vue comptable agrégée par période (brut, net versé, cotisations, coût total entreprise) et saisie d'avances, acomptes, rappels ou retenues exceptionnelles par employé.",
-        tags: ["Coût employeur", "Avances & rappels", "Workflow par statut"],
+        desc: tt("Vue comptable agrégée par période (brut, net versé, cotisations, coût total entreprise) et saisie d'avances, acomptes, rappels ou retenues exceptionnelles par employé."),
+        tags: [tt("Coût employeur"), tt("Avances & rappels"), tt("Workflow par statut")],
     },
     {
-        title: "Pointage & Présence",
+        title: tt("Pointage & Présence"),
         icon: Clock,
         color: "text-emerald-600",
         bg: "bg-emerald-50",
-        desc: "Station de badgeage temps réel, pointage rapide/manuel, statistiques et calendrier de présence.",
-        tags: ["Arrivée/Départ", "Pauses", "Vue journalière"],
+        desc: tt("Station de badgeage temps réel, pointage rapide/manuel, statistiques et calendrier de présence."),
+        tags: [tt("Arrivée/Départ"), tt("Pauses"), tt("Vue journalière")],
     },
     {
-        title: "Gestion des Congés",
+        title: tt("Gestion des Congés"),
         icon: CalendarCheck,
         color: "text-teal-600",
         bg: "bg-teal-50",
-        desc: "Demandes de congés, RTT et absences avec workflow d'approbation. Les soldes et jours pris alimentent automatiquement le moteur de paie : proratisation du salaire, retenues et maintien selon le type d'absence.",
-        tags: ["Soldes & compteurs", "Validation RH", "Impact paie auto"],
+        desc: tt("Demandes de congés, RTT et absences avec workflow d'approbation. Les soldes et jours pris alimentent automatiquement le moteur de paie : proratisation du salaire, retenues et maintien selon le type d'absence."),
+        tags: [tt("Soldes & compteurs"), tt("Validation RH"), tt("Impact paie auto")],
     },
     {
-        title: "Contrats de Travail",
+        title: tt("Contrats de Travail"),
         icon: FileSignature,
         color: "text-sky-600",
         bg: "bg-sky-50",
-        desc: "Gérez le cycle de vie des contrats : CDI, CDD, période d'essai, avenants et fin de contrat. Type de contrat et statut conditionnent les règles de paie et les alertes d'échéance.",
-        tags: ["CDI / CDD", "Période d'essai", "Alertes d'échéance"],
+        desc: tt("Gérez le cycle de vie des contrats : CDI, CDD, période d'essai, avenants et fin de contrat. Type de contrat et statut conditionnent les règles de paie et les alertes d'échéance."),
+        tags: [tt("CDI / CDD"), tt("Période d'essai"), tt("Alertes d'échéance")],
     },
     {
-        title: "Suivi & Planning",
+        title: tt("Suivi & Planning"),
         icon: CalendarDays,
         color: "text-blue-600",
         bg: "bg-blue-50",
-        desc: "Plannings mensuels et hebdomadaires. Comparaison automatique présence vs planning.",
-        tags: ["Taux de présence", "Retards cumulés", "Heures sup"],
+        desc: tt("Plannings mensuels et hebdomadaires. Comparaison automatique présence vs planning."),
+        tags: [tt("Taux de présence"), tt("Retards cumulés"), tt("Heures sup")],
     },
     {
-        title: "Répertoire Employés",
+        title: tt("Répertoire Employés"),
         icon: Users,
         color: "text-accent-600",
         bg: "bg-accent-50",
-        desc: "Fiches complètes, gestion des régimes de paie et moyens de paiement chiffrés.",
-        tags: ["Score d'évaluation", "KPI mensuel", "Export Excel"],
+        desc: tt("Fiches complètes, gestion des régimes de paie et moyens de paiement chiffrés."),
+        tags: [tt("Score d'évaluation"), tt("KPI mensuel"), tt("Export Excel")],
     },
     {
-        title: "Documents & Formulaires",
+        title: tt("Documents & Formulaires"),
         icon: FileText,
         color: "text-amber-600",
         bg: "bg-amber-50",
-        desc: "Coffre-fort chiffré. Formulaires (NPS, Humeur) avec rapports et graphiques automatiques.",
-        tags: ["Sondages anonymes", "Upload sécurisé"],
+        desc: tt("Coffre-fort chiffré. Formulaires (NPS, Humeur) avec rapports et graphiques automatiques."),
+        tags: [tt("Sondages anonymes"), tt("Upload sécurisé")],
     },
     {
-        title: "Discipline RH",
+        title: tt("Discipline RH"),
         icon: Scale,
         color: "text-rose-600",
         bg: "bg-rose-50",
-        desc: "Demandes d'explication, sanctions avec effet sur la paie, jours de mise à pied et recours.",
-        tags: ["Avertissements", "Retenues", "Tableau de bord"],
+        desc: tt("Demandes d'explication, sanctions avec effet sur la paie, jours de mise à pied et recours."),
+        tags: [tt("Avertissements"), tt("Retenues"), tt("Tableau de bord")],
     },
     {
-        title: "Communication",
+        title: tt("Communication"),
         icon: MessageSquare,
         color: "text-cyan-600",
         bg: "bg-cyan-50",
-        desc: "Messagerie interne, visioconférence LiveKit intégrée et assistant Chat IA.",
-        tags: ["Emails RH", "Entretiens vidéo", "Chat IA"],
+        desc: tt("Messagerie interne, visioconférence LiveKit intégrée et assistant Chat IA."),
+        tags: [tt("Emails RH"), tt("Entretiens vidéo"), tt("Chat IA")],
     },
     {
-        title: "Notifications Intelligentes",
+        title: tt("Notifications Intelligentes"),
         icon: Bell,
         color: "text-orange-600",
         bg: "bg-orange-50",
-        desc: "Règles automatiques : absences consécutives, anniversaires, retards, fin de contrat.",
-        tags: ["Évaluation Celery", "Centre de notifs"],
+        desc: tt("Règles automatiques : absences consécutives, anniversaires, retards, fin de contrat."),
+        tags: [tt("Évaluation Celery"), tt("Centre de notifs")],
     },
     {
-        title: "Génération de Badges",
+        title: tt("Génération de Badges"),
         icon: Badge,
         color: "text-purple-600",
         bg: "bg-purple-50",
-        desc: "Générez et exportez les badges employés (PDF/PNG) avec le logo de votre entreprise.",
-        tags: ["Aperçu temps réel", "Configuration"],
+        desc: tt("Générez et exportez les badges employés (PDF/PNG) avec le logo de votre entreprise."),
+        tags: [tt("Aperçu temps réel"), tt("Configuration")],
     },
     {
-        title: "Import & Migration",
+        title: tt("Import & Migration"),
         icon: Database,
         color: "text-slate-600",
         bg: "bg-slate-100",
-        desc: "Connectez vos sources externes : SQL, MongoDB, SSH ou import de fichiers chiffrés.",
-        tags: ["Migration fluide", "Import chiffré"],
+        desc: tt("Connectez vos sources externes : SQL, MongoDB, SSH ou import de fichiers chiffrés."),
+        tags: [tt("Migration fluide"), tt("Import chiffré")],
     },
 ];
 
@@ -802,9 +752,7 @@ export function Home() {
                             className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-ink-200 shadow-flat mb-8"
                         >
                             <span className="flex h-2 w-2 rounded-full bg-accent-500 animate-pulse" />
-                            <span className="label-micro !mb-0">
-                                Plateforme RH tout-en-un · Sénégal
-                            </span>
+                            <span className="label-micro !mb-0">{tt("Plateforme RH tout-en-un · Sénégal")}</span>
                         </motion.div>
 
                         <motion.h1
@@ -812,16 +760,12 @@ export function Home() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.1 }}
                             className="font-display text-5xl md:text-7xl leading-[1.05] text-ink-900 tracking-tight mb-6"
-                        >
-                            Gérez vos talents avec une{" "}
-                            <br className="hidden md:block" />
-                            précision{" "}
-                            <em className="not-italic relative inline-block">
+                        >{tt("Gérez vos talents avec une")}{" "}<br className="hidden md:block" />{tt("précision")}{" "}<em className="not-italic relative inline-block">
                                 <span className="relative z-10 text-gradient-y">
                                     chirurgicale
                                 </span>
                                 <span
-                                    className="absolute left-0 right-0 bottom-2 h-3 -z-0 rounded-sm"
+                                    className="absolute start-0 end-0 bottom-2 h-3 -z-0 rounded-sm"
                                     style={{
                                         background:
                                             "linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)",
@@ -835,12 +779,7 @@ export function Home() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.2 }}
                             className="text-lg md:text-xl text-ink-600 mb-10 max-w-2xl mx-auto leading-relaxed"
-                        >
-                            Pointage temps réel, paie conforme Sénégal,
-                            discipline RH, documents chiffrés et messagerie
-                            sécurisée. L'outil définitif pour les entreprises
-                            d'Afrique francophone.
-                        </motion.p>
+                        >{tt("Pointage temps réel, paie conforme Sénégal, discipline RH, documents chiffrés et messagerie sécurisée. L'outil définitif pour les entreprises d'Afrique francophone.")}</motion.p>
 
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
@@ -851,16 +790,12 @@ export function Home() {
                             <Link
                                 to="/signup"
                                 className="btn-primary h-12 px-8 text-base w-full sm:w-auto inline-flex items-center justify-center"
-                            >
-                                Démarrer l'essai gratuit
-                                <ArrowRight className="h-4 w-4 ml-2" />
+                            >{tt("Démarrer l'essai gratuit")}<ArrowRight className="h-4 w-4 ms-2" />
                             </Link>
                             <Link
                                 to="/modules"
                                 className="btn-outline h-12 px-8 text-base w-full sm:w-auto inline-flex items-center justify-center"
-                            >
-                                Découvrir les modules
-                            </Link>
+                            >{tt("Découvrir les modules")}</Link>
                         </motion.div>
 
                         <motion.div
@@ -871,39 +806,23 @@ export function Home() {
                         >
                             <div className="panel p-4 flex flex-col items-center text-center">
                                 <Globe className="h-6 w-6 text-accent-600 mb-2" />
-                                <span className="font-semibold text-ink-900 text-sm">
-                                    Conforme Sénégal
-                                </span>
-                                <span className="text-xs text-ink-500 mt-1">
-                                    Règles de paie intégrées
-                                </span>
+                                <span className="font-semibold text-ink-900 text-sm">{tt("Conforme Sénégal")}</span>
+                                <span className="text-xs text-ink-500 mt-1">{tt("Règles de paie intégrées")}</span>
                             </div>
                             <div className="panel p-4 flex flex-col items-center text-center">
                                 <Shield className="h-6 w-6 text-emerald-600 mb-2" />
-                                <span className="font-semibold text-ink-900 text-sm">
-                                    Chiffrement E2E
-                                </span>
-                                <span className="text-xs text-ink-500 mt-1">
-                                    Messagerie & Documents
-                                </span>
+                                <span className="font-semibold text-ink-900 text-sm">{tt("Chiffrement E2E")}</span>
+                                <span className="text-xs text-ink-500 mt-1">{tt("Messagerie & Documents")}</span>
                             </div>
                             <div className="panel p-4 flex flex-col items-center text-center">
                                 <Zap className="h-6 w-6 text-amber-500 mb-2" />
-                                <span className="font-semibold text-ink-900 text-sm">
-                                    Temps Réel
-                                </span>
-                                <span className="text-xs text-ink-500 mt-1">
-                                    Pointage & Notifications
-                                </span>
+                                <span className="font-semibold text-ink-900 text-sm">{tt("Temps Réel")}</span>
+                                <span className="text-xs text-ink-500 mt-1">{tt("Pointage & Notifications")}</span>
                             </div>
                             <div className="panel p-4 flex flex-col items-center text-center">
                                 <CheckCircle2 className="h-6 w-6 text-blue-500 mb-2" />
-                                <span className="font-semibold text-ink-900 text-sm">
-                                    RGPD Ready
-                                </span>
-                                <span className="text-xs text-ink-500 mt-1">
-                                    Export & Suppression
-                                </span>
+                                <span className="font-semibold text-ink-900 text-sm">{tt("RGPD Ready")}</span>
+                                <span className="text-xs text-ink-500 mt-1">{tt("Export & Suppression")}</span>
                             </div>
                         </motion.div>
                     </div>
@@ -923,9 +842,9 @@ export function Home() {
             >
                 <div className="max-w-7xl mx-auto px-6">
                     <SectionHeader
-                        eyebrow="Modules & Capacités"
-                        title="Une couverture fonctionnelle exhaustive"
-                        description="De l'arrivée du collaborateur jusqu'à l'édition de sa fiche de paie, rh_manager centralise toutes vos opérations."
+                        eyebrow={tt("Modules & Capacités")}
+                        title={tt("Une couverture fonctionnelle exhaustive")}
+                        description={tt("De l'arrivée du collaborateur jusqu'à l'édition de sa fiche de paie, rh_manager centralise toutes vos opérations.")}
                         align="center"
                     />
 
@@ -979,52 +898,36 @@ export function Home() {
                             viewport={{ once: true }}
                         >
                             <SectionHeader
-                                eyebrow="Conformité Locale"
-                                title="Moteur de paie complet, conforme Sénégal"
-                                description="Gérez la paie sans friction grâce à un moteur de calcul robuste intégrant les règles légales sénégalaises par défaut."
+                                eyebrow={tt("Conformité Locale")}
+                                title={tt("Moteur de paie complet, conforme Sénégal")}
+                                description={tt("Gérez la paie sans friction grâce à un moteur de calcul robuste intégrant les règles légales sénégalaises par défaut.")}
                             />
                             <ul className="space-y-4 mb-8">
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>Règles & Taux légaux :</strong>{" "}
-                                        Jeu de règles pré-rempli pour le
-                                        Sénégal, modifiable selon vos régimes.
-                                    </span>
+                                        <strong>{tt("Règles & Taux légaux :")}</strong>{" "}{tt("Jeu de règles pré-rempli pour le Sénégal, modifiable selon vos régimes.")}</span>
                                 </li>
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>Éléments manuels :</strong>{" "}
-                                        Avances, rappels, et retenues
-                                        exceptionnelles (fixes, %, horaires).
-                                    </span>
+                                        <strong>{tt("Éléments manuels :")}</strong>{" "}{tt("Avances, rappels, et retenues exceptionnelles (fixes, %, horaires).")}</span>
                                 </li>
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>
-                                            Workflow de validation :
-                                        </strong>{" "}
-                                        Validation RH → Validation Comptable →
-                                        Marqué comme payé.
-                                    </span>
+                                        <strong>{tt("Workflow de validation :")}</strong>{" "}{tt("Validation RH → Validation Comptable → Marqué comme payé.")}</span>
                                 </li>
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>Automatisation :</strong> Calcul
-                                        en lot (batch), export ZIP, et envoi
-                                        automatique par email interne.
-                                    </span>
+                                        <strong>{tt("Automatisation :")}</strong>{" "}{tt("Calcul en lot (batch), export ZIP, et envoi automatique par email interne.")}</span>
                                 </li>
                             </ul>
                             <Link
                                 to="/modules"
                                 className="btn-outline inline-flex items-center justify-center"
-                            >
-                                Voir le workflow de paie
-                            </Link>
+                            >{tt("Voir le workflow de paie")}</Link>
                         </motion.div>
 
                         <motion.div
@@ -1036,43 +939,31 @@ export function Home() {
                             {/* Photo décalée en arrière-plan de la carte */}
                             <HomeFloatingPhoto
                                 src={img4}
-                                alt="Document de paie et calcul financier"
+                                alt={tt("Document de paie et calcul financier")}
                                 variant="card-bottom-left"
                             />
 
                             <div className="panel-accent p-8 relative z-10">
                                 <div className="space-y-4">
-                                    <div className="panel p-4 flex items-center justify-between border-l-4 border-l-accent-500">
+                                    <div className="panel p-4 flex items-center justify-between border-s-4 border-s-accent-500">
                                         <div className="flex items-center gap-3">
                                             <FileSpreadsheet className="h-5 w-5 text-ink-500" />
                                             <div>
-                                                <div className="text-sm font-bold text-ink-900">
-                                                    Bulletin_Octobre.xlsx
-                                                </div>
-                                                <div className="text-xs text-ink-500">
-                                                    Calcul batch terminé
-                                                </div>
+                                                <div className="text-sm font-bold text-ink-900">{tt("Bulletin_Octobre.xlsx")}</div>
+                                                <div className="text-xs text-ink-500">{tt("Calcul batch terminé")}</div>
                                             </div>
                                         </div>
-                                        <span className="tag-success">
-                                            Validé RH
-                                        </span>
+                                        <span className="tag-success">{tt("Validé RH")}</span>
                                     </div>
                                     <div className="panel p-4 flex items-center justify-between opacity-70">
                                         <div className="flex items-center gap-3">
                                             <FileSpreadsheet className="h-5 w-5 text-ink-500" />
                                             <div>
-                                                <div className="text-sm font-bold text-ink-900">
-                                                    Masse_Salariale.csv
-                                                </div>
-                                                <div className="text-xs text-ink-500">
-                                                    En attente compta
-                                                </div>
+                                                <div className="text-sm font-bold text-ink-900">{tt("Masse_Salariale.csv")}</div>
+                                                <div className="text-xs text-ink-500">{tt("En attente compta")}</div>
                                             </div>
                                         </div>
-                                        <span className="tag text-ink-500">
-                                            Brouillon
-                                        </span>
+                                        <span className="tag text-ink-500">{tt("Brouillon")}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1092,7 +983,7 @@ export function Home() {
                             {/* Vignette photo flottante coin bas-gauche */}
                             <HomeFloatingPhoto
                                 src={img5}
-                                alt="Employé pointant son arrivée au bureau"
+                                alt={tt("Employé pointant son arrivée au bureau")}
                                 variant="round-top-left"
                             />
 
@@ -1100,38 +991,26 @@ export function Home() {
                                 <div className="grid grid-cols-2 gap-3 mb-6">
                                     <div className="panel p-3 text-center border-emerald-200 bg-emerald-50/30">
                                         <LogIn className="h-5 w-5 text-emerald-600 mx-auto mb-1" />
-                                        <div className="text-xs font-bold text-ink-900">
-                                            Arrivée
-                                        </div>
+                                        <div className="text-xs font-bold text-ink-900">{tt("Arrivée")}</div>
                                     </div>
                                     <div className="panel p-3 text-center border-amber-200 bg-amber-50/30">
                                         <Coffee className="h-5 w-5 text-amber-600 mx-auto mb-1" />
-                                        <div className="text-xs font-bold text-ink-900">
-                                            Pause
-                                        </div>
+                                        <div className="text-xs font-bold text-ink-900">{tt("Pause")}</div>
                                     </div>
                                     <div className="panel p-3 text-center border-blue-200 bg-blue-50/30">
                                         <Play className="h-5 w-5 text-blue-600 mx-auto mb-1" />
-                                        <div className="text-xs font-bold text-ink-900">
-                                            Fin pause
-                                        </div>
+                                        <div className="text-xs font-bold text-ink-900">{tt("Fin pause")}</div>
                                     </div>
                                     <div className="panel p-3 text-center border-rose-200 bg-rose-50/30">
                                         <LogOut className="h-5 w-5 text-rose-600 mx-auto mb-1" />
-                                        <div className="text-xs font-bold text-ink-900">
-                                            Départ
-                                        </div>
+                                        <div className="text-xs font-bold text-ink-900">{tt("Départ")}</div>
                                     </div>
                                 </div>
                                 <div className="panel p-4 bg-ink-900 text-white border-ink-800 flex items-center gap-4">
                                     <Lock className="h-6 w-6 text-accent-400" />
                                     <div>
-                                        <div className="text-sm font-bold">
-                                            Secure Send Actif
-                                        </div>
-                                        <div className="text-xs text-ink-300">
-                                            Message chiffré de bout en bout
-                                        </div>
+                                        <div className="text-sm font-bold">{tt("Secure Send Actif")}</div>
+                                        <div className="text-xs text-ink-300">{tt("Message chiffré de bout en bout")}</div>
                                     </div>
                                 </div>
                             </div>
@@ -1144,40 +1023,25 @@ export function Home() {
                             className="order-1 lg:order-2"
                         >
                             <SectionHeader
-                                eyebrow="Temps Réel & Sécurité"
-                                title="Pointage instantané et échanges inviolables"
-                                description="Des outils du quotidien pensés pour la rapidité, couplés à une sécurité de niveau militaire pour vos données sensibles."
+                                eyebrow={tt("Temps Réel & Sécurité")}
+                                title={tt("Pointage instantané et échanges inviolables")}
+                                description={tt("Des outils du quotidien pensés pour la rapidité, couplés à une sécurité de niveau militaire pour vos données sensibles.")}
                             />
                             <ul className="space-y-4">
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>Station de badgeage :</strong>{" "}
-                                        Interface optimisée pour le pointage
-                                        rapide (Arrivée, Pause, Départ) avec
-                                        raccourcis clavier.
-                                    </span>
+                                        <strong>{tt("Station de badgeage :")}</strong>{" "}{tt("Interface optimisée pour le pointage rapide (Arrivée, Pause, Départ) avec raccourcis clavier.")}</span>
                                 </li>
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>Secure Send :</strong>{" "}
-                                        Messagerie E2E (modèle Tutanota). Le
-                                        serveur ne voit jamais le code de
-                                        déchiffrement. Révocation et expiration
-                                        des accès.
-                                    </span>
+                                        <strong>{tt("Secure Send :")}</strong>{" "}{tt("Messagerie E2E (modèle Tutanota). Le serveur ne voit jamais le code de déchiffrement. Révocation et expiration des accès.")}</span>
                                 </li>
                                 <li className="flex items-start text-ink-700">
                                     <span className="marker-dot mt-1.5" />
                                     <span>
-                                        <strong>
-                                            Discipline & Sanctions :
-                                        </strong>{" "}
-                                        Les mises à pied et retenues sur salaire
-                                        impactent automatiquement le planning et
-                                        la paie.
-                                    </span>
+                                        <strong>{tt("Discipline & Sanctions :")}</strong>{" "}{tt("Les mises à pied et retenues sur salaire impactent automatiquement le planning et la paie.")}</span>
                                 </li>
                             </ul>
                         </motion.div>
@@ -1190,24 +1054,22 @@ export function Home() {
             {/* ===== Moteur de paie — Puissance & Robustesse ===== */}
             <div className="max-w-7xl mx-auto px-6 pb-24">
                 <SectionHeader
-                    eyebrow="Le cœur du réacteur"
-                    title="Un moteur de paie robuste, pensé pour la complexité"
-                    description="Derrière la simplicité d'usage se cache un moteur de calcul rigoureux : pointages, règles conditionnelles, heures supplémentaires, cotisations sénégalaises et workflow de validation orchestrés en une seule passe."
+                    eyebrow={tt("Le cœur du réacteur")}
+                    title={tt("Un moteur de paie robuste, pensé pour la complexité")}
+                    description={tt("Derrière la simplicité d'usage se cache un moteur de calcul rigoureux : pointages, règles conditionnelles, heures supplémentaires, cotisations sénégalaises et workflow de validation orchestrés en une seule passe.")}
                     align="center"
                 />
 
                 {/* Accent photo en saignée — casse le bloc dense des 7 étapes */}
                 <InlinePhotoAccent
                     src={img6}
-                    alt="Équipe analysant des données financières sur écran"
+                    alt={tt("Équipe analysant des données financières sur écran")}
                     side="left"
                 />
 
                 {/* Les 7 étapes du calcul */}
                 <div className="mb-16">
-                    <div className="label-micro mb-4">
-                        Ce que fait le moteur, étape par étape
-                    </div>
+                    <div className="label-micro mb-4">{tt("Ce que fait le moteur, étape par étape")}</div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         {[
                             {
@@ -1296,17 +1158,9 @@ export function Home() {
                             <div className="h-10 w-10 rounded-lg bg-indigo-50 border border-ink-200 flex items-center justify-center shadow-flat">
                                 <Layers className="h-5 w-5 text-indigo-600" />
                             </div>
-                            <h3 className="font-display text-2xl text-ink-900">
-                                Règles 100 % configurables
-                            </h3>
+                            <h3 className="font-display text-2xl text-ink-900">{tt("Règles 100 % configurables")}</h3>
                         </div>
-                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">
-                            Primes, indemnités et retenues se modélisent en
-                            règles conditionnelles. Le moteur teste chaque
-                            condition avant d'appliquer le montant — et rejette
-                            proprement celles qui ne sont pas éligibles, avec le
-                            motif exact.
-                        </p>
+                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">{tt("Primes, indemnités et retenues se modélisent en règles conditionnelles. Le moteur teste chaque condition avant d'appliquer le montant — et rejette proprement celles qui ne sont pas éligibles, avec le motif exact.")}</p>
                         <div className="flex flex-wrap gap-2">
                             {[
                                 "Ancienneté min.",
@@ -1336,39 +1190,24 @@ export function Home() {
                             <div className="h-10 w-10 rounded-lg bg-blue-50 border border-ink-200 flex items-center justify-center shadow-flat">
                                 <Percent className="h-5 w-5 text-blue-600" />
                             </div>
-                            <h3 className="font-display text-2xl text-ink-900">
-                                Heures sup. sur mesure
-                            </h3>
+                            <h3 className="font-display text-2xl text-ink-900">{tt("Heures sup. sur mesure")}</h3>
                         </div>
-                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">
-                            Au-delà des taux légaux (+25 % / +50 %), définissez
-                            vos propres tranches, plafonds (en heures et en
-                            FCFA) et conditions d'éligibilité. Idéal pour le
-                            BTP, l'hôtellerie ou les transports.
-                        </p>
+                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">{tt("Au-delà des taux légaux (+25 % / +50 %), définissez vos propres tranches, plafonds (en heures et en FCFA) et conditions d'éligibilité. Idéal pour le BTP, l'hôtellerie ou les transports.")}</p>
                         <ul className="space-y-3">
                             <li className="flex items-start text-ink-700 text-sm">
                                 <span className="marker-dot mt-1.5" />
                                 <span>
-                                    <strong>3 modes de tarification :</strong>{" "}
-                                    taux horaire de base, montant fixe, ou
-                                    pourcentage par tranche.
-                                </span>
+                                    <strong>3 modes de tarification :</strong>{" "}{tt("taux horaire de base, montant fixe, ou pourcentage par tranche.")}</span>
                             </li>
                             <li className="flex items-start text-ink-700 text-sm">
                                 <span className="marker-dot mt-1.5" />
                                 <span>
-                                    <strong>Plafonds protecteurs :</strong>{" "}
-                                    écrêtage automatique contre les erreurs de
-                                    pointage.
-                                </span>
+                                    <strong>{tt("Plafonds protecteurs :")}</strong>{" "}{tt("écrêtage automatique contre les erreurs de pointage.")}</span>
                             </li>
                             <li className="flex items-start text-ink-700 text-sm">
                                 <span className="marker-dot mt-1.5" />
                                 <span>
-                                    <strong>Exonérations :</strong> gestion fine
-                                    de l'imposable et de l'exonération CSS.
-                                </span>
+                                    <strong>{tt("Exonérations :")}</strong>{" "}{tt("gestion fine de l'imposable et de l'exonération CSS.")}</span>
                             </li>
                         </ul>
                     </motion.div>
@@ -1377,47 +1216,44 @@ export function Home() {
                 {/* Accent photo en saignée — casse le bloc workflow */}
                 <InlinePhotoAccent
                     src={img7}
-                    alt="Validation de documents par une équipe administrative"
+                    alt={tt("Validation de documents par une équipe administrative")}
                     side="right"
                 />
 
                 {/* Workflow de validation 4 étapes */}
                 <div className="mb-16">
-                    <div className="label-micro mb-4">
-                        Workflow de validation — aucun salaire ne sort sans
-                        double contrôle
-                    </div>
+                    <div className="label-micro mb-4">{tt("Workflow de validation — aucun salaire ne sort sans double contrôle")}</div>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                         {[
                             {
                                 n: "1",
                                 label: "brouillon",
-                                title: "Brouillon",
-                                desc: "Calculé, modifiable, recalculable, supprimable.",
+                                title: tt("Brouillon"),
+                                desc: tt("Calculé, modifiable, recalculable, supprimable."),
                                 color: "#FBBF24",
                                 locked: false,
                             },
                             {
                                 n: "2",
                                 label: "valide_rh",
-                                title: "Validé RH",
-                                desc: "Validé par le RH. Rejetable avec commentaire.",
+                                title: tt("Validé RH"),
+                                desc: tt("Validé par le RH. Rejetable avec commentaire."),
                                 color: "#3B82F6",
                                 locked: false,
                             },
                             {
                                 n: "3",
                                 label: "valide_compta",
-                                title: "Validé Compta",
-                                desc: "Contrôlé par la comptabilité. Verrouillé.",
+                                title: tt("Validé Compta"),
+                                desc: tt("Contrôlé par la comptabilité. Verrouillé."),
                                 color: "#10B981",
                                 locked: true,
                             },
                             {
                                 n: "4",
                                 label: "paye",
-                                title: "Payé",
-                                desc: "Date de paiement enregistrée. État final.",
+                                title: tt("Payé"),
+                                desc: tt("Date de paiement enregistrée. État final."),
                                 color: "#059669",
                                 locked: true,
                             },
@@ -1470,34 +1306,20 @@ export function Home() {
                         viewport={{ once: true }}
                         className="panel-accent p-6"
                     >
-                        <h3 className="font-display text-2xl text-ink-900 mb-4">
-                            Du bulletin unique au calcul en masse
-                        </h3>
+                        <h3 className="font-display text-2xl text-ink-900 mb-4">{tt("Du bulletin unique au calcul en masse")}</h3>
                         <div className="space-y-3">
-                            <div className="panel p-4 flex items-start gap-3 border-l-4 border-l-accent-500">
+                            <div className="panel p-4 flex items-start gap-3 border-s-4 border-s-accent-500">
                                 <Calculator className="h-5 w-5 text-ink-500 mt-0.5 shrink-0" />
                                 <div>
-                                    <div className="text-sm font-bold text-ink-900">
-                                        Bulletin individuel
-                                    </div>
-                                    <div className="text-xs text-ink-500">
-                                        Employé + période + contexte du mois
-                                        (KPI, score, sanction, démission,
-                                        période d'essai…).
-                                    </div>
+                                    <div className="text-sm font-bold text-ink-900">{tt("Bulletin individuel")}</div>
+                                    <div className="text-xs text-ink-500">{tt("Employé + période + contexte du mois (KPI, score, sanction, démission, période d'essai…).")}</div>
                                 </div>
                             </div>
                             <div className="panel p-4 flex items-start gap-3">
                                 <Users className="h-5 w-5 text-ink-500 mt-0.5 shrink-0" />
                                 <div>
-                                    <div className="text-sm font-bold text-ink-900">
-                                        Calcul en masse (batch)
-                                    </div>
-                                    <div className="text-xs text-ink-500">
-                                        Tous les employés actifs en une passe,
-                                        récapitulatif final, export ZIP et envoi
-                                        automatique sécurisé.
-                                    </div>
+                                    <div className="text-sm font-bold text-ink-900">{tt("Calcul en masse (batch)")}</div>
+                                    <div className="text-xs text-ink-500">{tt("Tous les employés actifs en une passe, récapitulatif final, export ZIP et envoi automatique sécurisé.")}</div>
                                 </div>
                             </div>
                         </div>
@@ -1511,16 +1333,9 @@ export function Home() {
                     >
                         <div className="flex items-center gap-3 mb-4">
                             <Lock className="h-5 w-5 text-emerald-600" />
-                            <h3 className="font-display text-2xl text-ink-900">
-                                4 moyens de paiement, chiffrés
-                            </h3>
+                            <h3 className="font-display text-2xl text-ink-900">{tt("4 moyens de paiement, chiffrés")}</h3>
                         </div>
-                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">
-                            Coordonnées bancaires et numéros Mobile Money sont
-                            chiffrés avant stockage — illisibles même pour un
-                            administrateur de la base. Déchiffrement à la volée,
-                            uniquement lors de l'ordre de virement groupé.
-                        </p>
+                        <p className="text-sm text-ink-600 mb-5 leading-relaxed">{tt("Coordonnées bancaires et numéros Mobile Money sont chiffrés avant stockage — illisibles même pour un administrateur de la base. Déchiffrement à la volée, uniquement lors de l'ordre de virement groupé.")}</p>
                         <div className="grid grid-cols-2 gap-3">
                             {[
                                 { icon: Banknote, t: "Virement bancaire" },
@@ -1557,9 +1372,9 @@ export function Home() {
             <section id="demo" className="py-24 bg-ink-50">
                 <div className="max-w-7xl mx-auto px-6">
                     <SectionHeader
-                        eyebrow="Démo Interactive"
-                        title="Testez l'interface employé en direct"
-                        description="Une démo entièrement manipulable, directement intégrée ici. Scrollez, cliquez et explorez l'espace employé comme si vous y étiez."
+                        eyebrow={tt("Démo Interactive")}
+                        title={tt("Testez l'interface employé en direct")}
+                        description={tt("Une démo entièrement manipulable, directement intégrée ici. Scrollez, cliquez et explorez l'espace employé comme si vous y étiez.")}
                         align="center"
                     />
 
@@ -1568,32 +1383,17 @@ export function Home() {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="panel p-5 mb-8 flex items-start gap-4 border-l-4 border-l-accent-500"
+                        className="panel p-5 mb-8 flex items-start gap-4 border-s-4 border-s-accent-500"
                     >
                         <div className="h-9 w-9 rounded-lg bg-accent-50 border border-ink-200 flex items-center justify-center shadow-flat shrink-0">
                             <Users className="h-5 w-5 text-accent-600" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-1">
-                                <span className="text-sm font-bold text-ink-900">
-                                    Espace Employé (SIRH)
-                                </span>
-                                <span className="tag">
-                                    Outil complémentaire
-                                </span>
+                                <span className="text-sm font-bold text-ink-900">{tt("Espace Employé (SIRH)")}</span>
+                                <span className="tag">{tt("Outil complémentaire")}</span>
                             </div>
-                            <p className="text-sm text-ink-600 leading-relaxed">
-                                La démo ci-dessous présente l'
-                                <strong>
-                                    espace employé en libre-service (SIRH)
-                                </strong>
-                                , un outil{" "}
-                                <strong>distinct et complémentaire</strong> au
-                                logiciel de gestion RH. Il s'agit du portail
-                                destiné aux collaborateurs (pointage, documents,
-                                demandes,gestion
-                                formulaire,messagerie,bulletin,et visio),
-                            </p>
+                            <p className="text-sm text-ink-600 leading-relaxed">{tt("La démo ci-dessous présente l'")}<strong>{tt("espace employé en libre-service (SIRH)")}</strong>{tt(", un outil")}{" "}<strong>{tt("distinct et complémentaire")}</strong>{" "}{tt("au logiciel de gestion RH. Il s'agit du portail destiné aux collaborateurs (pointage, documents, demandes,gestion formulaire,messagerie,bulletin,et visio),")}</p>
                         </div>
                     </motion.div>
 
@@ -1624,9 +1424,7 @@ export function Home() {
                                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-600 hover:text-ink-900 transition-colors shrink-0"
                             >
                                 <ExternalLink className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    Plein écran
-                                </span>
+                                <span className="hidden sm:inline">{tt("Plein écran")}</span>
                             </a>
                         </div>
 
@@ -1641,10 +1439,7 @@ export function Home() {
 
                     <div className="mt-4 flex items-center justify-center gap-2 text-sm text-ink-500">
                         <MousePointerClick className="h-4 w-4" />
-                        <span>
-                            Démo réelle et interactive — vos actions n'affectent
-                            aucune donnée de production.
-                        </span>
+                        <span>{tt("Démo réelle et interactive — vos actions n'affectent aucune donnée de production.")}</span>
                     </div>
                 </div>
             </section>

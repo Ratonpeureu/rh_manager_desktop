@@ -9,6 +9,7 @@ import { FormAction } from "../../components/form/FormAction";
 import { ClasseDetail } from "../../components/classes/ClasseDetail";
 import { classeCreateFields } from "../../data/fields/pedagogie";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#4F6BED";
 
@@ -16,7 +17,7 @@ export function Classes() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={SchoolIcon} color={COLOR} title="Classes" subtitle="Classes, matières, organisation et matériel" />
+        <PageHeader icon={SchoolIcon} color={COLOR} title={tt("Classes")} subtitle={tt("Classes, matières, organisation et matériel")} />
       </Reveal>
 
       <Reveal>
@@ -28,7 +29,7 @@ export function Classes() {
             columns={[
             {
               key: "libelle",
-              label: "Classe",
+              label: tt("Classe"),
               render: (r) =>
               <span className="flex items-center gap-3">
                       <span
@@ -39,14 +40,14 @@ export function Classes() {
                       <span className="truncate font-medium">{str(r.libelle)}</span>
                     </span>
             },
-            { key: "effectif_max", label: "Capacité" },
-            { key: "salle_habituelle", label: "Salle" },
-            { key: "type_organisation_edt_effectif", label: "Organisation" },
+            { key: "effectif_max", label: tt("Capacité") },
+            { key: "salle_habituelle", label: tt("Salle") },
+            { key: "type_organisation_edt_effectif", label: tt("Organisation") },
             { key: "actif" }]
             }
             actions={(reload) =>
             <FormAction
-              label="Nouvelle classe"
+              label={tt("Nouvelle classe")}
               icon={PlusIcon}
               variant="primary"
               fields={classeCreateFields(anneeId)}

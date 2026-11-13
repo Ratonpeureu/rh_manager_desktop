@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AraSprite, ARA_RATIO } from './AraSprite';
 import { useAraBrain, type AraBrainOptions } from '../../hooks/useAraBrain';
+import { tt } from '@/i18n/translate';
 
 type AraCritterProps = AraBrainOptions & {
   stageW: number;
@@ -24,7 +25,7 @@ export function AraCritter({ stageW, size, track = true, ...brain }: AraCritterP
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0">
       {/* Ombre au sol qui suit l'oiseau et rétrécit quand il monte */}
       <motion.div
-        className="absolute bottom-0 left-0 h-1.5 rounded-full bg-black/20"
+        className="absolute bottom-0 start-0 h-1.5 rounded-full bg-black/20"
         style={{ width: size * 0.56, marginBottom: -3 }}
         initial={false}
         animate={{
@@ -35,7 +36,7 @@ export function AraCritter({ stageW, size, track = true, ...brain }: AraCritterP
         transition={transition} />
       
       <motion.div
-        className="absolute left-0"
+        className="absolute start-0"
         style={{ bottom: -footGap, width: size, height: h, zIndex: 3 }}
         initial={false}
         animate={{ x: move.x, y: map(move.y, (v) => -v) }}
@@ -82,7 +83,7 @@ export function AraCritter({ stageW, size, track = true, ...brain }: AraCritterP
             tabIndex={-1}
             onClick={poke}
             className="pointer-events-auto block cursor-pointer focus:outline-none"
-            aria-label="Chatouiller la mascotte">
+            aria-label={tt("Chatouiller la mascotte")}>
             
             <AraSprite pose={pose} size={size} face={face} shadow={false} track={track} />
           </button>

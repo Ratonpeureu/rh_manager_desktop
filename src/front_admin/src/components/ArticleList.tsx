@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { Trash2Icon, Loader2Icon, ExternalLinkIcon, AlertCircleIcon } from 'lucide-react'
 import { apiFetch } from '../lib/api'
+import { tt } from '@/i18n/translate';
 
 interface ArticleAdminItem {
   slug: string
@@ -39,7 +40,7 @@ export function ArticleList() {
     if (filtreStatut) params.set('statut', filtreStatut)
     apiFetch(`/admin/blog?${params.toString()}`)
       .then((data) => setArticles(data as ArticleAdminItem[]))
-      .catch((err) => setError(err instanceof Error ? err.message : 'Chargement impossible'))
+      .catch((err) => setError(err instanceof Error ? err.message : tt("Chargement impossible")))
   }, [filtreStatut])
 
   useEffect(() => {
@@ -47,13 +48,13 @@ export function ArticleList() {
   }, [charger])
 
   async function handleSupprimer(slug: string) {
-    if (!window.confirm('Supprimer définitivement cet article ?')) return
+    if (!window.confirm(tt("Supprimer définitivement cet article ?"))) return
     setSuppression(slug)
     try {
       await apiFetch(`/admin/blog/${encodeURIComponent(slug)}`, { method: 'DELETE' })
       setArticles((prev) => prev?.filter((a) => a.slug !== slug) ?? null)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Suppression impossible')
+      setError(err instanceof Error ? err.message : tt("Suppression impossible"))
     } finally {
       setSuppression(null)
     }
@@ -62,16 +63,16 @@ export function ArticleList() {
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-6">
       <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 className="text-base font-semibold text-gray-900">Articles</h2>
+        <h2 className="text-base font-semibold text-gray-900">{tt("Articles")}</h2>
         <select
           value={filtreStatut}
           onChange={(e) => setFiltreStatut(e.target.value)}
           className="rounded-md border border-gray-300 px-2 py-1.5 text-sm text-gray-700"
         >
-          <option value="">Tous statuts</option>
-          <option value="publie">Publiés</option>
-          <option value="brouillon">Brouillons</option>
-          <option value="archive">Archivés</option>
+          <option value="">{tt("Tous statuts")}</option>
+          <option value="publie">{tt("Publiés")}</option>
+          <option value="brouillon">{tt("Brouillons")}</option>
+          <option value="archive">{tt("Archivés")}</option>
         </select>
       </div>
 
@@ -88,7 +89,7 @@ export function ArticleList() {
       )}
 
       {articles && articles.length === 0 && (
-        <p className="py-8 text-center text-sm text-gray-500">Aucun article pour ce filtre.</p>
+        <p className="py-8 text-center text-sm text-gray-500">{tt("Aucun article pour ce filtre.")}</p>
       )}
 
       {articles && articles.length > 0 && (
@@ -106,7 +107,7 @@ export function ArticleList() {
                   </span>
                   <span className="text-[11px] text-gray-400">{a.categorie}</span>
                   {a.source === 'ia_admin' && (
-                    <span className="text-[11px] text-gray-400">· généré par IA</span>
+                    <span className="text-[11px] text-gray-400">{tt("· généré par IA")}</span>
                   )}
                 </div>
                 <p className="truncate text-sm font-medium text-gray-900">{a.titre}</p>
@@ -120,7 +121,7 @@ export function ArticleList() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-md p-2 text-gray-400 hover:bg-gray-50 hover:text-gray-700"
-                    aria-label="Voir l'article publié"
+                    aria-label={tt("Voir l'article publié")}
                   >
                     <ExternalLinkIcon className="h-4 w-4" />
                   </a>
@@ -130,7 +131,7 @@ export function ArticleList() {
                   onClick={() => handleSupprimer(a.slug)}
                   disabled={suppression === a.slug}
                   className="rounded-md p-2 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                  aria-label="Supprimer l'article"
+                  aria-label={tt("Supprimer l'article")}
                 >
                   {suppression === a.slug ? (
                     <Loader2Icon className="h-4 w-4 animate-spin" />

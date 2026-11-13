@@ -13,6 +13,7 @@ import {
 import type { ArbreNoeud } from "@/lib/api/ressources_api";
 import { filtrerArbre, tousLesIds } from "./utils";
 import { Link } from "react-router-dom";
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -40,7 +41,7 @@ function Noeud({
   return (
     <li>
       <div
-        className={`group flex items-center gap-1 rounded-lg pr-2 transition-colors duration-150 ${
+        className={`group flex items-center gap-1 rounded-lg pe-2 transition-colors duration-150 ${
           selectionne ? "bg-accent-50" : "hover:bg-ink-50"
         }`}
         style={{ paddingLeft: `${profondeur * 16}px` }}
@@ -52,8 +53,8 @@ function Noeud({
             aria-expanded={ouvert}
             aria-label={
               ouvert
-                ? `Replier ${noeud.libelle}`
-                : `Déplier ${noeud.libelle}`
+                ? tt("Replier {{libelle}}", { libelle: noeud.libelle })
+                : tt("Déplier {{libelle}}", { libelle: noeud.libelle })
             }
             className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-ink-400 hover:text-ink-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
           >
@@ -71,7 +72,7 @@ function Noeud({
         <Link
           to={`/ressources/${noeud.code}`}
           aria-current={selectionne ? "page" : undefined}
-          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
         >
           {aDesEnfants ? (
             ouvert ? (
@@ -100,7 +101,7 @@ function Noeud({
           >
             {noeud.libelle}
           </span>
-          <span className="ml-auto shrink-0 rounded-full bg-ink-100 px-1.5 py-0.5 text-[11px] font-semibold text-ink-500">
+          <span className="ms-auto shrink-0 rounded-full bg-ink-100 px-1.5 py-0.5 text-[11px] font-semibold text-ink-500">
             {noeud.nb_documents}
           </span>
         </Link>
@@ -164,23 +165,23 @@ export function ArbreRessources({
       <div className="border-b border-ink-200 p-3">
         <div className="relative">
           <SearchIcon
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+            className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
             aria-hidden="true"
           />
           <input
             type="search"
             value={filtre}
             onChange={(e) => setFiltre(e.target.value)}
-            placeholder="Filtrer les catégories"
-            aria-label="Filtrer les catégories"
-            className="w-full rounded-lg border border-ink-200 bg-ink-50 py-2 pl-9 pr-8 text-sm text-ink-900 placeholder:text-ink-400 focus:border-accent-500 focus:bg-white focus:outline-none"
+            placeholder={tt("Filtrer les catégories")}
+            aria-label={tt("Filtrer les catégories")}
+            className="w-full rounded-lg border border-ink-200 bg-ink-50 py-2 ps-9 pe-8 text-sm text-ink-900 placeholder:text-ink-400 focus:border-accent-500 focus:bg-white focus:outline-none"
           />
           {filtre && (
             <button
               type="button"
               onClick={() => setFiltre("")}
-              aria-label="Effacer le filtre"
-              className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:text-ink-700"
+              aria-label={tt("Effacer le filtre")}
+              className="absolute end-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-ink-400 hover:text-ink-700"
             >
               <XIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -193,17 +194,13 @@ export function ArbreRessources({
             onClick={() => onOuvrirTous(tousLesIds(arbre))}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900"
           >
-            <ListTreeIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            Tout déplier
-          </button>
+            <ListTreeIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Tout déplier")}</button>
           <button
             type="button"
             onClick={onToutReplier}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900"
           >
-            <ListCollapseIcon className="h-3.5 w-3.5" aria-hidden="true" />
-            Tout replier
-          </button>
+            <ListCollapseIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Tout replier")}</button>
         </div>
       </div>
 
@@ -223,11 +220,11 @@ export function ArbreRessources({
         )}
 
         {!chargement && !erreur && arbreFiltre.length === 0 && (
-          <p className="p-3 text-sm text-ink-500">Aucune catégorie trouvée.</p>
+          <p className="p-3 text-sm text-ink-500">{tt("Aucune catégorie trouvée.")}</p>
         )}
 
         {!chargement && !erreur && arbreFiltre.length > 0 && (
-          <ul role="tree" aria-label="Arborescence des ressources">
+          <ul role="tree" aria-label={tt("Arborescence des ressources")}>
             {arbreFiltre.map((noeud) => (
               <Noeud
                 key={noeud.id}

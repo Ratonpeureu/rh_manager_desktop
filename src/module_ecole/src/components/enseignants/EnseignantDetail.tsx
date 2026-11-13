@@ -53,6 +53,7 @@ import { FluentTabs } from "../ui/FluentTabs";
 import type { FluentTab } from "../ui/FluentTabs";
 import { CommandBar, Stagger, StaggerItem } from "../eleves/EleveMotion";
 import { formatNumber, fullName, initials, obj, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const MODULE_COLOR = "#8764B8";
 const MODULE_SOFT = "#efe9f7";
@@ -111,11 +112,11 @@ function Photo({ id, name }: { id: string; name: string }) {
 }
 
 const TABS: FluentTab[] = [
-  { id: "profil", label: "Profil", icon: UserRoundIcon },
-  { id: "affectations", label: "Affectations", icon: BriefcaseIcon },
-  { id: "charge", label: "Charge & planning", icon: CalendarClockIcon },
-  { id: "parcours", label: "Parcours", icon: LineChartIcon },
-  { id: "portail", label: "Accès portail", icon: KeyRoundIcon },
+  { id: "profil", label: tt("Profil"), icon: UserRoundIcon },
+  { id: "affectations", label: tt("Affectations"), icon: BriefcaseIcon },
+  { id: "charge", label: tt("Charge & planning"), icon: CalendarClockIcon },
+  { id: "parcours", label: tt("Parcours"), icon: LineChartIcon },
+  { id: "portail", label: tt("Accès portail"), icon: KeyRoundIcon },
 ];
 
 export function EnseignantDetail({
@@ -165,7 +166,7 @@ export function EnseignantDetail({
           value={tab}
           onChange={setTab}
           idPrefix="enseignant"
-          label="Dossier de l'enseignant"
+          label={tt("Dossier de l'enseignant")}
           accent={MODULE_COLOR}
         />
       </div>
@@ -189,7 +190,7 @@ export function EnseignantDetail({
                   <StaggerItem>
                     <CommandBar>
                       <FormAction
-                        label="Modifier"
+                        label={tt("Modifier")}
                         icon={PencilIcon}
                         size="sm"
                         fields={enseignantEditFields}
@@ -201,7 +202,7 @@ export function EnseignantDetail({
                       />
                       {Number(e.actif) === 1 ? (
                         <ConfirmAction
-                          label="Désactiver"
+                          label={tt("Désactiver")}
                           icon={PowerIcon}
                           size="sm"
                           danger
@@ -213,7 +214,7 @@ export function EnseignantDetail({
                         />
                       ) : (
                         <ConfirmAction
-                          label="Réactiver"
+                          label={tt("Réactiver")}
                           icon={PowerIcon}
                           size="sm"
                           message="L'enseignant sera de nouveau actif."
@@ -227,14 +228,14 @@ export function EnseignantDetail({
 
                   <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                     <StaggerItem>
-                      <Section title="Identité pédagogique">
+                      <Section title={tt("Identité pédagogique")}>
                         <AsyncBlock load={() => getIdentiteEnseignant(id, anneeId)} deps={[id, anneeId, tick]}>
                           {(d) => <ObjectView data={d} />}
                         </AsyncBlock>
                       </Section>
                     </StaggerItem>
                     <StaggerItem>
-                      <Section title="Fiche">
+                      <Section title={tt("Fiche")}>
                         <ObjectView data={e} hide={["nom", "prenom", "photo_b64"]} />
                       </Section>
                     </StaggerItem>
@@ -250,7 +251,7 @@ export function EnseignantDetail({
               <StaggerItem>
                 <CommandBar>
                   <FormAction
-                    label="Confier des matières"
+                    label={tt("Confier des matières")}
                     icon={LinkIcon}
                     size="sm"
                     variant="primary"
@@ -263,7 +264,7 @@ export function EnseignantDetail({
                   <span className="mx-1 hidden h-5 w-px bg-[var(--em-border)] sm:block" aria-hidden />
                   <label className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1 text-[13px] transition-colors duration-150 hover:bg-black/[0.04]">
                     <HistoryIcon className="ecole_m-muted h-4 w-4" aria-hidden />
-                    <span>Afficher l'historique</span>
+                    <span>{tt("Afficher l'historique")}</span>
                     <input
                       type="checkbox"
                       className="ecole_m-switch"
@@ -275,13 +276,13 @@ export function EnseignantDetail({
               </StaggerItem>
 
               <StaggerItem>
-                <Section title={historique ? "Toutes les affectations" : "Affectations en cours"}>
+                <Section title={historique ? tt("Toutes les affectations") : tt("Affectations en cours")}>
                   <AsyncBlock
                     load={() =>
                       listerAffectationsEnseignant(id, { annee_scolaire_id: anneeId, inclure_historique: historique })
                     }
                     deps={[id, anneeId, historique, tick]}
-                    empty={<EmptyState compact title="Aucune affectation" />}
+                    empty={<EmptyState compact title={tt("Aucune affectation")} />}
                   >
                     {(rows) => (
                       <MiniTable
@@ -289,9 +290,9 @@ export function EnseignantDetail({
                         rowKey={(r, i) => str(r.affectation_id) || String(i)}
                         columns={[
                           { key: "matiere" },
-                          { key: "classe_libelle", label: "Classe" },
+                          { key: "classe_libelle", label: tt("Classe") },
                           { key: "coefficient" },
-                          { key: "volume_horaire_hebdo", label: "Heures / sem." },
+                          { key: "volume_horaire_hebdo", label: tt("Heures / sem.") },
                           { key: "date_debut" },
                           { key: "statut" },
                         ]}
@@ -299,7 +300,7 @@ export function EnseignantDetail({
                           str(r.statut) === "actif" ? (
                             <div className="flex items-center gap-0.5">
                               <FormAction
-                                label="Remplacer l'enseignant"
+                                label={tt("Remplacer l'enseignant")}
                                 icon={ArrowLeftRightIcon}
                                 iconOnly
                                 size="sm"
@@ -310,7 +311,7 @@ export function EnseignantDetail({
                                 onDone={refresh}
                               />
                               <FormAction
-                                label="Retirer l'affectation"
+                                label={tt("Retirer l'affectation")}
                                 icon={UnlinkIcon}
                                 iconOnly
                                 size="sm"
@@ -346,11 +347,11 @@ export function EnseignantDetail({
                     <StaggerItem>
                       <StatGrid
                         items={[
-                          { label: "Heures par semaine", value: formatNumber(c.total_heures_hebdo_reelles), tone: "accent" },
-                          { label: "Prévu au contrat", value: formatNumber(c.volume_horaire_contractuel) },
-                          { label: "Écart", value: formatNumber(c.ecart_vs_contrat) },
-                          { label: "Classes", value: formatNumber(c.nb_classes) },
-                          { label: "Matières", value: formatNumber(c.nb_matieres) },
+                          { label: tt("Heures par semaine"), value: formatNumber(c.total_heures_hebdo_reelles), tone: "accent" },
+                          { label: tt("Prévu au contrat"), value: formatNumber(c.volume_horaire_contractuel) },
+                          { label: tt("Écart"), value: formatNumber(c.ecart_vs_contrat) },
+                          { label: tt("Classes"), value: formatNumber(c.nb_classes) },
+                          { label: tt("Matières"), value: formatNumber(c.nb_matieres) },
                         ]}
                       />
                     </StaggerItem>
@@ -369,7 +370,7 @@ export function EnseignantDetail({
                     )}
 
                     <StaggerItem>
-                      <Section title="Répartition par classe">
+                      <Section title={tt("Répartition par classe")}>
                         <ObjectView data={{ detail_par_classe: c.detail_par_classe }} />
                       </Section>
                     </StaggerItem>
@@ -381,15 +382,13 @@ export function EnseignantDetail({
                 <AsyncBlock load={() => getEdtEnseignant(id)} deps={[id]}>
                   {(d) => (
                     <Section
-                      title="Emploi du temps"
+                      title={tt("Emploi du temps")}
                       actions={
                         <span
                           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium"
                           style={{ backgroundColor: MODULE_SOFT, color: MODULE_COLOR }}
                         >
-                          <CalendarClockIcon className="h-3.5 w-3.5" aria-hidden />
-                          {formatNumber(d.total_heures_semaine)} heure(s) par semaine
-                        </span>
+                          <CalendarClockIcon className="h-3.5 w-3.5" aria-hidden />{tt("{{formatNumber}} heure(s) par semaine", { formatNumber: formatNumber(d.total_heures_semaine) })}</span>
                       }
                     >
                       <div className="overflow-x-auto">
@@ -406,9 +405,9 @@ export function EnseignantDetail({
           {tab === "parcours" && (
             <Stagger className="space-y-5">
               <StaggerItem>
-                <CommandBar hint="Les statistiques sont calculées par le serveur">
+                <CommandBar hint={tt("Les statistiques sont calculées par le serveur")}>
                   <AsyncButton
-                    label="Recalculer les statistiques de l'année"
+                    label={tt("Recalculer les statistiques de l'année")}
                     icon={RefreshCwIcon}
                     size="sm"
                     successMessage="Statistiques mises à jour"
@@ -422,14 +421,14 @@ export function EnseignantDetail({
 
               <div className="grid gap-5 xl:grid-cols-2">
                 <StaggerItem>
-                  <Section title="Statistiques cumulées">
+                  <Section title={tt("Statistiques cumulées")}>
                     <AsyncBlock load={() => getStatsCumuleesEnseignant(id)} deps={[id, tick]} isEmpty={(d) => !d}>
                       {(d) => <ObjectView data={d} />}
                     </AsyncBlock>
                   </Section>
                 </StaggerItem>
                 <StaggerItem>
-                  <Section title="Parcours">
+                  <Section title={tt("Parcours")}>
                     <AsyncBlock load={() => getParcoursEnseignant(id)} deps={[id, tick]} isEmpty={(d) => !d}>
                       {(d) => <ObjectView data={d} />}
                     </AsyncBlock>
@@ -446,7 +445,7 @@ export function EnseignantDetail({
               <StaggerItem>
                 <CommandBar>
                   <FormAction
-                    label="Générer un code d'activation"
+                    label={tt("Générer un code d'activation")}
                     icon={KeyRoundIcon}
                     size="sm"
                     variant="primary"
@@ -457,7 +456,7 @@ export function EnseignantDetail({
                     onDone={refresh}
                   />
                   <ConfirmAction
-                    label="Révoquer l'accès"
+                    label={tt("Révoquer l'accès")}
                     icon={ShieldOffIcon}
                     size="sm"
                     danger
@@ -472,18 +471,18 @@ export function EnseignantDetail({
 
               <div className="grid gap-5 xl:grid-cols-2">
                 <StaggerItem>
-                  <Section title="Statut de l'accès">
+                  <Section title={tt("Statut de l'accès")}>
                     <AsyncBlock load={() => getStatutAccesEnseignant(id)} deps={[id, tick]}>
                       {(d) => <ObjectView data={d} />}
                     </AsyncBlock>
                   </Section>
                 </StaggerItem>
                 <StaggerItem>
-                  <Section title="Historique des codes">
+                  <Section title={tt("Historique des codes")}>
                     <AsyncBlock
                       load={() => listerCodesActivationEnseignant(id)}
                       deps={[id, tick]}
-                      empty={<EmptyState compact title="Aucun code généré" />}
+                      empty={<EmptyState compact title={tt("Aucun code généré")} />}
                     >
                       {(rows) => <ObjectView data={{ codes: rows }} />}
                     </AsyncBlock>

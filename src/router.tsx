@@ -14,6 +14,7 @@ import {
   AbonnementGuardLazy,
   guardedRoutes,
 } from "@/routes/app-routes";
+import { tt } from '@/i18n/translate';
 
 // Ré-exports : le desktop et d'anciens imports continuent de fonctionner.
 export { abonnementAlwaysOpenRoutes, AbonnementGuardLazy, guardedRoutes };
@@ -30,8 +31,8 @@ function ChunkErrorBoundary() {
 
   return (
     <div style={{ padding: 32, textAlign: "center" }}>
-      <p>Une erreur est survenue.</p>
-      <button onClick={() => window.location.reload()}>Recharger</button>
+      <p>{tt("Une erreur est survenue.")}</p>
+      <button onClick={() => window.location.reload()}>{tt("Recharger")}</button>
     </div>
   );
 }

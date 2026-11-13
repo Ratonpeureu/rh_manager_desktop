@@ -45,6 +45,7 @@ import {
   type TypeMateriel,
 } from './catalogue_outils'
 import { ICONES_TYPE } from '@/components/gouvernance/MaterielSection'
+import { tt } from '@/i18n/translate';
 
 /* Backend seul :
    - POST /api/gouvernance/templates-role                                  (création)
@@ -101,7 +102,7 @@ export function TemplatesRoleSection() {
       setConnecteurs(c?.connecteurs ?? [])
       setLicences(Array.isArray(l) ? l : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du contexte')
+      toast.error(e?.message || tt("Erreur de chargement du contexte"))
     } finally {
       setLoading(false)
     }
@@ -169,7 +170,7 @@ export function TemplatesRoleSection() {
     setCreation(true)
     if (introuvables.length) {
       toast(
-        `Non présents dans votre catalogue : ${introuvables.join(', ')}. Ajoutez-les depuis « Outils ».`,
+        tt("Non présents dans votre catalogue : {{join}}. Ajoutez-les depuis « Outils ».", { join: introuvables.join(', ') }),
       )
     }
   }
@@ -183,11 +184,11 @@ export function TemplatesRoleSection() {
 
   const enregistrer = async () => {
     if (!nom.trim()) {
-      toast.error('Donnez un nom au modèle de poste')
+      toast.error(tt("Donnez un nom au modèle de poste"))
       return
     }
     if (Object.keys(acces).length === 0) {
-      toast.error('Sélectionnez au moins un outil')
+      toast.error(tt("Sélectionnez au moins un outil"))
       return
     }
     setSaving(true)
@@ -209,7 +210,7 @@ export function TemplatesRoleSection() {
       const res = await creerTemplateRole(payload)
       const id = String(res?.id ?? '')
       if (!id) {
-        toast.error("LAucun identifiant de modèle")
+        toast.error(tt("LAucun identifiant de modèle"))
         return
       }
       const cree: TemplateCree = {
@@ -224,11 +225,11 @@ export function TemplatesRoleSection() {
       }
       setTemplates((current) => [cree, ...current])
       setTemplateActif(id)
-      toast.success(`Modèle « ${cree.nom} » enregistré`)
+      toast.success(tt("Modèle « {{nom}} » enregistré", { nom: cree.nom }))
       reinitialiser()
       setCreation(false)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de création du modèle')
+      toast.error(e?.message || tt("Erreur de création du modèle"))
     } finally {
       setSaving(false)
     }
@@ -242,7 +243,7 @@ export function TemplatesRoleSection() {
       const res = await appliquerTemplateAEmploye(employeId, template.id)
       const nb = res?.acces_crees?.length ?? 0
       toast.success(
-        `${nb} accès créé${nb > 1 ? 's' : ''} pour ce modèle de poste`,
+        tt("{{count}} accès créé(s) pour ce modèle de poste", { count: nb }),
       )
 
       if (avecMateriel && template.materiel.length) {
@@ -261,17 +262,17 @@ export function TemplatesRoleSection() {
         )
         const ok = resultats.filter((r) => r.status === 'fulfilled').length
         const ko = resultats.length - ok
-        if (ok) toast.success(`${ok} équipement${ok > 1 ? 's' : ''} attribué${ok > 1 ? 's' : ''}`)
-        if (ko) toast.error(`${ko} attribution${ko > 1 ? 's' : ''} en échec`)
+        if (ok) toast.success(tt("{{count}} équipement(s) attribué(s)", { count: ok }))
+        if (ko) toast.error(tt("{{count}} attribution(s) en échec", { count: ko }))
       }
     } catch (e: any) {
-      toast.error(e?.message || "Erreur lors de l'application du modèle")
+      toast.error(e?.message || tt("Erreur lors de l'application du modèle"))
     } finally {
       setApplying(false)
     }
   }
 
-  if (loading) return <LoadingBlock label="Chargement du contexte…" />
+  if (loading) return <LoadingBlock label={tt("Chargement du contexte…")} />
 
   const materielDuType = CATALOGUE_MATERIEL.filter(
     (m) => m.type_materiel === typeMaterielActif,
@@ -281,26 +282,22 @@ export function TemplatesRoleSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Modèles de poste"
-        title="Kit d'arrivée par rôle"
+        eyebrow={tt("Gouvernance IT · Modèles de poste")}
+        title={tt("Kit d'arrivée par rôle")}
         highlight=""
-        subtitle="Un modèle regroupe les outils, les niveaux d'accès et le matériel d'un poste. À l'arrivée d'un employé, tout est attribué en un clic."
+        subtitle={tt("Un modèle regroupe les outils, les niveaux d'accès et le matériel d'un poste. À l'arrivée d'un employé, tout est attribué en un clic.")}
         glow="rgba(245,197,24,0.4)"
         icon={Layers}
         actions={
           <div className="flex shrink-0 items-center gap-2">
             <Button variant="outline" size="md" onClick={load}>
-              <RefreshCw className="h-3.5 w-3.5" />
-              Rafraîchir
-            </Button>
+              <RefreshCw className="h-3.5 w-3.5" />{tt("Rafraîchir")}</Button>
             <Button
               variant="accent"
               size="md"
               onClick={() => setCreation((v) => !v)}
             >
-              <Plus className="h-3.5 w-3.5" />
-              Nouveau modèle
-            </Button>
+              <Plus className="h-3.5 w-3.5" />{tt("Nouveau modèle")}</Button>
           </div>
         }
       />
@@ -309,9 +306,7 @@ export function TemplatesRoleSection() {
       <section className="animate-slide-up">
         <div className="mb-3 flex items-center gap-2">
           <Wand2 className="h-4 w-4 text-ink-700" />
-          <span className="label-micro">
-            Partir d'un rôle type ({ROLES_PREREGLES.length})
-          </span>
+          <span className="label-micro">{tt("Partir d'un rôle type ({{length}})", { length: ROLES_PREREGLES.length })}</span>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {ROLES_PREREGLES.map((role) => (
@@ -319,13 +314,13 @@ export function TemplatesRoleSection() {
               key={role.nom}
               type="button"
               onClick={() => appliquerPreset(role)}
-              className="flex h-full flex-col rounded-2xl border border-ink-200/70 bg-paper p-4 text-left shadow-raise transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+              className="flex h-full flex-col rounded-2xl border border-ink-200/70 bg-paper p-4 text-start shadow-raise transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
             >
               <span className="flex items-center gap-2">
                 <span className="text-sm font-bold text-ink-900">
                   {role.nom}
                 </span>
-                <ChevronRight className="ml-auto h-4 w-4 text-ink-400" />
+                <ChevronRight className="ms-auto h-4 w-4 text-ink-400" />
               </span>
               <span className="mt-1 block text-xs text-ink-600">
                 {role.description}
@@ -350,13 +345,8 @@ export function TemplatesRoleSection() {
               </span>
 
               <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-                <span className="tag">
-                  {role.outils.length} outil{role.outils.length > 1 ? 's' : ''}
-                </span>
-                <span className="tag">
-                  {role.materiel.length} équipement
-                  {role.materiel.length > 1 ? 's' : ''}
-                </span>
+                <span className="tag">{tt("{{count}} outil(s)", { count: role.outils.length })}</span>
+                <span className="tag">{tt("{{count}} équipement(s)", { count: role.materiel.length })}</span>
               </span>
             </button>
           ))}
@@ -367,25 +357,25 @@ export function TemplatesRoleSection() {
       {creation && (
         <section className="panel animate-slide-up p-6 lg:p-7">
           <div className="section-rule mb-5 pb-3">
-            <div className="label-micro mb-1">Modèle de poste</div>
+            <div className="label-micro mb-1">{tt("Modèle de poste")}</div>
             <h2 className="section-title text-2xl">
-              {nom || 'Composer un modèle'}
+              {nom || tt("Composer un modèle")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <Field label="Nom du poste">
+            <Field label={tt("Nom du poste")}>
               <Input
                 value={nom}
                 onChange={(event) => setNom(event.target.value)}
-                placeholder="Ex. Développeur back-end"
+                placeholder={tt("Ex. Développeur back-end")}
               />
             </Field>
-            <Field label="À quoi sert ce modèle" hint="Facultatif">
+            <Field label={tt("À quoi sert ce modèle")} hint={tt("Facultatif")}>
               <Input
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
-                placeholder="Accès et matériel remis à l'arrivée"
+                placeholder={tt("Accès et matériel remis à l'arrivée")}
               />
             </Field>
           </div>
@@ -394,17 +384,14 @@ export function TemplatesRoleSection() {
           <div className="mt-7">
             <div className="mb-3 flex items-center gap-2">
               <Boxes className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Outils du poste ({Object.keys(acces).length} sélectionné
-                {Object.keys(acces).length > 1 ? 's' : ''})
-              </span>
+              <span className="label-micro">{tt("Outils du poste ({{count}} sélectionné(s))", { count: Object.keys(acces).length })}</span>
             </div>
 
             {outils.length === 0 ? (
               <EmptyState
                 icon={Boxes}
-                title="Catalogue d'outils vide"
-                text="Ajoutez d'abord vos outils depuis la page « Outils » pour composer un modèle."
+                title={tt("Catalogue d'outils vide")}
+                text={tt("Ajoutez d'abord vos outils depuis la page « Outils » pour composer un modèle.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -429,7 +416,7 @@ export function TemplatesRoleSection() {
                         type="button"
                         aria-pressed={selectionne}
                         onClick={() => basculerOutil(outil.id)}
-                        className="flex w-full items-start gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                        className="flex w-full items-start gap-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                       >
                         <OutilLogo outil={outil} size={40} />
                         <span className="min-w-0 flex-1">
@@ -439,7 +426,7 @@ export function TemplatesRoleSection() {
                           <span className="mt-0.5 block text-[11px] text-ink-500">
                             {libelleCategorie(outil.categorie)}
                             {outil.cout_licence_mensuel_fcfa != null
-                              ? ` · ${formatFcfa(outil.cout_licence_mensuel_fcfa)}/mois`
+                              ? tt("· {{formatFcfa}}/mois", { formatFcfa: formatFcfa(outil.cout_licence_mensuel_fcfa) })
                               : ''}
                           </span>
                         </span>
@@ -465,15 +452,11 @@ export function TemplatesRoleSection() {
                               alt=""
                               aria-hidden="true"
                               className="h-3 w-3 object-contain"
-                            />
-                            Synchronisé
-                          </span>
+                            />{tt("Synchronisé")}</span>
                         )}
                         {outil.a_api && !connecteur && (
                           <span className="tag inline-flex items-center gap-1">
-                            <Plug className="h-3 w-3" />
-                            Connectable
-                          </span>
+                            <Plug className="h-3 w-3" />{tt("Connectable")}</span>
                         )}
                         {economie != null && economie > 0 && (
                           <span className="tag-danger inline-flex items-center gap-1">
@@ -488,9 +471,7 @@ export function TemplatesRoleSection() {
                           <label
                             className="label-micro"
                             htmlFor={`niveau-${outil.id}`}
-                          >
-                            Niveau d'accès
-                          </label>
+                          >{tt("Niveau d'accès")}</label>
                           <Select
                             id={`niveau-${outil.id}`}
                             className="mt-1.5"
@@ -521,14 +502,12 @@ export function TemplatesRoleSection() {
           <div className="mt-7 border-t border-ink-150 pt-6">
             <div className="mb-3 flex items-center gap-2">
               <Laptop className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Matériel remis à l'arrivée ({materiel.length})
-              </span>
+              <span className="label-micro">{tt("Matériel remis à l'arrivée ({{length}})", { length: materiel.length })}</span>
             </div>
 
             <div
               role="tablist"
-              aria-label="Type de matériel"
+              aria-label={tt("Type de matériel")}
               className="flex flex-wrap items-center gap-1.5"
             >
               {TYPES_MATERIEL.map((t) => {
@@ -564,7 +543,7 @@ export function TemplatesRoleSection() {
                     type="button"
                     aria-pressed={choisi}
                     onClick={() => basculerMateriel(m.modele)}
-                    className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                    className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                       choisi ? 'border-accent-400 shadow-raise' : 'border-ink-200/70'
                     }`}
                   >
@@ -588,7 +567,7 @@ export function TemplatesRoleSection() {
                         {m.modele}
                       </span>
                       <span className="mt-0.5 block text-[11px] text-ink-500">
-                        {choisi ? 'Inclus dans le modèle' : 'Ajouter'}
+                        {choisi ? tt("Inclus dans le modèle") : tt("Ajouter")}
                       </span>
                     </span>
                   </button>
@@ -598,18 +577,13 @@ export function TemplatesRoleSection() {
           </div>
 
           <div className="mt-7 flex items-center justify-between gap-2 border-t border-ink-150 pt-5">
-            <span className="text-[11px] text-ink-500">
-              {Object.keys(acces).length} accès · {materiel.length} équipement
-              {materiel.length > 1 ? 's' : ''}
-            </span>
+            <span className="text-[11px] text-ink-500">{tt("{{length}} accès · {{count}} équipement(s)", { count: materiel.length, length: Object.keys(acces).length })}</span>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="md"
                 onClick={() => setCreation(false)}
-              >
-                Annuler
-              </Button>
+              >{tt("Annuler")}</Button>
               <Button
                 variant="accent"
                 size="md"
@@ -617,9 +591,7 @@ export function TemplatesRoleSection() {
                 onClick={enregistrer}
                 disabled={!nom.trim() || Object.keys(acces).length === 0}
               >
-                <Save className="h-3.5 w-3.5" />
-                Enregistrer le modèle
-              </Button>
+                <Save className="h-3.5 w-3.5" />{tt("Enregistrer le modèle")}</Button>
             </div>
           </div>
         </section>
@@ -628,19 +600,16 @@ export function TemplatesRoleSection() {
       {/* ── Application à un employé ────────────────────────────────── */}
       <section className="panel animate-slide-up p-6 lg:p-7">
         <div className="section-rule mb-5 pb-3">
-          <div className="label-micro mb-1">Arrivée d'un employé</div>
-          <h2 className="section-title text-2xl">Appliquer un modèle</h2>
-          <p className="mt-1 text-sm text-ink-600">
-            Les accès sont créés côté outils, et le matériel du modèle est
-            attribué dans l'inventaire.
-          </p>
+          <div className="label-micro mb-1">{tt("Arrivée d'un employé")}</div>
+          <h2 className="section-title text-2xl">{tt("Appliquer un modèle")}</h2>
+          <p className="mt-1 text-sm text-ink-600">{tt("Les accès sont créés côté outils, et le matériel du modèle est attribué dans l'inventaire.")}</p>
         </div>
 
         {templates.length === 0 ? (
           <EmptyState
             icon={Layers}
-            title="Aucun modèle disponible"
-            text="Créez un modèle ci-dessus pour pouvoir l'appliquer. Les modèles enregistrés lors de sessions précédentes ne sont pas listés ."
+            title={tt("Aucun modèle disponible")}
+            text={tt("Créez un modèle ci-dessus pour pouvoir l'appliquer. Les modèles enregistrés lors de sessions précédentes ne sont pas listés .")}
           />
         ) : (
           <>
@@ -653,7 +622,7 @@ export function TemplatesRoleSection() {
                     type="button"
                     aria-pressed={actif}
                     onClick={() => setTemplateActif(t.id)}
-                    className={`flex h-full flex-col rounded-2xl border bg-paper p-4 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                    className={`flex h-full flex-col rounded-2xl border bg-paper p-4 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                       actif ? 'border-accent-400 shadow-raise' : 'border-ink-200/70'
                     }`}
                   >
@@ -663,7 +632,7 @@ export function TemplatesRoleSection() {
                       </span>
                       {actif && (
                         <Check
-                          className="ml-auto h-4 w-4 text-ink-900"
+                          className="ms-auto h-4 w-4 text-ink-900"
                           strokeWidth={3}
                         />
                       )}
@@ -682,11 +651,8 @@ export function TemplatesRoleSection() {
                       })}
                     </span>
                     <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
-                      <span className="tag">{t.acces.length} accès</span>
-                      <span className="tag">
-                        {t.materiel.length} équipement
-                        {t.materiel.length > 1 ? 's' : ''}
-                      </span>
+                      <span className="tag">{tt("{{length}} accès", { length: t.acces.length })}</span>
+                      <span className="tag">{tt("{{count}} équipement(s)", { count: t.materiel.length })}</span>
                     </span>
                   </button>
                 )
@@ -695,9 +661,7 @@ export function TemplatesRoleSection() {
 
             {templateSelectionne && (
               <div className="mt-5 rounded-2xl border border-ink-200/70 bg-white p-4">
-                <div className="label-micro mb-2">
-                  Contenu de « {templateSelectionne.nom} »
-                </div>
+                <div className="label-micro mb-2">{tt("Contenu de « {{nom}} »", { nom: templateSelectionne.nom })}</div>
                 <ul className="space-y-1.5">
                   {templateSelectionne.acces.map((a) => (
                     <li
@@ -722,7 +686,7 @@ export function TemplatesRoleSection() {
             )}
 
             <div className="mt-5 grid grid-cols-1 gap-3 border-t border-ink-150 pt-5 sm:grid-cols-[1fr_auto] sm:items-end">
-              <Field label="Employé concerné">
+              <Field label={tt("Employé concerné")}>
                 <EmployeSelect value={employeId} onChange={setEmployeId} />
               </Field>
               <Button
@@ -731,9 +695,7 @@ export function TemplatesRoleSection() {
                 onClick={appliquer}
                 disabled={!employeId || !templateActif || applying}
               >
-                {applying ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />}
-                Appliquer le modèle
-              </Button>
+                {applying ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />}{tt("Appliquer le modèle")}</Button>
             </div>
 
             <label className="mt-3 inline-flex cursor-pointer items-center gap-2">
@@ -743,9 +705,7 @@ export function TemplatesRoleSection() {
                 onChange={(event) => setAvecMateriel(event.target.checked)}
                 className="h-4 w-4 accent-accent-500"
               />
-              <span className="text-[12px] text-ink-700">
-                Attribuer aussi le matériel du modèle (daté d'aujourd'hui)
-              </span>
+              <span className="text-[12px] text-ink-700">{tt("Attribuer aussi le matériel du modèle (daté d'aujourd'hui)")}</span>
             </label>
           </>
         )}

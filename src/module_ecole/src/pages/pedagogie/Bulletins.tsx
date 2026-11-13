@@ -19,6 +19,7 @@ import { useLookup } from "../../hooks/useLookup";
 import { F } from "../../utils/fieldBuilders";
 import { openFile } from "../../utils/files";
 import { fullName, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#E3008C";
 
@@ -31,19 +32,19 @@ export function Bulletins() {
   const eleves = useLookup(() => listerEleves(), fullName);
   const ctx = { classe_id: classeId, periode_id: periodeId };
   const waiting =
-  <EmptyState icon={ScrollTextIcon} title="Choisissez une classe et une période" text="Les bulletins et le classement de la classe s'afficheront ici." />;
+  <EmptyState icon={ScrollTextIcon} title={tt("Choisissez une classe et une période")} text={tt("Les bulletins et le classement de la classe s'afficheront ici.")} />;
 
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={ScrollTextIcon} color={COLOR} title="Bulletins" subtitle="Aperçu, publication et classement" />
+        <PageHeader icon={ScrollTextIcon} color={COLOR} title={tt("Bulletins")} subtitle={tt("Aperçu, publication et classement")} />
       </Reveal>
 
       <Reveal>
         <Tabs
           tabs={[
-          { id: "bulletins", label: "Bulletins", icon: FileTextIcon },
-          { id: "classement", label: "Classement", icon: ListOrderedIcon }]
+          { id: "bulletins", label: tt("Bulletins"), icon: FileTextIcon },
+          { id: "classement", label: tt("Classement"), icon: ListOrderedIcon }]
           }
           value={tab}
           onChange={(t) => setParams({ tab: t })} />
@@ -56,11 +57,11 @@ export function Bulletins() {
               <ContextBar
               icon={ScrollTextIcon}
               color={COLOR}
-              title="Classe et période"
-              text="La sélection s'applique aux bulletins et au classement."
+              title={tt("Classe et période")}
+              text={tt("La sélection s'applique aux bulletins et au classement.")}
               steps={[
-              { label: "Classe", done: !!classeId },
-              { label: "Période", done: !!periodeId }]
+              { label: tt("Classe"), done: !!classeId },
+              { label: tt("Période"), done: !!periodeId }]
               }>
                 <ClassePicker anneeId={anneeId} value={classeId} onChange={setClasseId} />
                 <PeriodePicker anneeId={anneeId} value={periodeId} onChange={setPeriodeId} />
@@ -77,7 +78,7 @@ export function Bulletins() {
                 ready ?
                 <>
                           <FormAction
-                    label="Aperçu d'un bulletin"
+                    label={tt("Aperçu d'un bulletin")}
                     icon={EyeIcon}
                     fields={eleveOnlyField()}
                     submitLabel="Afficher"
@@ -85,7 +86,7 @@ export function Bulletins() {
                     showResult
                     onSubmit={(b) => getApercuBulletin({ eleve_id: str(b.eleve_id), ...ctx })} />
                           <FormAction
-                    label="Publier un bulletin"
+                    label={tt("Publier un bulletin")}
                     icon={SendIcon}
                     fields={eleveOnlyField()}
                     submitLabel="Publier"
@@ -94,7 +95,7 @@ export function Bulletins() {
                     onSubmit={(b) => publierBulletin({ ...b, ...ctx })}
                     onDone={reload} />
                           <FormAction
-                    label="Publier toute la classe"
+                    label={tt("Publier toute la classe")}
                     icon={SendToBackIcon}
                     variant="primary"
                     fields={[F.bool("forcer", "Republier les bulletins déjà publiés")]}
@@ -107,8 +108,8 @@ export function Bulletins() {
                 null
                 }
                 columns={[
-                { key: "eleve_id", label: "Élève", render: (r) => <PersonCell name={eleves.get(str(r.eleve_id)) ?? "Élève"} color={COLOR} /> },
-                { key: "moyenne_generale", label: "Moyenne" },
+                { key: "eleve_id", label: tt("Élève"), render: (r) => <PersonCell name={eleves.get(str(r.eleve_id)) ?? "Élève"} color={COLOR} /> },
+                { key: "moyenne_generale", label: tt("Moyenne") },
                 { key: "rang", render: (r) => <RankBadge value={r.rang} color={COLOR} /> },
                 { key: "mention" },
                 { key: "statut" }]
@@ -117,7 +118,7 @@ export function Bulletins() {
                 detailTitle={(r) => eleves.get(str(r.eleve_id)) ?? "Bulletin"}
                 rowActions={(r) =>
                 <AsyncButton
-                  label="Ouvrir le PDF"
+                  label={tt("Ouvrir le PDF")}
                   icon={FileTextIcon}
                   iconOnly
                   size="sm"
@@ -133,8 +134,8 @@ export function Bulletins() {
                 rowKey={(r) => str(r.eleve_id)}
                 columns={[
                 { key: "rang", render: (r) => <RankBadge value={r.rang} color={COLOR} /> },
-                { key: "nom", label: "Élève", render: (r) => <PersonCell name={fullName(r)} color={COLOR} /> },
-                { key: "moyenne_generale", label: "Moyenne" }]
+                { key: "nom", label: tt("Élève"), render: (r) => <PersonCell name={fullName(r)} color={COLOR} /> },
+                { key: "moyenne_generale", label: tt("Moyenne") }]
                 }
                 emptyTitle="Aucun classement disponible"
                 detailTitle={fullName} />

@@ -45,6 +45,8 @@ import {
 
 import { Panel, EmptyState } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* =======================================================================
    Types (alignés sur l'API backend)
@@ -105,52 +107,52 @@ type EtypeMeta = {
 
 const ETYPE_META: Record<string, EtypeMeta> = {
   rendezvous: {
-    label: 'Rendez-vous', short: 'RDV', Icon: CalendarDays,
+    label: tt("Rendez-vous"), short: tt("RDV"), Icon: CalendarDays,
     gradient: 'linear-gradient(135deg, #F5C518 0%, #D9A60D 100%)',
     solid: '#F5C518', bg: '#FEF7DA', text: '#7A5C00',
   },
   entretien_rh: {
-    label: 'Entretien RH', short: 'RH', Icon: BriefcaseBusiness,
+    label: tt("Entretien RH"), short: tt("RH"), Icon: BriefcaseBusiness,
     gradient: 'linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%)',
     solid: '#8B5CF6', bg: '#EDE9FE', text: '#5B21B6',
   },
   entretien_ia: {
-    label: 'Entretien IA', short: 'IA', Icon: Bot,
+    label: tt("Entretien IA"), short: tt("IA"), Icon: Bot,
     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
     solid: '#10B981', bg: '#D1FAE5', text: '#065F46',
   },
   rappel: {
-    label: 'Rappel', short: 'RAP', Icon: Bell,
+    label: tt("Rappel"), short: tt("RAP"), Icon: Bell,
     gradient: 'linear-gradient(135deg, #FBBF24 0%, #D97706 100%)',
     solid: '#F59E0B', bg: '#FEF3C7', text: '#92400E',
   },
   memo: {
-    label: 'Mémo', short: 'MEM', Icon: StickyNote,
+    label: tt("Mémo"), short: tt("MEM"), Icon: StickyNote,
     gradient: 'linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)',
     solid: '#FBBF24', bg: '#FEF9C3', text: '#78350F',
   },
   note: {
-    label: 'Note', short: 'NOT', Icon: FileText,
+    label: tt("Note"), short: tt("NOT"), Icon: FileText,
     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
     solid: '#64748B', bg: '#E2E8F0', text: '#334155',
   },
   appel: {
-    label: 'Appel', short: 'TEL', Icon: Phone,
+    label: tt("Appel"), short: tt("TEL"), Icon: Phone,
     gradient: 'linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)',
     solid: '#3B82F6', bg: '#DBEAFE', text: '#1E40AF',
   },
   visio: {
-    label: 'Visio', short: 'VIS', Icon: Video,
+    label: tt("Visio"), short: tt("VIS"), Icon: Video,
     gradient: 'linear-gradient(135deg, #22D3EE 0%, #0891B2 100%)',
     solid: '#06B6D4', bg: '#CFFAFE', text: '#0E7490',
   },
   tache: {
-    label: 'Tâche', short: 'TAS', Icon: CheckSquare,
+    label: tt("Tâche"), short: tt("TAS"), Icon: CheckSquare,
     gradient: 'linear-gradient(135deg, #F472B6 0%, #DB2777 100%)',
     solid: '#EC4899', bg: '#FCE7F3', text: '#9D174D',
   },
   autre: {
-    label: 'Autre', short: 'AUT', Icon: MessageSquare,
+    label: tt("Autre"), short: tt("AUT"), Icon: MessageSquare,
     gradient: 'linear-gradient(135deg, #A8A29E 0%, #57534E 100%)',
     solid: '#78716C', bg: '#E7E5E4', text: '#44403C',
   },
@@ -167,7 +169,7 @@ function fmtTime(s?: string | null) {
   try {
     const d = new Date(s);
     if (Number.isNaN(d.getTime())) return '—';
-    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   } catch {
     return s.slice(11, 16) || '—';
   }
@@ -177,7 +179,7 @@ function fmtTime(s?: string | null) {
 function fmtDate(s?: string | null) {
   if (!s) return '—';
   try {
-    return new Date(s).toLocaleDateString('fr-FR', {
+    return new Date(s).toLocaleDateString(appLocale(), {
       weekday: 'short', day: '2-digit', month: 'short',
     });
   } catch { return s.slice(0, 10); }
@@ -220,9 +222,7 @@ function StatusPill({ s }: { s: DailyEmp['statut_jour'] }) {
           color: '#fff',
           boxShadow: '0 4px 10px -2px rgba(16,185,129,.45)',
         }}>
-        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-        En service
-      </span>
+        <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />{tt("En service")}</span>
     );
   }
   if (s === 'pause') {
@@ -233,16 +233,12 @@ function StatusPill({ s }: { s: DailyEmp['statut_jour'] }) {
           color: '#fff',
           boxShadow: '0 4px 10px -2px rgba(245,158,11,.45)',
         }}>
-        <Coffee className="w-3 h-3" />
-        Pause
-      </span>
+        <Coffee className="w-3 h-3" />{tt("Pause")}</span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wide bg-ink-100 text-ink-500 border border-ink-200">
-      <span className="w-1.5 h-1.5 rounded-full bg-ink-400" />
-      Hors service
-    </span>
+      <span className="w-1.5 h-1.5 rounded-full bg-ink-400" />{tt("Hors service")}</span>
   );
 }
 
@@ -265,7 +261,7 @@ function KpiCard({
       }}
     >
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -284,7 +280,7 @@ function KpiCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
+        className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
         style={{ background: gradient }}
       />
     </div>
@@ -334,12 +330,12 @@ function AgendaTicker({
               style={{ background: 'linear-gradient(135deg, #F5C518 0%, #D9A60D 100%)' }}>
               <Activity className="w-5 h-5" strokeWidth={2.4} />
             </div>
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent-400 ring-2 ring-paper animate-pulse" />
+            <span className="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full bg-accent-400 ring-2 ring-paper animate-pulse" />
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">Veilleuse · Agenda</p>
+            <p className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Veilleuse · Agenda")}</p>
             <p className="text-sm font-semibold text-ink-900">
-              {loading ? 'Chargement…' : total ? `${total} évén. à venir` : 'Aucun évén. à venir'}
+              {loading ? tt("Chargement…") : total ? tt("{{total}} évén. à venir", { total }) : tt("Aucun évén. à venir")}
             </p>
           </div>
         </div>
@@ -348,7 +344,7 @@ function AgendaTicker({
             onClick={() => setIdx((i) => (i - 1 + total) % Math.max(total, 1))}
             disabled={total < 2}
             className="w-8 h-8 rounded-lg bg-ink-100 hover:bg-ink-200 disabled:opacity-30 disabled:cursor-not-allowed text-ink-700 flex items-center justify-center transition"
-            aria-label="Précédent"
+            aria-label={tt("Précédent")}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -356,7 +352,7 @@ function AgendaTicker({
             onClick={() => setPaused((p) => !p)}
             disabled={total < 2}
             className="w-8 h-8 rounded-lg bg-ink-100 hover:bg-ink-200 disabled:opacity-30 disabled:cursor-not-allowed text-ink-700 flex items-center justify-center transition"
-            aria-label={paused ? 'Lecture' : 'Pause'}
+            aria-label={paused ? tt("Lecture") : tt("Pause")}
           >
             {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
           </button>
@@ -364,13 +360,12 @@ function AgendaTicker({
             onClick={() => setIdx((i) => (i + 1) % Math.max(total, 1))}
             disabled={total < 2}
             className="w-8 h-8 rounded-lg bg-ink-100 hover:bg-ink-200 disabled:opacity-30 disabled:cursor-not-allowed text-ink-700 flex items-center justify-center transition"
-            aria-label="Suivant"
+            aria-label={tt("Suivant")}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
           <Link to="/app/calendrier"
-            className="ml-1 inline-flex items-center gap-1 px-3 h-8 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold transition">
-            Ouvrir <ArrowRight className="w-3.5 h-3.5" />
+            className="ms-1 inline-flex items-center gap-1 px-3 h-8 rounded-lg bg-ink-900 hover:bg-ink-800 text-white text-xs font-semibold transition">{tt("Ouvrir")}{" "}<ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
@@ -380,9 +375,9 @@ function AgendaTicker({
           <div className="h-24 rounded-xl bg-ink-100/60 animate-pulse" />
         ) : !ev ? (
           <EmptyState
-            title="Pas d'événement à l'horizon"
-            description="Ajoutez un rendez-vous, un rappel ou un mémo pour voir la veilleuse s'animer."
-            action={<Link to="/app/calendrier"><Button variant="primary">Aller à l'agenda</Button></Link>}
+            title={tt("Pas d'événement à l'horizon")}
+            description={tt("Ajoutez un rendez-vous, un rappel ou un mémo pour voir la veilleuse s'animer.")}
+            action={<Link to="/app/calendrier"><Button variant="primary">{tt("Aller à l'agenda")}</Button></Link>}
           />
         ) : (
           <div key={ev.id} className="animate-fade-in">
@@ -422,7 +417,7 @@ function AgendaTicker({
                   <button
                     key={i}
                     onClick={() => setIdx(i)}
-                    aria-label={`Aller à ${i + 1}`}
+                    aria-label={tt("Aller à {{v}}", { v: i + 1 })}
                     className="h-1.5 rounded-full transition-all duration-300"
                     style={{
                       width: i === idx ? 28 : 8,
@@ -438,9 +433,9 @@ function AgendaTicker({
       {latest && (
         <div className="relative px-5 py-3 border-t border-ink-200/60 bg-ink-50/50 flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-accent-600" />
-          <span className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">Dernier ajout</span>
+          <span className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Dernier ajout")}</span>
           <span className="text-xs font-semibold text-ink-900 truncate">{latest.title}</span>
-          <span className="ml-auto text-[11px] text-ink-500">
+          <span className="ms-auto text-[11px] text-ink-500">
             {fmtRelative(latest.edate + (latest.h0 ? 'T' + latest.h0 + ':00' : 'T00:00:00'))}
           </span>
         </div>
@@ -472,12 +467,10 @@ function PresenceRow({ e, delay = 0 }: { e: DailyEmp; delay?: number }) {
           {e.prenom} {e.nom}
         </p>
         {hasTimes ? (
-          <p className="text-[11px] text-ink-500 tabular-nums">
-            arr {fmtTime(e.heure_arrivee)} · dep {fmtTime(e.heure_depart)}
-          </p>
+          <p className="text-[11px] text-ink-500 tabular-nums">{tt("arr {{fmtTime}} · dep {{fmtTime2}}", { fmtTime: fmtTime(e.heure_arrivee), fmtTime2: fmtTime(e.heure_depart) })}</p>
         ) : (
           <p className="text-[11px] text-ink-400 italic">
-            {e.statut_jour === 'off' ? 'Hors service' : 'En attente de pointage'}
+            {e.statut_jour === 'off' ? tt("Hors service") : tt("En attente de pointage")}
           </p>
         )}
       </div>
@@ -499,14 +492,14 @@ function AlertRow({ a, delay = 0 }: { a: Alert; delay?: number }) {
     : { g: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)', s: '#64748B' };
   return (
     <div
-      className={`relative pl-3 pr-3 py-2.5 rounded-xl bg-paper border border-ink-200/60 hover:shadow-raise transition-all animate-fade-in`}
+      className={`relative ps-3 pe-3 py-2.5 rounded-xl bg-paper border border-ink-200/60 hover:shadow-raise transition-all animate-fade-in`}
       style={{ animationDelay: `${delay}ms`, animationFillMode: 'both' }}
     >
       <span
-        className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full"
+        className="absolute start-0 top-2 bottom-2 w-1 rounded-e-full"
         style={{ background: color.g }}
       />
-      <div className="ml-2 flex items-start gap-2">
+      <div className="ms-2 flex items-start gap-2">
         <div className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white"
           style={{ background: color.g, boxShadow: `0 4px 10px -2px ${color.s}80` }}>
           {sev === 'danger' ? <AlertTriangle className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -734,11 +727,11 @@ function DacPresencePanel() {
 
   return (
     <Panel
-      title="Présence parDEC & SRV · vue terrain"
+      title={tt("Présence parDEC & SRV · vue terrain")}
       subtitle={
         loading
-          ? 'Synchronisation desDEC & SRV et présences…'
-          : `${totals.dacs}DEC & SRV · ${totals.services} service(s) · ${totals.agents} agent(s) · ${totals.enService + totals.enPause} présent(s)`
+          ? tt("Synchronisation desDEC & SRV et présences…")
+          : tt("{{dacs}}DEC & SRV · {{services}} service(s) · {{agents}} agent(s) · {{v}} présent(s)", { dacs: totals.dacs, services: totals.services, agents: totals.agents, v: totals.enService + totals.enPause })
       }
       icon={<Building2 className="w-4 h-4" />}
       right={
@@ -748,9 +741,7 @@ function DacPresencePanel() {
           onClick={() => setReloadKey((k) => k + 1)}
           loading={loading}
         >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Actualiser
-        </Button>
+          <RefreshCw className="w-3.5 h-3.5" />{tt("Actualiser")}</Button>
       }
     >
       {loading && rows.length === 0 ? (
@@ -764,8 +755,8 @@ function DacPresencePanel() {
         </div>
       ) : rows.length === 0 ? (
         <EmptyState
-          title="AucunDEC & SRV actif"
-          description="LesDEC & SRV actifs, leurs services et la présence de leurs agents apparaîtront ici."
+          title={tt("AucunDEC & SRV actif")}
+          description={tt("LesDEC & SRV actifs, leurs services et la présence de leurs agents apparaîtront ici.")}
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -803,8 +794,7 @@ function DacPresencePanel() {
                     >
                       <Tooltip sticky direction="top">
                         <span className="font-sans text-xs">
-                          <strong>{r.dac.intitule}</strong> · {r.superficieHa} ha
-                        </span>
+                          <strong>{r.dac.intitule}</strong>{" "}{tt("· {{superficieHa}} ha", { superficieHa: r.superficieHa })}</span>
                       </Tooltip>
                     </Rectangle>
                   );
@@ -813,14 +803,14 @@ function DacPresencePanel() {
           </div>
 
           {/* LISTE SYNTHÉTIQUE DESDEC & SRV */}
-          <div className="space-y-2 max-h-[26rem] overflow-y-auto pr-0.5">
+          <div className="space-y-2 max-h-[26rem] overflow-y-auto pe-0.5">
             {rows.map((r) => {
               const active = r.dac.id === selectedId;
               return (
                 <button
                   key={r.dac.id}
                   onClick={() => setSelectedId(r.dac.id)}
-                  className={`w-full text-left rounded-xl border bg-paper px-3.5 py-3 transition-all ${
+                  className={`w-full text-start rounded-xl border bg-paper px-3.5 py-3 transition-all ${
                     active
                       ? 'border-accent-400 ring-2 ring-accent-200 shadow-raise'
                       : 'border-ink-200 hover:border-ink-300 hover:shadow-raise'
@@ -841,17 +831,13 @@ function DacPresencePanel() {
                       </div>
                       <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-500">
                         <MapPin className="h-3 w-3" />
-                        {r.dac.region || 'Région —'} · {r.services} svc ·{' '}
-                        {r.totalAgents} agent(s)
-                      </p>
+                        {r.dac.region || tt("Région —")}{" "}{tt("· {{services}} svc · {{totalAgents}} agent(s)", { services: r.services, totalAgents: r.totalAgents })}</p>
                     </div>
-                    <div className="shrink-0 text-right">
+                    <div className="shrink-0 text-end">
                       <div className="font-mono text-lg font-black tabular-nums text-ink-900 leading-none">
                         {r.taux}%
                       </div>
-                      <div className="text-[10px] uppercase tracking-wider text-ink-500 font-semibold">
-                        présents
-                      </div>
+                      <div className="text-[10px] uppercase tracking-wider text-ink-500 font-semibold">{tt("présents")}</div>
                     </div>
                   </div>
 
@@ -888,22 +874,14 @@ function DacPresencePanel() {
                   {/* Chiffres présence */}
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold">
                     <span className="inline-flex items-center gap-1 text-emerald-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      {r.enService} en service
-                    </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{tt("{{enService}} en service", { enService: r.enService })}</span>
                     <span className="inline-flex items-center gap-1 text-amber-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                      {r.enPause} en pause
-                    </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{tt("{{enPause}} en pause", { enPause: r.enPause })}</span>
                     <span className="inline-flex items-center gap-1 text-red-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-                      {r.absents} absent(s)
-                    </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" />{tt("{{absents}} absent(s)", { absents: r.absents })}</span>
                     {r.autres > 0 && (
                       <span className="inline-flex items-center gap-1 text-ink-500">
-                        <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
-                        {r.autres} autre(s)
-                      </span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />{tt("{{autres}} autre(s)", { autres: r.autres })}</span>
                     )}
                   </div>
                 </button>
@@ -995,7 +973,7 @@ export default function DashboardPage() {
   }, []);
 
   const today = useMemo(() =>
-    new Date().toLocaleDateString('fr-FR', {
+    new Date().toLocaleDateString(appLocale(), {
       weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
     }), []);
 
@@ -1015,11 +993,11 @@ export default function DashboardPage() {
       {/* HERO HEADER (inchangé) */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
         />
         <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51844 0%, transparent 60%)' }}
         />
         <div className="pointer-events-none absolute inset-0 bg-dotted opacity-40" />
@@ -1027,33 +1005,25 @@ export default function DashboardPage() {
         <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-              Tableau de bord · en direct
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-              Aujourd'hui,
-              <span className="relative inline-block ml-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Tableau de bord · en direct")}</div>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Aujourd'hui,")}<span className="relative inline-block ms-2">
                 <span className="relative z-10 capitalize">{today}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                  className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                   style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
                 />
               </span>
             </h1>
-            <p className="mt-2 text-sm text-ink-500 max-w-xl">
-              Présence, pointages et événements RH en temps réel — synchronisés toutes les 30 secondes.
-            </p>
+            <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Présence, pointages et événements RH en temps réel — synchronisés toutes les 30 secondes.")}</p>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/app/pointage">
               <Button variant="accent" className="shadow-glow-y">
-                <Clock className="w-4 h-4 mr-1.5" /> Pointage
-              </Button>
+                <Clock className="w-4 h-4 me-1.5" />{" "}{tt("Pointage")}</Button>
             </Link>
             <Link to="/app/calendrier">
               <Button variant="outline">
-                <CalendarIcon className="w-4 h-4 mr-1.5" /> Agenda
-              </Button>
+                <CalendarIcon className="w-4 h-4 me-1.5" />{" "}{tt("Agenda")}</Button>
             </Link>
           </div>
         </div>
@@ -1067,7 +1037,7 @@ export default function DashboardPage() {
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <KpiCard
-            label="Effectif total"
+            label={tt("Effectif total")}
             value={stats?.total_employes ?? 0}
             sub="employés inscrits"
             Icon={Users}
@@ -1076,7 +1046,7 @@ export default function DashboardPage() {
             delay={0}
           />
           <KpiCard
-            label="En service"
+            label={tt("En service")}
             value={stats?.en_service ?? 0}
             sub="en poste actuellement"
             Icon={UserCheck}
@@ -1085,7 +1055,7 @@ export default function DashboardPage() {
             delay={80}
           />
           <KpiCard
-            label="En pause"
+            label={tt("En pause")}
             value={stats?.en_pause ?? 0}
             sub="pause en cours"
             Icon={Coffee}
@@ -1094,7 +1064,7 @@ export default function DashboardPage() {
             delay={160}
           />
           <KpiCard
-            label="Absents"
+            label={tt("Absents")}
             value={stats?.absents ?? 0}
             sub="pas encore pointé"
             Icon={UserX}
@@ -1115,12 +1085,11 @@ export default function DashboardPage() {
         {/* PRESENCE DU JOUR (inchangé) */}
         <div className="lg:col-span-2">
           <Panel
-            title="Présence du jour"
-            subtitle={`${daily.length} employés suivis`}
+            title={tt("Présence du jour")}
+            subtitle={tt("{{length}} employés suivis", { length: daily.length })}
             icon={<UserCheck className="w-4 h-4" />}
             right={
-              <Link to="/app/employes" className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">
-                Voir tous <ArrowRight className="w-3 h-3" />
+              <Link to="/app/employes" className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">{tt("Voir tous")}{" "}<ArrowRight className="w-3 h-3" />
               </Link>
             }
           >
@@ -1130,8 +1099,8 @@ export default function DashboardPage() {
               </div>
             ) : daily.length === 0 ? (
               <EmptyState
-                title="Aucun employé suivi aujourd'hui"
-                description="Les présences apparaîtront ici dès le premier pointage."
+                title={tt("Aucun employé suivi aujourd'hui")}
+                description={tt("Les présences apparaîtront ici dès le premier pointage.")}
               />
             ) : (
               <div className="space-y-5">
@@ -1139,17 +1108,13 @@ export default function DashboardPage() {
                   <section>
                     <header className="flex items-center justify-between px-1 mb-1.5">
                       <h4 className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold inline-flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                        En service
-                      </h4>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />{tt("En service")}</h4>
                       <span className="text-[11px] font-semibold text-emerald-700 tabular-nums">{workers.length}</span>
                     </header>
                     <div className="bg-paper rounded-2xl border border-ink-200/60 p-1.5 space-y-0.5">
                       {workers.slice(0, 5).map((e, i) => <PresenceRow key={e.id} e={e} delay={i * 30} />)}
                       {workers.length > 5 && (
-                        <div className="text-center text-[11px] text-ink-500 py-1">
-                          + {workers.length - 5} autres en service
-                        </div>
+                        <div className="text-center text-[11px] text-ink-500 py-1">{tt("+ {{v}} autres en service", { v: workers.length - 5 })}</div>
                       )}
                     </div>
                   </section>
@@ -1158,9 +1123,7 @@ export default function DashboardPage() {
                   <section>
                     <header className="flex items-center justify-between px-1 mb-1.5">
                       <h4 className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold inline-flex items-center gap-1.5">
-                        <Coffee className="w-3 h-3 text-amber-500" />
-                        En pause
-                      </h4>
+                        <Coffee className="w-3 h-3 text-amber-500" />{tt("En pause")}</h4>
                       <span className="text-[11px] font-semibold text-amber-700 tabular-nums">{pausers.length}</span>
                     </header>
                     <div className="bg-paper rounded-2xl border border-ink-200/60 p-1.5 space-y-0.5">
@@ -1172,17 +1135,13 @@ export default function DashboardPage() {
                   <section>
                     <header className="flex items-center justify-between px-1 mb-1.5">
                       <h4 className="text-[11px] uppercase tracking-[.14em] text-ink-500 font-semibold inline-flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-ink-400" />
-                        Hors service
-                      </h4>
+                        <span className="w-1.5 h-1.5 rounded-full bg-ink-400" />{tt("Hors service")}</h4>
                       <span className="text-[11px] font-semibold text-ink-500 tabular-nums">{off.length}</span>
                     </header>
                     <div className="bg-paper rounded-2xl border border-ink-200/60 p-1.5 space-y-0.5">
                       {off.slice(0, 4).map((e, i) => <PresenceRow key={e.id} e={e} delay={i * 30} />)}
                       {off.length > 4 && (
-                        <div className="text-center text-[11px] text-ink-500 py-1">
-                          + {off.length - 4} autres hors service
-                        </div>
+                        <div className="text-center text-[11px] text-ink-500 py-1">{tt("+ {{v}} autres hors service", { v: off.length - 4 })}</div>
                       )}
                     </div>
                   </section>
@@ -1195,24 +1154,23 @@ export default function DashboardPage() {
         {/* ALERTES (adaptées) */}
         <div>
           <Panel
-            title="Alertes"
+            title={tt("Alertes")}
             subtitle={`${alerts.length} alertes`}
             icon={<Bell className="w-4 h-4" />}
             right={
-              <Link to="/app/notifications" className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">
-                Toutes <ArrowRight className="w-3 h-3" />
+              <Link to="/app/notifications" className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">{tt("Toutes")}{" "}<ArrowRight className="w-3 h-3" />
               </Link>
             }
           >
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div className="relative overflow-hidden rounded-xl bg-paper border border-ink-200/60 p-3">
-                <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">Aujourd'hui</p>
+                <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Aujourd'hui")}</p>
                 <p className="mt-0.5 text-2xl font-black text-ink-900 tabular-nums">
                   {alerts.length}
                 </p>
               </div>
               <div className="relative overflow-hidden rounded-xl bg-paper border border-ink-200/60 p-3">
-                <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">Non lues</p>
+                <p className="text-[10px] uppercase tracking-[.14em] text-ink-500 font-semibold">{tt("Non lues")}</p>
                 <p className="mt-0.5 text-2xl font-black text-ink-900 tabular-nums">
                   {alerts.length}
                 </p>
@@ -1225,8 +1183,8 @@ export default function DashboardPage() {
               </div>
             ) : alerts.length === 0 ? (
               <EmptyState
-                title="Aucune alerte"
-                description="Vous serez notifié des retards, anomalies et événements importants."
+                title={tt("Aucune alerte")}
+                description={tt("Vous serez notifié des retards, anomalies et événements importants.")}
               />
             ) : (
               <div className="space-y-2">

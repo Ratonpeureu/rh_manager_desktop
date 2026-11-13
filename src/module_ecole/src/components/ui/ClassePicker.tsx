@@ -1,6 +1,7 @@
 import React from "react";
 import { optClasses, optMatieresClasse, optPeriodes } from "../../utils/options";
 import { LoadPicker } from "./LoadPicker";
+import { tt } from '@/i18n/translate';
 
 interface P {
   anneeId: string;
@@ -11,12 +12,12 @@ interface P {
 export function ClassePicker({ anneeId, value, onChange }: P) {
   return (
     <LoadPicker
-      label="Classe"
+      label={tt("Classe")}
       value={value}
       onChange={onChange}
       load={optClasses(anneeId)}
       loadKey={anneeId}
-      placeholder="Choisir une classe"
+      placeholder={tt("Choisir une classe")}
       searchable
     />
   );
@@ -25,12 +26,12 @@ export function ClassePicker({ anneeId, value, onChange }: P) {
 export function PeriodePicker({ anneeId, value, onChange }: P) {
   return (
     <LoadPicker
-      label="Période"
+      label={tt("Période")}
       value={value}
       onChange={onChange}
       load={optPeriodes(anneeId)}
       loadKey={anneeId}
-      placeholder="Choisir une période"
+      placeholder={tt("Choisir une période")}
       width="sm:w-52"
     />
   );
@@ -47,12 +48,12 @@ export function MatiereClassePicker({
 }) {
   return (
     <LoadPicker
-      label="Matière"
+      label={tt("Matière")}
       value={value}
       onChange={onChange}
       load={optMatieresClasse(classeId)}
       loadKey={classeId}
-      placeholder={classeId ? "Choisir une matière" : "Choisissez une classe"}
+      placeholder={classeId ? tt("Choisir une matière") : tt("Choisissez une classe")}
     />
   );
 }

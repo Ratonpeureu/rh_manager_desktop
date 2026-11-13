@@ -15,6 +15,8 @@ import { useCall } from '@/lib/video/CallProvider';
 import { useAuth } from '@/lib/auth';
 import { Employe } from '@/pages/PointagePage'; // tu peux importer ton type depuis où il vit
 import { createPortal } from 'react-dom'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* ════════════════════════════════════════════════════════════════════════
    HELPERS
@@ -58,13 +60,13 @@ function InviteModal({
   const handleInvite = async () => {
     if (selected.size === 0) return;
     setBusy(true);
-    const t = toast.loading('Envoi des invitations…');
+    const t = toast.loading(tt("Envoi des invitations…"));
     try {
       await videoInviteParticipants(meetId, Array.from(selected));
-      toast.success(`${selected.size} invitation(s) envoyée(s)`, { id: t });
+      toast.success(tt("{{size}} invitation(s) envoyée(s)", { size: selected.size }), { id: t });
       onClose();
     } catch (err: any) {
-      toast.error(err?.message || 'Erreur', { id: t });
+      toast.error(err?.message || tt("Erreur"), { id: t });
     } finally {
       setBusy(false);
     }
@@ -78,12 +80,12 @@ function InviteModal({
       onClick={onClose}
     >
       <div className="panel max-w-lg w-full p-6 animate-slide-up" onClick={e => e.stopPropagation()}>
-        <h3 className="font-display text-2xl text-ink-900 mb-4">Inviter des participants</h3>
+        <h3 className="font-display text-2xl text-ink-900 mb-4">{tt("Inviter des participants")}</h3>
         <div className="relative mb-2">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-400" />
           <input
-            className="input-base pl-9"
-            placeholder="Rechercher…"
+            className="input-base ps-9"
+            placeholder={tt("Rechercher…")}
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -95,14 +97,14 @@ function InviteModal({
               <button
                 key={emp.id}
                 onClick={() => toggle(String(emp.id))}
-                className={`flex items-center gap-3 px-3 py-2 w-full text-left ${checked ? 'bg-accent-50' : 'hover:bg-ink-50'}`}
+                className={`flex items-center gap-3 px-3 py-2 w-full text-start ${checked ? 'bg-accent-50' : 'hover:bg-ink-50'}`}
               >
                 <div className="h-7 w-7 rounded-full bg-gradient-to-br from-[#FFE26B] to-[#F5C518] flex items-center justify-center text-xs font-bold text-ink-900">
                   {initials(emp.prenom, emp.nom)}
                 </div>
                 <span className="text-sm font-medium">{emp.prenom} {emp.nom}</span>
-                <span className="ml-auto text-xs text-ink-500">{emp.email_interne || '—'}</span>
-                <div className={`h-5 w-5 rounded border-2 ml-2 flex items-center justify-center ${checked ? 'border-accent-500 bg-accent-100' : 'border-ink-300'}`}>
+                <span className="ms-auto text-xs text-ink-500">{emp.email_interne || '—'}</span>
+                <div className={`h-5 w-5 rounded border-2 ms-2 flex items-center justify-center ${checked ? 'border-accent-500 bg-accent-100' : 'border-ink-300'}`}>
                   {checked && <CheckCircle2 className="h-3 w-3 text-ink-900" strokeWidth={3} />}
                 </div>
               </button>
@@ -110,15 +112,13 @@ function InviteModal({
           })}
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <button className="btn-outline" onClick={onClose}>Annuler</button>
+          <button className="btn-outline" onClick={onClose}>{tt("Annuler")}</button>
           <button
             className="btn-accent"
             disabled={busy || selected.size === 0}
             onClick={handleInvite}
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Inviter ({selected.size})
-          </button>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{tt("Inviter ({{size}})", { size: selected.size })}</button>
         </div>
       </div>
     </div>,
@@ -128,7 +128,7 @@ function InviteModal({
 function fmtDateTime(iso?: string | null) {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('fr-FR', {
+    return new Date(iso).toLocaleString(appLocale(), {
       weekday: 'short', day: '2-digit', month: 'short',
       hour: '2-digit', minute: '2-digit',
     });
@@ -150,9 +150,9 @@ function initials(p: string, n: string) {
 }
 
 const STATUS_META: Record<string, { label: string; cls: string; dot: string }> = {
-  planned: { label: 'Planifiée', cls: 'bg-emerald-50 border-emerald-200 text-emerald-700', dot: 'bg-emerald-500' },
-  active:  { label: 'En direct',  cls: 'bg-red-50 border-red-200 text-red-700',           dot: 'bg-red-500 animate-pulse' },
-  ended:   { label: 'Terminée',   cls: 'bg-ink-100 border-ink-200 text-ink-500',          dot: 'bg-ink-400' },
+  planned: { label: tt("Planifiée"), cls: 'bg-emerald-50 border-emerald-200 text-emerald-700', dot: 'bg-emerald-500' },
+  active:  { label: tt("En direct"),  cls: 'bg-red-50 border-red-200 text-red-700',           dot: 'bg-red-500 animate-pulse' },
+  ended:   { label: tt("Terminée"),   cls: 'bg-ink-100 border-ink-200 text-ink-500',          dot: 'bg-ink-400' },
 };
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -165,7 +165,7 @@ function StatPill({
   return (
     <div className="group relative overflow-hidden rounded-2xl bg-paper border border-ink-200/70 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-raise-lg">
       <div
-        className="absolute -top-12 -right-12 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl pointer-events-none"
+        className="absolute -top-12 -end-12 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl pointer-events-none"
         style={{ background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)` }}
       />
       <div className="relative flex items-start justify-between gap-3">
@@ -180,7 +180,7 @@ function StatPill({
           <Icon className="w-6 h-6" strokeWidth={2.4} />
         </div>
       </div>
-      <div className="absolute left-0 right-0 bottom-0 h-1 opacity-70" style={{ background: gradient }} />
+      <div className="absolute start-0 end-0 bottom-0 h-1 opacity-70" style={{ background: gradient }} />
     </div>
   );
 }
@@ -226,9 +226,7 @@ function MeetCard({
                 className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-ink-900"
                 style={{ background: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)' }}
               >
-                <Crown className="h-2.5 w-2.5" strokeWidth={3} />
-                Vous êtes modérateur
-              </span>
+                <Crown className="h-2.5 w-2.5" strokeWidth={3} />{tt("Vous êtes modérateur")}</span>
             )}
           </div>
           <h3 className="font-display text-xl text-ink-900 leading-tight mt-1 truncate">
@@ -237,7 +235,7 @@ function MeetCard({
           <div className="mt-1 flex items-center gap-3 text-[11px] text-ink-500 flex-wrap">
             <span className="inline-flex items-center gap-1">
               <CalendarIcon className="h-3 w-3" />
-              {meet.scheduled_at ? fmtDateTime(meet.scheduled_at) : `Créée ${fmtRelative(meet.created_at)}`}
+              {meet.scheduled_at ? fmtDateTime(meet.scheduled_at) : tt("Créée {{fmtRelative}}", { fmtRelative: fmtRelative(meet.created_at) })}
             </span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
@@ -251,7 +249,7 @@ function MeetCard({
       {/* Participants avatars */}
       {meet.participants?.length > 0 && (
         <div className="flex items-center gap-2 mb-4">
-          <div className="flex -space-x-2">
+          <div className="flex -space-x-2 rtl:space-x-reverse">
             {meet.participants.slice(0, 5).map((pid) => {
               const e = employesMap.get(pid);
               const label = e ? initials(e.prenom, e.nom) : '?';
@@ -272,34 +270,26 @@ function MeetCard({
               </div>
             )}
           </div>
-          <span className="text-[11px] text-ink-500 ml-1">
-            {meet.participants.length} invité{meet.participants.length > 1 ? 's' : ''}
-          </span>
+          <span className="text-[11px] text-ink-500 ms-1">{tt("{{count}} invité(s)", { count: meet.participants.length })}</span>
         </div>
       )}
 
       <div className="flex items-center gap-2">
         {canJoin ? (
           <button onClick={() => onJoin(meet.id)} className="btn-accent flex-1">
-            <PlayCircle className="h-4 w-4" strokeWidth={2.4} />
-            Rejoindre
-          </button>
+            <PlayCircle className="h-4 w-4" strokeWidth={2.4} />{tt("Rejoindre")}</button>
         ) : (
-          <button disabled className="btn-outline flex-1 opacity-60 cursor-not-allowed">
-            Terminée
-          </button>
+          <button disabled className="btn-outline flex-1 opacity-60 cursor-not-allowed">{tt("Terminée")}</button>
         )}
         {isMine && meet.status === 'planned' && (
           <button onClick={() => onInvite(meet.id)} className="btn-ghost text-sm">
-            <UserPlus className="h-4 w-4" />
-            Inviter
-          </button>
+            <UserPlus className="h-4 w-4" />{tt("Inviter")}</button>
         )}
         {isMine && canJoin && (
           <button
             onClick={() => onEnd(meet.id)}
             className="btn-outline"
-            title="Terminer pour tous"
+            title={tt("Terminer pour tous")}
           >
             <XCircle className="h-4 w-4 text-danger" />
           </button>
@@ -355,10 +345,10 @@ function CreateMeetModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!entreprise) return;
-    if (!titre.trim()) { toast.error('Titre requis'); return; }
+    if (!titre.trim()) { toast.error(tt("Titre requis")); return; }
 
     setBusy(true);
-    const t = toast.loading('Création de la réunion…');
+    const t = toast.loading(tt("Création de la réunion…"));
     try {
       const meet = await videoCreateMeet({
         titre: titre.trim(),
@@ -367,11 +357,11 @@ function CreateMeetModal({
         scheduled_at: scheduledAt ? new Date(scheduledAt).toISOString() : null,
         duration_min: duration,
       });
-      toast.success('Réunion créée', { id: t });
+      toast.success(tt("Réunion créée"), { id: t });
       onCreated(meet);
       onClose();
     } catch (err: any) {
-      toast.error(err?.message || 'Création impossible', { id: t });
+      toast.error(err?.message || tt("Création impossible"), { id: t });
     } finally {
       setBusy(false);
     }
@@ -397,8 +387,8 @@ function CreateMeetModal({
             <VideoIcon className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="label-micro">Nouvelle réunion</div>
-            <h2 className="font-display text-2xl text-ink-900 leading-none">Créer une visio</h2>
+            <div className="label-micro">{tt("Nouvelle réunion")}</div>
+            <h2 className="font-display text-2xl text-ink-900 leading-none">{tt("Créer une visio")}</h2>
           </div>
           <button onClick={onClose} className="btn-ghost h-9 w-9 p-0">
             <X className="h-4 w-4" />
@@ -407,30 +397,30 @@ function CreateMeetModal({
 
         <form onSubmit={submit} className="flex-1 overflow-y-auto p-6 space-y-5">
           <div>
-            <label className="label-base">Titre</label>
+            <label className="label-base">{tt("Titre")}</label>
             <input
               autoFocus
               className="input-base"
               value={titre}
               onChange={(e) => setTitre(e.target.value)}
-              placeholder="Entretien annuel — Pierre Dupont"
+              placeholder={tt("Entretien annuel — Pierre Dupont")}
               required
             />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="label-base">Planifiée pour</label>
+              <label className="label-base">{tt("Planifiée pour")}</label>
               <input
                 type="datetime-local"
                 className="input-base"
                 value={scheduledAt}
                 onChange={(e) => setScheduledAt(e.target.value)}
               />
-              <p className="text-[11px] text-ink-500 mt-1">Laisser vide pour une réunion immédiate</p>
+              <p className="text-[11px] text-ink-500 mt-1">{tt("Laisser vide pour une réunion immédiate")}</p>
             </div>
             <div>
-              <label className="label-base">Durée prévue</label>
+              <label className="label-base">{tt("Durée prévue")}</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -449,25 +439,21 @@ function CreateMeetModal({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="label-base mb-0">Participants</label>
-              <span className="text-[11px] text-ink-500 font-semibold tabular-nums">
-                {selected.size} sélectionné{selected.size > 1 ? 's' : ''}
-              </span>
+              <label className="label-base mb-0">{tt("Participants")}</label>
+              <span className="text-[11px] text-ink-500 font-semibold tabular-nums">{tt("{{count}} sélectionné(s)", { count: selected.size })}</span>
             </div>
             <div className="relative mb-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <input
-                className="input-base pl-9"
-                placeholder="Rechercher un employé…"
+                className="input-base ps-9"
+                placeholder={tt("Rechercher un employé…")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <div className="max-h-60 overflow-y-auto rounded-md border border-ink-200 bg-white divide-y divide-ink-150">
               {filtered.length === 0 ? (
-                <div className="px-3 py-8 text-center text-xs text-ink-500">
-                  Aucun employé
-                </div>
+                <div className="px-3 py-8 text-center text-xs text-ink-500">{tt("Aucun employé")}</div>
               ) : filtered.map((e) => {
                 const checked = selected.has(String(e.id));
                 return (
@@ -476,7 +462,7 @@ function CreateMeetModal({
                     key={e.id}
                     onClick={() => toggle(String(e.id))}
                     className={[
-                      'w-full flex items-center gap-3 px-3 py-2 text-left transition-colors',
+                      'w-full flex items-center gap-3 px-3 py-2 text-start transition-colors',
                       checked ? 'bg-accent-50' : 'hover:bg-ink-50',
                     ].join(' ')}
                   >
@@ -515,13 +501,9 @@ function CreateMeetModal({
         </form>
 
         <footer className="px-6 py-4 border-t border-ink-200 bg-ink-50/40 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-outline">
-            Annuler
-          </button>
+          <button type="button" onClick={onClose} className="btn-outline">{tt("Annuler")}</button>
           <button type="button" onClick={submit} disabled={busy || !titre.trim()} className="btn-accent">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" strokeWidth={2.4} />}
-            Créer la réunion
-          </button>
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" strokeWidth={2.4} />}{tt("Créer la réunion")}</button>
         </footer>
       </div>
     </div>,
@@ -592,13 +574,13 @@ export default function VisioPage() {
   };
 
   const handleEnd = async (id: string) => {
-    const t = toast.loading('Fin de la réunion…');
+    const t = toast.loading(tt("Fin de la réunion…"));
     try {
       await videoEndMeet(id);
-      toast.success('Réunion terminée', { id: t });
+      toast.success(tt("Réunion terminée"), { id: t });
       refresh();
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur', { id: t });
+      toast.error(e?.message || tt("Erreur"), { id: t });
     }
   };
 
@@ -607,11 +589,11 @@ export default function VisioPage() {
       {/* HERO */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
         />
         <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51844 0%, transparent 60%)' }}
         />
         <div className="pointer-events-none absolute inset-0 bg-dotted opacity-40" />
@@ -619,53 +601,43 @@ export default function VisioPage() {
         <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <PhoneCall className="h-3 w-3 text-accent-400" />
-              Visio · Salles privées
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-              Vos
-              <span className="relative inline-block ml-2">
-                <span className="relative z-10">réunions vidéo</span>
+              <PhoneCall className="h-3 w-3 text-accent-400" />{tt("Visio · Salles privées")}</div>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Vos")}<span className="relative inline-block ms-2">
+                <span className="relative z-10">{tt("réunions vidéo")}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                  className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                   style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
                 />
               </span>
             </h1>
-            <p className="mt-2 text-sm text-ink-500 max-w-xl">
-              Créez, planifiez et rejoignez des réunions sécurisées. Continuez à naviguer dans l'app sans couper l'appel.
-            </p>
+            <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Créez, planifiez et rejoignez des réunions sécurisées. Continuez à naviguer dans l'app sans couper l'appel.")}</p>
           </div>
           <div className="flex items-center gap-2">
             {activeMeet && (
               <button onClick={() => setView('expanded')} className="btn-outline">
-                <Sparkles className="h-4 w-4 text-accent-600" />
-                Reprendre l'appel
-              </button>
+                <Sparkles className="h-4 w-4 text-accent-600" />{tt("Reprendre l'appel")}</button>
             )}
             <button onClick={() => setCreateOpen(true)} className="btn-accent">
-              <Plus className="h-4 w-4" strokeWidth={2.4} />
-              Nouvelle réunion
-            </button>
+              <Plus className="h-4 w-4" strokeWidth={2.4} />{tt("Nouvelle réunion")}</button>
           </div>
         </div>
       </div>
 
       {/* KPI */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatPill icon={VideoIcon}   label="Total"      value={stats.total}   gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" />
-        <StatPill icon={UserCheck}   label="Planifiées" value={stats.planned} gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" />
-        <StatPill icon={PhoneCall}   label="En direct"  value={stats.active}  gradient="linear-gradient(135deg, #F87171 0%, #DC2626 100%)" solid="#EF4444" />
-        <StatPill icon={CheckCircle2} label="Terminées" value={stats.ended}   gradient="linear-gradient(135deg, #94A3B8 0%, #475569 100%)" solid="#64748B" />
+        <StatPill icon={VideoIcon}   label={tt("Total")}      value={stats.total}   gradient="linear-gradient(135deg, #1F2937 0%, #0B0B0B 100%)" solid="#1F2937" />
+        <StatPill icon={UserCheck}   label={tt("Planifiées")} value={stats.planned} gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" solid="#10B981" />
+        <StatPill icon={PhoneCall}   label={tt("En direct")}  value={stats.active}  gradient="linear-gradient(135deg, #F87171 0%, #DC2626 100%)" solid="#EF4444" />
+        <StatPill icon={CheckCircle2} label={tt("Terminées")} value={stats.ended}   gradient="linear-gradient(135deg, #94A3B8 0%, #475569 100%)" solid="#64748B" />
       </div>
 
       {/* FILTERS */}
       <div className="panel p-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
           <input
-            className="input-base pl-9"
-            placeholder="Rechercher par titre ou identifiant…"
+            className="input-base ps-9"
+            placeholder={tt("Rechercher par titre ou identifiant…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -682,7 +654,7 @@ export default function VisioPage() {
                   : 'text-ink-600 hover:text-ink-900',
               ].join(' ')}
             >
-              {s === 'all' ? 'Toutes' : STATUS_META[s].label}
+              {s === 'all' ? tt("Toutes") : STATUS_META[s].label}
             </button>
           ))}
         </div>
@@ -700,13 +672,10 @@ export default function VisioPage() {
           <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
             <VideoIcon className="h-6 w-6 text-ink-400" />
           </div>
-          <h3 className="font-display text-2xl text-ink-900">Aucune réunion</h3>
-          <p className="text-sm text-ink-500 mt-1 mb-4">
-            Créez votre première visio pour commencer.
-          </p>
+          <h3 className="font-display text-2xl text-ink-900">{tt("Aucune réunion")}</h3>
+          <p className="text-sm text-ink-500 mt-1 mb-4">{tt("Créez votre première visio pour commencer.")}</p>
           <button onClick={() => setCreateOpen(true)} className="btn-accent">
-            <Plus className="h-4 w-4" /> Nouvelle réunion
-          </button>
+            <Plus className="h-4 w-4" />{" "}{tt("Nouvelle réunion")}</button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

@@ -7,6 +7,7 @@ import type {
   Modele,
 } from '@/lib/document_temp_api'
 import { CATEGORIE_BULLETIN } from '@/lib/document_temp_api'
+import { tt } from '@/i18n/translate';
 // ═════════════ Vocabulaire RH (aucun terme technique affiché) ═════════════
 
 const GROUPES: Record<string, string> = {
@@ -25,7 +26,7 @@ export const libelleGroupe = (g: string) =>
   GROUPES[g] ?? (g ? g.charAt(0).toUpperCase() + g.slice(1) : 'Autres informations')
 
 export const LIBELLE_TYPE: Record<string, string> = {
-  text: 'Texte',
+  text: tt("Texte"),
   date: 'Date',
   number: 'Nombre',
   select: 'Choix dans une liste',

@@ -4,6 +4,8 @@ import mammoth from 'mammoth'
 import { type DocumentGenere, documentDownloadDocx } from '@/lib/document_temp_api'
 import { StatutBadge } from './DocSection'
 import { getOrConvertDocxHtml } from './docHtmlCache'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 interface DocumentCardProps {
   doc: DocumentGenere
@@ -61,15 +63,15 @@ export function DocumentCard({ doc, onOpen }: DocumentCardProps) {
     }
   }, [doc.id, doc.statut, visible, aDocx])
 
-  const dateGeneration = doc.date_generation ? new Date(doc.date_generation).toLocaleDateString('fr-FR') : '—'
+  const dateGeneration = doc.date_generation ? new Date(doc.date_generation).toLocaleDateString(appLocale()) : '—'
 
   return (
     <div ref={rootRef} className="panel panel-hover group flex flex-col overflow-hidden animate-slide-up" data-ctx="document" data-id={doc.id} data-label={doc.nom_document ?? ''}>
       <button
         type="button"
         onClick={onOpen}
-        title="Ouvrir le document"
-        className="relative block w-full overflow-hidden border-b border-ink-200 bg-ink-50/50 text-left"
+        title={tt("Ouvrir le document")}
+        className="relative block w-full overflow-hidden border-b border-ink-200 bg-ink-50/50 text-start"
         style={{ aspectRatio: '210 / 297', maxHeight: 320 }}
       >
         <div className="absolute inset-0 overflow-hidden px-5 py-6">
@@ -91,33 +93,31 @@ export function DocumentCard({ doc, onOpen }: DocumentCardProps) {
         {state === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
             <FileText size={28} className="text-ink-300" />
-            <span className="text-[11px] text-ink-500">Aperçu indisponible</span>
+            <span className="text-[11px] text-ink-500">{tt("Aperçu indisponible")}</span>
           </div>
         )}
 
         <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 opacity-0 transition-[opacity,background-color] duration-200 group-hover:bg-ink-900/25 group-hover:opacity-100">
           <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-[12px] font-semibold text-ink-900 shadow-lift">
-            <Eye size={15} />
-            Ouvrir
-          </span>
+            <Eye size={15} />{tt("Ouvrir")}</span>
         </div>
 
         {doc.categorie_document && (
-          <div className="absolute left-2 top-2 max-w-[60%]">
+          <div className="absolute start-2 top-2 max-w-[60%]">
             <span className="inline-flex h-6 max-w-full items-center gap-1 rounded-md bg-white/95 px-2 font-mono text-[11px] font-bold text-ink-900 shadow-flat">
               <Tag size={11} className="shrink-0" />
               <span className="truncate">{doc.categorie_document}</span>
             </span>
           </div>
         )}
-        <div className="absolute right-2 top-2">
+        <div className="absolute end-2 top-2">
           <StatutBadge statut={doc.statut} type="document" />
         </div>
       </button>
 
       <div className="flex flex-1 flex-col gap-2 p-3.5">
         <div className="min-w-0">
-          <div className="truncate font-medium text-ink-900">{doc.nom_document || 'Document'}</div>
+          <div className="truncate font-medium text-ink-900">{doc.nom_document || tt("Document")}</div>
           {doc.employe_nom && (
             <div className="mt-0.5 flex items-center gap-1 text-[11px] text-ink-600">
               <User size={11} />
@@ -129,8 +129,8 @@ export function DocumentCard({ doc, onOpen }: DocumentCardProps) {
               <Calendar size={11} />
               {dateGeneration}
             </span>
-            {aDocx && <span className="tag">Word</span>}
-            {aPdf && <span className="tag">PDF</span>}
+            {aDocx && <span className="tag">{tt("Word")}</span>}
+            {aPdf && <span className="tag">{tt("PDF")}</span>}
           </div>
         </div>
       </div>

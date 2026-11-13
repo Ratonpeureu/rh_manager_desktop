@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { CalendarXIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import type { Row } from "../../types/ui";
 import { str, valueLabel } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const PALETTE = ["#0067C0", "#0F7B6C", "#8764B8", "#CA5010", "#C239B3", "#107C10", "#0099BC", "#E74856", "#4F6BED", "#8E562E"];
@@ -25,7 +26,7 @@ export function EdtGrid({ grille }: { grille: Record<string, unknown> }) {
         <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-black/[0.04] text-[#8A8A8A]">
           <CalendarXIcon className="h-5 w-5" aria-hidden="true" />
         </span>
-        <p className="text-[13.5px] text-[#5D5D5D]">Aucun créneau.</p>
+        <p className="text-[13.5px] text-[#5D5D5D]">{tt("Aucun créneau.")}</p>
       </div>
     );
 
@@ -45,7 +46,7 @@ export function EdtGrid({ grille }: { grille: Record<string, unknown> }) {
               }`}>
               <div className="mb-1.5 flex items-center justify-between gap-2 px-2 py-1.5">
                 <h4 className={`text-[13px] font-semibold ${isToday ? "text-[var(--em-accent,#0067C0)]" : "text-[#1A1A1A]"}`}>
-                  {DAYS[Number(k)] ?? `Jour ${k}`}
+                  {DAYS[Number(k)] ?? tt("Jour {{k}}", { k })}
                 </h4>
                 <span
                   className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
@@ -57,9 +58,7 @@ export function EdtGrid({ grille }: { grille: Record<string, unknown> }) {
 
               <div className="flex flex-1 flex-col gap-1.5">
                 {slots.length === 0 && (
-                  <div className="grid flex-1 place-items-center rounded-[8px] border border-dashed border-black/[0.12] px-3 py-5 text-[12.5px] text-[#8A8A8A]">
-                    Libre
-                  </div>
+                  <div className="grid flex-1 place-items-center rounded-[8px] border border-dashed border-black/[0.12] px-3 py-5 text-[12.5px] text-[#8A8A8A]">{tt("Libre")}</div>
                 )}
                 {slots.map((c, i) => {
                   const title = str(c.matiere) || valueLabel(str(c.type)) || "Créneau";
@@ -70,9 +69,9 @@ export function EdtGrid({ grille }: { grille: Record<string, unknown> }) {
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2, delay: Math.min(i, 6) * 0.04, ease: [0.23, 1, 0.32, 1] }}
-                      className="relative overflow-hidden rounded-[8px] border bg-white py-2.5 pl-3.5 pr-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                      className="relative overflow-hidden rounded-[8px] border bg-white py-2.5 ps-3.5 pe-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
                       style={{ borderColor: `${color}2E` }}>
-                      <span className="absolute inset-y-2 left-1 w-[3px] rounded-full" style={{ background: color }} aria-hidden="true" />
+                      <span className="absolute inset-y-2 start-1 w-[3px] rounded-full" style={{ background: color }} aria-hidden="true" />
                       <p className="flex items-center gap-1.5 text-[12px] font-semibold tabular-nums" style={{ color }}>
                         <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
                         {str(c.heure_debut)} – {str(c.heure_fin)}

@@ -64,7 +64,7 @@ export function Tabs({ tabs, value, onChange }: TabsProps) {
               <motion.span
                 layoutId={layoutId}
                 aria-hidden="true"
-                className="absolute -bottom-[5px] left-[calc(50%-10px)] h-[3px] w-5 rounded-full"
+                className="absolute -bottom-[5px] start-[calc(50%-10px)] h-[3px] w-5 rounded-full"
                 style={{ background: "var(--em-accent, #0067C0)" }}
                 transition={{ type: "spring", stiffness: 520, damping: 38 }}
               />

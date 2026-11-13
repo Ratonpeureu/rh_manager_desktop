@@ -44,6 +44,7 @@ import { Input } from "@/components/ui/Input";
 import { Field } from "@/components/ui/Field";
 import { LoadingBlock, Spinner } from "@/components/ui/Spinner";
 import { PageHeader, EmptyState } from "@/components/Helper";
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    PARAMÈTRES · TEMPLATES D'IMPRESSION
@@ -52,35 +53,35 @@ import { PageHeader, EmptyState } from "@/components/Helper";
    ════════════════════════════════════════════════════════════════════════ */
 
 const TYPES_CIBLE: { value: TypeCibleTemplate; label: string }[] = [
-    { value: "demande_rh", label: "Demande RH" },
-    { value: "sanction", label: "Sanction" },
-    { value: "conge", label: "Congé" },
-    { value: "autre", label: "Autre" },
+    { value: "demande_rh", label: tt("Demande RH") },
+    { value: "sanction", label: tt("Sanction") },
+    { value: "conge", label: tt("Congé") },
+    { value: "autre", label: tt("Autre") },
 ];
 
 const FORMATS: { value: "docx" | "xlsx"; label: string }[] = [
-    { value: "docx", label: "Word (.docx)" },
-    { value: "xlsx", label: "Excel (.xlsx)" },
+    { value: "docx", label: tt("Word (.docx)") },
+    { value: "xlsx", label: tt("Excel (.xlsx)") },
 ];
 
 /* ── Sous-types statiques (référentiel backend) ───────────────────────── */
 // demande_rh -> TYPE_DEMANDE_LIBELLES (backend)
 const SOUS_TYPES_DEMANDE_RH: { value: string; label: string }[] = [
-    { value: "justification_absence", label: "Justification d'absence" },
-    { value: "justification_retard", label: "Justification de retard" },
-    { value: "demande_explication", label: "Demande d'explication" },
-    { value: "avertissement", label: "Avertissement" },
-    { value: "mise_en_demeure", label: "Mise en demeure" },
-    { value: "autre", label: "Autre demande" },
+    { value: "justification_absence", label: tt("Justification d'absence") },
+    { value: "justification_retard", label: tt("Justification de retard") },
+    { value: "demande_explication", label: tt("Demande d'explication") },
+    { value: "avertissement", label: tt("Avertissement") },
+    { value: "mise_en_demeure", label: tt("Mise en demeure") },
+    { value: "autre", label: tt("Autre demande") },
 ];
 // sanction -> TYPE_SANCTION_LIBELLES (backend)
 const SOUS_TYPES_SANCTION: { value: string; label: string }[] = [
-    { value: "avertissement_ecrit", label: "Avertissement écrit" },
-    { value: "blâme", label: "Blâme" },
-    { value: "mise_a_pied", label: "Mise à pied" },
-    { value: "retenue_salaire", label: "Retenue sur salaire" },
-    { value: "licenciement", label: "Licenciement" },
-    { value: "autre", label: "Sanction disciplinaire" },
+    { value: "avertissement_ecrit", label: tt("Avertissement écrit") },
+    { value: "blâme", label: tt("Blâme") },
+    { value: "mise_a_pied", label: tt("Mise à pied") },
+    { value: "retenue_salaire", label: tt("Retenue sur salaire") },
+    { value: "licenciement", label: tt("Licenciement") },
+    { value: "autre", label: tt("Sanction disciplinaire") },
 ];
 
 type SousTypeOption = { value: string; label: string };
@@ -112,7 +113,7 @@ function SousTypeSelect({
             <Input
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                placeholder="Optionnel"
+                placeholder={tt("Optionnel")}
             />
         );
     }
@@ -123,7 +124,7 @@ function SousTypeSelect({
             onChange={(e) => onChange(e.target.value)}
             className="w-full h-10 rounded-md border-2 border-ink-200 bg-white px-3 text-sm focus:border-accent-400 outline-none"
         >
-            <option value="">— Aucun</option>
+            <option value="">{tt("— Aucun")}</option>
             {options.map((o) => (
                 <option key={o.value} value={o.value}>
                     {o.label}
@@ -156,7 +157,7 @@ export function TemplatesImpressionSection() {
             });
             setTemplates(Array.isArray(r) ? r : []);
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur de chargement");
+            toast.error(e?.message ?? tt("Erreur de chargement"));
             setTemplates([]);
         } finally {
             setLoading(false);
@@ -217,15 +218,15 @@ export function TemplatesImpressionSection() {
     }, [filtered]);
 
     const supprimer = async (t: TemplateImpression) => {
-        if (!window.confirm(`Supprimer le template « ${t.nom} » ?`)) return;
+        if (!window.confirm(tt("Supprimer le template « {{nom}} » ?", { nom: t.nom }))) return;
         setBusyId(t.id);
         try {
             await templateImpressionDelete(t.id);
-            toast.success("Template supprimé");
+            toast.success(tt("Template supprimé"));
             if (openId === t.id) setOpenId(null);
             await load();
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur");
+            toast.error(e?.message ?? tt("Erreur"));
         } finally {
             setBusyId("");
         }
@@ -234,17 +235,15 @@ export function TemplatesImpressionSection() {
     return (
         <div className="space-y-6">
             <PageHeader
-                eyebrow="Paramètres · Templates d'impression"
-                title="Templates"
-                highlight="d'impression"
-                subtitle="Importez vos modèles de documents, configurez leurs paramètres et gérez les placeholders disponibles par type."
+                eyebrow={tt("Paramètres · Templates d'impression")}
+                title={tt("Templates")}
+                highlight={tt("d'impression")}
+                subtitle={tt("Importez vos modèles de documents, configurez leurs paramètres et gérez les placeholders disponibles par type.")}
                 glow="rgba(59,130,246,0.35)"
                 icon={Files}
                 actions={
                     <Button onClick={() => setImportOpen(true)} className="btn-accent">
-                        <UploadCloud className="h-4 w-4" strokeWidth={2.6} /> Importer un
-                        template
-                    </Button>
+                        <UploadCloud className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Importer un template")}</Button>
                 }
             />
 
@@ -260,20 +259,18 @@ export function TemplatesImpressionSection() {
                 >
                     <section className="panel p-4 flex flex-wrap items-end gap-3 justify-between animate-slide-up">
                         <div className="label-micro flex items-center gap-1.5">
-                            <Layers className="h-3 w-3 text-accent-600" /> Templates groupés par
-                            type de cible
-                        </div>
+                            <Layers className="h-3 w-3 text-accent-600" />{" "}{tt("Templates groupés par type de cible")}</div>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="relative">
-                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                                 <Input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Rechercher un template…"
-                                    className="pl-9 w-[220px]"
+                                    placeholder={tt("Rechercher un template…")}
+                                    className="ps-9 w-[220px]"
                                 />
                             </div>
-                            <Field label="Type de cible" className="w-[180px]">
+                            <Field label={tt("Type de cible")} className="w-[180px]">
                                 <select
                                     value={filtreCible}
                                     onChange={(e) =>
@@ -283,7 +280,7 @@ export function TemplatesImpressionSection() {
                                     }
                                     className="w-full h-10 rounded-md border-2 border-ink-200 bg-white px-3 text-sm focus:border-accent-400 outline-none"
                                 >
-                                    <option value="">Tous les types</option>
+                                    <option value="">{tt("Tous les types")}</option>
                                     {TYPES_CIBLE.map((t) => (
                                         <option key={t.value} value={t.value}>
                                             {t.label}
@@ -297,27 +294,23 @@ export function TemplatesImpressionSection() {
                                     checked={actifOnly}
                                     onChange={(e) => setActifOnly(e.target.checked)}
                                     className="accent-accent-500"
-                                />
-                                Actifs uniquement
-                            </label>
+                                />{tt("Actifs uniquement")}</label>
                             <Button onClick={load} disabled={loading} className="btn-outline">
                                 {loading ? (
                                     <Spinner className="h-4 w-4" />
                                 ) : (
                                     <RefreshCw className="h-4 w-4" strokeWidth={2.6} />
-                                )}
-                                Actualiser
-                            </Button>
+                                )}{tt("Actualiser")}</Button>
                         </div>
                     </section>
 
                     {loading ? (
-                        <LoadingBlock label="Chargement des templates…" />
+                        <LoadingBlock label={tt("Chargement des templates…")} />
                     ) : groupes.length === 0 ? (
                         <EmptyState
                             icon={Files}
-                            title="Aucun template"
-                            text="Importez un modèle de document pour commencer."
+                            title={tt("Aucun template")}
+                            text={tt("Importez un modèle de document pour commencer.")}
                         />
                     ) : (
                         <div className="space-y-6">
@@ -362,7 +355,7 @@ export function TemplatesImpressionSection() {
                                                         <div className="text-sm font-semibold text-ink-900 truncate">
                                                             {t.nom}
                                                             {sLabel && (
-                                                                <span className="ml-2 text-ink-600 font-normal">
+                                                                <span className="ms-2 text-ink-600 font-normal">
                                                                     · {sLabel}
                                                                 </span>
                                                             )}
@@ -374,9 +367,7 @@ export function TemplatesImpressionSection() {
                                                             </span>
                                                             <span className="inline-flex items-center gap-1">
                                                                 <Braces className="h-3 w-3" />
-                                                                {(t.placeholders ?? []).length}{" "}
-                                                                placeholder(s)
-                                                            </span>
+                                                                {(t.placeholders ?? []).length}{" "}{tt("placeholder(s)")}</span>
                                                         </div>
                                                     </div>
                                                     <span
@@ -386,7 +377,7 @@ export function TemplatesImpressionSection() {
                                                                 : "bg-ink-50 text-ink-500 border border-ink-200"
                                                         }`}
                                                     >
-                                                        {t.actif ? "Actif" : "Inactif"}
+                                                        {t.actif ? tt("Actif") : tt("Inactif")}
                                                     </span>
                                                     <button
                                                         onClick={(e) => {
@@ -400,9 +391,7 @@ export function TemplatesImpressionSection() {
                                                             <Spinner className="h-3.5 w-3.5" />
                                                         ) : (
                                                             <Trash2 className="h-3.5 w-3.5" />
-                                                        )}
-                                                        Supprimer
-                                                    </button>
+                                                        )}{tt("Supprimer")}</button>
                                                 </li>
                                             );
                                         })}
@@ -491,7 +480,7 @@ function TemplateDrawer({
             setStructure(t.structure_markdown ?? "");
             setPlaceholdersStr((t.placeholders ?? []).join(", "));
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur de chargement");
+            toast.error(e?.message ?? tt("Erreur de chargement"));
             setTemplate(null);
         } finally {
             setLoading(false);
@@ -514,7 +503,7 @@ function TemplateDrawer({
             const r = await templatesImpressionPlaceholders(typeCible);
             setStd(r);
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur");
+            toast.error(e?.message ?? tt("Erreur"));
             setStd(null);
         } finally {
             setStdLoading(false);
@@ -522,7 +511,7 @@ function TemplateDrawer({
     };
 
     const save = async () => {
-        if (!nom.trim()) return toast.error("Nom obligatoire");
+        if (!nom.trim()) return toast.error(tt("Nom obligatoire"));
         setSaving(true);
         try {
             const placeholders = placeholdersStr
@@ -538,10 +527,10 @@ function TemplateDrawer({
                 structure_markdown: structure,
                 placeholders,
             });
-            toast.success("Template mis à jour");
+            toast.success(tt("Template mis à jour"));
             await onSaved();
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur lors de l'enregistrement");
+            toast.error(e?.message ?? tt("Erreur lors de l'enregistrement"));
         } finally {
             setSaving(false);
         }
@@ -553,10 +542,10 @@ function TemplateDrawer({
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
-            className="fixed top-0 right-0 z-[100] h-full w-full max-w-xl bg-ink-50 shadow-raise border-l border-ink-200 flex flex-col"
+            className="fixed top-0 end-0 z-[100] h-full w-full max-w-xl bg-ink-50 shadow-raise border-s border-ink-200 flex flex-col"
             role="dialog"
             aria-modal="false"
-            aria-label="Édition du template"
+            aria-label={tt("Édition du template")}
         >
             <div className="flex items-center gap-3 bg-ink-50/95 backdrop-blur border-b border-ink-200 px-5 py-4 shrink-0">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink-900 text-accent-400 shrink-0">
@@ -564,7 +553,7 @@ function TemplateDrawer({
                 </span>
                 <div className="flex-1 min-w-0">
                     <div className="font-display text-xl text-ink-900 leading-tight truncate">
-                        {template?.nom || "Template"}
+                        {template?.nom || tt("Template")}
                     </div>
                     <div className="text-xs text-ink-500">
                         {cibleLabel(typeCible)} · {format}
@@ -572,7 +561,7 @@ function TemplateDrawer({
                 </div>
                 <button
                     onClick={onClose}
-                    aria-label="Fermer"
+                    aria-label={tt("Fermer")}
                     className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition-colors"
                 >
                     <X className="h-5 w-5" />
@@ -581,25 +570,25 @@ function TemplateDrawer({
 
             <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-6 space-y-5">
                 {loading ? (
-                    <LoadingBlock label="Chargement du template…" />
+                    <LoadingBlock label={tt("Chargement du template…")} />
                 ) : !template ? (
                     <EmptyState
                         icon={FileText}
-                        title="Introuvable"
-                        text="Ce template est indisponible."
+                        title={tt("Introuvable")}
+                        text={tt("Ce template est indisponible.")}
                     />
                 ) : (
                     <>
                         <div className="panel p-4 space-y-3">
-                            <Field label="Nom">
+                            <Field label={tt("Nom")}>
                                 <Input
                                     value={nom}
                                     onChange={(e) => setNom(e.target.value)}
-                                    placeholder="Nom du template"
+                                    placeholder={tt("Nom du template")}
                                 />
                             </Field>
                             <div className="grid grid-cols-2 gap-3">
-                                <Field label="Type de cible">
+                                <Field label={tt("Type de cible")}>
                                     <select
                                         value={typeCible}
                                         onChange={(e) =>
@@ -616,7 +605,7 @@ function TemplateDrawer({
                                         ))}
                                     </select>
                                 </Field>
-                                <Field label="Format recommandé">
+                                <Field label={tt("Format recommandé")}>
                                     <select
                                         value={format}
                                         onChange={(e) =>
@@ -632,7 +621,7 @@ function TemplateDrawer({
                                     </select>
                                 </Field>
                             </div>
-                            <Field label="Sous-type">
+                            <Field label={tt("Sous-type")}>
                                 <SousTypeSelect
                                     typeCible={typeCible}
                                     value={sousType}
@@ -648,15 +637,14 @@ function TemplateDrawer({
                                     className={`h-4 w-4 ${actif ? "text-emerald-600" : "text-ink-400"}`}
                                     strokeWidth={2.6}
                                 />
-                                {actif ? "Actif" : "Inactif"}
+                                {actif ? tt("Actif") : tt("Inactif")}
                             </button>
                         </div>
 
                         <div className="panel p-4 space-y-3">
                             <div className="flex items-center justify-between">
                                 <div className="label-micro flex items-center gap-1.5">
-                                    <Braces className="h-3 w-3 text-accent-600" /> Placeholders
-                                </div>
+                                    <Braces className="h-3 w-3 text-accent-600" />{" "}{tt("Placeholders")}</div>
                                 <Button
                                     onClick={chargerStandards}
                                     disabled={stdLoading}
@@ -666,27 +654,21 @@ function TemplateDrawer({
                                         <Spinner className="h-4 w-4" />
                                     ) : (
                                         <Sparkles className="h-4 w-4" strokeWidth={2.6} />
-                                    )}
-                                    Placeholders standards
-                                </Button>
+                                    )}{tt("Placeholders standards")}</Button>
                             </div>
                             <textarea
                                 value={placeholdersStr}
                                 onChange={(e) => setPlaceholdersStr(e.target.value)}
                                 rows={3}
-                                placeholder="Séparés par des virgules"
+                                placeholder={tt("Séparés par des virgules")}
                                 className="w-full rounded-md border-2 border-ink-200 bg-white px-3 py-2 text-sm font-mono focus:border-accent-400 outline-none"
                             />
                             {std && (
                                 <div className="rounded-md border border-ink-200 bg-white p-3">
-                                    <div className="label-micro mb-2">
-                                        Disponibles pour {cibleLabel(std.type_cible)}
-                                    </div>
+                                    <div className="label-micro mb-2">{tt("Disponibles pour {{cibleLabel}}", { cibleLabel: cibleLabel(std.type_cible) })}</div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {std.placeholders.length === 0 ? (
-                                            <span className="text-[12px] text-ink-500">
-                                                Aucun placeholder standard.
-                                            </span>
+                                            <span className="text-[12px] text-ink-500">{tt("Aucun placeholder standard.")}</span>
                                         ) : (
                                             std.placeholders.map((p) => (
                                                 <button
@@ -714,14 +696,12 @@ function TemplateDrawer({
 
                         <div className="panel p-4 space-y-3">
                             <div className="label-micro flex items-center gap-1.5">
-                                <FileText className="h-3 w-3 text-accent-600" /> Structure
-                                (Markdown)
-                            </div>
+                                <FileText className="h-3 w-3 text-accent-600" />{" "}{tt("Structure (Markdown)")}</div>
                             <textarea
                                 value={structure}
                                 onChange={(e) => setStructure(e.target.value)}
                                 rows={12}
-                                placeholder="Structure markdown du document"
+                                placeholder={tt("Structure markdown du document")}
                                 className="w-full rounded-md border-2 border-ink-200 bg-white px-3 py-2 text-sm font-mono focus:border-accent-400 outline-none"
                             />
                         </div>
@@ -735,9 +715,7 @@ function TemplateDrawer({
                                 <Spinner className="h-4 w-4" />
                             ) : (
                                 <Save className="h-4 w-4" strokeWidth={2.6} />
-                            )}
-                            Enregistrer les modifications
-                        </Button>
+                            )}{tt("Enregistrer les modifications")}</Button>
                     </>
                 )}
             </div>
@@ -778,7 +756,7 @@ function ImportModal({
     };
 
     const scan = async () => {
-        if (!file) return toast.error("Sélectionnez un fichier");
+        if (!file) return toast.error(tt("Sélectionnez un fichier"));
         setBusy(true);
         try {
             const r = await templateImpressionScan(
@@ -788,14 +766,14 @@ function ImportModal({
                 nom.trim() || undefined,
             );
             if (!r.ok) {
-                toast.error(r.erreur ?? "Échec de l'analyse");
+                toast.error(r.erreur ?? tt("Échec de l'analyse"));
                 setResult(null);
             } else {
                 setResult(r);
-                toast.success("Template analysé");
+                toast.success(tt("Template analysé"));
             }
         } catch (e: any) {
-            toast.error(e?.message ?? "Erreur lors de l'analyse");
+            toast.error(e?.message ?? tt("Erreur lors de l'analyse"));
         } finally {
             setBusy(false);
         }
@@ -818,16 +796,14 @@ function ImportModal({
                 className="panel w-full max-w-lg overflow-hidden"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Importer un template"
+                aria-label={tt("Importer un template")}
             >
                 <div className="px-5 py-4 border-b border-ink-200 flex items-center justify-between">
                     <div className="label-micro flex items-center gap-1.5">
-                        <UploadCloud className="h-3 w-3 text-accent-600" /> Importer un
-                        template
-                    </div>
+                        <UploadCloud className="h-3 w-3 text-accent-600" />{" "}{tt("Importer un template")}</div>
                     <button
                         onClick={onClose}
-                        aria-label="Fermer"
+                        aria-label={tt("Fermer")}
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-500 hover:bg-ink-100 hover:text-ink-900 transition-colors"
                     >
                         <X className="h-4 w-4" />
@@ -841,11 +817,9 @@ function ImportModal({
                     >
                         <UploadCloud className="h-6 w-6 mx-auto text-ink-400" />
                         <div className="mt-2 text-sm font-semibold text-ink-900">
-                            {file ? file.name : "Choisir un fichier"}
+                            {file ? file.name : tt("Choisir un fichier")}
                         </div>
-                        <div className="text-[11px] text-ink-500 mt-0.5">
-                            Image du document (JPEG, PNG, .webp)
-                        </div>
+                        <div className="text-[11px] text-ink-500 mt-0.5">{tt("Image du document (JPEG, PNG, .webp)")}</div>
                         <input
                             ref={fileRef}
                             type="file"
@@ -859,7 +833,7 @@ function ImportModal({
                     </button>
 
                     <div className="grid grid-cols-2 gap-3">
-                        <Field label="Type de cible">
+                        <Field label={tt("Type de cible")}>
                             <select
                                 value={typeCible}
                                 onChange={(e) =>
@@ -876,7 +850,7 @@ function ImportModal({
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Sous-type">
+                        <Field label={tt("Sous-type")}>
                             <SousTypeSelect
                                 typeCible={typeCible}
                                 value={sousType}
@@ -885,11 +859,11 @@ function ImportModal({
                             />
                         </Field>
                     </div>
-                    <Field label="Nom">
+                    <Field label={tt("Nom")}>
                         <Input
                             value={nom}
                             onChange={(e) => setNom(e.target.value)}
-                            placeholder="Optionnel"
+                            placeholder={tt("Optionnel")}
                         />
                     </Field>
 
@@ -919,21 +893,18 @@ function ImportModal({
 
                 <div className="px-5 py-4 border-t border-ink-200 flex gap-2 justify-end">
                     <Button onClick={onClose} className="btn-outline">
-                        {result ? "Fermer" : "Annuler"}
+                        {result ? tt("Fermer") : tt("Annuler")}
                     </Button>
                     {result ? (
                         <Button onClick={onScanned} className="btn-accent">
-                            <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} /> Terminer
-                        </Button>
+                            <CheckCircle2 className="h-4 w-4" strokeWidth={2.6} />{" "}{tt("Terminer")}</Button>
                     ) : (
                         <Button onClick={scan} disabled={busy} className="btn-accent">
                             {busy ? (
                                 <Spinner className="h-4 w-4" />
                             ) : (
                                 <Sparkles className="h-4 w-4" strokeWidth={2.6} />
-                            )}
-                            Analyser
-                        </Button>
+                            )}{tt("Analyser")}</Button>
                     )}
                 </div>
             </motion.div>

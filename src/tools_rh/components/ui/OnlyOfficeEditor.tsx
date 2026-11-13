@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, AlertCircle } from 'lucide-react'
 import { API_BASE, getToken } from '@/lib/api'
+import { tt } from '@/i18n/translate';
 
 interface OnlyOfficeConfig {
   config: Record<string, any>
@@ -45,7 +46,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
         })
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
-          throw new Error(data.detail || `Erreur ${res.status}`)
+          throw new Error(data.detail || tt("Erreur {{status}}", { status: res.status }))
         }
         const { config, onlyoffice_url }: OnlyOfficeConfig = await res.json()
         if (cancelled) return
@@ -57,7 +58,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
             const s = document.createElement('script')
             s.src = scriptSrc
             s.onload = () => resolve()
-            s.onerror = () => reject(new Error('Impossible de charger OnlyOffice'))
+            s.onerror = () => reject(new Error(tt("Impossible de charger OnlyOffice")))
             document.head.appendChild(s)
           })
         }
@@ -73,7 +74,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
 
         // 4. Créer l'éditeur
         const DocsAPI = (window as any).DocsAPI
-        if (!DocsAPI) throw new Error('DocsAPI non disponible')
+        if (!DocsAPI) throw new Error(tt("DocsAPI non disponible"))
 
         editorRef.current = new DocsAPI.DocEditor(containerRef.current.id, {
           ...config,
@@ -117,7 +118,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
         })
       } catch (e: any) {
         if (!cancelled) {
-          setError(e.message || 'Erreur inconnue')
+          setError(e.message || tt("Erreur inconnue"))
           setState('error')
         }
       }
@@ -148,7 +149,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
         <div className="absolute inset-0 flex items-center justify-center bg-ink-50 z-10">
           <div className="flex flex-col items-center gap-3 text-ink-500">
             <Loader2 className="h-7 w-7 animate-spin text-accent-500" />
-            <span className="text-sm">Chargement de l'éditeur…</span>
+            <span className="text-sm">{tt("Chargement de l'éditeur…")}</span>
           </div>
         </div>
       )}
@@ -158,10 +159,7 @@ export function OnlyOfficeEditor({ docId, height = '70vh', onSaved }: OnlyOffice
           <div className="flex flex-col items-center gap-3 text-red-600 px-6 text-center max-w-md">
             <AlertCircle className="h-7 w-7" />
             <span className="text-sm font-medium">{error}</span>
-            <span className="text-xs text-red-400">
-              Vérifiez que OnlyOffice Document Server est accessible
-              et que la route <code className="font-mono">/onlyoffice-download</code> est exposée.
-            </span>
+            <span className="text-xs text-red-400">{tt("Vérifiez que OnlyOffice Document Server est accessible et que la route")}{" "}<code className="font-mono">/onlyoffice-download</code>{" "}{tt("est exposée.")}</span>
           </div>
         </div>
       )}

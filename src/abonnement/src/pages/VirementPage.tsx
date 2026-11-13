@@ -19,6 +19,7 @@ import {
 } from '@/lib/api_routes/abonnement_api';
 import { useAbonnement } from '@/lib/AbonnementContext';
 import { cn, formatFCFA } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
 
 const ALLOWED_MOIS    = [1, 3, 6, 12] as const;
 const ALLOWED_PALIERS = [1, 3, 6, 12] as const;
@@ -65,7 +66,7 @@ export default function AbonnementVirementPage() {
         setRib(r);
         setTarif(t);
       } catch (e: any) {
-        setError(e?.message || 'Impossible de charger les informations');
+        setError(e?.message || tt("Impossible de charger les informations"));
       } finally {
         setLoading(false);
       }
@@ -122,12 +123,12 @@ export default function AbonnementVirementPage() {
     if (!f) return;
     const maxMB = 5;
     if (f.size > maxMB * 1024 * 1024) {
-      setError(`Fichier trop volumineux (max ${maxMB} Mo)`);
+      setError(tt("Fichier trop volumineux (max {{maxMB}} Mo)", { maxMB }));
       return;
     }
     const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
     if (!allowed.includes(f.type)) {
-      setError('Format accepté : JPG, PNG, PDF');
+      setError(tt("Format accepté : JPG, PNG, PDF"));
       return;
     }
     setError(null);
@@ -139,12 +140,12 @@ export default function AbonnementVirementPage() {
     setError(null);
 
     if (reference.trim().length < 4) {
-      setError('Veuillez saisir une référence de virement valide (≥ 4 caractères)');
+      setError(tt("Veuillez saisir une référence de virement valide (≥ 4 caractères)"));
       return;
     }
 
     if (formule === 'par_employe' && nbEmployes == null) {
-      setError('Palier d\'employés manquant — relancez depuis l\'étape précédente');
+      setError(tt("Palier d'employés manquant — relancez depuis l'étape précédente"));
       return;
     }
 
@@ -161,7 +162,7 @@ export default function AbonnementVirementPage() {
       await refresh();
       setSuccess(true);
     } catch (err: any) {
-      setError(err?.message || 'Échec de la soumission');
+      setError(err?.message || tt("Échec de la soumission"));
     } finally {
       setSubmitting(false);
     }
@@ -182,7 +183,7 @@ export default function AbonnementVirementPage() {
       {/* HERO */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
           style={{ background: 'radial-gradient(circle, #F5C51866 0%, transparent 60%)' }}
         />
         <div className="pointer-events-none absolute inset-0 bg-dotted opacity-30" />
@@ -190,59 +191,48 @@ export default function AbonnementVirementPage() {
           <Link
             to="/app/abonnement/upgrade"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-500 hover:text-ink-900 mb-4">
-            <ArrowLeft className="w-3.5 h-3.5" /> Retour aux formules
-          </Link>
+            <ArrowLeft className="w-3.5 h-3.5" />{" "}{tt("Retour aux formules")}</Link>
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-            Paiement par virement · Étape 2 sur 2
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-            Réglez par{' '}
-            <span className="relative inline-block">
-              <span className="relative z-10">virement bancaire</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Paiement par virement · Étape 2 sur 2")}</div>
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Réglez par")}{" "}<span className="relative inline-block">
+              <span className="relative z-10">{tt("virement bancaire")}</span>
               <span
-                className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                 style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
               />
             </span>
           </h1>
-          <p className="mt-2 text-sm text-ink-500 max-w-2xl">
-            Effectuez le virement sur le compte ci-dessous, puis renvoyez la
-            référence et la preuve. Votre accès sera réactivé sous 24 heures
-            ouvrées après validation.
-          </p>
+          <p className="mt-2 text-sm text-ink-500 max-w-2xl">{tt("Effectuez le virement sur le compte ci-dessous, puis renvoyez la référence et la preuve. Votre accès sera réactivé sous 24 heures ouvrées après validation.")}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <Panel
-            title="Coordonnées bancaires"
-            subtitle="Virement à effectuer sur ce compte"
+            title={tt("Coordonnées bancaires")}
+            subtitle={tt("Virement à effectuer sur ce compte")}
             icon={<Wallet className="w-4 h-4" strokeWidth={2.4} />}
-            right={<Badge tone="accent">RIB officiel</Badge>}>
+            right={<Badge tone="accent">{tt("RIB officiel")}</Badge>}>
             {loading || !rib ? (
               <div className="flex items-center gap-2 py-8 justify-center text-ink-500">
                 <Loader2 className="w-4 h-4 animate-spin-slow" />
-                <span className="text-sm">Chargement du RIB…</span>
+                <span className="text-sm">{tt("Chargement du RIB…")}</span>
               </div>
             ) : (
               <div className="space-y-2.5">
-                <RibField label="Bénéficiaire" value={rib.titulaire} keyId="t" copied={copied} onCopy={copy} />
-                <RibField label="Banque"       value={rib.banque}    keyId="b" copied={copied} onCopy={copy} />
-                <RibField label="Agence"       value={rib.agence}    keyId="a" copied={copied} onCopy={copy} />
-                <RibField label="IBAN"         value={rib.iban}      keyId="i" copied={copied} onCopy={copy} mono />
-                <RibField label="SWIFT / BIC"  value={rib.swift}     keyId="s" copied={copied} onCopy={copy} mono />
+                <RibField label={tt("Bénéficiaire")} value={rib.titulaire} keyId="t" copied={copied} onCopy={copy} />
+                <RibField label={tt("Banque")}       value={rib.banque}    keyId="b" copied={copied} onCopy={copy} />
+                <RibField label={tt("Agence")}       value={rib.agence}    keyId="a" copied={copied} onCopy={copy} />
+                <RibField label={tt("IBAN")}         value={rib.iban}      keyId="i" copied={copied} onCopy={copy} mono />
+                <RibField label={tt("SWIFT / BIC")}  value={rib.swift}     keyId="s" copied={copied} onCopy={copy} mono />
 
                 <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200/60">
                   <div className="flex items-start gap-2 text-amber-900">
                     <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                     <div className="text-[12px]">
-                      <p className="font-bold">À indiquer en référence du virement :</p>
+                      <p className="font-bold">{tt("À indiquer en référence du virement :")}</p>
                       <p className="font-mono mt-0.5">{suggestedRef}</p>
-                      <p className="text-amber-700 mt-1.5">
-                        Vous renseignerez cette même référence dans le formulaire ci-contre.
-                      </p>
+                      <p className="text-amber-700 mt-1.5">{tt("Vous renseignerez cette même référence dans le formulaire ci-contre.")}</p>
                     </div>
                   </div>
                 </div>
@@ -251,25 +241,23 @@ export default function AbonnementVirementPage() {
           </Panel>
 
           <Panel
-            title="Confirmer le virement"
-            subtitle="Notifiez-nous une fois le transfert effectué"
+            title={tt("Confirmer le virement")}
+            subtitle={tt("Notifiez-nous une fois le transfert effectué")}
             icon={<ClipboardCheck className="w-4 h-4" strokeWidth={2.4} />}>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <Field label="Référence du virement" required>
+              <Field label={tt("Référence du virement")} required>
                 <input
                   type="text"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                  placeholder={`Ex : ${suggestedRef}`}
+                  placeholder={tt("Ex : {{suggestedRef}}", { suggestedRef })}
                   className="w-full h-11 px-3.5 rounded-lg border border-ink-200 bg-white text-sm font-mono
                              focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition"
                 />
-                <p className="text-[11px] text-ink-500 mt-1">
-                  Telle que renseignée auprès de votre banque, ou code de transaction.
-                </p>
+                <p className="text-[11px] text-ink-500 mt-1">{tt("Telle que renseignée auprès de votre banque, ou code de transaction.")}</p>
               </Field>
 
-              <Field label="Preuve de virement (recommandé)">
+              <Field label={tt("Preuve de virement (recommandé)")}>
                 <FileUpload
                   file={file}
                   onChange={handleFileChange}
@@ -277,12 +265,12 @@ export default function AbonnementVirementPage() {
                 />
               </Field>
 
-              <Field label="Note (facultatif)">
+              <Field label={tt("Note (facultatif)")}>
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   rows={3}
-                  placeholder="Informations complémentaires (date, banque émettrice…)"
+                  placeholder={tt("Informations complémentaires (date, banque émettrice…)")}
                   className="w-full px-3.5 py-2.5 rounded-lg border border-ink-200 bg-white text-sm
                              focus:border-accent-500 focus:ring-2 focus:ring-accent-200 outline-none transition resize-none"
                 />
@@ -302,13 +290,9 @@ export default function AbonnementVirementPage() {
                   size="lg"
                   loading={submitting}
                   rightIcon={!submitting ? <ArrowRight className="w-4 h-4" /> : undefined}
-                  fullWidth>
-                  Soumettre la preuve
-                </Button>
+                  fullWidth>{tt("Soumettre la preuve")}</Button>
                 <Link to="/app/abonnement/upgrade">
-                  <Button type="button" variant="ghost" size="lg">
-                    Annuler
-                  </Button>
+                  <Button type="button" variant="ghost" size="lg">{tt("Annuler")}</Button>
                 </Link>
               </div>
             </form>
@@ -318,12 +302,12 @@ export default function AbonnementVirementPage() {
         <div>
           <div className="lg:sticky lg:top-24 space-y-4">
             <Panel
-              title="Récapitulatif"
-              subtitle="Montant à virer"
+              title={tt("Récapitulatif")}
+              subtitle={tt("Montant à virer")}
               icon={<Sparkles className="w-4 h-4" strokeWidth={2.4} />}>
               <div className="space-y-3">
                 <RecapRow
-                  label="Formule"
+                  label={tt("Formule")}
                   value={
                     formule === 'forfait'
                       ? 'Forfait illimité'
@@ -332,19 +316,17 @@ export default function AbonnementVirementPage() {
                       : 'Par employé'
                   }
                 />
-                <RecapRow label="Durée" value={`${mois} mois`} small />
+                <RecapRow label={tt("Durée")} value={`${mois} mois`} small />
                 {prixMensuel > 0 && (
-                  <RecapRow label="Tarif mensuel" value={formatFCFA(prixMensuel)} small />
+                  <RecapRow label={tt("Tarif mensuel")} value={formatFCFA(prixMensuel)} small />
                 )}
                 {detailPack && (
-                  <RecapRow label="Détail" value={detailPack} small muted />
+                  <RecapRow label={tt("Détail")} value={detailPack} small muted />
                 )}
 
                 <div className="border-t border-ink-200/60 pt-3">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-[11px] uppercase tracking-[.14em] font-semibold text-ink-500">
-                      Total à virer
-                    </span>
+                    <span className="text-[11px] uppercase tracking-[.14em] font-semibold text-ink-500">{tt("Total à virer")}</span>
                     <span className="font-display text-2xl font-black text-ink-900 tabular-nums">
                       {formatFCFA(montant)}
                     </span>
@@ -354,14 +336,11 @@ export default function AbonnementVirementPage() {
 
               <div className="mt-5 pt-5 border-t border-ink-200/60 space-y-2 text-[11px] text-ink-500">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Compte vérifié et sécurisé
-                </div>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />{" "}{tt("Compte vérifié et sécurisé")}</div>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-accent-600" /> Validation sous 24 h ouvrées
-                </div>
+                  <Sparkles className="w-3.5 h-3.5 text-accent-600" />{" "}{tt("Validation sous 24 h ouvrées")}</div>
                 <div className="flex items-center gap-2">
-                  <FileText className="w-3.5 h-3.5 text-blue-600" /> Reçu envoyé après confirmation
-                </div>
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />{" "}{tt("Reçu envoyé après confirmation")}</div>
               </div>
             </Panel>
           </div>
@@ -396,7 +375,7 @@ function RibField({
             ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
             : 'bg-white border border-ink-200 text-ink-700 hover:border-ink-300 hover:bg-ink-50',
         )}>
-        {isCopied ? <><Check className="w-3.5 h-3.5" /> Copié</> : <><Copy className="w-3.5 h-3.5" /> Copier</>}
+        {isCopied ? <><Check className="w-3.5 h-3.5" />{" "}{tt("Copié")}</> : <><Copy className="w-3.5 h-3.5" />{" "}{tt("Copier")}</>}
       </button>
     </div>
   );
@@ -407,7 +386,7 @@ function Field({ label, required, children }: { label: string; required?: boolea
     <div>
       <label className="block text-[11px] uppercase tracking-[.14em] font-bold text-ink-700 mb-1.5">
         {label}
-        {required && <span className="text-red-500 ml-0.5">*</span>}
+        {required && <span className="text-red-500 ms-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -427,7 +406,7 @@ function FileUpload({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-ink-900 truncate">{file.name}</p>
-          <p className="text-[11px] text-ink-500">{(file.size / 1024).toFixed(1)} Ko</p>
+          <p className="text-[11px] text-ink-500">{tt("{{toFixed}} Ko", { toFixed: (file.size / 1024).toFixed(1) })}</p>
         </div>
         <button
           type="button"
@@ -448,8 +427,8 @@ function FileUpload({
         <div className="w-10 h-10 rounded-full flex items-center justify-center bg-ink-100 text-ink-500 group-hover:bg-accent-100 group-hover:text-accent-700 transition">
           <Upload className="w-5 h-5" />
         </div>
-        <p className="text-sm font-semibold text-ink-900">Cliquez pour téléverser</p>
-        <p className="text-[11px] text-ink-500">JPG, PNG ou PDF · max 5 Mo</p>
+        <p className="text-sm font-semibold text-ink-900">{tt("Cliquez pour téléverser")}</p>
+        <p className="text-[11px] text-ink-500">{tt("JPG, PNG ou PDF · max 5 Mo")}</p>
       </div>
     </label>
   );
@@ -485,7 +464,7 @@ function VirementSuccess({
       <div className="max-w-lg w-full">
         <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-paper shadow-raise-lg">
           <div
-            className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
+            className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-40 blur-3xl"
             style={{ background: 'radial-gradient(circle, #34D39966 0%, transparent 60%)' }}
           />
           <div className="pointer-events-none absolute inset-0 bg-dotted opacity-30" />
@@ -498,23 +477,17 @@ function VirementSuccess({
               }}>
               <Check className="w-10 h-10 text-white" strokeWidth={3} />
             </div>
-            <Badge tone="success" className="mb-3">Soumission enregistrée</Badge>
-            <h2 className="font-display text-3xl font-black text-ink-900">Preuve envoyée</h2>
-            <p className="mt-2 text-ink-500 max-w-md mx-auto">
-              Votre virement de{' '}
-              <span className="font-bold text-ink-900">{formatFCFA(montant)}</span>{' '}
-              pour <span className="font-bold text-ink-900">{mois} mois</span>{' '}
-              est en cours de vérification. Vous recevrez un email dès la confirmation (sous 24h ouvrées).
-            </p>
+            <Badge tone="success" className="mb-3">{tt("Soumission enregistrée")}</Badge>
+            <h2 className="font-display text-3xl font-black text-ink-900">{tt("Preuve envoyée")}</h2>
+            <p className="mt-2 text-ink-500 max-w-md mx-auto">{tt("Votre virement de")}{" "}<span className="font-bold text-ink-900">{formatFCFA(montant)}</span>{' '}
+              pour <span className="font-bold text-ink-900">{mois} mois</span>{" "}{tt("est en cours de vérification. Vous recevrez un email dès la confirmation (sous 24h ouvrées).")}</p>
             <div className="mt-6 pt-6 border-t border-ink-200/60 grid grid-cols-3 gap-3 text-[11px]">
-              <Step n="1" label="Soumis" done />
-              <Step n="2" label="Vérification" pending />
-              <Step n="3" label="Accès activé" />
+              <Step n="1" label={tt("Soumis")} done />
+              <Step n="2" label={tt("Vérification")} pending />
+              <Step n="3" label={tt("Accès activé")} />
             </div>
             <div className="mt-6 flex gap-2 justify-center">
-              <Button variant="accent" onClick={onClose} rightIcon={<ArrowRight className="w-4 h-4" />}>
-                Retour à l'abonnement
-              </Button>
+              <Button variant="accent" onClick={onClose} rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Retour à l'abonnement")}</Button>
             </div>
           </div>
         </div>

@@ -16,13 +16,15 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Field } from '@/components/ui/Field';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const TYPES_ELEMENT = [
-  { v: 'avance',                 l: 'Avance' },
-  { v: 'acompte',                l: 'Acompte' },
-  { v: 'rappel',                 l: 'Rappel' },
-  { v: 'retenue_exceptionnelle', l: 'Retenue exceptionnelle' },
-  { v: 'autre',                  l: 'Autre' },
+  { v: 'avance',                 l: tt("Avance") },
+  { v: 'acompte',                l: tt("Acompte") },
+  { v: 'rappel',                 l: tt("Rappel") },
+  { v: 'retenue_exceptionnelle', l: tt("Retenue exceptionnelle") },
+  { v: 'autre',                  l: tt("Autre") },
 ];
 
 function currentPeriode() {
@@ -32,7 +34,7 @@ function currentPeriode() {
 
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -58,7 +60,7 @@ export default function PaieElementsPage() {
         const emps = await getEmployes(true);
         setEmployes(Array.isArray(emps) ? emps : []);
       } catch (e: any) {
-        toast.error(e?.message ?? 'Erreur de chargement');
+        toast.error(e?.message ?? tt("Erreur de chargement"));
       } finally {
         setLoading(false);
       }
@@ -72,7 +74,7 @@ export default function PaieElementsPage() {
       const els = await listElementsPaie(selectedEmp.id, periode);
       setElements(Array.isArray(els) ? els : []);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur');
+      toast.error(e?.message ?? tt("Erreur"));
       setElements([]);
     } finally {
       setLoadingEls(false);
@@ -107,21 +109,21 @@ export default function PaieElementsPage() {
     setDeleting(el.id);
     try {
       await deleteElementPaie(selectedEmp.id, periode, el.id);
-      toast.success('Élément supprimé');
+      toast.success(tt("Élément supprimé"));
       await fetchElements();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur suppression');
+      toast.error(e?.message ?? tt("Erreur suppression"));
     } finally {
       setDeleting(null);
     }
   };
 
-  if (loading) return <LoadingBlock label="Chargement…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement…")} />;
 
   return (
     <div className="relative space-y-6 pb-16 animate-fade-in">
 
-      <BackLink to="/app/paie" label="Retour au module paie" />
+      <BackLink to="/app/paie" label={tt("Retour au module paie")} />
 
       {/* ═══════ HEADER ═══════ */}
       <header
@@ -129,25 +131,19 @@ export default function PaieElementsPage() {
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.45) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(245,158,11,0.45) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
 
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <FileText className="h-3 w-3 text-accent-600" />
-              Paie · Éléments manuels
-            </div>
-            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              Avances{' '}
-              <em className="not-italic relative inline-block">
-                <span className="relative z-10 text-gradient-y">& rappels</span>
-                <span className="absolute left-0 right-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
+              <FileText className="h-3 w-3 text-accent-600" />{tt("Paie · Éléments manuels")}</div>
+            <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Avances")}{" "}<em className="not-italic relative inline-block">
+                <span className="relative z-10 text-gradient-y">{tt("& rappels")}</span>
+                <span className="absolute start-0 end-0 bottom-1 h-3 -z-0 rounded-sm" style={{ background: 'linear-gradient(90deg, rgba(245,197,24,0.4) 0%, rgba(245,197,24,0.15) 100%)' }} />
               </em>
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink-600">
-              Saisie ponctuelle d'avances, acomptes, rappels ou retenues exceptionnelles par employé et par période.
-            </p>
+            <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Saisie ponctuelle d'avances, acomptes, rappels ou retenues exceptionnelles par employé et par période.")}</p>
           </div>
         </div>
       </header>
@@ -157,17 +153,17 @@ export default function PaieElementsPage() {
         {/* ═══════ SÉLECTION EMPLOYÉ ═══════ */}
         <div className="panel overflow-hidden h-fit lg:sticky lg:top-4">
           <div className="p-4 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
-            <div className="label-micro mb-2">Choisir un employé</div>
+            <div className="label-micro mb-2">{tt("Choisir un employé")}</div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Nom, prénom, matricule…"
-                className="pl-9"
+                placeholder={tt("Nom, prénom, matricule…")}
+                className="ps-9"
               />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
+                <button onClick={() => setSearch('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700">
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -176,7 +172,7 @@ export default function PaieElementsPage() {
 
           <div className="p-3 max-h-[520px] overflow-y-auto space-y-1.5">
             {empFiltered.length === 0 ? (
-              <div className="py-8 text-center text-sm text-ink-500">Aucun employé</div>
+              <div className="py-8 text-center text-sm text-ink-500">{tt("Aucun employé")}</div>
             ) : (
               empFiltered.map((e: any) => {
                 const active = selectedEmp?.id === e.id;
@@ -184,7 +180,7 @@ export default function PaieElementsPage() {
                   <button
                     key={e.id}
                     onClick={() => setSelectedEmp(e)}
-                    className="w-full text-left p-2.5 rounded-md border transition-all flex items-center gap-3"
+                    className="w-full text-start p-2.5 rounded-md border transition-all flex items-center gap-3"
                     style={{
                       borderColor: active ? '#F5C518' : '#D9D6C6',
                       background: active ? 'linear-gradient(180deg, #FFFDF2 0%, #FFF8D6 100%)' : '#FFFFFF',
@@ -210,12 +206,12 @@ export default function PaieElementsPage() {
 
           {/* Barre période + actions */}
           <div className="panel p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-            <Field label="Période" className="w-[140px]">
-              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder="AAAA-MM" />
+            <Field label={tt("Période")} className="w-[140px]">
+              <Input value={periode} onChange={(e) => setPeriode(e.target.value)} placeholder={tt("AAAA-MM")} />
             </Field>
             {selectedEmp && (
               <div className="flex-1 min-w-0">
-                <div className="label-micro">Employé sélectionné</div>
+                <div className="label-micro">{tt("Employé sélectionné")}</div>
                 <div className="font-display text-xl text-ink-900 leading-tight truncate">
                   {selectedEmp.nom} {selectedEmp.prenom}
                 </div>
@@ -226,9 +222,7 @@ export default function PaieElementsPage() {
               disabled={!selectedEmp}
               className="btn-accent"
             >
-              <Plus className="h-4 w-4" strokeWidth={2.6} />
-              Ajouter un élément
-            </Button>
+              <Plus className="h-4 w-4" strokeWidth={2.6} />{tt("Ajouter un élément")}</Button>
           </div>
 
           {/* Sans employé */}
@@ -237,17 +231,15 @@ export default function PaieElementsPage() {
               <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                 <User className="h-6 w-6 text-ink-400" />
               </div>
-              <div className="text-sm text-ink-600 font-medium">
-                Sélectionne un employé pour gérer ses éléments
-              </div>
+              <div className="text-sm text-ink-600 font-medium">{tt("Sélectionne un employé pour gérer ses éléments")}</div>
             </div>
           ) : (
             <>
               {/* Totaux */}
               <div className="grid grid-cols-3 gap-3">
-                <Counter label="Ajouts (rappels)" value={formatFcfa(totals.additions)} tone="emerald" />
-                <Counter label="Retenues / avances" value={formatFcfa(totals.deductions)} tone="rose" />
-                <Counter label="Solde net"        value={formatFcfa(totals.net)}        tone={totals.net >= 0 ? 'ink' : 'amber'} />
+                <Counter label={tt("Ajouts (rappels)")} value={formatFcfa(totals.additions)} tone="emerald" />
+                <Counter label={tt("Retenues / avances")} value={formatFcfa(totals.deductions)} tone="rose" />
+                <Counter label={tt("Solde net")}        value={formatFcfa(totals.net)}        tone={totals.net >= 0 ? 'ink' : 'amber'} />
               </div>
 
               {/* Liste éléments */}
@@ -261,21 +253,19 @@ export default function PaieElementsPage() {
                     <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                       <FileText className="h-6 w-6 text-ink-400" />
                     </div>
-                    <div className="text-sm text-ink-600 font-medium">
-                      Aucun élément pour cette période
-                    </div>
+                    <div className="text-sm text-ink-600 font-medium">{tt("Aucun élément pour cette période")}</div>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="table-base">
                       <thead>
                         <tr>
-                          <th>Type</th>
-                          <th>Libellé</th>
-                          <th>Montant</th>
-                          <th>Nature</th>
-                          <th>Créé le</th>
-                          <th aria-label="Actions" />
+                          <th>{tt("Type")}</th>
+                          <th>{tt("Libellé")}</th>
+                          <th>{tt("Montant")}</th>
+                          <th>{tt("Nature")}</th>
+                          <th>{tt("Créé le")}</th>
+                          <th aria-label={tt("Actions")} />
                         </tr>
                       </thead>
                       <tbody>
@@ -286,15 +276,15 @@ export default function PaieElementsPage() {
                             <td className="num font-mono font-semibold">{formatFcfa(el.montant)}</td>
                             <td>
                               {el.est_deduction
-                                ? <span className="tag-danger">Retenue</span>
+                                ? <span className="tag-danger">{tt("Retenue")}</span>
                                 : el.imposable
-                                  ? <span className="tag-accent">Imposable</span>
-                                  : <span className="tag-success">Exonéré</span>}
+                                  ? <span className="tag-accent">{tt("Imposable")}</span>
+                                  : <span className="tag-success">{tt("Exonéré")}</span>}
                             </td>
                             <td className="text-[12px] text-ink-500">
                               {el.created_at ? String(el.created_at).slice(0, 10) : '—'}
                             </td>
-                            <td className="text-right">
+                            <td className="text-end">
                               <button
                                 onClick={() => handleDelete(el)}
                                 disabled={deleting === el.id}
@@ -346,18 +336,18 @@ function AddElementModal({
   const set = (k: string, v: any) => setData((d: any) => ({ ...d, [k]: v }));
 
   const handleSave = async () => {
-    if (!data.libelle?.trim()) { toast.error('Libellé obligatoire'); return; }
-    if (!data.montant || Number(data.montant) <= 0) { toast.error('Montant invalide'); return; }
+    if (!data.libelle?.trim()) { toast.error(tt("Libellé obligatoire")); return; }
+    if (!data.montant || Number(data.montant) <= 0) { toast.error(tt("Montant invalide")); return; }
     setBusy(true);
     try {
       await addElementPaie(employe.id, periode, {
         ...data,
         montant: Number(data.montant),
       });
-      toast.success('Élément ajouté');
+      toast.success(tt("Élément ajouté"));
       await onSaved();
     } catch (e: any) {
-      toast.error(e?.message ?? 'Erreur ajout');
+      toast.error(e?.message ?? tt("Erreur ajout"));
     } finally {
       setBusy(false);
     }
@@ -372,7 +362,7 @@ function AddElementModal({
           </div>
           <div className="flex-1 min-w-0">
             <div className="label-micro">{employe.nom} {employe.prenom} · {periode}</div>
-            <div className="font-display text-xl text-ink-900 leading-tight">Nouvel élément manuel</div>
+            <div className="font-display text-xl text-ink-900 leading-tight">{tt("Nouvel élément manuel")}</div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center">
             <X className="h-4 w-4" />
@@ -380,41 +370,39 @@ function AddElementModal({
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          <Field label="Type *">
+          <Field label={tt("Type *")}>
             <select value={data.type_element} onChange={(e) => set('type_element', e.target.value)} className="input-base">
               {TYPES_ELEMENT.map(t => <option key={t.v} value={t.v}>{t.l}</option>)}
             </select>
           </Field>
-          <Field label="Libellé *">
-            <Input value={data.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder="Ex : Avance de janvier" />
+          <Field label={tt("Libellé *")}>
+            <Input value={data.libelle} onChange={(e) => set('libelle', e.target.value)} placeholder={tt("Ex : Avance de janvier")} />
           </Field>
-          <Field label="Montant (FCFA) *">
+          <Field label={tt("Montant (FCFA) *")}>
             <Input type="number" value={data.montant} onChange={(e) => set('montant', e.target.value)} />
           </Field>
 
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
             <input type="checkbox" checked={!!data.est_deduction} onChange={(e) => set('est_deduction', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Est une retenue (déduit du net)</div>
-              <div className="text-[11px] text-ink-500">Coche pour avance, acompte, retenue. Décoche pour rappel à ajouter.</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Est une retenue (déduit du net)")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Coche pour avance, acompte, retenue. Décoche pour rappel à ajouter.")}</div>
             </div>
           </label>
 
           <label className="flex items-start gap-3 p-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
             <input type="checkbox" checked={!!data.imposable} onChange={(e) => set('imposable', e.target.checked)} className="mt-1 h-4 w-4 accent-accent-500" />
             <div>
-              <div className="text-sm font-semibold text-ink-900">Imposable</div>
-              <div className="text-[11px] text-ink-500">Soumis aux cotisations</div>
+              <div className="text-sm font-semibold text-ink-900">{tt("Imposable")}</div>
+              <div className="text-[11px] text-ink-500">{tt("Soumis aux cotisations")}</div>
             </div>
           </label>
         </div>
 
         <div className="px-6 py-4 border-t border-ink-200 flex justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={handleSave} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}
-            Ajouter
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" strokeWidth={2.6} />}{tt("Ajouter")}</Button>
         </div>
       </div>
     </div>

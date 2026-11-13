@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExternalLinkIcon, PlayIcon } from 'lucide-react';
 import type { MediaItem } from '../../types/extension';
 import { isTauriApp } from '../../utils/env';
+import { tt } from '@/i18n/translate';
 
 interface MediaAssetProps {
   item: MediaItem;
@@ -26,9 +27,7 @@ export function MediaAsset({ item, className = '' }: MediaAssetProps) {
           target="_blank"
           rel="noopener noreferrer"
           className={`flex aspect-video items-center justify-center gap-2 bg-black/80 text-sm font-semibold text-white ${className}`}>
-          <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />
-          Ouvrir la vidéo dans le navigateur
-        </a>
+          <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />{tt("Ouvrir la vidéo dans le navigateur")}</a>
       );
     }
 
@@ -37,7 +36,7 @@ export function MediaAsset({ item, className = '' }: MediaAssetProps) {
         <button
           type="button"
           onClick={() => setArmed(true)}
-          aria-label={`Lire la vidéo : ${item.title}`}
+          aria-label={tt("Lire la vidéo : {{title}}", { title: item.title })}
           className={`group flex aspect-video w-full items-center justify-center bg-black/80 ${className}`}>
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-black transition-transform duration-150 ease-out group-hover:scale-105">
             <PlayIcon className="h-6 w-6" aria-hidden="true" />

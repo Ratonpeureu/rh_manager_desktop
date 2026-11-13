@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Select } from '@/components/ui/Field'
 import { getEmployes } from '@/lib/api_routes/emp_api'
+import { tt } from '@/i18n/translate';
 
 /* Sélecteur d'employé — la liste vient de getEmployes(false), aucun
    filtrage ni tri côté front. Sert uniquement à fournir l'employe_id
@@ -31,7 +32,7 @@ export function EmployeSelect({
         const data = await getEmployes(false)
         setList(Array.isArray(data) ? data : [])
       } catch (e: any) {
-        toast.error(e?.message || 'Erreur de chargement des employés')
+        toast.error(e?.message || tt("Erreur de chargement des employés"))
       }
     })()
   }, [])
@@ -42,7 +43,7 @@ export function EmployeSelect({
       onChange={(event) => onChange(event.target.value)}
       className={className}
     >
-      <option value="">— Sélectionner un employé —</option>
+      <option value="">{tt("— Sélectionner un employé —")}</option>
       {list.map((emp) => (
         <option key={emp.id} value={emp.id}>
           {emp.prenom} {emp.nom}

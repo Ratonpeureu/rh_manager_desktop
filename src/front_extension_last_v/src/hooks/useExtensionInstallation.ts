@@ -20,6 +20,7 @@ import {
   type TriggerSyncResult,
   notifyExtensionsChanged
 } from '../lib/extensions';
+import { tt } from '@/i18n/translate';
 
 
 function errorStatus(error: unknown): number | null {
@@ -108,7 +109,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
       if (mounted.current) {
         setEntry(null);
         setMarketplaceLoading(false);
-        setMarketplaceError('Slug de route manquant : la route ne fournit pas de paramètre `slug`.');
+        setMarketplaceError(tt("Slug de route manquant : la route ne fournit pas de paramètre `slug`."));
       }
       return;
     }
@@ -119,7 +120,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
       if (mounted.current) {
         setEntry(null);
         setMarketplaceLoading(false);
-        setMarketplaceError('Non authentifié : reconnectez-vous pour accéder aux extensions.');
+        setMarketplaceError(tt("Non authentifié : reconnectez-vous pour accéder aux extensions."));
       }
       return;
     }
@@ -144,7 +145,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
       console.error('[extensions] GET /extensions/marketplace a échoué', error);
       if (!mounted.current) return;
       setEntry(null);
-      setMarketplaceError(`Catalogue injoignable : ${extensionErrorMessage(error)}`);
+      setMarketplaceError(tt("Catalogue injoignable : {{extensionErrorMessage}}", { extensionErrorMessage: extensionErrorMessage(error) }));
     } finally {
       if (mounted.current) setMarketplaceLoading(false);
     }
@@ -206,8 +207,8 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
   }, [installKey]);
 
   const install = useCallback(async () => {
-    if (!installKey) throw new Error('Extension inconnue du catalogue.');
-    if (!isAuthenticated) throw new Error('Non authentifié : reconnectez-vous pour installer une extension.');
+    if (!installKey) throw new Error(tt("Extension inconnue du catalogue."));
+    if (!isAuthenticated) throw new Error(tt("Non authentifié : reconnectez-vous pour installer une extension."));
     setInstalling(true);
     setInstallError(null);
     try {
@@ -234,7 +235,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
 
   const connect = useCallback(
     async (payload: ConnectExtensionPayload) => {
-      if (!installKey) throw new Error('Extension inconnue du catalogue .');
+      if (!installKey) throw new Error(tt("Extension inconnue du catalogue ."));
       await connectExtension(installKey, payload);
       await reloadMarketplace();
       await reloadScopes();
@@ -245,7 +246,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
   );
 
   const disconnect = useCallback(async () => {
-    if (!installKey) throw new Error('Extension inconnue du catalogue .');
+    if (!installKey) throw new Error(tt("Extension inconnue du catalogue ."));
     await disconnectExtension(installKey);
     await reloadMarketplace();
     await reloadScopes();
@@ -257,7 +258,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
 
   const saveScope = useCallback(
     async (payload: SyncScopePayload) => {
-      if (!installKey) throw new Error('Extension inconnue du catalogue .');
+      if (!installKey) throw new Error(tt("Extension inconnue du catalogue ."));
       await setExtensionScope(installKey, payload);
       await reloadScopes();
     },
@@ -265,7 +266,7 @@ export function useExtensionInstallation(slug?: string): UseExtensionInstallatio
   );
 
   const runSync = useCallback(async () => {
-    if (!installKey) throw new Error('Extension inconnue du catalogue .');
+    if (!installKey) throw new Error(tt("Extension inconnue du catalogue ."));
     const result = await triggerExtensionSync(installKey);
     await reloadHistory();
     return result;

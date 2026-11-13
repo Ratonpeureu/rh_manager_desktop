@@ -25,6 +25,7 @@ import {
   tousLesIds,
 } from "@/components/ressources/utils";
 import { BASE_URL, useSeo } from "@/components/ressources/useSeo";
+import { tt } from '@/i18n/translate';
 
 function Contenu() {
   const { categorieCode = "" } = useParams();
@@ -124,11 +125,11 @@ function Contenu() {
 
   useSeo({
     title: categorie
-      ? `${categorie.libelle} — Modèles et documents RH gratuits — RH Manager`
-      : "Ressources RH — RH Manager",
+      ? tt("{{libelle}} — Modèles et documents RH gratuits — RH Manager", { libelle: categorie.libelle })
+      : tt("Ressources RH — RH Manager"),
     description:
       description ||
-      "Bibliothèque de modèles de documents RH, conventions collectives et barèmes de paie.",
+      tt("Bibliothèque de modèles de documents RH, conventions collectives et barèmes de paie."),
     // Les pages 2+ pointent leur canonical sur la page 1 : pas de listing dupliqué indexé.
     canonical,
     jsonLd,
@@ -141,16 +142,12 @@ function Contenu() {
       <div className="min-h-screen w-full bg-ink-50 text-ink-900">
         <Header />
         <main className="mx-auto max-w-3xl px-6 py-24 text-center">
-          <h1 className="font-display text-3xl text-ink-900">Catégorie introuvable</h1>
-          <p className="mt-3 text-base text-ink-600">
-            Cette catégorie de ressources n'existe pas ou a été renommée.
-          </p>
+          <h1 className="font-display text-3xl text-ink-900">{tt("Catégorie introuvable")}</h1>
+          <p className="mt-3 text-base text-ink-600">{tt("Cette catégorie de ressources n'existe pas ou a été renommée.")}</p>
           <Link
             to="/ressources"
             className="btn-primary mt-6 inline-flex items-center gap-1.5"
-          >
-            Retour aux ressources RH
-          </Link>
+          >{tt("Retour aux ressources RH")}</Link>
         </main>
         <Footer />
       </div>
@@ -161,12 +158,10 @@ function Contenu() {
     <div className="min-h-screen w-full bg-ink-50 text-ink-900">
       <Header />
       <main className="mx-auto max-w-7xl px-6 py-14">
-        <nav aria-label="Fil d'Ariane" className="mb-6">
+        <nav aria-label={tt("Fil d'Ariane")} className="mb-6">
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
             <li>
-              <Link to="/ressources" className="font-medium hover:text-accent-600">
-                Ressources RH
-              </Link>
+              <Link to="/ressources" className="font-medium hover:text-accent-600">{tt("Ressources RH")}</Link>
             </li>
             <li aria-hidden="true">
               <ChevronRightIcon className="h-3.5 w-3.5" />
@@ -180,7 +175,7 @@ function Contenu() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-ink-900 md:text-5xl">
-              {categorie?.libelle ?? "Chargement…"}
+              {categorie?.libelle ?? tt("Chargement…")}
             </h1>
             {categorie && (
               <p className="mt-3 text-base leading-relaxed text-ink-600">{description}</p>
@@ -192,9 +187,7 @@ function Contenu() {
             disabled={!categorie}
             className="btn-primary inline-flex items-center gap-1.5 disabled:opacity-60"
           >
-            <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />
-            Proposer un document
-          </button>
+            <UploadCloudIcon className="h-4 w-4" aria-hidden="true" />{tt("Proposer un document")}</button>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -249,12 +242,8 @@ function Contenu() {
             {!chargement && !erreur && documents.length === 0 && (
               <div className="rounded-xl border border-dashed border-ink-300 bg-white p-10 text-center">
                 <InboxIcon className="mx-auto h-6 w-6 text-ink-400" aria-hidden="true" />
-                <p className="mt-3 text-sm font-semibold text-ink-900">
-                  Aucun document publié dans cette catégorie
-                </p>
-                <p className="mt-1 text-sm text-ink-500">
-                  Proposez le premier : il sera publié après validation.
-                </p>
+                <p className="mt-3 text-sm font-semibold text-ink-900">{tt("Aucun document publié dans cette catégorie")}</p>
+                <p className="mt-1 text-sm text-ink-500">{tt("Proposez le premier : il sera publié après validation.")}</p>
               </div>
             )}
 
@@ -290,18 +279,16 @@ function Contenu() {
                           </span>
                           <span>{formatTaille(doc.taille_octets)}</span>
                           <span>{formatDate(doc.date)}</span>
-                          <span>{doc.nb_telechargements} téléchargements</span>
+                          <span>{tt("{{nb_telechargements}} téléchargements", { nb_telechargements: doc.nb_telechargements })}</span>
                         </p>
                       </div>
                       <a
                         href={urlTelechargement(doc.id)}
                         rel="nofollow"
-                        aria-label={`Télécharger ${doc.titre}`}
+                        aria-label={tt("Télécharger {{titre}}", { titre: doc.titre })}
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-ink-200 px-3 py-2 text-xs font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
                       >
-                        <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                        Télécharger
-                      </a>
+                        <DownloadIcon className="h-3.5 w-3.5" aria-hidden="true" />{tt("Télécharger")}</a>
                     </li>
                   ))}
                 </ul>
@@ -312,17 +299,13 @@ function Contenu() {
                     <Link
                       to={`/ressources/${categorieCode}${page - 1 > 1 ? `?page=${page - 1}` : ""}`}
                       className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50"
-                    >
-                      Page précédente
-                    </Link>
+                    >{tt("Page précédente")}</Link>
                   )}
                   {documents.length === 50 && (
                     <Link
                       to={`/ressources/${categorieCode}?page=${page + 1}`}
                       className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50"
-                    >
-                      Page suivante
-                    </Link>
+                    >{tt("Page suivante")}</Link>
                   )}
                 </div>
               </>

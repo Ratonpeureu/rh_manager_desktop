@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import type { Column, Row } from "../../types/ui";
 import { humanize, isHiddenKey } from "../../utils/format";
 import { CellValue } from "./CellValue";
+import { tt } from '@/i18n/translate';
 
 interface DataTableProps {
   rows: Row[];
@@ -36,7 +37,7 @@ export function DataTable({ rows, columns, onRowClick, selectedKey, rowKey, rowA
   return (
     <div className="flex flex-col">
       <div className="ecole_m-scroll overflow-x-auto">
-        <table className="w-full border-separate border-spacing-0 text-left">
+        <table className="w-full border-separate border-spacing-0 text-start">
           <thead>
             <tr>
               {cols.map((c) => (
@@ -50,7 +51,7 @@ export function DataTable({ rows, columns, onRowClick, selectedKey, rowKey, rowA
               ))}
               {rowActions && (
                 <th scope="col" className={`sticky top-0 z-[1] w-px border-b border-black/[0.06] bg-[#F9F9F9]/95 backdrop-blur ${headPad}`}>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{tt("Actions")}</span>
                 </th>
               )}
             </tr>
@@ -95,7 +96,7 @@ export function DataTable({ rows, columns, onRowClick, selectedKey, rowKey, rowA
                       {ci === 0 && selected && (
                         <motion.span
                           layoutId="ecole-table-selection"
-                          className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[var(--em-accent,#0067C0)]"
+                          className="absolute start-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-[var(--em-accent,#0067C0)]"
                           transition={{ type: "spring", stiffness: 520, damping: 40 }}
                           aria-hidden="true"
                         />
@@ -121,9 +122,8 @@ export function DataTable({ rows, columns, onRowClick, selectedKey, rowKey, rowA
       {!compact && rows.length > 0 && (
         <div className="flex items-center justify-between border-t border-black/[0.06] bg-[#F9F9F9]/60 px-4 py-2 text-[12px] text-[#5D5D5D]">
           <span>
-            <span className="font-semibold tabular-nums text-[#1A1A1A]">{rows.length}</span> élément(s)
-          </span>
-          {onRowClick && <span className="hidden sm:inline">Cliquez sur une ligne pour voir le détail</span>}
+            <span className="font-semibold tabular-nums text-[#1A1A1A]">{rows.length}</span>{" "}{tt("élément(s)")}</span>
+          {onRowClick && <span className="hidden sm:inline">{tt("Cliquez sur une ligne pour voir le détail")}</span>}
         </div>
       )}
     </div>

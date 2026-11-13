@@ -6,6 +6,7 @@ import {
   getStepIndex,
   type InterviewStep } from
 "./interviewSteps";
+import { tt } from '@/i18n/translate';
 
 export type InterviewView = InterviewStep | "dossier";
 
@@ -22,7 +23,7 @@ export function InterviewStepper({
   const closed = statut === "clos";
 
   return (
-    <nav aria-label="Étapes de l’entretien" className="flex flex-col gap-2 lg:flex-row">
+    <nav aria-label={tt("Étapes de l’entretien")} className="flex flex-col gap-2 lg:flex-row">
       <ol className="grid flex-1 grid-cols-2 gap-2 md:grid-cols-4">
         {INTERVIEW_STEPS.map((step, index) => {
           const done = closed || index < currentIndex;
@@ -34,7 +35,7 @@ export function InterviewStepper({
                 type="button"
                 onClick={() => onSelect(step.value)}
                 aria-current={viewing ? "step" : undefined}
-                className={`flex h-full w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+                className={`flex h-full w-full items-center gap-3 rounded-md border px-3 py-2.5 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
                 viewing ?
                 "border-accent-400 bg-accent-50" :
                 "border-ink-200 bg-white hover:bg-ink-50"}`
@@ -60,7 +61,7 @@ export function InterviewStepper({
                     current ? "font-semibold text-accent-800" : "text-ink-500"}`
                     }>
                     
-                    {current ? "Étape en cours" : step.hint}
+                    {current ? tt("Étape en cours") : step.hint}
                   </span>
                 </span>
               </button>
@@ -78,9 +79,7 @@ export function InterviewStepper({
         "border-ink-200 bg-white text-ink-700 hover:bg-ink-50"}`
         }>
         
-        <FileText className="h-4 w-4 text-accent-700" />
-        Dossier candidat
-      </button>
+        <FileText className="h-4 w-4 text-accent-700" />{tt("Dossier candidat")}</button>
     </nav>);
 
 }

@@ -3,18 +3,19 @@ import { CalendarDays, CircleAlert, FileText, Sparkles } from "lucide-react";
 import type { CandidatResume } from "@/lib/scoring_rank_api";
 import { Button } from "@/components/ui/Button";
 import { formatDate, getInitials } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 function getScoreMeta(score: number) {
   if (score >= 80) {
-    return { label: "Excellent match", text: "text-emerald-700", bar: "bg-emerald-500" };
+    return { label: tt("Excellent match"), text: "text-emerald-700", bar: "bg-emerald-500" };
   }
   if (score >= 60) {
-    return { label: "Profil solide", text: "text-accent-800", bar: "bg-accent-500" };
+    return { label: tt("Profil solide"), text: "text-accent-800", bar: "bg-accent-500" };
   }
   if (score >= 45) {
-    return { label: "À examiner", text: "text-amber-800", bar: "bg-amber-500" };
+    return { label: tt("À examiner"), text: "text-amber-800", bar: "bg-amber-500" };
   }
-  return { label: "Match faible", text: "text-rose-800", bar: "bg-rose-500" };
+  return { label: tt("Match faible"), text: "text-rose-800", bar: "bg-rose-500" };
 }
 
 function getDimensionTone(score: number) {
@@ -59,8 +60,8 @@ export function CandidateCard({
         type="button"
         onClick={onOpen}
         aria-expanded={active}
-        aria-label={`Ouvrir le dossier de ${candidat.name}`}
-        className="flex w-full items-center gap-4 p-4 text-left focus-visible:outline-none focus-visible:shadow-focus">
+        aria-label={tt("Ouvrir le dossier de {{name}}", { name: candidat.name })}
+        className="flex w-full items-center gap-4 p-4 text-start focus-visible:outline-none focus-visible:shadow-focus">
         
         <span
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold ${
@@ -80,22 +81,18 @@ export function CandidateCard({
             {candidat.category ? ` · ${candidat.category}` : ""}
           </span>
           <span className="mt-2 flex flex-wrap gap-1.5">
-            <span className="tag">{candidat.verdict || "À analyser"}</span>
-            <span className="tag">{candidat.decision || "En attente"}</span>
+            <span className="tag">{candidat.verdict || tt("À analyser")}</span>
+            <span className="tag">{candidat.decision || tt("En attente")}</span>
             {candidat.has_cv ?
             <span className="tag-success">
-                <FileText className="h-3 w-3" />
-                CV reçu
-              </span> :
+                <FileText className="h-3 w-3" />{tt("CV reçu")}</span> :
 
             <span className="tag-danger">
-                <CircleAlert className="h-3 w-3" />
-                Sans CV
-              </span>
+                <CircleAlert className="h-3 w-3" />{tt("Sans CV")}</span>
             }
           </span>
         </span>
-        <span className="shrink-0 text-right">
+        <span className="shrink-0 text-end">
           <span className={`block font-mono text-2xl font-bold leading-none ${scoreMeta.text}`}>
             {score}
           </span>
@@ -131,9 +128,7 @@ export function CandidateCard({
           })}
           </div> :
 
-        <p className="flex-1 text-xs text-ink-500">
-            Aucun détail par dimension pour le moment.
-          </p>
+        <p className="flex-1 text-xs text-ink-500">{tt("Aucun détail par dimension pour le moment.")}</p>
         }
         <Button
           variant="outline"
@@ -142,9 +137,7 @@ export function CandidateCard({
           onClick={onScore}
           className="shrink-0">
           
-          {!scoring && <Sparkles className="h-3.5 w-3.5" />}
-          Scorer
-        </Button>
+          {!scoring && <Sparkles className="h-3.5 w-3.5" />}{tt("Scorer")}</Button>
       </div>
     </article>);
 

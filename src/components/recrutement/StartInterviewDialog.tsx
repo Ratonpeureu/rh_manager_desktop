@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Field, Select } from "@/components/ui/Field";
 import { errorMessage, getInitials } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function StartInterviewDialog({
   campagneId,
@@ -46,7 +47,7 @@ export function StartInterviewDialog({
 
   const launch = async () => {
     if (!selectedIds.length) {
-      toast.error("Sélectionnez au moins un candidat.");
+      toast.error(tt("Sélectionnez au moins un candidat."));
       return;
     }
     setBusy(true);
@@ -57,8 +58,8 @@ export function StartInterviewDialog({
       });
       toast.success(
         response.sessions_creees ?
-        `${response.sessions_creees} entretien(s) ajouté(s) à la file` :
-        "Les candidats sélectionnés ont déjà une session active."
+        tt("{{sessions_creees}} entretien(s) ajouté(s) à la file", { sessions_creees: response.sessions_creees }) :
+        tt("Les candidats sélectionnés ont déjà une session active.")
       );
       await onStarted(response.premiere_session_id);
     } catch (error) {
@@ -90,15 +91,11 @@ export function StartInterviewDialog({
         
         <header className="flex items-start justify-between gap-4 border-b border-ink-200 px-6 py-5">
           <div>
-            <p className="label-micro">Entretiens</p>
-            <h2 id="start-interviews-title" className="mt-1 font-display text-2xl">
-              Qui souhaitez-vous rencontrer ?
-            </h2>
-            <p className="mt-1 text-sm text-ink-600">
-              Les candidats avec un score supérieur ou égal à 45 sont présélectionnés.
-            </p>
+            <p className="label-micro">{tt("Entretiens")}</p>
+            <h2 id="start-interviews-title" className="mt-1 font-display text-2xl">{tt("Qui souhaitez-vous rencontrer ?")}</h2>
+            <p className="mt-1 text-sm text-ink-600">{tt("Les candidats avec un score supérieur ou égal à 45 sont présélectionnés.")}</p>
           </div>
-          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Fermer">
+          <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={tt("Fermer")}>
             <X className="h-4 w-4" />
           </Button>
         </header>
@@ -107,10 +104,8 @@ export function StartInterviewDialog({
           <section>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-ink-900">Candidats à convoquer</p>
-                <p className="mt-0.5 text-xs text-ink-500">
-                  {selectedIds.length} sélectionné{selectedIds.length > 1 ? "s" : ""} sur {candidats.length}
-                </p>
+                <p className="text-sm font-semibold text-ink-900">{tt("Candidats à convoquer")}</p>
+                <p className="mt-0.5 text-xs text-ink-500">{tt("{{count}} sélectionné(s) sur {{length}}", { count: selectedIds.length, length: candidats.length })}</p>
               </div>
               {candidats.length > 0 &&
               <Button
@@ -120,7 +115,7 @@ export function StartInterviewDialog({
                 setSelectedIds(allSelected ? [] : candidats.map((candidat) => candidat.candidat_id))
                 }>
                 
-                  {allSelected ? "Tout désélectionner" : "Tout sélectionner"}
+                  {allSelected ? tt("Tout désélectionner") : tt("Tout sélectionner")}
                 </Button>
               }
             </div>
@@ -149,7 +144,7 @@ export function StartInterviewDialog({
                             {candidat.name}
                           </span>
                           <span className="block truncate text-xs text-ink-500">
-                            {candidat.category || "Candidature spontanée"}
+                            {candidat.category || tt("Candidature spontanée")}
                           </span>
                         </span>
                         <span className="font-mono text-lg font-semibold text-ink-900">
@@ -161,22 +156,20 @@ export function StartInterviewDialog({
               })}
               </ul> :
 
-            <p className="mt-3 rounded-lg border border-dashed border-ink-300 px-4 py-6 text-center text-sm text-ink-500">
-                Aucune candidature reçue pour cette campagne.
-              </p>
+            <p className="mt-3 rounded-lg border border-dashed border-ink-300 px-4 py-6 text-center text-sm text-ink-500">{tt("Aucune candidature reçue pour cette campagne.")}</p>
             }
           </section>
 
           <Field
-            label="Grille d’évaluation"
-            hint="Facultatif : sans grille, vous pourrez tout de même prendre des notes.">
+            label={tt("Grille d’évaluation")}
+            hint={tt("Facultatif : sans grille, vous pourrez tout de même prendre des notes.")}>
             
             <Select value={grilleId} onChange={(event) => setGrilleId(event.target.value)}>
-              <option value="">Sans grille pour le moment</option>
+              <option value="">{tt("Sans grille pour le moment")}</option>
               {grilles.map((grille) =>
               <option key={grille.id} value={grille.id}>
                   {grille.nom}
-                  {grille.campagne_id ? " · dédiée à cette campagne" : ""}
+                  {grille.campagne_id ? tt(" · dédiée à cette campagne") : ""}
                 </option>
               )}
             </Select>
@@ -184,9 +177,7 @@ export function StartInterviewDialog({
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-ink-200 bg-ink-50/60 px-6 py-4">
-          <Button variant="outline" type="button" onClick={onClose}>
-            Annuler
-          </Button>
+          <Button variant="outline" type="button" onClick={onClose}>{tt("Annuler")}</Button>
           <Button
             variant="accent"
             type="button"
@@ -194,9 +185,7 @@ export function StartInterviewDialog({
             disabled={!selectedIds.length}
             onClick={() => void launch()}>
             
-            {!busy && <Play className="h-4 w-4" fill="currentColor" />}
-            Créer la file ({selectedIds.length})
-          </Button>
+            {!busy && <Play className="h-4 w-4" fill="currentColor" />}{tt("Créer la file ({{length}})", { length: selectedIds.length })}</Button>
         </footer>
       </motion.section>
     </motion.div>,

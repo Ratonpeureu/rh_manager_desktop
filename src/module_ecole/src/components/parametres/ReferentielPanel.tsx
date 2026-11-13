@@ -8,6 +8,7 @@ import { ResourceView } from "../layout/ResourceView";
 import { Section } from "../layout/Section";
 import { ObjectView } from "../data/ObjectView";
 import { str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 export function ReferentielPanel() {
   return (
@@ -19,8 +20,8 @@ export function ReferentielPanel() {
             <NetworkIcon className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
           <div>
-            <h2 id="ref-cycles" className="text-[15px] font-semibold leading-tight">Cycles et niveaux</h2>
-            <p className="ecole_m-muted text-[13px]">Sélectionnez un cycle pour consulter ses niveaux.</p>
+            <h2 id="ref-cycles" className="text-[15px] font-semibold leading-tight">{tt("Cycles et niveaux")}</h2>
+            <p className="ecole_m-muted text-[13px]">{tt("Sélectionnez un cycle pour consulter ses niveaux.")}</p>
           </div>
         </header>
 
@@ -28,7 +29,7 @@ export function ReferentielPanel() {
           load={listerCycles}
           deps={[]}
           emptyTitle="Aucun cycle"
-          emptyText="Lancez l'initialisation de l'établissement pour charger le référentiel."
+          emptyText={tt("Lancez l'initialisation de l'établissement pour charger le référentiel.")}
           detailTitle={(r) => str(r.libelle)}
           detailSubtitle={() => "Niveaux du cycle"}
           renderDetail={(r) =>
@@ -36,15 +37,15 @@ export function ReferentielPanel() {
               <div className="rounded-lg border border-[var(--em-border)] p-4">
                 <ObjectView data={r} />
               </div>
-              <Section title="Niveaux">
+              <Section title={tt("Niveaux")}>
                 <div className="mb-3 flex items-center gap-2">
                   <LayersIcon className="ecole_m-muted h-4 w-4" aria-hidden="true" />
-                  <p className="ecole_m-muted text-[13px]">Niveaux rattachés à ce cycle.</p>
+                  <p className="ecole_m-muted text-[13px]">{tt("Niveaux rattachés à ce cycle.")}</p>
                 </div>
                 <AsyncBlock
                 load={() => listerNiveaux(str(r.id))}
                 deps={[str(r.id)]}
-                empty={<EmptyState compact title="Aucun niveau" />}>
+                empty={<EmptyState compact title={tt("Aucun niveau")} />}>
                   {(rows) =>
                 <div className="overflow-hidden rounded-lg border border-[var(--em-border)]">
                       <MiniTable rows={rows} />
@@ -67,8 +68,8 @@ export function ReferentielPanel() {
             <GitBranchIcon className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
           <div>
-            <h2 id="ref-series" className="text-[15px] font-semibold leading-tight">Séries</h2>
-            <p className="ecole_m-muted text-[13px]">Filières proposées pour les niveaux à séries.</p>
+            <h2 id="ref-series" className="text-[15px] font-semibold leading-tight">{tt("Séries")}</h2>
+            <p className="ecole_m-muted text-[13px]">{tt("Filières proposées pour les niveaux à séries.")}</p>
           </div>
         </header>
         <ResourceView load={listerSeries} deps={[]} emptyTitle="Aucune série" noDetail />

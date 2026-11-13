@@ -3,6 +3,7 @@ import React, { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { roleCategories, totalRoles } from '../../data/roles';
 import { buildConstellation, VIEW } from '../../utils/constellation';
+import { tt } from '@/i18n/translate';
 
 export type Selection = { categoryId: string; roleIndex: number } | null;
 
@@ -44,7 +45,7 @@ export function RoleGraph({
   if (!nodes || nodes.length === 0) {
     return (
       <div className="flex items-center justify-center h-full min-h-[400px] bg-ink-50 rounded-xl">
-        <p className="text-ink-500">Chargement du graphe...</p>
+        <p className="text-ink-500">{tt("Chargement du graphe...")}</p>
       </div>
     );
   }
@@ -54,7 +55,7 @@ export function RoleGraph({
       viewBox={`0 0 ${VIEW} ${VIEW}`}
       className="h-auto w-full select-none overflow-visible"
       role="group"
-      aria-label={`Graphe des ${totalRoles} métiers, regroupés en ${roleCategories.length} pôles`}
+      aria-label={tt("Graphe des {{totalRoles}} métiers, regroupés en {{length}} pôles", { totalRoles, length: roleCategories.length })}
     >
       {/* Orbites */}
       <g aria-hidden="true">
@@ -289,9 +290,7 @@ export function RoleGraph({
           textAnchor="middle"
           className="font-mono uppercase"
           style={{ fontSize: 11, fill: '#2F2D24', letterSpacing: '0.2em' }}
-        >
-          métiers
-        </text>
+        >{tt("métiers")}</text>
       </g>
     </svg>
   );

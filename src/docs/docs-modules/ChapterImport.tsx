@@ -13,6 +13,7 @@ import {
   Procedure,
   Messages } from
 './DocBlocks';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════
    CHAPITRE 23 — IMPORTER VOS EMPLOYÉS
@@ -23,9 +24,9 @@ export function Chapter23Import() {
       <ChapterShell id="ch-23">
         <SectionTitle
           step="23"
-          eyebrow="Données · Import"
-          title="Importer vos employés en masse"
-          description="Migrez votre effectif existant en une fois : depuis un fichier Excel, CSV ou JSON, ou directement depuis votre ancienne base de données (MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, MongoDB), y compris à travers un tunnel SSH."
+          eyebrow={tt("Données · Import")}
+          title={tt("Importer vos employés en masse")}
+          description={tt("Migrez votre effectif existant en une fois : depuis un fichier Excel, CSV ou JSON, ou directement depuis votre ancienne base de données (MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, MongoDB), y compris à travers un tunnel SSH.")}
           Icon={DatabaseZap}
           gradient={GRAD.indigo} />
         
@@ -33,26 +34,23 @@ export function Chapter23Import() {
         <WhereToFind path={['Paramètres', 'Import avancé — Base de données externe']} route="/app/import" />
 
         <EnumList
-          title="Étape 1 — Choisir la source (8 tuiles)"
+          title={tt("Étape 1 — Choisir la source (8 tuiles)")}
           columns={4}
           items={[
-          { label: 'Fichier', desc: 'Excel / CSV / JSON' },
-          { label: 'MySQL', desc: 'Relationnel · port 3306' },
-          { label: 'PostgreSQL', desc: 'Relationnel · port 5432' },
-          { label: 'MariaDB', desc: 'Relationnel · port 3306' },
-          { label: 'SQL Server', desc: 'Relationnel · port 1433' },
-          { label: 'Oracle', desc: 'Relationnel · port 1521' },
-          { label: 'MongoDB', desc: 'NoSQL' },
-          { label: 'SSH Tunnel', desc: 'Avancé : base derrière un serveur' }]
+          { label: tt("Fichier"), desc: tt("Excel / CSV / JSON") },
+          { label: tt("MySQL"), desc: tt("Relationnel · port 3306") },
+          { label: tt("PostgreSQL"), desc: tt("Relationnel · port 5432") },
+          { label: tt("MariaDB"), desc: tt("Relationnel · port 3306") },
+          { label: tt("SQL Server"), desc: tt("Relationnel · port 1433") },
+          { label: tt("Oracle"), desc: tt("Relationnel · port 1521") },
+          { label: tt("MongoDB"), desc: tt("NoSQL") },
+          { label: tt("SSH Tunnel"), desc: tt("Avancé : base derrière un serveur") }]
           } />
         
 
-        <DocSection letter="A" Icon={FileUp} eyebrow="Mode Fichier" title="Téléverser un fichier" gradient={GRAD.green}>
-          <p className="text-[13.5px] text-ink-700">
-            Formats acceptés : <Pill tone="success">Excel .xlsx .xls</Pill> <Pill tone="info">CSV .csv</Pill>{' '}
-            <Pill tone="accent">JSON .json</Pill>. Glissez le fichier dans la zone ou cliquez « parcourez ».
-            Le nom, la taille (Ko) et l'extension s'affichent ; <Ui>Retirer le fichier</Ui> pour changer.
-          </p>
+        <DocSection letter="A" Icon={FileUp} eyebrow={tt("Mode Fichier")} title={tt("Téléverser un fichier")} gradient={GRAD.green}>
+          <p className="text-[13.5px] text-ink-700">{tt("Formats acceptés :")}{" "}<Pill tone="success">{tt("Excel .xlsx .xls")}</Pill> <Pill tone="info">{tt("CSV .csv")}</Pill>{' '}
+            <Pill tone="accent">{tt("JSON .json")}</Pill>{tt(". Glissez le fichier dans la zone ou cliquez « parcourez ». Le nom, la taille (Ko) et l'extension s'affichent ;")}{" "}<Ui>{tt("Retirer le fichier")}</Ui>{" "}{tt("pour changer.")}</p>
           <ActionTable
             rows={[
             { action: 'Importer le fichier', effect: 'Lance l’import. Résultat : « N ligne(s) importée(s) ».' },
@@ -61,7 +59,7 @@ export function Chapter23Import() {
           
         </DocSection>
 
-        <DocSection letter="B" Icon={Server} eyebrow="Mode SQL" title="Connexion MySQL, PostgreSQL, MariaDB, SQL Server, Oracle" gradient={GRAD.blue}>
+        <DocSection letter="B" Icon={Server} eyebrow={tt("Mode SQL")} title={tt("Connexion MySQL, PostgreSQL, MariaDB, SQL Server, Oracle")} gradient={GRAD.blue}>
           <FieldTable
             rows={[
             { field: 'Hôte', type: 'Texte', required: true, detail: 'Adresse du serveur de base de données.' },
@@ -79,11 +77,11 @@ export function Chapter23Import() {
             { action: 'Importer', effect: 'Importe les lignes dans votre base employés.' }]
             } />
           
-          <StatusFlow linear title="État de connexion" states={[{ label: 'Non testé', tone: 'neutral', desc: 'Aucun test lancé.' }, { label: 'Connecté', tone: 'success', desc: 'Identifiants valides.' }, { label: 'Échec', tone: 'danger', desc: 'Vérifiez hôte, port, pare-feu.' }]} />
+          <StatusFlow linear title={tt("État de connexion")} states={[{ label: tt("Non testé"), tone: 'neutral', desc: tt("Aucun test lancé.") }, { label: tt("Connecté"), tone: 'success', desc: tt("Identifiants valides.") }, { label: tt("Échec"), tone: 'danger', desc: tt("Vérifiez hôte, port, pare-feu.") }]} />
         </DocSection>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <DocSection letter="C" Icon={Leaf} eyebrow="Mode MongoDB" title="Connexion MongoDB" gradient={GRAD.green}>
+          <DocSection letter="C" Icon={Leaf} eyebrow={tt("Mode MongoDB")} title={tt("Connexion MongoDB")} gradient={GRAD.green}>
             <FieldTable
               rows={[
               { field: 'URI de connexion', type: 'Masqué', required: true, detail: 'mongodb:// ou mongodb+srv://' },
@@ -92,44 +90,38 @@ export function Chapter23Import() {
               } />
             
           </DocSection>
-          <DocSection letter="D" Icon={KeyRound} eyebrow="Mode SSH" title="Via tunnel SSH" gradient={GRAD.ink}>
+          <DocSection letter="D" Icon={KeyRound} eyebrow={tt("Mode SSH")} title={tt("Via tunnel SSH")} gradient={GRAD.ink}>
             <p className="text-[13px] text-ink-700 leading-relaxed">
-              <strong>Serveur SSH</strong> : hôte, port (22), utilisateur, mot de passe <em>ou</em> clé
-              privée PEM. <strong>Base derrière le tunnel</strong> : type, hôte vu depuis le serveur
-              (127.0.0.1 par défaut), port, identifiants, base, table ou requête.{' '}
-              <Ui>Tester le tunnel</Ui> → « Tunnel SSH actif », puis <Ui>Importer</Ui>.
+              <strong>{tt("Serveur SSH")}</strong>{" "}{tt(": hôte, port (22), utilisateur, mot de passe")}{" "}<em>ou</em>{" "}{tt("clé privée PEM.")}{" "}<strong>{tt("Base derrière le tunnel")}</strong>{" "}{tt(": type, hôte vu depuis le serveur (127.0.0.1 par défaut), port, identifiants, base, table ou requête.")}{" "}<Ui>{tt("Tester le tunnel")}</Ui>{" "}{tt("→ « Tunnel SSH actif », puis")}{" "}<Ui>{tt("Importer")}</Ui>.
             </p>
           </DocSection>
         </div>
 
         <Procedure
-          title="Exemple : migrer depuis l'ancien logiciel (PostgreSQL)"
+          title={tt("Exemple : migrer depuis l'ancien logiciel (PostgreSQL)")}
           steps={[
-          <>Cliquez la tuile <strong>PostgreSQL</strong> (port 5432 pré-rempli).</>,
-          <>Renseignez hôte, utilisateur, mot de passe et base.</>,
-          <>Cliquez <Ui>Tester</Ui> : l'état doit indiquer <Pill tone="success">Connecté</Pill>.</>,
-          <>Saisissez la requête <code className="inline">SELECT * FROM personnel WHERE actif = true</code>.</>,
-          <>Cliquez <Ui>Aperçu</Ui> et contrôlez les colonnes affichées dans le tableau Résultat.</>,
-          <>Cliquez <Ui>Importer</Ui>.</>]
+          <>{tt("Cliquez la tuile")}{" "}<strong>{tt("PostgreSQL")}</strong>{" "}{tt("(port 5432 pré-rempli).")}</>,
+          <>{tt("Renseignez hôte, utilisateur, mot de passe et base.")}</>,
+          <>{tt("Cliquez")}{" "}<Ui>{tt("Tester")}</Ui>{" "}{tt(": l'état doit indiquer")}{" "}<Pill tone="success">{tt("Connecté")}</Pill>.</>,
+          <>{tt("Saisissez la requête")}{" "}<code className="inline">SELECT * FROM personnel WHERE actif = true</code>.</>,
+          <>{tt("Cliquez")}{" "}<Ui>{tt("Aperçu")}</Ui>{" "}{tt("et contrôlez les colonnes affichées dans le tableau Résultat.")}</>,
+          <>{tt("Cliquez")}{" "}<Ui>{tt("Importer")}</Ui>.</>]
           }
           result="« N ligne(s) importée(s) » ; les employés apparaissent dans le module Employés. Complétez ensuite les fiches (paiement, horaires)." />
         
 
         <Messages
           items={[
-          { tone: 'error', text: 'Sélectionnez un fichier', when: 'Import lancé sans fichier.' },
-          { tone: 'error', text: 'Indiquez une table ou une requête', when: 'Aperçu sans table ni requête.' },
-          { tone: 'success', text: 'Connexion réussie', when: 'Test SQL OK (MongoDB : « Connexion MongoDB réussie »).' },
-          { tone: 'success', text: 'Import terminé', when: 'Ou « N ligne(s) importée(s) » / « N document(s) importé(s) ».' },
-          { tone: 'error', text: "Échec de l'import", when: 'Colonnes non reconnues ou connexion interrompue. Lisez le détail, corrigez et relancez.' }]
+          { tone: 'error', text: tt("Sélectionnez un fichier"), when: 'Import lancé sans fichier.' },
+          { tone: 'error', text: tt("Indiquez une table ou une requête"), when: 'Aperçu sans table ni requête.' },
+          { tone: 'success', text: tt("Connexion réussie"), when: 'Test SQL OK (MongoDB : « Connexion MongoDB réussie »).' },
+          { tone: 'success', text: tt("Import terminé"), when: 'Ou « N ligne(s) importée(s) » / « N document(s) importé(s) ».' },
+          { tone: 'error', text: tt("Échec de l'import"), when: 'Colonnes non reconnues ou connexion interrompue. Lisez le détail, corrigez et relancez.' }]
           } />
         
 
-        <Callout variant="security" title="Vos identifiants ne sont jamais conservés" Icon={Table2}>
-          <p>
-            Hôte, mots de passe et clés SSH servent uniquement le temps de la requête. Utilisez de
-            préférence un compte de base de données en <strong>lecture seule</strong> créé pour la migration.
-          </p>
+        <Callout variant="security" title={tt("Vos identifiants ne sont jamais conservés")} Icon={Table2}>
+          <p>{tt("Hôte, mots de passe et clés SSH servent uniquement le temps de la requête. Utilisez de préférence un compte de base de données en")}{" "}<strong>{tt("lecture seule")}</strong>{" "}{tt("créé pour la migration.")}</p>
         </Callout>
       </ChapterShell>
     </div>);

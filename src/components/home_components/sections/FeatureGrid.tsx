@@ -2,15 +2,16 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { SectionHeader } from './SectionHeader';
 import { features } from '../data/features';
+import { tt } from '@/i18n/translate';
 
 export function FeatureGrid() {
   return (
     <section id="features" className="border-y border-ink-200 bg-white py-24">
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeader
-          eyebrow="Modules & capacités"
-          title="Une couverture fonctionnelle exhaustive"
-          description="De l’arrivée du collaborateur jusqu’à l’édition de sa fiche de paie, rh_manager centralise toutes vos opérations."
+          eyebrow={tt("Modules & capacités")}
+          title={tt("Une couverture fonctionnelle exhaustive")}
+          description={tt("De l’arrivée du collaborateur jusqu’à l’édition de sa fiche de paie, rh_manager centralise toutes vos opérations.")}
           align="center"
         />
 

@@ -14,6 +14,7 @@ import {
 import type { PlanifierEntretienResult } from "@/lib/api_routes/config_auto_recrut";
 import { isSynthesisPendingStatut } from "./interviewSteps";
 import { errorMessage } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 export function useInterviewWorkspace(
 sessionId: string,
@@ -70,11 +71,11 @@ onQueueChanged: () => void | Promise<void>)
           setSynthesisTaskId(null);
           await loadDossier(true);
           await onQueueChanged();
-          toast.success("La synthèse IA est prête.");
+          toast.success(tt("La synthèse IA est prête."));
         }
         if (state === "FAILURE" || state === "ERROR" || state === "ECHEC") {
           setSynthesisTaskId(null);
-          toast.error(task.error || "La génération de la synthèse a échoué.");
+          toast.error(task.error || tt("La génération de la synthèse a échoué."));
           await loadDossier(true);
         }
       } catch {
@@ -144,7 +145,7 @@ onQueueChanged: () => void | Promise<void>)
       await ajouterNoteEntretien(sessionId, contenu);
       setNoteText("");
       await loadDossier(true);
-      toast.success("Note ajoutée au dossier.");
+      toast.success(tt("Note ajoutée au dossier."));
     } catch (error) {
       toast.error(errorMessage(error, "Impossible d’ajouter la note."));
     } finally {
@@ -153,7 +154,7 @@ onQueueChanged: () => void | Promise<void>)
   };
 
   const finishInterview = async (): Promise<boolean> => {
-    if (!window.confirm("Terminer cet entretien et lancer la synthèse IA du dossier ?")) {
+    if (!window.confirm(tt("Terminer cet entretien et lancer la synthèse IA du dossier ?"))) {
       return false;
     }
     setFinishing(true);
@@ -163,7 +164,7 @@ onQueueChanged: () => void | Promise<void>)
       setNextSessionId(response.session_suivante_id ?? null);
       await loadDossier(true);
       await onQueueChanged();
-      toast.success("Entretien terminé. La synthèse IA est en cours.");
+      toast.success(tt("Entretien terminé. La synthèse IA est en cours."));
       return true;
     } catch (error) {
       toast.error(errorMessage(error, "Impossible de terminer l’entretien."));
@@ -175,7 +176,7 @@ onQueueChanged: () => void | Promise<void>)
 
   const saveDecision = async () => {
     if (!decision) {
-      toast.error("Sélectionnez une décision RH.");
+      toast.error(tt("Sélectionnez une décision RH."));
       return;
     }
     setSavingDecision(true);
@@ -184,7 +185,7 @@ onQueueChanged: () => void | Promise<void>)
         decision_rh: decision,
         decision_rh_notes: decisionNotes
       });
-      toast.success("Décision RH enregistrée.");
+      toast.success(tt("Décision RH enregistrée."));
       await loadDossier();
       await onQueueChanged();
     } catch (error) {

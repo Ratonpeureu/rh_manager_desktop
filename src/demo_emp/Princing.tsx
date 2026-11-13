@@ -1,10 +1,12 @@
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 const PRIX_PAR_EMPLOYE = 2000; // FCFA / employé / mois
 const PRIX_FORFAIT = 25000; // FCFA / mois (illimité)
 const PALIERS = [1, 3, 6, 12];
 const DUREES = [1, 3, 6, 12];
 
 function formatFCFA(n: number) {
-    return new Intl.NumberFormat("fr-FR").format(n) + " FCFA";
+    return new Intl.NumberFormat(appLocale()).format(n) + " FCFA";
 }
 
 // Mois offerts sur les longs engagements
@@ -40,9 +42,9 @@ function PricingSection() {
         <section id="pricing" className="py-24">
             <div className="max-w-7xl mx-auto px-6">
                 <SectionHeader
-                    eyebrow="Tarification Simple"
-                    title="Des formules adaptées à votre taille"
-                    description="Forfait illimité, facturation par employé, ou déploiement sur votre propre infrastructure. Simulez votre tarif en FCFA en quelques clics."
+                    eyebrow={tt("Tarification Simple")}
+                    title={tt("Des formules adaptées à votre taille")}
+                    description={tt("Forfait illimité, facturation par employé, ou déploiement sur votre propre infrastructure. Simulez votre tarif en FCFA en quelques clics.")}
                     align="center"
                 />
 
@@ -53,34 +55,32 @@ function PricingSection() {
                         <div className="panel p-6">
                             <div className="flex items-center gap-2 mb-4">
                                 <Layers className="h-4 w-4 text-accent-600" />
-                                <span className="label-micro !mb-0">
-                                    Type de formule
-                                </span>
+                                <span className="label-micro !mb-0">{tt("Type de formule")}</span>
                             </div>
                             <div className="grid sm:grid-cols-3 gap-3">
                                 <FormuleCard
                                     active={formule === "forfait"}
                                     onClick={() => setFormule("forfait")}
                                     Icon={Sparkles}
-                                    title="Forfait illimité"
-                                    subtitle="Employés illimités"
+                                    title={tt("Forfait illimité")}
+                                    subtitle={tt("Employés illimités")}
                                     hint={`${formatFCFA(PRIX_FORFAIT)} / mois`}
                                 />
                                 <FormuleCard
                                     active={formule === "par_employe"}
                                     onClick={() => setFormule("par_employe")}
                                     Icon={Users}
-                                    title="Par employé"
-                                    subtitle="Évolutif par paliers"
+                                    title={tt("Par employé")}
+                                    subtitle={tt("Évolutif par paliers")}
                                     hint={`${formatFCFA(PRIX_PAR_EMPLOYE)} / employé`}
                                 />
                                 <FormuleCard
                                     active={formule === "sur_mesure"}
                                     onClick={() => setFormule("sur_mesure")}
                                     Icon={Server}
-                                    title="Sur mesure"
-                                    subtitle="Local / On-premise"
-                                    hint="Sur devis"
+                                    title={tt("Sur mesure")}
+                                    subtitle={tt("Local / On-premise")}
+                                    hint={tt("Sur devis")}
                                 />
                             </div>
                         </div>
@@ -90,9 +90,7 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Users className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Nombre d'employés
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Nombre d'employés")}</span>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {PALIERS.map((p) => (
@@ -105,7 +103,7 @@ function PricingSection() {
                                                 {p}
                                             </span>
                                             <span className="text-[11px] uppercase tracking-wider font-bold text-ink-500 mt-1">
-                                                {p > 1 ? "employés" : "employé"}
+                                                {p > 1 ? tt("employés") : tt("employé")}
                                             </span>
                                         </SelectTile>
                                     ))}
@@ -118,9 +116,7 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <Clock className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Durée d'engagement
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Durée d'engagement")}</span>
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {DUREES.map((m) => {
@@ -139,10 +135,7 @@ function PricingSection() {
                                                 </span>
                                                 {off > 0 && (
                                                     <span className="tag-success mt-2 inline-flex items-center gap-1">
-                                                        <TrendingDown className="h-3 w-3" />
-                                                        +{off} offert
-                                                        {off > 1 ? "s" : ""}
-                                                    </span>
+                                                        <TrendingDown className="h-3 w-3" />{tt("+{{count}} offert(s)", { count: off })}</span>
                                                 )}
                                             </SelectTile>
                                         );
@@ -156,24 +149,22 @@ function PricingSection() {
                             <div className="panel p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <CreditCard className="h-4 w-4 text-accent-600" />
-                                    <span className="label-micro !mb-0">
-                                        Mode de paiement
-                                    </span>
+                                    <span className="label-micro !mb-0">{tt("Mode de paiement")}</span>
                                 </div>
                                 <div className="grid sm:grid-cols-2 gap-3">
                                     <MethodTile
                                         active={method === "paypal"}
                                         onClick={() => setMethod("paypal")}
                                         Icon={CreditCard}
-                                        title="Carte bancaire"
-                                        subtitle="PayPal · Visa, Mastercard"
+                                        title={tt("Carte bancaire")}
+                                        subtitle={tt("PayPal · Visa, Mastercard")}
                                     />
                                     <MethodTile
                                         active={method === "virement"}
                                         onClick={() => setMethod("virement")}
                                         Icon={Wallet}
-                                        title="Virement bancaire"
-                                        subtitle="Local · Devise FCFA"
+                                        title={tt("Virement bancaire")}
+                                        subtitle={tt("Local · Devise FCFA")}
                                     />
                                 </div>
                             </div>
@@ -187,43 +178,17 @@ function PricingSection() {
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                                        <h3 className="font-display text-xl text-ink-900">
-                                            Cloud aujourd'hui, autonomie totale
-                                            demain
-                                        </h3>
-                                        <span className="tag-accent">
-                                            Formule sur mesure
-                                        </span>
+                                        <h3 className="font-display text-xl text-ink-900">{tt("Cloud aujourd'hui, autonomie totale demain")}</h3>
+                                        <span className="tag-accent">{tt("Formule sur mesure")}</span>
                                     </div>
-                                    <p className="text-sm text-ink-600 leading-relaxed mb-4">
-                                        rh_manager fonctionne par défaut{" "}
-                                        <strong>en mode cloud</strong> géré et
-                                        sécurisé. Mais il peut aussi être{" "}
-                                        <strong>
-                                            installé directement sur
-                                            l'infrastructure réseau de votre
-                                            entreprise
-                                        </strong>{" "}
-                                        — en local, sur vos propres serveurs,
-                                        pour une{" "}
-                                        <strong>
-                                            maîtrise et une autonomie totales
-                                        </strong>{" "}
-                                        de vos données RH sensibles.
-                                    </p>
+                                    <p className="text-sm text-ink-600 leading-relaxed mb-4">{tt("rh_manager fonctionne par défaut")}{" "}<strong>{tt("en mode cloud")}</strong>{" "}{tt("géré et sécurisé. Mais il peut aussi être")}{" "}<strong>{tt("installé directement sur l'infrastructure réseau de votre entreprise")}</strong>{" "}{tt("— en local, sur vos propres serveurs, pour une")}{" "}<strong>{tt("maîtrise et une autonomie totales")}</strong>{" "}{tt("de vos données RH sensibles.")}</p>
                                     <div className="flex flex-wrap gap-2">
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Cloud className="h-3.5 w-3.5 text-accent-600" />
-                                            Cloud managé
-                                        </span>
+                                            <Cloud className="h-3.5 w-3.5 text-accent-600" />{tt("Cloud managé")}</span>
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Server className="h-3.5 w-3.5 text-accent-600" />
-                                            On-premise / réseau local
-                                        </span>
+                                            <Server className="h-3.5 w-3.5 text-accent-600" />{tt("On-premise / réseau local")}</span>
                                         <span className="tag inline-flex items-center gap-1.5">
-                                            <Network className="h-3.5 w-3.5 text-accent-600" />
-                                            Données 100 % chez vous
-                                        </span>
+                                            <Network className="h-3.5 w-3.5 text-accent-600" />{tt("Données 100 % chez vous")}</span>
                                     </div>
                                 </div>
                             </div>
@@ -235,14 +200,12 @@ function PricingSection() {
                         <div className="lg:sticky lg:top-24 panel p-6">
                             <div className="flex items-center gap-2 mb-5">
                                 <Check className="h-4 w-4 text-accent-600" />
-                                <span className="label-micro !mb-0">
-                                    Récapitulatif
-                                </span>
+                                <span className="label-micro !mb-0">{tt("Récapitulatif")}</span>
                             </div>
 
                             <div className="space-y-3">
                                 <RecapRow
-                                    label="Formule"
+                                    label={tt("Formule")}
                                     value={
                                         formule === "forfait"
                                             ? "Forfait illimité"
@@ -254,24 +217,24 @@ function PricingSection() {
                                 {formule !== "sur_mesure" && (
                                     <>
                                         <RecapRow
-                                            label="Durée"
+                                            label={tt("Durée")}
                                             value={`${mois} mois`}
                                             small
                                         />
                                         {sim.offerts > 0 && (
                                             <RecapRow
-                                                label="Mois offerts"
+                                                label={tt("Mois offerts")}
                                                 value={`+${sim.offerts}`}
                                                 small
                                             />
                                         )}
                                         <RecapRow
-                                            label="Tarif mensuel"
+                                            label={tt("Tarif mensuel")}
                                             value={formatFCFA(sim.mensuel)}
                                             small
                                         />
                                         <RecapRow
-                                            label="Méthode"
+                                            label={tt("Méthode")}
                                             value={
                                                 method === "paypal"
                                                     ? "Carte bancaire"
@@ -287,12 +250,12 @@ function PricingSection() {
                                 <div className="flex items-baseline justify-between">
                                     <span className="text-[11px] uppercase tracking-wider font-semibold text-ink-500">
                                         {sim.surDevis
-                                            ? "Tarif"
-                                            : "Total à régler"}
+                                            ? tt("Tarif")
+                                            : tt("Total à régler")}
                                     </span>
                                     <span className="font-display text-2xl text-ink-900 tabular-nums">
                                         {sim.surDevis
-                                            ? "Sur devis"
+                                            ? tt("Sur devis")
                                             : formatFCFA(sim.total)}
                                     </span>
                                 </div>
@@ -303,9 +266,7 @@ function PricingSection() {
                                     <Link
                                         to="/signup"
                                         className="btn-accent w-full inline-flex items-center justify-center"
-                                    >
-                                        Demander un devis
-                                        <ArrowRight className="h-4 w-4 ml-2" />
+                                    >{tt("Demander un devis")}<ArrowRight className="h-4 w-4 ms-2" />
                                     </Link>
                                 ) : (
                                     <Link
@@ -313,41 +274,30 @@ function PricingSection() {
                                         className="btn-accent w-full inline-flex items-center justify-center"
                                     >
                                         {method === "paypal"
-                                            ? "Payer par carte"
-                                            : "Procéder au virement"}
-                                        <ArrowRight className="h-4 w-4 ml-2" />
+                                            ? tt("Payer par carte")
+                                            : tt("Procéder au virement")}
+                                        <ArrowRight className="h-4 w-4 ms-2" />
                                     </Link>
                                 )}
                                 <Link
                                     to="/modules"
                                     className="btn-outline w-full inline-flex items-center justify-center"
-                                >
-                                    Voir les modules
-                                </Link>
+                                >{tt("Voir les modules")}</Link>
                             </div>
 
                             <div className="mt-5 pt-5 border-t border-ink-200 space-y-2 text-[11px] text-ink-500">
                                 <div className="flex items-center gap-2">
-                                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                                    Paiement sécurisé
-                                </div>
+                                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />{tt("Paiement sécurisé")}</div>
                                 <div className="flex items-center gap-2">
-                                    <Globe className="h-3.5 w-3.5 text-blue-600" />
-                                    Conversion EUR au taux BCEAO
-                                </div>
+                                    <Globe className="h-3.5 w-3.5 text-blue-600" />{tt("Conversion EUR au taux BCEAO")}</div>
                                 <div className="flex items-center gap-2">
-                                    <Sparkles className="h-3.5 w-3.5 text-accent-600" />
-                                    Accès immédiat après confirmation
-                                </div>
+                                    <Sparkles className="h-3.5 w-3.5 text-accent-600" />{tt("Accès immédiat après confirmation")}</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="mt-12 text-center text-sm text-ink-500">
-                    Période d'essai gratuite disponible. Aucun moyen de paiement
-                    requis pour tester.
-                </div>
+                <div className="mt-12 text-center text-sm text-ink-500">{tt("Période d'essai gratuite disponible. Aucun moyen de paiement requis pour tester.")}</div>
             </div>
         </section>
     );
@@ -372,7 +322,7 @@ function FormuleCard({
         <button
             type="button"
             onClick={onClick}
-            className={`panel panel-hover text-left p-5 transition-all ${
+            className={`panel panel-hover text-start p-5 transition-all ${
                 active
                     ? "border-accent-500 ring-1 ring-accent-500 shadow-raise"
                     : ""
@@ -424,7 +374,7 @@ function SelectTile({
             }`}
         >
             {active && (
-                <span className="absolute top-2 right-2 h-5 w-5 rounded-full bg-accent-500 flex items-center justify-center">
+                <span className="absolute top-2 end-2 h-5 w-5 rounded-full bg-accent-500 flex items-center justify-center">
                     <Check className="h-3 w-3 text-white" strokeWidth={3} />
                 </span>
             )}
@@ -450,7 +400,7 @@ function MethodTile({
         <button
             type="button"
             onClick={onClick}
-            className={`panel panel-hover text-left p-4 flex items-center gap-3 transition-all ${
+            className={`panel panel-hover text-start p-4 flex items-center gap-3 transition-all ${
                 active
                     ? "border-accent-500 ring-1 ring-accent-500 shadow-raise"
                     : ""

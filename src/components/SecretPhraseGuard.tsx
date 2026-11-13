@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { setSecretPhrase } from '@/lib/api';
 import { Shield, X } from 'lucide-react';
+import { tt } from '@/i18n/translate';
 
 export function SecretPhraseGuard() {
   const [visible, setVisible] = useState(false);
@@ -15,7 +16,7 @@ export function SecretPhraseGuard() {
 
   const handleSubmit = () => {
     if (!value.trim()) {
-      setError('La phrase secrète est obligatoire');
+      setError(tt("La phrase secrète est obligatoire"));
       return;
     }
     setSecretPhrase(value.trim());
@@ -41,10 +42,8 @@ export function SecretPhraseGuard() {
             <Shield className="h-5 w-5 text-accent-600" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-ink-900">Action sécurisée</h2>
-            <p className="text-sm text-ink-500">
-              Veuillez saisir votre phrase secrète pour continuer.
-            </p>
+            <h2 className="text-lg font-semibold text-ink-900">{tt("Action sécurisée")}</h2>
+            <p className="text-sm text-ink-500">{tt("Veuillez saisir votre phrase secrète pour continuer.")}</p>
           </div>
         </div>
 
@@ -52,7 +51,7 @@ export function SecretPhraseGuard() {
           type="password"
           value={value}
           onChange={(e) => { setValue(e.target.value); setError(''); }}
-          placeholder="Phrase secrète"
+          placeholder={tt("Phrase secrète")}
           className="input-base w-full font-mono"
           autoFocus
         />
@@ -60,11 +59,8 @@ export function SecretPhraseGuard() {
 
         <div className="flex justify-end gap-3 mt-6">
           <button onClick={handleCancel} className="btn-ghost">
-            <X className="h-4 w-4" /> Annuler
-          </button>
-          <button onClick={handleSubmit} className="btn-accent">
-            Valider
-          </button>
+            <X className="h-4 w-4" />{" "}{tt("Annuler")}</button>
+          <button onClick={handleSubmit} className="btn-accent">{tt("Valider")}</button>
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { useCalcul } from "./useCalcul";
 import { CalculateurShell } from "./ui/CalculateurShell";
 import { NumberSlider } from "./ui/NumberSlider";
 import { SectionChamps } from "./ui/SectionChamps";
+import { tt } from '@/i18n/translate';
 
 export function CalculateurIndemniteDeces() {
   const { resultat, chargement, erreur, lancer, reinitialiser } =
@@ -33,7 +34,7 @@ export function CalculateurIndemniteDeces() {
       
       <SectionChamps titre="Ancienneté du travailleur">
         <NumberSlider
-          label="Ancienneté"
+          label={tt("Ancienneté")}
           value={anciennete}
           onChange={setAnciennete}
           min={0}
@@ -46,7 +47,7 @@ export function CalculateurIndemniteDeces() {
 
       <SectionChamps titre="Bases de calcul">
         <NumberSlider
-          label="Salaire global moyen des 12 derniers mois"
+          label={tt("Salaire global moyen des 12 derniers mois")}
           value={salaireMoyen}
           onChange={setSalaireMoyen}
           min={0}
@@ -55,7 +56,7 @@ export function CalculateurIndemniteDeces() {
           unite="FCFA" />
         
         <NumberSlider
-          label="Salaire minimum catégoriel"
+          label={tt("Salaire minimum catégoriel")}
           value={salaireCategoriel}
           onChange={setSalaireCategoriel}
           min={0}

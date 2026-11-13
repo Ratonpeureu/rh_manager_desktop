@@ -35,7 +35,7 @@ export function DocumentThumb({ doc }: DocumentThumbProps) {
         </span>
       </div>
 
-      <div className="absolute left-2 top-2">
+      <div className="absolute start-2 top-2">
         <span className="inline-flex h-6 items-center gap-1 rounded-md bg-white/95 px-2 text-[11px] font-semibold text-ink-900 shadow-flat">
           <Icon className="h-3 w-3" />
           {meta.label}

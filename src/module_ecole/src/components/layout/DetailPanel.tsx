@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { XIcon } from "lucide-react";
+import { tt } from '@/i18n/translate';
 
 interface DetailPanelProps {
   title: string;
@@ -18,7 +19,7 @@ export function DetailPanel({ title, subtitle, onClose, children, wide }: Detail
       exit={{ opacity: 0, x: 40 }}
       transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
       aria-label={title}
-      className={`fixed bottom-[68px] right-2 top-2 z-50 flex w-[calc(100vw-1rem)] min-w-0 flex-col overflow-hidden rounded-[12px] border border-black/[0.08] bg-[#FBFBFB]/95 shadow-[0_32px_64px_rgba(0,0,0,0.18),0_2px_21px_rgba(0,0,0,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:right-3 sm:top-3 ${
+      className={`fixed bottom-[68px] end-2 top-2 z-50 flex w-[calc(100vw-1rem)] min-w-0 flex-col overflow-hidden rounded-[12px] border border-black/[0.08] bg-[#FBFBFB]/95 shadow-[0_32px_64px_rgba(0,0,0,0.18),0_2px_21px_rgba(0,0,0,0.1)] backdrop-blur-2xl backdrop-saturate-150 sm:end-3 sm:top-3 ${
         wide ? "max-w-[600px]" : "max-w-[480px]"
       }`}>
       <header className="flex items-start gap-3 border-b border-black/[0.06] bg-white/70 px-5 py-4">
@@ -30,8 +31,8 @@ export function DetailPanel({ title, subtitle, onClose, children, wide }: Detail
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fermer le détail"
-          className="-mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-[6px] text-[#5D5D5D] outline-none transition-[background-color,color,transform] duration-150 hover:bg-black/[0.06] hover:text-[#1A1A1A] active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-[var(--em-accent,#0067C0)]">
+          aria-label={tt("Fermer le détail")}
+          className="-me-2 grid h-8 w-8 shrink-0 place-items-center rounded-[6px] text-[#5D5D5D] outline-none transition-[background-color,color,transform] duration-150 hover:bg-black/[0.06] hover:text-[#1A1A1A] active:scale-[0.94] focus-visible:ring-2 focus-visible:ring-[var(--em-accent,#0067C0)]">
           <XIcon className="h-4 w-4" />
         </button>
       </header>

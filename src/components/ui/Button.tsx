@@ -83,7 +83,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {loading && <Loader2 size={14} className="animate-spin" aria-hidden />}
         {children}
         {shortcut && !loading && (
-          <kbd className="ml-1 rounded border border-black/10 bg-black/5 px-1 py-px font-mono text-[10px] font-medium opacity-70">
+          <kbd className="ms-1 rounded border border-black/10 bg-black/5 px-1 py-px font-mono text-[10px] font-medium opacity-70">
             {shortcut}
           </kbd>
         )}

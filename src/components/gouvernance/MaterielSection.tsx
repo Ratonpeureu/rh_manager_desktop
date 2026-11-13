@@ -32,6 +32,8 @@ import {
   type ModeleMateriel,
   type TypeMateriel,
 } from './catalogue_outils'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* Backend seul :
    POST /api/gouvernance/materiel
@@ -62,7 +64,7 @@ function dateLisible(valeur: unknown): string {
   if (!valeur) return '—'
   const d = new Date(String(valeur))
   if (Number.isNaN(d.getTime())) return String(valeur)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -113,7 +115,7 @@ export function MaterielSection() {
       const data = await listMaterielEmploye(id)
       setList(Array.isArray(data) ? data : [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement du matériel')
+      toast.error(e?.message || tt("Erreur de chargement du matériel"))
     } finally {
       setLoadingList(false)
     }
@@ -150,11 +152,11 @@ export function MaterielSection() {
 
   const submit = async () => {
     if (!employeId) {
-      toast.error('Sélectionnez un employé')
+      toast.error(tt("Sélectionnez un employé"))
       return
     }
     if (!form.modele.trim()) {
-      toast.error('Choisissez un modèle')
+      toast.error(tt("Choisissez un modèle"))
       return
     }
     setSaving(true)
@@ -172,11 +174,11 @@ export function MaterielSection() {
         payload.date_fin_garantie = form.date_fin_garantie
 
       await attribuerMateriel(payload)
-      toast.success(`${form.modele} attribué`)
+      toast.success(tt("{{modele}} attribué", { modele: form.modele }))
       setForm({ ...FORM_VIDE, type_materiel: typeActif })
       await load()
     } catch (e: any) {
-      toast.error(e?.message || "Erreur lors de l'attribution")
+      toast.error(e?.message || tt("Erreur lors de l'attribution"))
     } finally {
       setSaving(false)
     }
@@ -185,10 +187,10 @@ export function MaterielSection() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Gouvernance IT · Inventaire"
-        title="Matériel attribué"
+        eyebrow={tt("Gouvernance IT · Inventaire")}
+        title={tt("Matériel attribué")}
         highlight=""
-        subtitle="Choisissez un employé, puis le matériel dans le catalogue : modèle, marque et garantie sont préremplis."
+        subtitle={tt("Choisissez un employé, puis le matériel dans le catalogue : modèle, marque et garantie sont préremplis.")}
         glow="rgba(245,197,24,0.4)"
         icon={Laptop}
       />
@@ -196,7 +198,7 @@ export function MaterielSection() {
       {/* ── Employé ──────────────────────────────────────────────────── */}
       <section className="panel animate-slide-up p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Field label="Employé">
+          <Field label={tt("Employé")}>
             <EmployeSelect
               value={employeId}
               onChange={(id) => {
@@ -212,9 +214,7 @@ export function MaterielSection() {
             loading={loadingList}
             disabled={!employeId}
           >
-            <Search className="h-3.5 w-3.5" />
-            Voir son matériel
-          </Button>
+            <Search className="h-3.5 w-3.5" />{tt("Voir son matériel")}</Button>
         </div>
 
         {list && list.length > 0 && (
@@ -238,15 +238,15 @@ export function MaterielSection() {
             <Laptop className="h-4 w-4" strokeWidth={2.4} />
           </div>
           <div className="section-rule mb-0 flex-1 pb-3">
-            <div className="label-micro mb-1">Inventaire</div>
-            <h2 className="section-title text-2xl">Attribuer du matériel</h2>
+            <div className="label-micro mb-1">{tt("Inventaire")}</div>
+            <h2 className="section-title text-2xl">{tt("Attribuer du matériel")}</h2>
           </div>
         </div>
 
         {/* Type */}
         <div
           role="tablist"
-          aria-label="Type de matériel"
+          aria-label={tt("Type de matériel")}
           className="flex flex-wrap items-center gap-1.5"
         >
           {TYPES_MATERIEL.map((t) => {
@@ -286,7 +286,7 @@ export function MaterielSection() {
                 type="button"
                 aria-pressed={actif}
                 onClick={() => choisirModele(m)}
-                className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-left shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+                className={`flex items-start gap-3 rounded-xl border bg-paper p-3 text-start shadow-flat transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
                   actif ? 'border-accent-400 shadow-raise' : 'border-ink-200/70'
                 }`}
               >
@@ -311,8 +311,8 @@ export function MaterielSection() {
                   </span>
                   <span className="mt-0.5 block text-[11px] text-ink-500">
                     {m.garantie_mois
-                      ? `Garantie ${m.garantie_mois} mois`
-                      : 'Sans garantie'}
+                      ? tt("Garantie {{garantie_mois}} mois", { garantie_mois: m.garantie_mois })
+                      : tt("Sans garantie")}
                   </span>
                 </span>
               </button>
@@ -322,26 +322,26 @@ export function MaterielSection() {
 
         {/* Détails */}
         <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-5 border-t border-ink-150 pt-5 sm:grid-cols-3">
-          <Field label="Modèle" hint="Modifiable si absent du catalogue">
+          <Field label={tt("Modèle")} hint={tt("Modifiable si absent du catalogue")}>
             <Input
               value={form.modele}
               onChange={(event) => update('modele', event.target.value)}
-              placeholder="Sélectionnez un modèle ci-dessus"
+              placeholder={tt("Sélectionnez un modèle ci-dessus")}
             />
           </Field>
 
-          <Field label="Numéro de série" hint="Inscrit sous l'appareil">
+          <Field label={tt("Numéro de série")} hint={tt("Inscrit sous l'appareil")}>
             <Input
               value={form.numero_serie}
               onChange={(event) => update('numero_serie', event.target.value)}
-              placeholder="Facultatif"
+              placeholder={tt("Facultatif")}
             />
           </Field>
 
-          <Field label="Statut">
+          <Field label={tt("Statut")}>
             <div
               role="radiogroup"
-              aria-label="Statut du matériel"
+              aria-label={tt("Statut du matériel")}
               className="flex h-10 items-center gap-1 rounded-md border border-ink-200 bg-white p-1 shadow-flat"
             >
               {STATUTS_MATERIEL.map((s) => (
@@ -363,7 +363,7 @@ export function MaterielSection() {
             </div>
           </Field>
 
-          <Field label="Date d'attribution">
+          <Field label={tt("Date d'attribution")}>
             <Input
               type="date"
               value={form.date_attribution}
@@ -374,12 +374,10 @@ export function MaterielSection() {
               onClick={() => update('date_attribution', aujourdHui())}
               className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-ink-600 hover:text-ink-900"
             >
-              <CalendarDays className="h-3 w-3" />
-              Aujourd'hui
-            </button>
+              <CalendarDays className="h-3 w-3" />{tt("Aujourd'hui")}</button>
           </Field>
 
-          <Field label="Fin de garantie">
+          <Field label={tt("Fin de garantie")}>
             <Select
               value=""
               onChange={(event) => {
@@ -391,10 +389,10 @@ export function MaterielSection() {
                 )
               }}
             >
-              <option value="">Calculer depuis l'attribution…</option>
-              <option value="12">1 an</option>
-              <option value="24">2 ans</option>
-              <option value="36">3 ans</option>
+              <option value="">{tt("Calculer depuis l'attribution…")}</option>
+              <option value="12">{tt("1 an")}</option>
+              <option value="24">{tt("2 ans")}</option>
+              <option value="36">{tt("3 ans")}</option>
             </Select>
             <Input
               className="mt-2"
@@ -407,8 +405,8 @@ export function MaterielSection() {
           </Field>
 
           <Field
-            label="Date de restitution"
-            hint="À renseigner au départ de l'employé"
+            label={tt("Date de restitution")}
+            hint={tt("À renseigner au départ de l'employé")}
           >
             <Input
               type="date"
@@ -424,9 +422,7 @@ export function MaterielSection() {
             onClick={() => setForm({ ...FORM_VIDE, type_materiel: typeActif })}
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 hover:text-ink-900"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Réinitialiser
-          </button>
+            <RotateCcw className="h-3.5 w-3.5" />{tt("Réinitialiser")}</button>
           <Button
             variant="accent"
             size="md"
@@ -434,9 +430,7 @@ export function MaterielSection() {
             onClick={submit}
             disabled={!employeId || !form.modele}
           >
-            <Save className="h-3.5 w-3.5" />
-            Attribuer
-          </Button>
+            <Save className="h-3.5 w-3.5" />{tt("Attribuer")}</Button>
         </div>
       </section>
 
@@ -448,14 +442,14 @@ export function MaterielSection() {
       ) : list === null ? (
         <EmptyState
           icon={Laptop}
-          title="Aucun matériel affiché"
-          text="Sélectionnez un employé puis cliquez sur « Voir son matériel »."
+          title={tt("Aucun matériel affiché")}
+          text={tt("Sélectionnez un employé puis cliquez sur « Voir son matériel ».")}
         />
       ) : list.length === 0 ? (
         <EmptyState
           icon={Laptop}
-          title="Aucun matériel"
-          text="Cet employé n'a encore aucun équipement attribué."
+          title={tt("Aucun matériel")}
+          text={tt("Cet employé n'a encore aucun équipement attribué.")}
         />
       ) : (
         <section className="grid animate-slide-up grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -545,20 +539,20 @@ export function MaterielCard({ item }: { item: Record<string, any> }) {
 
       <dl className="mt-4 space-y-1.5 text-[12px]">
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-ink-500">Type</dt>
+          <dt className="text-ink-500">{tt("Type")}</dt>
           <dd className="font-semibold text-ink-800">
             {libelleTypeMateriel(type)}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
-          <dt className="text-ink-500">Attribué le</dt>
+          <dt className="text-ink-500">{tt("Attribué le")}</dt>
           <dd className="font-semibold text-ink-800">
             {dateLisible(item.date_attribution)}
           </dd>
         </div>
         {item.date_restitution && (
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-ink-500">Restitué le</dt>
+            <dt className="text-ink-500">{tt("Restitué le")}</dt>
             <dd className="font-semibold text-ink-800">
               {dateLisible(item.date_restitution)}
             </dd>
@@ -579,11 +573,11 @@ export function MaterielCard({ item }: { item: Record<string, any> }) {
               <ShieldCheck className="h-3.5 w-3.5" />
             )}
             {expiree
-              ? `Garantie expirée le ${dateLisible(item.date_fin_garantie)}`
-              : `Sous garantie jusqu'au ${dateLisible(item.date_fin_garantie)}`}
+              ? tt("Garantie expirée le {{dateLisible}}", { dateLisible: dateLisible(item.date_fin_garantie) })
+              : tt("Sous garantie jusqu'au {{dateLisible}}", { dateLisible: dateLisible(item.date_fin_garantie) })}
           </span>
         ) : (
-          <span className="text-[11px] text-ink-500">Garantie non suivie</span>
+          <span className="text-[11px] text-ink-500">{tt("Garantie non suivie")}</span>
         )}
       </div>
     </article>

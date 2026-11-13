@@ -7,6 +7,7 @@ import { BrandMark } from '../BrandMark';
 import { ConnectionSection, type BrandTheme } from './ConnectionSection';
 import { ScopeSection } from './ScopeSection';
 import { SyncSection } from './SyncSection';
+import { tt } from '@/i18n/translate';
 
 interface ExtensionConfiguratorProps {
   extension: Extension;
@@ -94,7 +95,7 @@ export function ExtensionConfigurator({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label={`Configuration de ${extension.name}`}
+            aria-label={tt("Configuration de {{name}}", { name: extension.name })}
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 24 }}
@@ -108,9 +109,7 @@ export function ExtensionConfigurator({
                   <BrandMark slug={extension.slug} className="h-7 w-7" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-display text-xl font-bold tracking-tight text-ash-900">
-                    Configurer {extension.name}
-                  </h2>
+                  <h2 className="font-display text-xl font-bold tracking-tight text-ash-900">{tt("Configurer {{name}}", { name: extension.name })}</h2>
                   <p className="mt-0.5 text-sm" style={{ color: extension.signature }}>
                     {extension.tagline}
                   </p>
@@ -120,7 +119,7 @@ export function ExtensionConfigurator({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Fermer la configuration"
+                aria-label={tt("Fermer la configuration")}
                 className="rounded-xl bg-paper p-2 text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">
                 <XIcon className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -137,7 +136,7 @@ export function ExtensionConfigurator({
                 role="alert"
                 className="m-6 flex items-start gap-2 rounded-xl bg-ash-100 px-4 py-3 text-sm text-ash-900">
                 <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                {marketplaceError ?? 'Catalogue indisponible.'}
+                {marketplaceError ?? tt("Catalogue indisponible.")}
               </p>
             ) : (
               <>

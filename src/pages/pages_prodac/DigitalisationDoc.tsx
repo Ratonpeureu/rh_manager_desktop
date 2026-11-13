@@ -35,6 +35,7 @@ import {
 import { getEmployes } from '@/lib/api_routes/emp_api'
 import { DigitalTemplate, DocumentGenere, Employe } from '@/lib/type'
 import { DocumentViewer } from '@/components/components_prodac/digitalisation/DocumentViewer'
+import { tt } from '@/i18n/translate';
 
 const PANEL_WIDTH = 'min(720px, 96vw)'
 
@@ -74,7 +75,7 @@ export default function DigitalisationDoc() {
       if (fActif) list = list.filter((t) => t.actif !== false)
       setTemplates(list)
     } catch (e: any) {
-      setError(e?.message || 'Erreur lors du chargement des templates.')
+      setError(e?.message || tt("Erreur lors du chargement des templates."))
       setTemplates([])
     } finally {
       setLoading(false)
@@ -171,16 +172,9 @@ export default function DigitalisationDoc() {
             <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-                  Documents administratifs
-                </div>
-                <h1 className="font-display text-3xl sm:text-4xl text-ink-900 leading-tight">
-                  Digitalisation des documents
-                </h1>
-                <p className="mt-2 text-sm text-ink-500">
-                  Digitalisation, annotation, variables, prévisualisation,
-                  génération &amp; documents gérés intégralement.
-                </p>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Documents administratifs")}</div>
+                <h1 className="font-display text-3xl sm:text-4xl text-ink-900 leading-tight">{tt("Digitalisation des documents")}</h1>
+                <p className="mt-2 text-sm text-ink-500">{tt("Digitalisation, annotation, variables, prévisualisation, génération & documents gérés intégralement.")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -188,11 +182,9 @@ export default function DigitalisationDoc() {
                   size="md"
                   onClick={() => setCreateOpen(true)}
                 >
-                  <Plus size={16} /> Digitaliser un document
-                </Button>
+                  <Plus size={16} />{" "}{tt("Digitaliser un document")}</Button>
                 <Button variant="outline" size="md" onClick={loadTemplates}>
-                  <RefreshCw size={16} /> Rafraîchir
-                </Button>
+                  <RefreshCw size={16} />{" "}{tt("Rafraîchir")}</Button>
               </div>
             </div>
           </div>
@@ -200,7 +192,7 @@ export default function DigitalisationDoc() {
           {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <KpiCard
-              label="Templates"
+              label={tt("Templates")}
               value={stats.total}
               sub={`${stats.categories} catégorie(s)`}
               Icon={FileStack}
@@ -209,7 +201,7 @@ export default function DigitalisationDoc() {
               delay={0}
             />
             <KpiCard
-              label="Prêts"
+              label={tt("Prêts")}
               value={stats.ready}
               sub="analysés & prêts"
               Icon={FileText}
@@ -218,7 +210,7 @@ export default function DigitalisationDoc() {
               delay={80}
             />
             <KpiCard
-              label="En analyse"
+              label={tt("En analyse")}
               value={stats.pending}
               sub="en cours / en attente"
               Icon={RefreshCw}
@@ -227,7 +219,7 @@ export default function DigitalisationDoc() {
               delay={160}
             />
             <KpiCard
-              label="Variables"
+              label={tt("Variables")}
               value={stats.totalVars}
               sub="détectées au total"
               Icon={Tags}
@@ -240,31 +232,31 @@ export default function DigitalisationDoc() {
           {/* LISTE DES TEMPLATES */}
           <DocSection
             icon={Layers}
-            title="Bibliothèque de templates"
-            subtitle={`${filtered.length} template(s)`}
+            title={tt("Bibliothèque de templates")}
+            subtitle={tt("{{length}} template(s)", { length: filtered.length })}
             action={
               <div className="relative">
                 <Search
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+                  className="absolute start-3 top-1/2 -translate-y-1/2 text-ink-400"
                 />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Rechercher…"
-                  className="pl-9 h-9 w-48"
+                  placeholder={tt("Rechercher…")}
+                  className="ps-9 h-9 w-48"
                 />
               </div>
             }
           >
             {/* Filtres backend */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-              <Field label="Catégorie">
+              <Field label={tt("Catégorie")}>
                 <Select
                   value={fCategorie}
                   onChange={(e) => setFCategorie(e.target.value)}
                 >
-                  <option value="">Toutes les catégories</option>
+                  <option value="">{tt("Toutes les catégories")}</option>
                   {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -272,51 +264,49 @@ export default function DigitalisationDoc() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Statut">
+              <Field label={tt("Statut")}>
                 <Select
                   value={fStatut}
                   onChange={(e) => setFStatut(e.target.value)}
                 >
-                  <option value="">Tous les statuts</option>
+                  <option value="">{tt("Tous les statuts")}</option>
                   <option value="pending">pending</option>
                   <option value="analysing">analysing</option>
                   <option value="ready">ready</option>
                   <option value="error">error</option>
                 </Select>
               </Field>
-              <Field label="Activité">
+              <Field label={tt("Activité")}>
                 <Select
                   value={fActif ? '1' : '0'}
                   onChange={(e) => setFActif(e.target.value === '1')}
                 >
-                  <option value="1">Actifs uniquement</option>
-                  <option value="0">Tous (inclut archivés)</option>
+                  <option value="1">{tt("Actifs uniquement")}</option>
+                  <option value="0">{tt("Tous (inclut archivés)")}</option>
                 </Select>
               </Field>
             </div>
 
             {loading ? (
-              <LoadingBlock label="Chargement des templates…" />
+              <LoadingBlock label={tt("Chargement des templates…")} />
             ) : error ? (
               <EmptyState
                 icon={X}
-                title="Erreur"
+                title={tt("Erreur")}
                 description={error}
                 action={
                   <Button variant="outline" onClick={loadTemplates}>
-                    <RefreshCw size={14} /> Réessayer
-                  </Button>
+                    <RefreshCw size={14} />{" "}{tt("Réessayer")}</Button>
                 }
               />
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={FileText}
-                title="Aucun template"
-                description="Aucun document digitalisé pour ces filtres."
+                title={tt("Aucun template")}
+                description={tt("Aucun document digitalisé pour ces filtres.")}
                 action={
                   <Button variant="accent" onClick={() => setCreateOpen(true)}>
-                    <Plus size={16} /> Digitaliser un document
-                  </Button>
+                    <Plus size={16} />{" "}{tt("Digitaliser un document")}</Button>
                 }
               />
             ) : (
@@ -336,8 +326,8 @@ export default function DigitalisationDoc() {
           {/* DOCUMENTS PAR EMPLOYÉ */}
           <DocSection
             icon={UserSearch}
-            title="Documents par employé"
-            subtitle="Documents générés rattachés à un agent"
+            title={tt("Documents par employé")}
+            subtitle={tt("Documents générés rattachés à un agent")}
             gradient="linear-gradient(135deg, #60A5FA 0%, #2563EB 100%)"
             solid="#3B82F6"
             action={
@@ -346,7 +336,7 @@ export default function DigitalisationDoc() {
                   value={empFilter}
                   onChange={(e) => loadEmpDocs(e.target.value)}
                 >
-                  <option value="">— Choisir un employé —</option>
+                  <option value="">{tt("— Choisir un employé —")}</option>
                   {employes.map((e) => (
                     <option key={e.matricule} value={String(e.matricule)}>
                       {e.prenom} {e.nom} · {e.matricule}
@@ -359,16 +349,16 @@ export default function DigitalisationDoc() {
             {!empFilter ? (
               <EmptyState
                 icon={FolderOpen}
-                title="Sélectionne un employé"
-                description="Choisis un agent pour voir ses documents générés."
+                title={tt("Sélectionne un employé")}
+                description={tt("Choisis un agent pour voir ses documents générés.")}
               />
             ) : empDocsLoading ? (
-              <LoadingBlock label="Chargement des documents…" />
+              <LoadingBlock label={tt("Chargement des documents…")} />
             ) : empDocs.length === 0 ? (
               <EmptyState
                 icon={FileText}
-                title="Aucun document"
-                description="Aucun document généré pour cet employé."
+                title={tt("Aucun document")}
+                description={tt("Aucun document généré pour cet employé.")}
               />
             ) : (
               <div className="space-y-2">
@@ -386,7 +376,7 @@ export default function DigitalisationDoc() {
                         {d.categorie && <span>{d.categorie}</span>}
                         {d.date_creation && <span>{d.date_creation}</span>}
                         {d.template_id && (
-                          <span>Template : {d.template_id}</span>
+                          <span>{tt("Template : {{template_id}}", { template_id: d.template_id })}</span>
                         )}
                       </div>
                     </div>
@@ -466,7 +456,7 @@ function TemplateCard({
     <button
       type="button"
       onClick={onOpen}
-      className={`group relative overflow-hidden rounded-2xl border bg-paper text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-raise-lg ${selected ? 'border-accent-500 ring-2 ring-accent-500 ring-offset-1' : 'border-ink-200/70'}`}
+      className={`group relative overflow-hidden rounded-2xl border bg-paper text-start transition-all duration-300 hover:-translate-y-1 hover:shadow-raise-lg ${selected ? 'border-accent-500 ring-2 ring-accent-500 ring-offset-1' : 'border-ink-200/70'}`}
       style={{
         boxShadow:
           '0 1px 0 rgba(255,255,255,.7) inset, 0 12px 24px -14px rgba(40,30,5,.28)',
@@ -503,14 +493,13 @@ function TemplateCard({
         )}
 
         <div className="mt-3 flex items-center gap-2 flex-wrap">
-          <span className="tag">{nbVars} variable(s)</span>
+          <span className="tag">{tt("{{nbVars}} variable(s)", { nbVars })}</span>
           {tpl.format_original && (
             <span className="tag">{tpl.format_original}</span>
           )}
           {tpl.actif === false && (
             <span className="tag inline-flex items-center gap-1">
-              <Archive size={10} /> archivé
-            </span>
+              <Archive size={10} />{" "}{tt("archivé")}</span>
           )}
         </div>
 
@@ -527,8 +516,7 @@ function TemplateCard({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-end text-accent-700 text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-          Ouvrir <ChevronRight size={14} />
+        <div className="mt-4 flex items-center justify-end text-accent-700 text-sm font-semibold opacity-0 group-hover:opacity-100 transition-opacity">{tt("Ouvrir")}{" "}<ChevronRight size={14} />
         </div>
       </div>
     </button>

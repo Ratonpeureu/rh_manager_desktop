@@ -53,12 +53,13 @@ import type { TabItem } from "../ui/Tabs";
 import { enumField, F, req } from "../../utils/fieldBuilders";
 import { fromEnum, optTemplatesCarte } from "../../utils/options";
 import { obj, resolveUrl, str, valueLabel } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const TABS: TabItem[] = [
-  { id: "matieres", label: "Matières", icon: BookOpenIcon },
-  { id: "edt", label: "Organisation", icon: CalendarClockIcon },
-  { id: "materiel", label: "Matériel", icon: PackageIcon },
-  { id: "photos", label: "Photos", icon: ImageIcon }
+  { id: "matieres", label: tt("Matières"), icon: BookOpenIcon },
+  { id: "edt", label: tt("Organisation"), icon: CalendarClockIcon },
+  { id: "materiel", label: tt("Matériel"), icon: PackageIcon },
+  { id: "photos", label: tt("Photos"), icon: ImageIcon }
 ];
 
 export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string }) {
@@ -70,14 +71,14 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-black/[0.06] bg-[#F9F9F9] p-2">
         <AsyncButton
-          label="Recalculer les statistiques"
+          label={tt("Recalculer les statistiques")}
           icon={RefreshCwIcon}
           size="sm"
           successMessage="Statistiques mises à jour"
           onClick={() => recalculerStatsClasse(id, anneeId)}
         />
         <FormAction
-          label="Imprimer les cartes"
+          label={tt("Imprimer les cartes")}
           icon={PrinterIcon}
           size="sm"
           fields={[F.select("template", "Modèle", { load: optTemplatesCarte })]}
@@ -92,10 +93,10 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
 
       {tab === "matieres" && (
         <Section
-          title="Matières enseignées"
+          title={tt("Matières enseignées")}
           actions={
             <FormAction
-              label="Ajouter une matière"
+              label={tt("Ajouter une matière")}
               icon={LinkIcon}
               size="sm"
               variant="primary"
@@ -105,7 +106,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
               onDone={bump}
             />
           }>
-          <AsyncBlock load={() => listerMatieresClasse(id)} deps={[id, tick]} empty={<EmptyState compact title="Aucune matière" />}>
+          <AsyncBlock load={() => listerMatieresClasse(id)} deps={[id, tick]} empty={<EmptyState compact title={tt("Aucune matière")} />}>
             {(rows) => (
               <MiniTable
                 rows={rows}
@@ -115,18 +116,14 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                   { key: "coefficient" },
                   {
                     key: "enseignant_id",
-                    label: "Enseignant",
+                    label: tt("Enseignant"),
                     render: (r) =>
                       r.enseignant_id ? (
                         <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0F7B0F]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                          Attribué
-                        </span>
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{tt("Attribué")}</span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#9D5D00]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-                          Non attribué
-                        </span>
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />{tt("Non attribué")}</span>
                       )
                   }
                 ]}
@@ -135,7 +132,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                   return (
                     <>
                       <FormAction
-                        label="Changer d'enseignant"
+                        label={tt("Changer d'enseignant")}
                         icon={ArrowLeftRightIcon}
                         iconOnly
                         size="sm"
@@ -147,7 +144,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                       />
                       {Boolean(r.enseignant_id) && (
                         <FormAction
-                          label="Retirer l'enseignant"
+                          label={tt("Retirer l'enseignant")}
                           icon={UnlinkIcon}
                           iconOnly
                           size="sm"
@@ -162,7 +159,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                         />
                       )}
                       <ConfirmAction
-                        label="Retirer la matière"
+                        label={tt("Retirer la matière")}
                         icon={Trash2Icon}
                         iconOnly
                         size="sm"
@@ -186,11 +183,11 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
       {tab === "edt" && (
         <div className="space-y-5">
           <Section
-            title="Emploi du temps"
-            description={`Organisation actuelle : ${valueLabel(str(classe.type_organisation_edt_effectif))}`}
+            title={tt("Emploi du temps")}
+            description={tt("Organisation actuelle : {{valueLabel}}", { valueLabel: valueLabel(str(classe.type_organisation_edt_effectif)) })}
             actions={
               <FormAction
-                label="Changer d'organisation"
+                label={tt("Changer d'organisation")}
                 icon={CalendarCogIcon}
                 size="sm"
                 fields={[enumField("nouveau_type", "Nouvelle organisation", fromEnum(TYPE_EDT), req)]}
@@ -206,7 +203,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
               </AsyncBlock>
             </div>
           </Section>
-          <Section title="Modèle de la classe">
+          <Section title={tt("Modèle de la classe")}>
             <AsyncBlock load={() => getEdtTemplateClasse(id)} deps={[id, tick]}>
               {(d) => <ObjectView data={d} hide={["grille_vide"]} />}
             </AsyncBlock>
@@ -216,10 +213,10 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
 
       {tab === "materiel" && (
         <Section
-          title="Matériel de la classe"
+          title={tt("Matériel de la classe")}
           actions={
             <FormAction
-              label="Ajouter du matériel"
+              label={tt("Ajouter du matériel")}
               icon={PackagePlusIcon}
               size="sm"
               variant="primary"
@@ -230,14 +227,14 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
               onDone={bump}
             />
           }>
-          <AsyncBlock load={() => listerMaterielClasse(id)} deps={[id, tick]} empty={<EmptyState compact title="Aucun matériel" />}>
+          <AsyncBlock load={() => listerMaterielClasse(id)} deps={[id, tick]} empty={<EmptyState compact title={tt("Aucun matériel")} />}>
             {(rows) => (
               <MiniTable
                 rows={rows}
                 rowActions={(r) => (
                   <>
                     <FormAction
-                      label="Modifier"
+                      label={tt("Modifier")}
                       icon={PencilIcon}
                       iconOnly
                       size="sm"
@@ -249,7 +246,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                       onDone={bump}
                     />
                     <ConfirmAction
-                      label="Supprimer"
+                      label={tt("Supprimer")}
                       icon={Trash2Icon}
                       iconOnly
                       size="sm"
@@ -271,10 +268,10 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
 
       {tab === "photos" && (
         <Section
-          title="Photos de classe"
+          title={tt("Photos de classe")}
           actions={
             <FormAction
-              label="Ajouter une photo"
+              label={tt("Ajouter une photo")}
               icon={ImagePlusIcon}
               size="sm"
               variant="primary"
@@ -288,7 +285,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
           <AsyncBlock
             load={() => listerPhotosClasse(id, { annee_scolaire_id: anneeId })}
             deps={[id, anneeId, tick]}
-            empty={<EmptyState compact title="Aucune photo" />}>
+            empty={<EmptyState compact title={tt("Aucune photo")} />}>
             {(rows) => (
               <div className="grid grid-cols-2 gap-3">
                 {rows.map((p) => (
@@ -298,7 +295,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                     <div className="bg-[#F3F3F3]">
                       <img
                         src={resolveUrl(str(p.url_photo || p.thumbnail_url))}
-                        alt={str(p.titre) || "Photo de classe"}
+                        alt={str(p.titre) || tt("Photo de classe")}
                         loading="lazy"
                         className="aspect-[4/3] w-full object-cover"
                       />
@@ -306,7 +303,7 @@ export function ClasseDetail({ classe, anneeId }: { classe: Row; anneeId: string
                     <figcaption className="flex items-center justify-between gap-2 px-2.5 py-2">
                       <span className="truncate text-[12.5px] font-medium text-[#1A1A1A]">{str(p.titre) || str(p.legende)}</span>
                       <ConfirmAction
-                        label="Supprimer"
+                        label={tt("Supprimer")}
                         icon={Trash2Icon}
                         iconOnly
                         size="sm"

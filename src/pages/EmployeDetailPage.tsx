@@ -60,6 +60,7 @@ import {
 
 import { listRegimes } from '@/lib/api_routes/pai_api'
 import { getPointages } from '@/lib/api_routes/pointage_api'
+import { tt } from '@/i18n/translate';
 
 const DEPARTEMENTS = [
   "Opérations Centre d'Appel",
@@ -249,7 +250,7 @@ export default function EmployeDetailPage() {
       await loadPhotos(employeeId)
     } catch (error: any) {
       toast.error(
-        error.message || 'Erreur de chargement des ressources employé',
+        error.message || tt("Erreur de chargement des ressources employé"),
       )
     } finally {
       setLoadingFiles(false)
@@ -304,7 +305,7 @@ export default function EmployeDetailPage() {
 
         await loadEmployeeResources(id)
       } catch (error: any) {
-        toast.error(error.message || 'Erreur de chargement de la fiche')
+        toast.error(error.message || tt("Erreur de chargement de la fiche"))
       } finally {
         setLoading(false)
       }
@@ -365,9 +366,9 @@ export default function EmployeDetailPage() {
 
       setExtraPairs(pairs.length > 0 ? pairs : [{ key: '', value: '' }])
 
-      toast.success('Champs personnalisés enregistrés')
+      toast.success(tt("Champs personnalisés enregistrés"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l’enregistrement')
+      toast.error(error.message || tt("Erreur lors de l’enregistrement"))
     } finally {
       setSavingExtraFields(false)
     }
@@ -389,7 +390,7 @@ export default function EmployeDetailPage() {
         )
       }
 
-      reader.onerror = () => toast.error('Erreur de lecture de la photo')
+      reader.onerror = () => toast.error(tt("Erreur de lecture de la photo"))
       reader.readAsDataURL(file)
 
       return
@@ -402,9 +403,9 @@ export default function EmployeDetailPage() {
     try {
       await uploadEmployeePhoto(id, file, { typePhoto: 'photo' })
       await loadPhotos(id)
-      toast.success('Photo ajoutée')
+      toast.success(tt("Photo ajoutée"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l’ajout de la photo')
+      toast.error(error.message || tt("Erreur lors de l’ajout de la photo"))
     } finally {
       setUploadingPhoto(false)
     }
@@ -423,9 +424,9 @@ export default function EmployeDetailPage() {
       }
 
       await loadPhotos(id)
-      toast.success('Photo(s) ajoutée(s)')
+      toast.success(tt("Photo(s) ajoutée(s)"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l’ajout des photos')
+      toast.error(error.message || tt("Erreur lors de l’ajout des photos"))
     } finally {
       setUploadingPhoto(false)
     }
@@ -437,9 +438,9 @@ export default function EmployeDetailPage() {
     try {
       await deleteEmployeePhoto(id, photoId)
       await loadPhotos(id)
-      toast.success('Photo supprimée')
+      toast.success(tt("Photo supprimée"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la suppression')
+      toast.error(error.message || tt("Erreur lors de la suppression"))
     }
   }
 
@@ -450,7 +451,7 @@ export default function EmployeDetailPage() {
       const file = await downloadEmployeePhoto(id, photo.id)
       saveBlob(file.blob, file.filename || `photo_${photo.id}`)
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors du téléchargement')
+      toast.error(error.message || tt("Erreur lors du téléchargement"))
     }
   }
 
@@ -465,9 +466,9 @@ export default function EmployeDetailPage() {
       const docs = await getEmployeeDocuments(id)
       setDocuments(Array.isArray(docs) ? docs : [])
 
-      toast.success('Document ajouté')
+      toast.success(tt("Document ajouté"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l’ajout du document')
+      toast.error(error.message || tt("Erreur lors de l’ajout du document"))
     } finally {
       setUploadingDocument(false)
     }
@@ -480,7 +481,7 @@ export default function EmployeDetailPage() {
       const file = await downloadEmployeeDocument(id, document.id)
       saveBlob(file.blob, file.filename || `document_${document.id}`)
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors du téléchargement')
+      toast.error(error.message || tt("Erreur lors du téléchargement"))
     }
   }
 
@@ -501,9 +502,9 @@ export default function EmployeDetailPage() {
       const docs = await getEmployeeDocuments(id)
       setDocuments(Array.isArray(docs) ? docs : [])
 
-      toast.success('Document remplacé')
+      toast.success(tt("Document remplacé"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors du remplacement')
+      toast.error(error.message || tt("Erreur lors du remplacement"))
     }
   }
 
@@ -516,9 +517,9 @@ export default function EmployeDetailPage() {
       const docs = await getEmployeeDocuments(id)
       setDocuments(Array.isArray(docs) ? docs : [])
 
-      toast.success('Document supprimé')
+      toast.success(tt("Document supprimé"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la suppression')
+      toast.error(error.message || tt("Erreur lors de la suppression"))
     }
   }
 
@@ -565,12 +566,12 @@ export default function EmployeDetailPage() {
 
   const save = async () => {
     if (!form.prenom || !form.nom) {
-      toast.error('Prénom et nom obligatoires')
+      toast.error(tt("Prénom et nom obligatoires"))
       return
     }
 
     if (form.mode_salaire === 'horaire' && !form.taux_horaire) {
-      toast.error('Taux horaire requis pour le mode horaire')
+      toast.error(tt("Taux horaire requis pour le mode horaire"))
       return
     }
 
@@ -589,7 +590,7 @@ export default function EmployeDetailPage() {
 
         if (!employeeId) {
           throw new Error(
-            "L'employé a été créé, mais aucun identifiant retrouve veillez reprendre.",
+            tt("L'employé a été créé, mais aucun identifiant retrouve veillez reprendre."),
           )
         }
 
@@ -609,15 +610,15 @@ export default function EmployeDetailPage() {
           await uploadEmployeeDocument(employeeId, file)
         }
 
-        toast.success('Employé, champs, photos et documents créés')
+        toast.success(tt("Employé, champs, photos et documents créés"))
         navigate('/app/employes', { replace: true })
         return
       }
 
       await updateEmployeFull(id!, payload)
-      toast.success('Employé mis à jour')
+      toast.success(tt("Employé mis à jour"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l’enregistrement')
+      toast.error(error.message || tt("Erreur lors de l’enregistrement"))
     } finally {
       setSaving(false)
     }
@@ -626,14 +627,14 @@ export default function EmployeDetailPage() {
   const remove = async () => {
     if (!id || isNew) return
 
-    if (!window.confirm('Supprimer définitivement cet employé ?')) return
+    if (!window.confirm(tt("Supprimer définitivement cet employé ?"))) return
 
     try {
       await deleteEmploye(id)
-      toast.success('Employé supprimé')
+      toast.success(tt("Employé supprimé"))
       navigate('/app/employes')
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la suppression')
+      toast.error(error.message || tt("Erreur lors de la suppression"))
     }
   }
 
@@ -646,9 +647,9 @@ export default function EmployeDetailPage() {
       await patchEmploye(id, { actif: newActif })
       update('actif', newActif)
 
-      toast.success(newActif ? 'Employé activé' : 'Employé désactivé')
+      toast.success(newActif ? tt("Employé activé") : tt("Employé désactivé"))
     } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de la mise à jour')
+      toast.error(error.message || tt("Erreur lors de la mise à jour"))
     }
   }
 
@@ -692,9 +693,7 @@ export default function EmployeDetailPage() {
         to="/app/employes"
         className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] font-semibold text-ink-500 hover:text-ink-900 transition-colors group"
       >
-        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-        Tous les employés
-      </Link>
+        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />{tt("Tous les employés")}</Link>
 
       <header className="relative panel overflow-hidden animate-slide-up">
         <div className="relative flex items-start justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
@@ -718,10 +717,10 @@ export default function EmployeDetailPage() {
               {!isNew && (
                 <span
                   className={[
-                    'absolute -bottom-1 -right-1 h-4 w-4 rounded-full border-2 border-white shadow-flat',
+                    'absolute -bottom-1 -end-1 h-4 w-4 rounded-full border-2 border-white shadow-flat',
                     form.actif ? 'bg-success' : 'bg-ink-400',
                   ].join(' ')}
-                  aria-label={form.actif ? 'Actif' : 'Inactif'}
+                  aria-label={form.actif ? tt("Actif") : tt("Inactif")}
                 />
               )}
 
@@ -731,8 +730,8 @@ export default function EmployeDetailPage() {
                 className="absolute inset-0 flex items-center justify-center rounded-lg bg-ink-900/55 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                 title={
                   profilePhotoUrl || form.photo_b64
-                    ? 'Changer la photo'
-                    : 'Ajouter une photo'
+                    ? tt("Changer la photo")
+                    : tt("Ajouter une photo")
                 }
               >
                 <Camera className="h-5 w-5" strokeWidth={2.2} />
@@ -756,11 +755,11 @@ export default function EmployeDetailPage() {
             <div className="min-w-0">
               <div className="label-micro mb-3 flex items-center gap-2">
                 <Sparkles className="h-3 w-3 text-accent-600" />
-                {isNew ? 'Création de fiche' : 'Fiche employé'}
+                {isNew ? tt("Création de fiche") : tt("Fiche employé")}
               </div>
 
               <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-                {isNew ? 'Nouvel employé' : `${form.prenom} ${form.nom}`}
+                {isNew ? tt("Nouvel employé") : `${form.prenom} ${form.nom}`}
               </h1>
 
               {!isNew && (
@@ -781,7 +780,7 @@ export default function EmployeDetailPage() {
                         form.actif ? 'bg-success' : 'bg-ink-400'
                       }`}
                     />
-                    {form.actif ? 'Actif' : 'Inactif'}
+                    {form.actif ? tt("Actif") : tt("Inactif")}
                   </span>
                 </div>
               )}
@@ -793,20 +792,16 @@ export default function EmployeDetailPage() {
               <>
                 <Button asChild variant="outline" size="sm">
                   <Link to={`/app/badge?emp=${id}`}>
-                    <IdCard className="h-3.5 w-3.5" />
-                    Badge
-                  </Link>
+                    <IdCard className="h-3.5 w-3.5" />{tt("Badge")}</Link>
                 </Button>
 
                 <Button variant="outline" size="sm" onClick={toggleActif}>
                   <Power className="h-3.5 w-3.5" />
-                  {form.actif ? 'Désactiver' : 'Activer'}
+                  {form.actif ? tt("Désactiver") : tt("Activer")}
                 </Button>
 
                 <Button variant="danger" size="sm" onClick={remove}>
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Supprimer
-                </Button>
+                  <Trash2 className="h-3.5 w-3.5" />{tt("Supprimer")}</Button>
               </>
             )}
           </div>
@@ -817,17 +812,15 @@ export default function EmployeDetailPage() {
         <main className="space-y-6">
           <FormSection
             step="1"
-            eyebrow="Identité"
-            title="Informations générales"
+            eyebrow={tt("Identité")}
+            title={tt("Informations générales")}
             icon={User}
           >
             <div className="panel p-4 lg:p-5 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
               <Link
                 to="/app/employes"
                 className="inline-flex items-center justify-center h-10 px-4 rounded-md border border-ink-200 bg-white text-sm font-semibold text-ink-800 shadow-flat hover:text-ink-900"
-              >
-                Annuler
-              </Link>
+              >{tt("Annuler")}</Link>
 
               <Button
                 variant="accent"
@@ -837,32 +830,32 @@ export default function EmployeDetailPage() {
                 className="sm:min-w-[190px]"
               >
                 <Save className="h-3.5 w-3.5" />
-                {isNew ? 'Créer la fiche' : 'Enregistrer les modifications'}
+                {isNew ? tt("Créer la fiche") : tt("Enregistrer les modifications")}
               </Button>
             </div>
             <Grid cols={2}>
-              <Field label="Prénom" required>
+              <Field label={tt("Prénom")} required>
                 <Input
                   value={form.prenom || ''}
                   onChange={(event) => update('prenom', event.target.value)}
                 />
               </Field>
 
-              <Field label="Nom" required>
+              <Field label={tt("Nom")} required>
                 <Input
                   value={form.nom || ''}
                   onChange={(event) => update('nom', event.target.value)}
                 />
               </Field>
 
-              <Field label="Poste">
+              <Field label={tt("Poste")}>
                 <Input
                   value={form.poste || ''}
                   onChange={(event) => update('poste', event.target.value)}
                 />
               </Field>
 
-              <Field label="Département">
+              <Field label={tt("Département")}>
                 <Select
                   value={form.departement || ''}
                   onChange={(event) =>
@@ -878,7 +871,7 @@ export default function EmployeDetailPage() {
                 </Select>
               </Field>
 
-              <Field label="Type de contrat">
+              <Field label={tt("Type de contrat")}>
                 <Select
                   value={form.type_contrat || 'CDI'}
                   onChange={(event) =>
@@ -893,7 +886,7 @@ export default function EmployeDetailPage() {
                 </Select>
               </Field>
 
-              <Field label="Durée du contrat" hint="Ex. 12 mois pour un CDD">
+              <Field label={tt("Durée du contrat")} hint={tt("Ex. 12 mois pour un CDD")}>
                 <Input
                   value={form.duree_contrat || ''}
                   onChange={(event) =>
@@ -902,7 +895,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Date d'embauche">
+              <Field label={tt("Date d'embauche")}>
                 <Input
                   type="date"
                   value={form.date_embauche || ''}
@@ -912,7 +905,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Fin période d'essai">
+              <Field label={tt("Fin période d'essai")}>
                 <Input
                   type="date"
                   value={form.date_fin_periode_essai || ''}
@@ -922,7 +915,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Mode de travail">
+              <Field label={tt("Mode de travail")}>
                 <Select
                   value={form.mode_travail || 'presentiel'}
                   onChange={(event) =>
@@ -937,7 +930,7 @@ export default function EmployeDetailPage() {
                 </Select>
               </Field>
 
-              <Field label="Contrat signé">
+              <Field label={tt("Contrat signé")}>
                 <label className="flex items-center gap-2 h-10 px-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
                   <input
                     type="checkbox"
@@ -948,7 +941,7 @@ export default function EmployeDetailPage() {
                     className="h-4 w-4 accent-accent-500"
                   />
                   <span className="text-sm text-ink-800">
-                    {form.contrat_signe ? 'Oui' : 'Non'}
+                    {form.contrat_signe ? tt("Oui") : tt("Non")}
                   </span>
                 </label>
               </Field>
@@ -957,32 +950,32 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="2"
-            eyebrow="Rémunération"
-            title="Salaire & mode de calcul"
+            eyebrow={tt("Rémunération")}
+            title={tt("Salaire & mode de calcul")}
             icon={Wallet}
           >
             <Grid cols={2}>
-              <Field label="Mode de salaire">
+              <Field label={tt("Mode de salaire")}>
                 <Select
                   value={form.mode_salaire || 'fixe'}
                   onChange={(event) =>
                     update('mode_salaire', event.target.value)
                   }
                 >
-                  <option value="fixe">Fixe (mensuel)</option>
-                  <option value="horaire">Horaire</option>
+                  <option value="fixe">{tt("Fixe (mensuel)")}</option>
+                  <option value="horaire">{tt("Horaire")}</option>
                 </Select>
               </Field>
 
-              <Field label="Horaire affiché">
+              <Field label={tt("Horaire affiché")}>
                 <Input
                   value={form.horaire || ''}
                   onChange={(event) => update('horaire', event.target.value)}
-                  placeholder="08h00 – 17h00"
+                  placeholder={tt("08h00 – 17h00")}
                 />
               </Field>
 
-              <Field label="Salaire" hint="Brut mensuel">
+              <Field label={tt("Salaire")} hint={tt("Brut mensuel")}>
                 <Input
                   value={form.salaire || ''}
                   onChange={(event) => update('salaire', event.target.value)}
@@ -991,7 +984,7 @@ export default function EmployeDetailPage() {
               </Field>
 
               {form.mode_salaire === 'horaire' && (
-                <Field label="Taux horaire" hint="FCFA / heure" required>
+                <Field label={tt("Taux horaire")} hint={tt("FCFA / heure")} required>
                   <Input
                     type="number"
                     value={form.taux_horaire || ''}
@@ -1007,12 +1000,12 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="3"
-            eyebrow="Planning"
-            title="Horaires de référence"
+            eyebrow={tt("Planning")}
+            title={tt("Horaires de référence")}
             icon={Clock}
           >
             <Grid cols={4}>
-              <Field label="Arrivée">
+              <Field label={tt("Arrivée")}>
                 <Input
                   type="time"
                   value={form.heure_arrivee_prevue || ''}
@@ -1022,7 +1015,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Pause">
+              <Field label={tt("Pause")}>
                 <Input
                   type="time"
                   value={form.heure_pause_prevue || ''}
@@ -1032,7 +1025,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Durée pause" hint="Minutes">
+              <Field label={tt("Durée pause")} hint={tt("Minutes")}>
                 <Input
                   type="number"
                   value={form.duree_pause_min || 0}
@@ -1045,7 +1038,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Départ">
+              <Field label={tt("Départ")}>
                 <Input
                   type="time"
                   value={form.heure_depart_prevue || ''}
@@ -1055,21 +1048,21 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Jours off" className="sm:col-span-2">
+              <Field label={tt("Jours off")} className="sm:col-span-2">
                 <Input
                   value={form.jours_off || ''}
                   onChange={(event) => update('jours_off', event.target.value)}
-                  placeholder="Sam, Dim"
+                  placeholder={tt("Sam, Dim")}
                 />
               </Field>
 
-              <Field label="Droit aux congés" className="sm:col-span-2">
+              <Field label={tt("Droit aux congés")} className="sm:col-span-2">
                 <Input
                   value={form.droit_conge || ''}
                   onChange={(event) =>
                     update('droit_conge', event.target.value)
                   }
-                  placeholder="30 jours/an"
+                  placeholder={tt("30 jours/an")}
                 />
               </Field>
             </Grid>
@@ -1077,13 +1070,13 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="4"
-            eyebrow="Paie"
-            title="Régime de paiement"
+            eyebrow={tt("Paie")}
+            title={tt("Régime de paiement")}
             icon={Users2}
           >
             <Field
-              label="Régime appliqué"
-              hint="Définit les règles de paie applicables."
+              label={tt("Régime appliqué")}
+              hint={tt("Définit les règles de paie applicables.")}
             >
               <div className="flex items-stretch gap-2">
                 <Select
@@ -1093,7 +1086,7 @@ export default function EmployeDetailPage() {
                   }
                   className="flex-1"
                 >
-                  <option value="">— Régime par défaut —</option>
+                  <option value="">{tt("— Régime par défaut —")}</option>
 
                   {regimeOptions.map((regime) => (
                     <option key={regime.id} value={regime.id}>
@@ -1103,10 +1096,8 @@ export default function EmployeDetailPage() {
                 </Select>
 
                 <Button asChild variant="outline" size="md">
-                  <Link to="/app/paie/regimes" title="Gérer les régimes">
-                    <Plus className="h-3.5 w-3.5" />
-                    Nouveau
-                  </Link>
+                  <Link to="/app/paie/regimes" title={tt("Gérer les régimes")}>
+                    <Plus className="h-3.5 w-3.5" />{tt("Nouveau")}</Link>
                 </Button>
               </div>
             </Field>
@@ -1135,9 +1126,7 @@ export default function EmployeDetailPage() {
                   <Link
                     to="/app/paie/regimes"
                     className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 inline-flex items-center gap-1"
-                  >
-                    Gérer
-                    <ExternalLink className="h-3 w-3" />
+                  >{tt("Gérer")}<ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>
               </div>
@@ -1146,27 +1135,27 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="5"
-            eyebrow="Paie"
-            title="Moyen de paiement"
+            eyebrow={tt("Paie")}
+            title={tt("Moyen de paiement")}
             icon={Banknote}
           >
             <div className="space-y-4">
-              <Field label="Mode principal">
+              <Field label={tt("Mode principal")}>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     {
                       value: 'virement_bancaire',
-                      label: 'Virement',
+                      label: tt("Virement"),
                       Icon: Banknote,
                     },
                     {
                       value: 'mobile_money',
-                      label: 'Mobile Money',
+                      label: tt("Mobile Money"),
                       Icon: Smartphone,
                     },
                     {
                       value: 'especes',
-                      label: 'Espèces',
+                      label: tt("Espèces"),
                       Icon: Coins,
                     },
                   ].map(({ value, label, Icon }) => {
@@ -1177,7 +1166,7 @@ export default function EmployeDetailPage() {
                         key={value}
                         type="button"
                         onClick={() => updateMp('mode_principal', value)}
-                        className={`flex items-center gap-2 px-3 h-11 rounded-md border bg-white shadow-flat text-left ${
+                        className={`flex items-center gap-2 px-3 h-11 rounded-md border bg-white shadow-flat text-start ${
                           active
                             ? 'border-accent-500 bg-accent-50'
                             : 'border-ink-200'
@@ -1195,17 +1184,17 @@ export default function EmployeDetailPage() {
 
               {modePaiement === 'virement_bancaire' && (
                 <Grid cols={2}>
-                  <Field label="Banque">
+                  <Field label={tt("Banque")}>
                     <Input
                       value={form.moyen_paiement?.banque_nom || ''}
                       onChange={(event) =>
                         updateMp('banque_nom', event.target.value)
                       }
-                      placeholder="CBAO"
+                      placeholder={tt("CBAO")}
                     />
                   </Field>
 
-                  <Field label="Code banque">
+                  <Field label={tt("Code banque")}>
                     <Input
                       value={form.moyen_paiement?.banque_code || ''}
                       onChange={(event) =>
@@ -1214,7 +1203,7 @@ export default function EmployeDetailPage() {
                     />
                   </Field>
 
-                  <Field label="Code agence">
+                  <Field label={tt("Code agence")}>
                     <Input
                       value={form.moyen_paiement?.agence_code || ''}
                       onChange={(event) =>
@@ -1223,7 +1212,7 @@ export default function EmployeDetailPage() {
                     />
                   </Field>
 
-                  <Field label="Numéro de compte">
+                  <Field label={tt("Numéro de compte")}>
                     <Input
                       value={form.moyen_paiement?.numero_compte || ''}
                       onChange={(event) =>
@@ -1232,7 +1221,7 @@ export default function EmployeDetailPage() {
                     />
                   </Field>
 
-                  <Field label="Clé RIB">
+                  <Field label={tt("Clé RIB")}>
                     <Input
                       value={form.moyen_paiement?.cle_rib || ''}
                       onChange={(event) =>
@@ -1241,7 +1230,7 @@ export default function EmployeDetailPage() {
                     />
                   </Field>
 
-                  <Field label="Intitulé du compte">
+                  <Field label={tt("Intitulé du compte")}>
                     <Input
                       value={form.moyen_paiement?.intitule_compte || ''}
                       onChange={(event) =>
@@ -1254,7 +1243,7 @@ export default function EmployeDetailPage() {
 
               {modePaiement === 'mobile_money' && (
                 <Grid cols={2}>
-                  <Field label="Opérateur">
+                  <Field label={tt("Opérateur")}>
                     <Select
                       value={form.moyen_paiement?.operateur_mobile || ''}
                       onChange={(event) =>
@@ -1262,14 +1251,14 @@ export default function EmployeDetailPage() {
                       }
                     >
                       <option value="">—</option>
-                      <option value="Wave">Wave</option>
-                      <option value="Orange Money">Orange Money</option>
-                      <option value="Free Money">Free Money</option>
-                      <option value="Wizall">Wizall</option>
+                      <option value="Wave">{tt("Wave")}</option>
+                      <option value="Orange Money">{tt("Orange Money")}</option>
+                      <option value="Free Money">{tt("Free Money")}</option>
+                      <option value="Wizall">{tt("Wizall")}</option>
                     </Select>
                   </Field>
 
-                  <Field label="Numéro Mobile Money">
+                  <Field label={tt("Numéro Mobile Money")}>
                     <Input
                       value={form.moyen_paiement?.numero_mobile_money || ''}
                       onChange={(event) =>
@@ -1279,7 +1268,7 @@ export default function EmployeDetailPage() {
                     />
                   </Field>
 
-                  <Field label="Titulaire du compte" className="sm:col-span-2">
+                  <Field label={tt("Titulaire du compte")} className="sm:col-span-2">
                     <Input
                       value={form.moyen_paiement?.nom_titulaire_mobile || ''}
                       onChange={(event) =>
@@ -1291,7 +1280,7 @@ export default function EmployeDetailPage() {
               )}
 
               {modePaiement === 'especes' && (
-                <Field label="Adresse de remise">
+                <Field label={tt("Adresse de remise")}>
                   <Input
                     value={
                       form.moyen_paiement?.paiement_especes_adresse || ''
@@ -1302,7 +1291,7 @@ export default function EmployeDetailPage() {
                         event.target.value,
                       )
                     }
-                    placeholder="Siège Dakar"
+                    placeholder={tt("Siège Dakar")}
                   />
                 </Field>
               )}
@@ -1310,7 +1299,7 @@ export default function EmployeDetailPage() {
               {!modePaiement && (
                 <EmptyResource
                   icon={Banknote}
-                  label="Choisis un moyen de paiement pour afficher les informations correspondantes."
+                  label={tt("Choisis un moyen de paiement pour afficher les informations correspondantes.")}
                 />
               )}
             </div>
@@ -1318,19 +1307,19 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="6"
-            eyebrow="Coordonnées"
-            title="Contact & état civil"
+            eyebrow={tt("Coordonnées")}
+            title={tt("Contact & état civil")}
             icon={Phone}
           >
             <Grid cols={2}>
-              <Field label="Téléphone">
+              <Field label={tt("Téléphone")}>
                 <Input
                   value={form.telephone || ''}
                   onChange={(event) => update('telephone', event.target.value)}
                 />
               </Field>
 
-              <Field label="Email">
+              <Field label={tt("Email")}>
                 <Input
                   type="email"
                   value={form.email || ''}
@@ -1338,14 +1327,14 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Adresse" className="sm:col-span-2">
+              <Field label={tt("Adresse")} className="sm:col-span-2">
                 <Textarea
                   value={form.adresse || ''}
                   onChange={(event) => update('adresse', event.target.value)}
                 />
               </Field>
 
-              <Field label="Date de naissance">
+              <Field label={tt("Date de naissance")}>
                 <Input
                   type="date"
                   value={form.date_naissance || ''}
@@ -1355,7 +1344,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Lieu de naissance">
+              <Field label={tt("Lieu de naissance")}>
                 <Input
                   value={form.lieu_naissance || ''}
                   onChange={(event) =>
@@ -1364,7 +1353,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Nationalité" className="sm:col-span-2">
+              <Field label={tt("Nationalité")} className="sm:col-span-2">
                 <Select
                   value={form.nationalite || ''}
                   onChange={(event) =>
@@ -1384,12 +1373,12 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="7"
-            eyebrow="Documents"
-            title="Pièce d'identité"
+            eyebrow={tt("Documents")}
+            title={tt("Pièce d'identité")}
             icon={FileSignature}
           >
             <Grid cols={3}>
-              <Field label="Type de pièce">
+              <Field label={tt("Type de pièce")}>
                 <Select
                   value={form.type_piece || ''}
                   onChange={(event) =>
@@ -1405,14 +1394,14 @@ export default function EmployeDetailPage() {
                 </Select>
               </Field>
 
-              <Field label="Numéro de pièce">
+              <Field label={tt("Numéro de pièce")}>
                 <Input
                   value={form.num_piece || ''}
                   onChange={(event) => update('num_piece', event.target.value)}
                 />
               </Field>
 
-              <Field label="Date d'expiration">
+              <Field label={tt("Date d'expiration")}>
                 <Input
                   type="date"
                   value={form.date_expiration_piece || ''}
@@ -1426,12 +1415,12 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="8"
-            eyebrow="Urgence"
-            title="Contact d'urgence"
+            eyebrow={tt("Urgence")}
+            title={tt("Contact d'urgence")}
             icon={AlertTriangle}
           >
             <Grid cols={3}>
-              <Field label="Nom complet">
+              <Field label={tt("Nom complet")}>
                 <Input
                   value={form.contact_urgence_nom || ''}
                   onChange={(event) =>
@@ -1440,7 +1429,7 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Téléphone">
+              <Field label={tt("Téléphone")}>
                 <Input
                   value={form.contact_urgence_tel || ''}
                   onChange={(event) =>
@@ -1449,13 +1438,13 @@ export default function EmployeDetailPage() {
                 />
               </Field>
 
-              <Field label="Lien de parenté">
+              <Field label={tt("Lien de parenté")}>
                 <Input
                   value={form.contact_urgence_lien || ''}
                   onChange={(event) =>
                     update('contact_urgence_lien', event.target.value)
                   }
-                  placeholder="Père, conjoint…"
+                  placeholder={tt("Père, conjoint…")}
                 />
               </Field>
             </Grid>
@@ -1464,12 +1453,12 @@ export default function EmployeDetailPage() {
           {!isNew && (
             <FormSection
               step="9"
-              eyebrow="Performance"
-              title="Évaluation & KPI"
+              eyebrow={tt("Performance")}
+              title={tt("Évaluation & KPI")}
               icon={Award}
             >
               <Grid cols={2}>
-                <Field label="Score d'évaluation" hint="Entre 0 et 5">
+                <Field label={tt("Score d'évaluation")} hint={tt("Entre 0 et 5")}>
                   <Input
                     type="number"
                     step="0.1"
@@ -1482,7 +1471,7 @@ export default function EmployeDetailPage() {
                   />
                 </Field>
 
-                <Field label="KPI mensuel atteint">
+                <Field label={tt("KPI mensuel atteint")}>
                   <label className="flex items-center gap-2 h-10 px-3 rounded-md border border-ink-200 bg-white shadow-flat cursor-pointer">
                     <input
                       type="checkbox"
@@ -1495,8 +1484,8 @@ export default function EmployeDetailPage() {
 
                     <span className="text-sm text-ink-800">
                       {form.kpi_atteint
-                        ? 'Objectifs atteints'
-                        : 'Non atteint'}
+                        ? tt("Objectifs atteints")
+                        : tt("Non atteint")}
                     </span>
                   </label>
                 </Field>
@@ -1506,8 +1495,8 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="10"
-            eyebrow="Photos"
-            title="Photos de l'employé"
+            eyebrow={tt("Photos")}
+            title={tt("Photos de l'employé")}
             icon={ImageIcon}
           >
             {isNew ? (
@@ -1535,14 +1524,12 @@ export default function EmployeDetailPage() {
                   size="sm"
                   onClick={() => photosInputRef.current?.click()}
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  Sélectionner des photos
-                </Button>
+                  <Upload className="h-3.5 w-3.5" />{tt("Sélectionner des photos")}</Button>
 
                 {pendingPhotos.length === 0 ? (
                   <EmptyResource
                     icon={ImageIcon}
-                    label="Aucune photo sélectionnée"
+                    label={tt("Aucune photo sélectionnée")}
                   />
                 ) : (
                   <PendingFileList
@@ -1568,9 +1555,7 @@ export default function EmployeDetailPage() {
                     loading={uploadingPhoto}
                     onClick={() => photosInputRef.current?.click()}
                   >
-                    <Upload className="h-3.5 w-3.5" />
-                    Ajouter des photos
-                  </Button>
+                    <Upload className="h-3.5 w-3.5" />{tt("Ajouter des photos")}</Button>
 
                   <input
                     ref={photosInputRef}
@@ -1591,7 +1576,7 @@ export default function EmployeDetailPage() {
                 {photos.length === 0 ? (
                   <EmptyResource
                     icon={ImageIcon}
-                    label="Aucune photo enregistrée"
+                    label={tt("Aucune photo enregistrée")}
                   />
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -1607,7 +1592,7 @@ export default function EmployeDetailPage() {
                               alt={
                                 photo.description ||
                                 photo.filename ||
-                                'Photo employé'
+                                tt("Photo employé")
                               }
                               className="h-full w-full object-cover"
                             />
@@ -1633,18 +1618,14 @@ export default function EmployeDetailPage() {
                               onClick={() => downloadPhoto(photo)}
                               className="text-[11px] font-semibold text-ink-700 hover:text-ink-900 inline-flex items-center gap-1"
                             >
-                              <Download className="h-3 w-3" />
-                              Télécharger
-                            </button>
+                              <Download className="h-3 w-3" />{tt("Télécharger")}</button>
 
                             <button
                               type="button"
                               onClick={() => removePhoto(photo.id)}
                               className="text-[11px] font-semibold text-danger hover:text-ink-900 inline-flex items-center gap-1"
                             >
-                              <Trash2 className="h-3 w-3" />
-                              Supprimer
-                            </button>
+                              <Trash2 className="h-3 w-3" />{tt("Supprimer")}</button>
                           </div>
                         </div>
                       </article>
@@ -1657,8 +1638,8 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="11"
-            eyebrow="Documents"
-            title="Documents de l'employé"
+            eyebrow={tt("Documents")}
+            title={tt("Documents de l'employé")}
             icon={FileText}
           >
             {isNew ? (
@@ -1685,14 +1666,12 @@ export default function EmployeDetailPage() {
                   size="sm"
                   onClick={() => documentsInputRef.current?.click()}
                 >
-                  <Upload className="h-3.5 w-3.5" />
-                  Sélectionner des documents
-                </Button>
+                  <Upload className="h-3.5 w-3.5" />{tt("Sélectionner des documents")}</Button>
 
                 {pendingDocuments.length === 0 ? (
                   <EmptyResource
                     icon={FileText}
-                    label="Aucun document sélectionné"
+                    label={tt("Aucun document sélectionné")}
                   />
                 ) : (
                   <PendingFileList
@@ -1717,9 +1696,7 @@ export default function EmployeDetailPage() {
                     loading={uploadingDocument}
                     onClick={() => documentsInputRef.current?.click()}
                   >
-                    <Upload className="h-3.5 w-3.5" />
-                    Ajouter un document
-                  </Button>
+                    <Upload className="h-3.5 w-3.5" />{tt("Ajouter un document")}</Button>
 
                   <input
                     ref={documentsInputRef}
@@ -1751,7 +1728,7 @@ export default function EmployeDetailPage() {
                 {documents.length === 0 ? (
                   <EmptyResource
                     icon={FileText}
-                    label="Aucun document enregistré"
+                    label={tt("Aucun document enregistré")}
                   />
                 ) : (
                   <div className="space-y-2">
@@ -1779,7 +1756,7 @@ export default function EmployeDetailPage() {
                             type="button"
                             onClick={() => downloadDocument(document)}
                             className="p-2 text-ink-600 hover:text-ink-900"
-                            title="Télécharger"
+                            title={tt("Télécharger")}
                           >
                             <Download className="h-4 w-4" />
                           </button>
@@ -1790,7 +1767,7 @@ export default function EmployeDetailPage() {
                               chooseDocumentReplacement(document.id)
                             }
                             className="p-2 text-ink-600 hover:text-ink-900"
-                            title="Remplacer"
+                            title={tt("Remplacer")}
                           >
                             <RefreshCw className="h-4 w-4" />
                           </button>
@@ -1799,7 +1776,7 @@ export default function EmployeDetailPage() {
                             type="button"
                             onClick={() => removeDocument(document.id)}
                             className="p-2 text-danger hover:text-ink-900"
-                            title="Supprimer"
+                            title={tt("Supprimer")}
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -1814,18 +1791,15 @@ export default function EmployeDetailPage() {
 
           <FormSection
             step="12"
-            eyebrow="Données complémentaires"
-            title="Champs personnalisés"
+            eyebrow={tt("Données complémentaires")}
+            title={tt("Champs personnalisés")}
             icon={Sparkles}
           >
             {!isNew && loadingFiles ? (
               <LoadingBlock />
             ) : (
               <div className="space-y-4">
-                <div className="rounded-md border border-ink-200 bg-ink-50/40 px-3 py-2.5 text-[12px] text-ink-600">
-                  Ajoute les informations propres à cet employé : matricule,
-                  équipement attribué, référence interne, niveau, etc.
-                </div>
+                <div className="rounded-md border border-ink-200 bg-ink-50/40 px-3 py-2.5 text-[12px] text-ink-600">{tt("Ajoute les informations propres à cet employé : matricule, équipement attribué, référence interne, niveau, etc.")}</div>
 
                 <div className="space-y-3">
                   {extraPairs.map((pair, index) => (
@@ -1836,7 +1810,7 @@ export default function EmployeDetailPage() {
                     >
                       <Input
                         value={pair.key}
-                        placeholder="Clé — ex. Matricule interne"
+                        placeholder={tt("Clé — ex. Matricule interne")}
                         onChange={(event) =>
                           updateExtraPair(index, 'key', event.target.value)
                         }
@@ -1844,7 +1818,7 @@ export default function EmployeDetailPage() {
 
                       <Input
                         value={pair.value}
-                        placeholder="Valeur — ex. RH-2026-041"
+                        placeholder={tt("Valeur — ex. RH-2026-041")}
                         onChange={(event) =>
                           updateExtraPair(index, 'value', event.target.value)
                         }
@@ -1855,7 +1829,7 @@ export default function EmployeDetailPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => removeExtraPair(index)}
-                        title="Supprimer ce champ"
+                        title={tt("Supprimer ce champ")}
                         className="sm:self-start"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1871,9 +1845,7 @@ export default function EmployeDetailPage() {
                     size="sm"
                     onClick={addExtraPair}
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    Ajouter un champ
-                  </Button>
+                    <Plus className="h-3.5 w-3.5" />{tt("Ajouter un champ")}</Button>
 
                   {!isNew && (
                     <Button
@@ -1882,9 +1854,7 @@ export default function EmployeDetailPage() {
                       loading={savingExtraFields}
                       onClick={saveExtraFields}
                     >
-                      <Save className="h-3.5 w-3.5" />
-                      Enregistrer les champs
-                    </Button>
+                      <Save className="h-3.5 w-3.5" />{tt("Enregistrer les champs")}</Button>
                   )}
                 </div>
               </div>
@@ -1916,7 +1886,7 @@ function FormSection({
         <div className="h-10 w-10 rounded-md bg-accent-400 flex items-center justify-center text-ink-900 shrink-0 shadow-raise relative">
           <Icon className="h-4.5 w-4.5" strokeWidth={2.4} />
 
-          <span className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
+          <span className="absolute -top-1.5 -end-1.5 h-5 w-5 rounded bg-ink-900 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-flat">
             {step}
           </span>
         </div>
@@ -1994,16 +1964,15 @@ function PendingFileList({
             </p>
 
             <p className="text-[11px] font-mono text-ink-500">
-              {file.type || 'Type inconnu'} · {Math.ceil(file.size / 1024)} Ko
-            </p>
+              {file.type || tt("Type inconnu")}{" "}{tt("· {{ceil}} Ko", { ceil: Math.ceil(file.size / 1024) })}</p>
           </div>
 
           <button
             type="button"
             className="p-2 text-danger hover:text-ink-900"
             onClick={() => onRemove(index)}
-            title={`Retirer ${file.name}`}
-            aria-label={`Retirer ${file.name}`}
+            title={tt("Retirer {{name}}", { name: file.name })}
+            aria-label={tt("Retirer {{name}}", { name: file.name })}
           >
             <Trash2 className="h-4 w-4" />
           </button>

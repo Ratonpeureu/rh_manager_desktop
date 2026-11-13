@@ -19,30 +19,31 @@ import { Chapter30Structures, Chapter31Digitalisation } from './ChapterStructure
 import { Chapter32ConsolePaie } from './ChapterConsolePaie';
 import { Chapter33Compte, Chapter34Applications } from './ChapterCompte';
 import { Chapter35Gouvernance, Chapter36OutilsTemplates } from './ChapterGouvernance';
+import { tt } from '@/i18n/translate';
 
 /* Entrées à AJOUTER à la fin du tableau ENTRIES de TableOfContents.tsx */
 export const NEW_TOC_ENTRIES = [
-{ id: 'ch-16', n: '16', title: 'Accès au logiciel', Icon: KeyRound },
-{ id: 'ch-17', n: '17', title: 'Tableau de bord', Icon: LayoutDashboard },
-{ id: 'ch-18', n: '18', title: 'Pointage', Icon: Fingerprint },
-{ id: 'ch-19', n: '19', title: 'Calendrier & agenda', Icon: CalendarDays },
-{ id: 'ch-20', n: '20', title: 'Employés', Icon: Users },
-{ id: 'ch-21', n: '21', title: 'Fiche & répertoire', Icon: BookUser },
-{ id: 'ch-22', n: '22', title: 'Badges', Icon: IdCard },
-{ id: 'ch-23', n: '23', title: 'Import de données', Icon: DatabaseZap },
-{ id: 'ch-24', n: '24', title: 'Congés', Icon: Plane },
-{ id: 'ch-25', n: '25', title: 'Demandes RH', Icon: FileQuestion },
-{ id: 'ch-26', n: '26', title: 'Disciplinaire', Icon: Gavel },
-{ id: 'ch-27', n: '27', title: 'Messagerie', Icon: Mail },
-{ id: 'ch-28', n: '28', title: 'Notifications', Icon: Bell },
-{ id: 'ch-29', n: '29', title: 'Visio', Icon: Video },
-{ id: 'ch-30', n: '30', title: 'Directions & Services', Icon: Building },
-{ id: 'ch-31', n: '31', title: 'Digitalisation documents', Icon: FileScan },
-{ id: 'ch-32', n: '32', title: 'Console paie', Icon: Wallet },
-{ id: 'ch-33', n: '33', title: 'Profil & abonnement', Icon: Building2 },
-{ id: 'ch-34', n: '34', title: 'Applications', Icon: Smartphone },
-{ id: 'ch-35', n: '35', title: 'Gouvernance IT', Icon: Gauge },
-{ id: 'ch-36', n: '36', title: 'Outils & kits de rôle', Icon: Boxes }];
+{ id: 'ch-16', n: '16', title: tt("Accès au logiciel"), Icon: KeyRound },
+{ id: 'ch-17', n: '17', title: tt("Tableau de bord"), Icon: LayoutDashboard },
+{ id: 'ch-18', n: '18', title: tt("Pointage"), Icon: Fingerprint },
+{ id: 'ch-19', n: '19', title: tt("Calendrier & agenda"), Icon: CalendarDays },
+{ id: 'ch-20', n: '20', title: tt("Employés"), Icon: Users },
+{ id: 'ch-21', n: '21', title: tt("Fiche & répertoire"), Icon: BookUser },
+{ id: 'ch-22', n: '22', title: tt("Badges"), Icon: IdCard },
+{ id: 'ch-23', n: '23', title: tt("Import de données"), Icon: DatabaseZap },
+{ id: 'ch-24', n: '24', title: tt("Congés"), Icon: Plane },
+{ id: 'ch-25', n: '25', title: tt("Demandes RH"), Icon: FileQuestion },
+{ id: 'ch-26', n: '26', title: tt("Disciplinaire"), Icon: Gavel },
+{ id: 'ch-27', n: '27', title: tt("Messagerie"), Icon: Mail },
+{ id: 'ch-28', n: '28', title: tt("Notifications"), Icon: Bell },
+{ id: 'ch-29', n: '29', title: tt("Visio"), Icon: Video },
+{ id: 'ch-30', n: '30', title: tt("Directions & Services"), Icon: Building },
+{ id: 'ch-31', n: '31', title: tt("Digitalisation documents"), Icon: FileScan },
+{ id: 'ch-32', n: '32', title: tt("Console paie"), Icon: Wallet },
+{ id: 'ch-33', n: '33', title: tt("Profil & abonnement"), Icon: Building2 },
+{ id: 'ch-34', n: '34', title: tt("Applications"), Icon: Smartphone },
+{ id: 'ch-35', n: '35', title: tt("Gouvernance IT"), Icon: Gauge },
+{ id: 'ch-36', n: '36', title: tt("Outils & kits de rôle"), Icon: Boxes }];
 
 
 /* Chapitres à monter, dans l'ordre, après Chapter15Parametres */

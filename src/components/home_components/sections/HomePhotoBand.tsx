@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react'
 import img1 from '@/assets/images_h/images_1.webp'
 import img2 from '@/assets/images_h/images_2.webp'
 import img3 from '@/assets/images_h/images_3.webp'
+import { tt } from '@/i18n/translate';
 
 export function HomePhotoBand() {
   return (
@@ -16,7 +17,7 @@ export function HomePhotoBand() {
         <div className="relative h-[420px] md:h-[460px]">
           {/* Forme organique en fond */}
           <svg
-            className="absolute -top-10 right-0 w-[480px] h-[480px] text-accent-50 -z-0 hidden md:block"
+            className="absolute -top-10 end-0 w-[480px] h-[480px] text-accent-50 -z-0 hidden md:block"
             viewBox="0 0 200 200"
             aria-hidden="true"
           >
@@ -45,12 +46,12 @@ export function HomePhotoBand() {
             transition={{
               duration: 0.6,
             }}
-            className="absolute left-0 top-4 w-[54%] md:w-[42%] max-w-[420px] aspect-[4/3] z-10"
+            className="absolute start-0 top-4 w-[54%] md:w-[42%] max-w-[420px] aspect-[4/3] z-10"
           >
             <div className="relative h-full rounded-2xl overflow-hidden shadow-raise border border-ink-200">
               <img
                 src={img1}
-                alt="Équipe RH collaborant dans un bureau moderne"
+                alt={tt("Équipe RH collaborant dans un bureau moderne")}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -75,12 +76,12 @@ export function HomePhotoBand() {
               duration: 0.6,
               delay: 0.12,
             }}
-            className="absolute right-2 bottom-4 w-[44%] md:w-[36%] max-w-[360px] aspect-[5/4] z-20"
+            className="absolute end-2 bottom-4 w-[44%] md:w-[36%] max-w-[360px] aspect-[5/4] z-20"
           >
             <div className="relative h-full rounded-2xl overflow-hidden shadow-raise border-4 border-white">
               <img
                 src={img2}
-                alt="Collaboratrice consultant un tableau de bord RH"
+                alt={tt("Collaboratrice consultant un tableau de bord RH")}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -103,12 +104,12 @@ export function HomePhotoBand() {
               duration: 0.5,
               delay: 0.25,
             }}
-            className="absolute right-6 top-0 w-[22%] md:w-[18%] max-w-[150px] aspect-square z-30 hidden sm:block"
+            className="absolute end-6 top-0 w-[22%] md:w-[18%] max-w-[150px] aspect-square z-30 hidden sm:block"
           >
             <div className="relative h-full rounded-full overflow-hidden shadow-raise border-4 border-white">
               <img
                 src={img3}
-                alt="Responsable RH souriante"
+                alt={tt("Responsable RH souriante")}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -130,12 +131,10 @@ export function HomePhotoBand() {
             transition={{
               delay: 0.35,
             }}
-            className="absolute left-0 bottom-2 z-40 panel px-4 py-3 flex items-center gap-2 shadow-raise bg-ink-900 border-ink-800"
+            className="absolute start-0 bottom-2 z-40 panel px-4 py-3 flex items-center gap-2 shadow-raise bg-ink-900 border-ink-800"
           >
             <Sparkles className="h-4 w-4 text-accent-400" />
-            <span className="text-xs font-semibold text-white">
-              Pensé pour vos équipes, sur le terrain
-            </span>
+            <span className="text-xs font-semibold text-white">{tt("Pensé pour vos équipes, sur le terrain")}</span>
           </motion.div>
         </div>
       </div>

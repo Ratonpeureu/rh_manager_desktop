@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon, ArrowRightIcon } from 'lucide-react';
 import { CALCULATEURS, FAMILLES } from '@/components/calculateurs/registry';
 import { useFermetureExterieure } from './useFermetureExterieure';
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -63,9 +64,7 @@ export function CalculateursMenu() {
         className={`inline-flex items-center gap-1 rounded-md py-1 transition-colors duration-150 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 ${
           actif || ouvert ? 'text-ink-900' : ''
         }`}
-      >
-        Calculateurs
-        <ChevronDownIcon
+      >{tt("Calculateurs")}<ChevronDownIcon
           className={`h-4 w-4 transition-transform duration-200 ${
             ouvert ? 'rotate-180' : ''
           }`}
@@ -125,16 +124,12 @@ export function CalculateursMenu() {
               </div>
 
               <div className="flex items-center justify-between border-t border-ink-200 bg-ink-50 px-6 py-3">
-                <p className="text-xs font-normal text-ink-500">
-                  Barèmes, plafonds et taux lus côté serveur.
-                </p>
+                <p className="text-xs font-normal text-ink-500">{tt("Barèmes, plafonds et taux lus côté serveur.")}</p>
                 <Link
                   to="/calculateurs"
                   onClick={fermer}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-900 hover:text-accent-600"
-                >
-                  Tous les calculateurs
-                  <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                >{tt("Tous les calculateurs")}<ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>

@@ -7,13 +7,15 @@ import {
   listBlogArticles,
   type BlogArticleListItem,
 } from "@/lib/api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 const MAX_ARTICLES = 4; // 3 à 5
 
 function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -31,7 +33,7 @@ export function HomeBlogPreview() {
         if (!cancelled) setArticles(data.slice(0, MAX_ARTICLES));
       })
       .catch((e: any) => {
-        if (!cancelled) setError(e?.message || "Chargement impossible");
+        if (!cancelled) setError(e?.message || tt("Chargement impossible"));
       });
     return () => {
       cancelled = true;
@@ -50,25 +52,18 @@ export function HomeBlogPreview() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <div className="label-micro">Actualités</div>
+            <div className="label-micro">{tt("Actualités")}</div>
             <h2
               id="actualites-title"
               className="font-display text-4xl md:text-5xl text-ink-900 tracking-tight leading-[1.1] mb-4"
-            >
-              Guides, nouveautés et actualités RH
-            </h2>
-            <p className="text-base md:text-lg text-ink-600 leading-relaxed">
-              Nos derniers articles sur la paie, la conformité et la gestion des
-              équipes en Afrique francophone.
-            </p>
+            >{tt("Guides, nouveautés et actualités RH")}</h2>
+            <p className="text-base md:text-lg text-ink-600 leading-relaxed">{tt("Nos derniers articles sur la paie, la conformité et la gestion des équipes en Afrique francophone.")}</p>
           </div>
 
           <Link
             to="/actualites"
             className="btn-outline inline-flex items-center justify-center shrink-0 whitespace-nowrap"
-          >
-            Voir le blog
-            <ArrowRight className="h-4 w-4 ml-2" />
+          >{tt("Voir le blog")}<ArrowRight className="h-4 w-4 ms-2" />
           </Link>
         </div>
 
@@ -137,9 +132,7 @@ export function HomeBlogPreview() {
                       {a.chapo}
                     </p>
 
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">
-                      Lire l'article
-                      <ArrowRight className="h-3.5 w-3.5 text-accent-600" />
+                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">{tt("Lire l'article")}<ArrowRight className="h-3.5 w-3.5 text-accent-600" />
                     </span>
                   </div>
                 </Link>

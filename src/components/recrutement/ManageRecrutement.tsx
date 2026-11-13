@@ -24,33 +24,34 @@ import { CampaignMailboxPanel } from "./CampaignMailboxPanel";
 import { CampagneDetail } from "./CampagneDetail";
 import { CreateCampaignModal } from "./CreateCampaignModal";
 import { errorMessage } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 type MainTab = "campagnes" | "automatisations" | "mailbox";
 
 const STATUS_FILTERS: Array<{value: CampagneStatut | "";label: string;}> = [
-{ value: "", label: "Toutes" },
-{ value: "active", label: "Actives" },
-{ value: "en_pause", label: "En pause" },
-{ value: "cloturee", label: "Clôturées" },
-{ value: "archivee", label: "Archivées" }];
+{ value: "", label: tt("Toutes") },
+{ value: "active", label: tt("Actives") },
+{ value: "en_pause", label: tt("En pause") },
+{ value: "cloturee", label: tt("Clôturées") },
+{ value: "archivee", label: tt("Archivées") }];
 
 
 const PROCESS = [
 {
-  title: "Créer la campagne",
-  text: "Poste, critères et boîte mail dédiée."
+  title: tt("Créer la campagne"),
+  text: tt("Poste, critères et boîte mail dédiée.")
 },
 {
-  title: "Recevoir et scorer",
-  text: "Les CV arrivent par email et sont analysés."
+  title: tt("Recevoir et scorer"),
+  text: tt("Les CV arrivent par email et sont analysés.")
 },
 {
-  title: "Classer",
-  text: "Shortlist des meilleurs profils."
+  title: tt("Classer"),
+  text: tt("Shortlist des meilleurs profils.")
 },
 {
-  title: "Entretiens et décision",
-  text: "Convocation, évaluation, synthèse IA, décision."
+  title: tt("Entretiens et décision"),
+  text: tt("Convocation, évaluation, synthèse IA, décision.")
 }];
 
 
@@ -93,47 +94,38 @@ export function ManageRecrutement() {
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="label-micro flex items-center gap-2">
-              <BriefcaseBusiness className="h-3.5 w-3.5 text-accent-600" />
-              Ressources humaines · Recrutement
-            </p>
-            <h1 className="mt-3 font-display text-4xl leading-[1.05] text-ink-900 md:text-5xl">
-              Pilotage des recrutements
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
-              De la réception des CV à la décision finale, chaque campagne
-              vous guide étape par étape.
-            </p>
+              <BriefcaseBusiness className="h-3.5 w-3.5 text-accent-600" />{tt("Ressources humaines · Recrutement")}</p>
+            <h1 className="mt-3 font-display text-4xl leading-[1.05] text-ink-900 md:text-5xl">{tt("Pilotage des recrutements")}</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">{tt("De la réception des CV à la décision finale, chaque campagne vous guide étape par étape.")}</p>
           </div>
           <Button
             variant="accent"
             onClick={() => setCreateOpen(true)}
             className="shrink-0">
             
-            <Plus className="h-4 w-4" />
-            Nouvelle campagne
-          </Button>
+            <Plus className="h-4 w-4" />{tt("Nouvelle campagne")}</Button>
         </header>
 
         <nav
           className="mt-8 flex gap-1 border-b border-ink-200"
-          aria-label="Navigation recrutement">
+          aria-label={tt("Navigation recrutement")}>
           
           <MainTabButton
             active={tab === "campagnes"}
             icon={<LayoutGrid className="h-4 w-4" />}
-            label="Campagnes"
+            label={tt("Campagnes")}
             onClick={() => setTab("campagnes")} />
           
           <MainTabButton
             active={tab === "automatisations"}
             icon={<Sparkles className="h-4 w-4" />}
-            label="Automatisations"
+            label={tt("Automatisations")}
             onClick={() => setTab("automatisations")} />
           
           <MainTabButton
             active={tab === "mailbox"}
             icon={<Inbox className="h-4 w-4" />}
-            label="Boîtes mail"
+            label={tt("Boîtes mail")}
             onClick={() => setTab("mailbox")} />
           
         </nav>
@@ -163,7 +155,7 @@ export function ManageRecrutement() {
                 <div
                 className="flex flex-wrap gap-1 rounded-md border border-ink-200 bg-white p-1"
                 role="tablist"
-                aria-label="Filtrer par statut">
+                aria-label={tt("Filtrer par statut")}>
                 
                   {STATUS_FILTERS.map((filter) => {
                   const active = statut === filter.value;
@@ -186,26 +178,20 @@ export function ManageRecrutement() {
                 })}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm text-ink-500">
-                    {campagnes.length} campagne{campagnes.length > 1 ? "s" : ""}
-                  </span>
+                  <span className="text-sm text-ink-500">{tt("{{count}} campagne(s)", { count: campagnes.length })}</span>
                   <Button
                   variant="outline"
                   size="sm"
                   loading={loading}
                   onClick={() => void load()}>
                   
-                    {!loading && <RefreshCw className="h-3.5 w-3.5" />}
-                    Actualiser
-                  </Button>
+                    {!loading && <RefreshCw className="h-3.5 w-3.5" />}{tt("Actualiser")}</Button>
                 </div>
               </div>
 
               {loading && !campagnes.length ?
             <div className="flex items-center justify-center py-24 text-sm text-ink-500">
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin text-accent-600" />
-                  Chargement des campagnes…
-                </div> :
+                  <Loader2 className="me-2 h-5 w-5 animate-spin text-accent-600" />{tt("Chargement des campagnes…")}</div> :
             campagnes.length ?
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {campagnes.map((campagne) =>
@@ -220,13 +206,11 @@ export function ManageRecrutement() {
             <Panel>
                   <EmptyState
                 icon={BriefcaseBusiness}
-                title="Aucune campagne"
-                description="Créez une campagne pour commencer à recevoir et suivre des candidatures."
+                title={tt("Aucune campagne")}
+                description={tt("Créez une campagne pour commencer à recevoir et suivre des candidatures.")}
                 action={
                 <Button variant="accent" onClick={() => setCreateOpen(true)}>
-                        <Plus className="h-4 w-4" />
-                        Créer une campagne
-                      </Button>
+                        <Plus className="h-4 w-4" />{tt("Créer une campagne")}</Button>
                 } />
               
                 </Panel>
@@ -238,21 +222,19 @@ export function ManageRecrutement() {
                 <div>
                   <h2 className="font-display text-2xl">
                     {tab === "automatisations" ?
-                  "Automatisations de campagne" :
-                  "Boîte mail de campagne"}
+                  tt("Automatisations de campagne") :
+                  tt("Boîte mail de campagne")}
                   </h2>
-                  <p className="mt-1 text-sm text-ink-500">
-                    Sélectionnez la campagne à administrer.
-                  </p>
+                  <p className="mt-1 text-sm text-ink-500">{tt("Sélectionnez la campagne à administrer.")}</p>
                 </div>
-                <Field label="Campagne" className="w-full sm:w-80">
+                <Field label={tt("Campagne")} className="w-full sm:w-80">
                   <Select
                   value={workspaceCampaignId}
                   onChange={(event) =>
                   setWorkspaceCampaignId(event.target.value)
                   }>
                   
-                    <option value="">Sélectionner une campagne</option>
+                    <option value="">{tt("Sélectionner une campagne")}</option>
                     {campagnes.map((campagne) =>
                   <option key={campagne.id} value={campagne.id}>
                         {campagne.titre_poste}
@@ -266,8 +248,8 @@ export function ManageRecrutement() {
             <Panel>
                   <EmptyState
                 icon={tab === "automatisations" ? Sparkles : Inbox}
-                title="Aucune campagne sélectionnée"
-                description="Sélectionnez une campagne pour accéder à sa configuration." />
+                title={tt("Aucune campagne sélectionnée")}
+                description={tt("Sélectionnez une campagne pour accéder à sa configuration.")} />
               
                 </Panel> :
             tab === "automatisations" ?

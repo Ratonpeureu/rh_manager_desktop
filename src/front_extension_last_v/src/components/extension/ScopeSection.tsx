@@ -3,12 +3,13 @@ import { AlertCircleIcon, CheckIcon, Loader2Icon, PlusIcon, RefreshCwIcon, XIcon
 
 import type { ExtensionSyncScope, SyncScopePayload } from '../../lib/extensions';
 import type { BrandTheme } from './ConnectionSection';
+import { tt } from '@/i18n/translate';
 
 const MODES: {value: string;label: string;help: string;}[] = [
-{ value: 'none', label: 'Rien', help: 'Aucun élément de cette ressource n’est envoyé.' },
-{ value: 'all', label: 'Tout', help: 'Tous les éléments de la ressource sont envoyés.' },
-{ value: 'selected', label: 'Une sélection', help: 'Seuls les identifiants listés sont envoyés.' },
-{ value: 'by_category', label: 'Par catégorie', help: 'Filtre sur la catégorie renseignée.' }];
+{ value: 'none', label: tt("Rien"), help: 'Aucun élément de cette ressource n’est envoyé.' },
+{ value: 'all', label: tt("Tout"), help: 'Tous les éléments de la ressource sont envoyés.' },
+{ value: 'selected', label: tt("Une sélection"), help: 'Seuls les identifiants listés sont envoyés.' },
+{ value: 'by_category', label: tt("Par catégorie"), help: 'Filtre sur la catégorie renseignée.' }];
 
 
 interface ResourceScopeCardProps {
@@ -60,7 +61,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
       });
       setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Enregistrement impossible.');
+      setError(err instanceof Error ? err.message : tt("Enregistrement impossible."));
     } finally {
       setSaving(false);
     }
@@ -77,14 +78,12 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
           { backgroundColor: brand.signatureSoft, color: brand.signature } :
           { backgroundColor: '#f2f2ee', color: '#5a5a52' }
           }>
-          {scope ? `Périmètre : ${scope.mode}` : 'Non configuré'}
+          {scope ? tt("Périmètre : {{mode}}", { mode: scope.mode }) : tt("Non configuré")}
         </span>
       </div>
 
       <fieldset className="mt-4">
-        <legend className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-          Ce qui est synchronisé
-        </legend>
+        <legend className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Ce qui est synchronisé")}</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {MODES.map((item) => {
             const active = mode === item.value;
@@ -119,9 +118,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
         <div>
           <label
             htmlFor={`ids-${resourceType}`}
-            className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-            Identifiants sélectionnés
-          </label>
+            className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Identifiants sélectionnés")}</label>
           <div className="mt-1.5 flex gap-2">
             <input
               id={`ids-${resourceType}`}
@@ -140,9 +137,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
               type="button"
               onClick={addId}
               className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-ash-300 px-3 py-2 text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">
-              <PlusIcon className="h-4 w-4" aria-hidden="true" />
-              Ajouter
-            </button>
+              <PlusIcon className="h-4 w-4" aria-hidden="true" />{tt("Ajouter")}</button>
           </div>
           {selectedIds.length > 0 &&
           <ul className="mt-2.5 flex flex-wrap gap-1.5">
@@ -155,7 +150,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
                     <button
                   type="button"
                   onClick={() => setSelectedIds((current) => current.filter((v) => v !== id))}
-                  aria-label={`Retirer ${id}`}
+                  aria-label={tt("Retirer {{id}}", { id })}
                   className="transition-opacity duration-150 ease-out hover:opacity-70">
                       <XIcon className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -169,9 +164,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
         <div>
           <label
             htmlFor={`category-${resourceType}`}
-            className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-            Filtre par catégorie
-          </label>
+            className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Filtre par catégorie")}</label>
           <input
             id={`category-${resourceType}`}
             type="text"
@@ -189,9 +182,7 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
             className="h-4 w-4"
             style={{ accentColor: brand.signature }} />
           
-          <span className="text-sm text-ash-900">
-            Synchroniser automatiquement les nouveaux éléments
-          </span>
+          <span className="text-sm text-ash-900">{tt("Synchroniser automatiquement les nouveaux éléments")}</span>
         </label>
       </div>
 
@@ -206,11 +197,9 @@ function ResourceScopeCard({ resourceType, scope, brand, onSave }: ResourceScope
           <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" /> :
 
           <CheckIcon className="h-4 w-4" aria-hidden="true" />
-          }
-          Enregistrer
-        </button>
-        {!mode && <span className="text-xs text-ash-500">Choisissez ce qui doit être synchronisé.</span>}
-        {saved && !saving && <span className="text-xs font-medium text-ash-600">Enregistré.</span>}
+          }{tt("Enregistrer")}</button>
+        {!mode && <span className="text-xs text-ash-500">{tt("Choisissez ce qui doit être synchronisé.")}</span>}
+        {saved && !saving && <span className="text-xs font-medium text-ash-600">{tt("Enregistré.")}</span>}
       </div>
 
       {error &&
@@ -246,20 +235,14 @@ export function ScopeSection({
     <section aria-labelledby="config-scopes" className="border-b border-ash-200/70 px-6 py-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id="config-scopes" className="font-display text-lg font-semibold text-ash-900">
-            Périmètre de synchronisation
-          </h3>
-          <p className="mt-1 text-sm leading-6 text-ash-600">
-            Une règle par ressource supportée, enregistrée séparément côté rh_manager.
-          </p>
+          <h3 id="config-scopes" className="font-display text-lg font-semibold text-ash-900">{tt("Périmètre de synchronisation")}</h3>
+          <p className="mt-1 text-sm leading-6 text-ash-600">{tt("Une règle par ressource supportée, enregistrée séparément côté rh_manager.")}</p>
         </div>
         <button
           type="button"
           onClick={onReload}
           className="inline-flex items-center gap-1.5 rounded-xl border border-ash-300 px-3 py-2 text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">
-          <RefreshCwIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Recharger
-        </button>
+          <RefreshCwIcon className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />{tt("Recharger")}</button>
       </div>
 
       {error &&
@@ -270,9 +253,7 @@ export function ScopeSection({
       }
 
       {supportedResources.length === 0 ?
-      <p className="mt-4 rounded-xl bg-ash-100/70 px-4 py-3 text-sm text-ash-600">
-          Cette extension ne déclare aucune ressource synchronisable.
-        </p> :
+      <p className="mt-4 rounded-xl bg-ash-100/70 px-4 py-3 text-sm text-ash-600">{tt("Cette extension ne déclare aucune ressource synchronisable.")}</p> :
       loading && scopes.length === 0 ?
       <div className="mt-4 grid gap-3">
           {supportedResources.map((resource) =>

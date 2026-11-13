@@ -8,6 +8,7 @@ import { errorMessage } from "../../utils/errors";
 import { Button } from "../ui/Button";
 import { ObjectView } from "../data/ObjectView";
 import { FieldControl } from "./FieldControl";
+import { tt } from '@/i18n/translate';
 
 export interface SchemaFormProps {
   fields: FieldDef[];
@@ -109,9 +110,7 @@ export function SchemaForm({
         {renderResult ? renderResult(result.value) : <ObjectView data={result.value} />}
 
         <div className="flex justify-end border-t border-[var(--em-border)] pt-4">
-          <Button variant="primary" onClick={() => onSuccess?.(result.value)}>
-            Terminer
-          </Button>
+          <Button variant="primary" onClick={() => onSuccess?.(result.value)}>{tt("Terminer")}</Button>
         </div>
       </motion.div>
     );

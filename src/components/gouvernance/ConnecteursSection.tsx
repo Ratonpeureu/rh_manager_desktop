@@ -31,6 +31,8 @@ import {
   type EtatConnecteurs,
   testerConnecteur,
 } from '@/lib/api/gouvernance_and_bank'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 /* Backend seul :
    - GET    /api/gouvernance/connecteurs/disponibles → providers + champs_requis
@@ -97,7 +99,7 @@ function dateLisible(iso: string | null): string {
   if (!iso) return 'jamais'
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleString('fr-FR', {
+  return d.toLocaleString(appLocale(), {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -139,7 +141,7 @@ export function ConnecteursSection({
       if (res.ok) toast.success(res.message)
       else toast.error(res.message)
     } catch (e: any) {
-      setTest({ ok: false, message: e?.message || 'Erreur de test' })
+      setTest({ ok: false, message: e?.message || tt("Erreur de test") })
     } finally {
       setTestEnCours(false)
     }
@@ -155,7 +157,7 @@ export function ConnecteursSection({
       setDisponibles(Array.isArray(dispo) ? dispo : [])
       setEtat(installes ?? null)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de chargement des connecteurs')
+      toast.error(e?.message || tt("Erreur de chargement des connecteurs"))
     } finally {
       setLoading(false)
     }
@@ -200,11 +202,11 @@ export function ConnecteursSection({
           (selection.champs_requis ?? []).map((k) => [k, credentials[k]]),
         ),
       })
-      toast.success(res?.message || 'Synchronisation lancée')
+      toast.success(res?.message || tt("Synchronisation lancée"))
       fermerFormulaire()
       load()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de création du connecteur')
+      toast.error(e?.message || tt("Erreur de création du connecteur"))
     } finally {
       setEnvoi(false)
     }
@@ -216,12 +218,12 @@ export function ConnecteursSection({
       const res = await relancerSynchroConnecteur(id)
       toast.success(
         res?.task_id
-          ? `Synchronisation relancée · tâche ${res.task_id}`
-          : 'Synchronisation relancée',
+          ? tt("Synchronisation relancée · tâche {{task_id}}", { task_id: res.task_id })
+          : tt("Synchronisation relancée"),
       )
       load()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de relance de la synchronisation')
+      toast.error(e?.message || tt("Erreur de relance de la synchronisation"))
     } finally {
       setBusy('')
     }
@@ -236,12 +238,12 @@ export function ConnecteursSection({
       await patchConnecteur(c.id, { statut })
       toast.success(
         statut === 'suspendu'
-          ? `${c.nom_affichage} mis en pause`
-          : `${c.nom_affichage} réactivé`,
+          ? tt("{{nom_affichage}} mis en pause", { nom_affichage: c.nom_affichage })
+          : tt("{{nom_affichage}} réactivé", { nom_affichage: c.nom_affichage }),
       )
       load()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de mise à jour du connecteur')
+      toast.error(e?.message || tt("Erreur de mise à jour du connecteur"))
     } finally {
       setBusy('')
     }
@@ -251,10 +253,10 @@ export function ConnecteursSection({
     setBusy(c.id)
     try {
       await patchConnecteur(c.id, { frequence_synchro_heures: heures })
-      toast.success('Fréquence de synchronisation mise à jour')
+      toast.success(tt("Fréquence de synchronisation mise à jour"))
       load()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de mise à jour de la fréquence')
+      toast.error(e?.message || tt("Erreur de mise à jour de la fréquence"))
     } finally {
       setBusy('')
     }
@@ -263,17 +265,17 @@ export function ConnecteursSection({
   const deconnecter = async (c: ConnecteurInstalle) => {
     if (
       !window.confirm(
-        `Déconnecter ${c.nom_affichage} ? Les éléments qu'il a apportés au graphe d'accès seront supprimés.`,
+        tt("Déconnecter {{nom_affichage}} ? Les éléments qu'il a apportés au graphe d'accès seront supprimés.", { nom_affichage: c.nom_affichage }),
       )
     )
       return
     setBusy(c.id)
     try {
       await supprimerConnecteur(c.id)
-      toast.success(`${c.nom_affichage} déconnecté`)
+      toast.success(tt("{{nom_affichage}} déconnecté", { nom_affichage: c.nom_affichage }))
       load()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur de suppression du connecteur')
+      toast.error(e?.message || tt("Erreur de suppression du connecteur"))
     } finally {
       setBusy('')
     }
@@ -290,45 +292,39 @@ export function ConnecteursSection({
     <div className="space-y-6">
       {!embedded && (
         <PageHeader
-          eyebrow="Gouvernance IT · Connecteurs"
-          title="Outils connectés"
+          eyebrow={tt("Gouvernance IT · Connecteurs")}
+          title={tt("Outils connectés")}
           highlight=""
-          subtitle="Connectez vos outils pour alimenter automatiquement le graphe d'accès et le score de risque."
+          subtitle={tt("Connectez vos outils pour alimenter automatiquement le graphe d'accès et le score de risque.")}
           glow="rgba(245,197,24,0.4)"
           icon={Plug}
           actions={
             <Button variant="outline" size="md" onClick={load} disabled={loading}>
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
-              />
-              Rafraîchir
-            </Button>
+              />{tt("Rafraîchir")}</Button>
           }
         />
       )}
 
       {loading && !etat ? (
-        <LoadingBlock label="Chargement des connecteurs…" />
+        <LoadingBlock label={tt("Chargement des connecteurs…")} />
       ) : (
         <>
           {/* ── Connecteurs configurés (cards) ───────────────────────── */}
           <section className="animate-slide-up">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <PlugZap className="h-4 w-4 text-ink-700" />
-              <span className="label-micro">
-                Connecteurs configurés ({installes.length})
-              </span>
-              <span className="ml-auto label-micro text-ink-500">
-                Éléments dans le graphe{' '}
-                <span className="font-mono text-ink-800">{nbNoeuds}</span>
+              <span className="label-micro">{tt("Connecteurs configurés ({{length}})", { length: installes.length })}</span>
+              <span className="ms-auto label-micro text-ink-500">{tt("Éléments dans le graphe")}{" "}<span className="font-mono text-ink-800">{nbNoeuds}</span>
               </span>
             </div>
 
             {installes.length === 0 ? (
               <EmptyState
                 icon={Plug}
-                title="Aucun outil connecté"
-                text="Choisissez un fournisseur ci-dessous pour alimenter le graphe d'accès."
+                title={tt("Aucun outil connecté")}
+                text={tt("Choisissez un fournisseur ci-dessous pour alimenter le graphe d'accès.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -349,10 +345,7 @@ export function ConnecteursSection({
             {installes.length > 0 && nbNoeuds === 0 && (
               <div className="panel mt-3 flex items-start gap-2 p-3">
                 <Network className="mt-0.5 h-4 w-4 shrink-0 text-ink-700" />
-                <p className="text-xs text-ink-700">
-                  Connecté, mais le graphe est encore vide : la synchronisation
-                  initiale n'est pas terminée.
-                </p>
+                <p className="text-xs text-ink-700">{tt("Connecté, mais le graphe est encore vide : la synchronisation initiale n'est pas terminée.")}</p>
               </div>
             )}
           </section>
@@ -367,14 +360,8 @@ export function ConnecteursSection({
                   taille="h-10 w-10"
                 />
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-sm font-semibold text-ink-900">
-                    Connecter {selection.nom}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-ink-500">
-                    Ces informations vous sont fournies par l'administrateur de
-                    l'outil. Elles sont chiffrées côté serveur et jamais
-                    réaffichées.
-                  </p>
+                  <h2 className="text-sm font-semibold text-ink-900">{tt("Connecter {{nom}}", { nom: selection.nom })}</h2>
+                  <p className="mt-0.5 text-xs text-ink-500">{tt("Ces informations vous sont fournies par l'administrateur de l'outil. Elles sont chiffrées côté serveur et jamais réaffichées.")}</p>
                 </div>
                 <Button
                   variant="outline"
@@ -382,16 +369,12 @@ export function ConnecteursSection({
                   onClick={fermerFormulaire}
                   disabled={envoi}
                 >
-                  <X className="h-3.5 w-3.5" />
-                  Annuler
-                </Button>
+                  <X className="h-3.5 w-3.5" />{tt("Annuler")}</Button>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="label-micro" htmlFor="conn-nom">
-                    Nom affiché dans l'application
-                  </label>
+                  <label className="label-micro" htmlFor="conn-nom">{tt("Nom affiché dans l'application")}</label>
                   <Input
                     id="conn-nom"
                     value={nomAffichage}
@@ -434,18 +417,14 @@ export function ConnecteursSection({
                   onClick={testerConnexion}
                   disabled={!formulaireComplet || envoi || testEnCours}
                 >
-                  {testEnCours ? <Spinner /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                  Tester la connexion
-                </Button>
+                  {testEnCours ? <Spinner /> : <CheckCircle2 className="h-3.5 w-3.5" />}{tt("Tester la connexion")}</Button>
 
                 <Button
                   size="md"
                   onClick={connecter}
                   disabled={!formulaireComplet || envoi || testEnCours}
                 >
-                  {envoi ? <Spinner /> : <PlugZap className="h-3.5 w-3.5" />}
-                  Connecter et synchroniser
-                </Button>
+                  {envoi ? <Spinner /> : <PlugZap className="h-3.5 w-3.5" />}{tt("Connecter et synchroniser")}</Button>
 
                 {(selection.champs_requis ?? []).some(estSecret) && (
                   <Button
@@ -455,7 +434,7 @@ export function ConnecteursSection({
                     disabled={envoi}
                   >
                     {afficherSecrets ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    {afficherSecrets ? 'Masquer' : 'Afficher'}
+                    {afficherSecrets ? tt("Masquer") : tt("Afficher")}
                   </Button>
                 )}
               </div>
@@ -471,16 +450,14 @@ export function ConnecteursSection({
           {/* ── Fournisseurs disponibles ────────────────────────────── */}
           <section className="animate-slide-up">
             <div className="mb-3 flex items-center gap-2">
-              <span className="label-micro">
-                Outils que vous pouvez connecter ({disponibles.length})
-              </span>
+              <span className="label-micro">{tt("Outils que vous pouvez connecter ({{length}})", { length: disponibles.length })}</span>
             </div>
 
             {disponibles.length === 0 ? (
               <EmptyState
                 icon={Plug}
-                title="Aucun fournisseur disponible"
-                text="Aucun connecteur dans le registre."
+                title={tt("Aucun fournisseur disponible")}
+                text={tt("Aucun connecteur dans le registre.")}
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -558,7 +535,7 @@ function ProviderCard({
       type="button"
       onClick={onClick}
       aria-pressed={actif}
-      className={`flex h-full items-start gap-3 rounded-2xl border bg-paper p-4 text-left shadow-raise transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
+      className={`flex h-full items-start gap-3 rounded-2xl border bg-paper p-4 text-start shadow-raise transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:shadow-raise-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 ${
         actif ? 'border-accent-400' : 'border-ink-200/70'
       }`}
     >
@@ -568,7 +545,7 @@ function ProviderCard({
           {c.nom}
         </span>
         <span className="mt-1 block text-xs text-ink-600">
-          {deja ? 'Déjà connecté — ajouter un autre compte' : 'Non connecté'}
+          {deja ? tt("Déjà connecté — ajouter un autre compte") : tt("Non connecté")}
         </span>
       </span>
     </button>
@@ -605,9 +582,7 @@ function ConnecteurCard({
           <h3 className="truncate text-sm font-semibold text-ink-900">
             {c.nom_affichage}
           </h3>
-          <p className="mt-0.5 text-[11px] text-ink-500">
-            Dernière synchronisation : {dateLisible(c.derniere_synchro)}
-          </p>
+          <p className="mt-0.5 text-[11px] text-ink-500">{tt("Dernière synchronisation : {{dateLisible}}", { dateLisible: dateLisible(c.derniere_synchro) })}</p>
         </div>
         <StatutBadge statut={c.statut} />
       </div>
@@ -619,9 +594,7 @@ function ConnecteurCard({
       )}
 
       <div className="mt-3 space-y-1.5">
-        <label className="label-micro" htmlFor={`freq-${c.id}`}>
-          Synchroniser
-        </label>
+        <label className="label-micro" htmlFor={`freq-${c.id}`}>{tt("Synchroniser")}</label>
         <Select
           id={`freq-${c.id}`}
           defaultValue=""
@@ -631,7 +604,7 @@ function ConnecteurCard({
             if (v) onFrequence(Number(v))
           }}
         >
-          <option value="">Choisir une fréquence…</option>
+          <option value="">{tt("Choisir une fréquence…")}</option>
           {FREQUENCES.map((f) => (
             <option key={f.valeur} value={f.valeur}>
               {f.libelle}
@@ -642,9 +615,7 @@ function ConnecteurCard({
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <Button variant="outline" size="md" onClick={onSync} disabled={busy}>
-          {busy ? <Spinner /> : <RefreshCw className="h-3.5 w-3.5" />}
-          Synchroniser
-        </Button>
+          {busy ? <Spinner /> : <RefreshCw className="h-3.5 w-3.5" />}{tt("Synchroniser")}</Button>
         <Button
           variant="outline"
           size="md"
@@ -656,17 +627,15 @@ function ConnecteurCard({
           ) : (
             <PauseCircle className="h-3.5 w-3.5" />
           )}
-          {suspendu ? 'Réactiver' : 'Mettre en pause'}
+          {suspendu ? tt("Réactiver") : tt("Mettre en pause")}
         </Button>
         <button
           type="button"
           onClick={onDelete}
           disabled={busy}
-          className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 transition-colors duration-150 ease-out hover:text-red-600 disabled:opacity-50"
+          className="ms-auto inline-flex items-center gap-1 text-[11px] font-semibold text-ink-500 transition-colors duration-150 ease-out hover:text-red-600 disabled:opacity-50"
         >
-          <Trash2 className="h-3.5 w-3.5" />
-          Déconnecter
-        </button>
+          <Trash2 className="h-3.5 w-3.5" />{tt("Déconnecter")}</button>
       </div>
     </article>
   )
@@ -676,31 +645,23 @@ function StatutBadge({ statut }: { statut: string }) {
   if (statut === 'erreur') {
     return (
       <span className="tag-danger inline-flex shrink-0 items-center gap-1">
-        <AlertTriangle className="h-3 w-3" strokeWidth={2.6} />
-        En erreur
-      </span>
+        <AlertTriangle className="h-3 w-3" strokeWidth={2.6} />{tt("En erreur")}</span>
     )
   }
   if (statut === 'actif') {
     return (
       <span className="tag inline-flex shrink-0 items-center gap-1">
-        <CheckCircle2 className="h-3 w-3" strokeWidth={2.6} />
-        Actif
-      </span>
+        <CheckCircle2 className="h-3 w-3" strokeWidth={2.6} />{tt("Actif")}</span>
     )
   }
   if (statut === 'suspendu') {
     return (
       <span className="tag inline-flex shrink-0 items-center gap-1">
-        <PauseCircle className="h-3 w-3" strokeWidth={2.6} />
-        En pause
-      </span>
+        <PauseCircle className="h-3 w-3" strokeWidth={2.6} />{tt("En pause")}</span>
     )
   }
   return (
     <span className="tag inline-flex shrink-0 items-center gap-1">
-      <Clock className="h-3 w-3" strokeWidth={2.6} />
-      En attente
-    </span>
+      <Clock className="h-3 w-3" strokeWidth={2.6} />{tt("En attente")}</span>
   )
 }

@@ -11,6 +11,7 @@ import {
 } from "@/components/calculateurs/registry";
 import { MascotteMor } from "@/components/calculateurs/MascotteMor";
 import { accentStyles } from "@/components/mascotte_rh/utils/motionPresets.ts";
+import { tt } from '@/i18n/translate';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -49,20 +50,14 @@ export function CalculateurPage() {
           to="/calculateurs"
           className="group mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-600 transition-colors duration-150 hover:text-ink-900"
         >
-          <ArrowLeft className="h-4 w-4 transition-transform duration-200 ease-out group-hover:-translate-x-1" />
-          Tous les calculateurs
-        </Link>
+          <ArrowLeft className="h-4 w-4 transition-transform duration-200 ease-out group-hover:-translate-x-1" />{tt("Tous les calculateurs")}</Link>
 
         {!calc && (
-          <div className="panel flex items-start gap-3 border-l-4 border-l-rose-500 p-6">
+          <div className="panel flex items-start gap-3 border-s-4 border-s-rose-500 p-6">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
             <div>
-              <div className="text-sm font-bold text-ink-900">
-                Calculateur introuvable
-              </div>
-              <p className="text-sm text-ink-600">
-                Aucun calculateur ne correspond à cette adresse.
-              </p>
+              <div className="text-sm font-bold text-ink-900">{tt("Calculateur introuvable")}</div>
+              <p className="text-sm text-ink-600">{tt("Aucun calculateur ne correspond à cette adresse.")}</p>
             </div>
           </div>
         )}
@@ -81,7 +76,7 @@ export function CalculateurPage() {
               >
                 <MascotteMor situation={mascotte} taille="md" mode="loop" />
               </div>
-              <div className="p-8 md:py-10 md:pr-10">
+              <div className="p-8 md:py-10 md:pe-10">
                 <div className="flex items-center gap-2">
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${accent.chip}`}
@@ -109,10 +104,10 @@ export function CalculateurPage() {
 
             {/* Autres calculateurs */}
             <nav
-              aria-label="Autres calculateurs"
+              aria-label={tt("Autres calculateurs")}
               className="mt-20 border-t border-ink-200 pt-8"
             >
-              <div className="label-micro">Autres calculateurs</div>
+              <div className="label-micro">{tt("Autres calculateurs")}</div>
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {CALCULATEURS.filter((c) => c.slug !== calc.slug).map(
                   (c, i) => {

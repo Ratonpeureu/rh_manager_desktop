@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 
 import logoRhManager from "../../../assets/logo.webp";
+import { tt } from '@/i18n/translate';
 
 // Icône LinkedIn personnalisée (car lucide-react ne l'inclut pas toujours)
 const LinkedInIcon = () => (
@@ -21,129 +22,102 @@ export function Footer() {
         <div className="col-span-1 md:col-span-2">
           <Link
             to="/"
-            aria-label="rh_manager — accueil"
+            aria-label={tt("rh_manager — accueil")}
             className="group inline-flex items-center rounded-2xl bg-white px-6 py-5 shadow-[0_12px_40px_-12px_rgba(212,208,102,0.55)] ring-1 ring-white/60 transition-[transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-12px_rgba(212,208,102,0.75)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
           >
             {/* Plaque claire : le logo contient du noir, il doit être posé sur du blanc pour rester lisible */}
             <img
               src={logoRhManager}
-              alt="Logo rh_manager"
+              alt={tt("Logo rh_manager")}
               className="h-20 w-auto max-w-[320px] object-contain md:h-24"
             />
           </Link>
 
-          <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink-400">
-            La plateforme RH tout-en-un conçue pour l'Afrique francophone. Paie,
-            pointage, discipline et sécurité de niveau militaire.
-          </p>
+          <p className="mt-6 max-w-sm text-sm leading-relaxed text-ink-400">{tt("La plateforme RH tout-en-un conçue pour l'Afrique francophone. Paie, pointage, discipline et sécurité de niveau militaire.")}</p>
         </div>
 
         {/* Colonne 2 — Modules */}
         <div>
-          <h4 className="mb-4 font-bold text-white">Modules</h4>
+          <h4 className="mb-4 font-bold text-white">{tt("Modules")}</h4>
           <ul className="space-y-2 text-sm text-ink-400">
             <li>
               <Link
                 to="/modules#module-pointage"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Pointage &amp; Présence
-              </Link>
+              >{tt("Pointage & Présence")}</Link>
             </li>
             <li>
               <Link
                 to="/guides/config_pai"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Paie Sénégal
-              </Link>
+              >{tt("Paie Sénégal")}</Link>
             </li>
             <li>
               <Link
                 to="/calculateurs"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Calculateur de Paie
-              </Link>
+              >{tt("Calculateur de Paie")}</Link>
             </li>
             <li>
               <Link
                 to="/extensions"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Extensions
-              </Link>
+              >{tt("Extensions")}</Link>
             </li>
             <li>
               <Link
                 to="/actualites"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Blog RH
-              </Link>
+              >{tt("Blog RH")}</Link>
             </li>
             <li>
               <Link
                 to="/emplois"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Offres d'emploi
-              </Link>
+              >{tt("Offres d'emploi")}</Link>
             </li>
             <li>
               <Link
                 to="/guide_messagerie"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Secure Send
-              </Link>
+              >{tt("Secure Send")}</Link>
             </li>
             <li>
               <Link
                 to="/modules#module-disciplinaire"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Discipline RH
-              </Link>
+              >{tt("Discipline RH")}</Link>
             </li>
             <li>
               <Link
                 to="/modules#module-documents"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Documents &amp; Formulaires
-              </Link>
+              >{tt("Documents & Formulaires")}</Link>
             </li>
           </ul>
         </div>
 
         {/* Colonne 3 — Légal & Support */}
         <div>
-          <h4 className="mb-4 font-bold text-white">Légal &amp; Support</h4>
+          <h4 className="mb-4 font-bold text-white">{tt("Légal & Support")}</h4>
           <ul className="space-y-2 text-sm text-ink-400">
             <li>
               <Link
                 to="/politique-confidentialite"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Confidentialité &amp; RGPD
-              </Link>
+              >{tt("Confidentialité & RGPD")}</Link>
             </li>
             <li>
               <Link
                 to="/conditions-generales"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Conditions Générales
-              </Link>
+              >{tt("Conditions Générales")}</Link>
             </li>
             <li>
               <a
                 href="#pricing"
                 className="transition-colors duration-150 ease-out hover:text-accent-400"
-              >
-                Tarifs
-              </a>
+              >{tt("Tarifs")}</a>
             </li>
             <li>
               <a
@@ -160,18 +134,16 @@ export function Footer() {
       {/* Bande du bas — Copyright, LinkedIn & Portfolio */}
       <div className="relative mx-auto mt-16 max-w-7xl border-t border-ink-800 px-6 pt-8">
         <div className="flex flex-col items-center justify-between gap-4 text-sm text-ink-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} rh_manager. Tous droits réservés.</p>
+          <p>© {new Date().getFullYear()}{" "}{tt("rh_manager. Tous droits réservés.")}</p>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
-            <span className="hidden text-ink-500 sm:inline">
-              Fait avec soin pour les équipes RH.
-            </span>
+            <span className="hidden text-ink-500 sm:inline">{tt("Fait avec soin pour les équipes RH.")}</span>
             <Link
               to="/portfolio"
               className="flex items-center gap-2 text-ink-400 transition-colors duration-150 ease-out hover:text-white"
             >
               <LinkedInIcon />
-              <span>Portfolio</span>
+              <span>{tt("Portfolio")}</span>
             </Link>
           </div>
         </div>

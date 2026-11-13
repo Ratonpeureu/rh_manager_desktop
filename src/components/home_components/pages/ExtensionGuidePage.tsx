@@ -9,6 +9,7 @@ import { ExtensionGuideView } from '@/components/home_components/extensions/Exte
 import { useExtensionCatalog } from '@/components/home_components/hooks/useExtensionCatalog';
 import { findExtensionBySlug } from '@/components/home_components/lib/extensionsApi';
 import { EXTENSIONS_BASE_PATH, extensionGuidePath } from '../lib/extensionsEndpoints';
+import { tt } from '@/i18n/translate';
 
 /**
  * Guide public d'une extension.
@@ -27,16 +28,12 @@ export function ExtensionGuidePage() {
         <Header />
         <main className="mx-auto max-w-3xl px-6 py-24">
           <h1 className="section-title mb-4">
-            {status === 'loading' ? 'Chargement du guide…' : 'Extension introuvable'}
+            {status === 'loading' ? tt("Chargement du guide…") : tt("Extension introuvable")}
           </h1>
           {status !== 'loading' &&
           <>
-              <p className="mb-6 text-ink-600">
-                Aucune extension ne correspond à « {slug} ». Le catalogue a peut-être évolué.
-              </p>
-              <Link to={EXTENSIONS_BASE_PATH} className="btn-outline">
-                Voir toutes les extensions
-              </Link>
+              <p className="mb-6 text-ink-600">{tt("Aucune extension ne correspond à « {{slug}} ». Le catalogue a peut-être évolué.", { slug })}</p>
+              <Link to={EXTENSIONS_BASE_PATH} className="btn-outline">{tt("Voir toutes les extensions")}</Link>
             </>
           }
         </main>
@@ -57,7 +54,7 @@ export function ExtensionGuidePage() {
           style={{ backgroundColor: extension.signatureSoft }}>
           
           <div
-            className="pointer-events-none absolute -right-10 -top-16 h-72 w-72 opacity-70"
+            className="pointer-events-none absolute -end-10 -top-16 h-72 w-72 opacity-70"
             aria-hidden="true">
             
             <ExtensionLottie src={extension.lottieSrc} className="h-full w-full" />
@@ -68,9 +65,7 @@ export function ExtensionGuidePage() {
               to={EXTENSIONS_BASE_PATH}
               className="mb-8 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-700 transition-colors duration-150 ease-out hover:text-ink-900">
               
-              <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
-              Marketplace
-            </Link>
+              <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />{tt("Marketplace")}</Link>
 
             <div className="flex flex-wrap items-center gap-6">
               <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-ink-200 bg-white shadow-raise">
@@ -100,13 +95,13 @@ export function ExtensionGuidePage() {
             <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-xs text-ink-600">
                 {extension.publisher &&
               <div>
-                    <dt className="label-micro">Éditeur</dt>
+                    <dt className="label-micro">{tt("Éditeur")}</dt>
                     <dd className="mt-0.5 font-semibold text-ink-900">{extension.publisher}</dd>
                   </div>
               }
                 {extension.version &&
               <div>
-                    <dt className="label-micro">Version</dt>
+                    <dt className="label-micro">{tt("Version")}</dt>
                     <dd className="mt-0.5 font-mono font-semibold text-ink-900">
                       v{extension.version}
                     </dd>
@@ -114,7 +109,7 @@ export function ExtensionGuidePage() {
               }
                 {extension.updated &&
               <div>
-                    <dt className="label-micro">Mise à jour</dt>
+                    <dt className="label-micro">{tt("Mise à jour")}</dt>
                     <dd className="mt-0.5 font-semibold text-ink-900">{extension.updated}</dd>
                   </div>
               }
@@ -128,7 +123,7 @@ export function ExtensionGuidePage() {
 
           {others.length > 0 &&
           <div className="mt-20 border-t border-ink-200 pt-10">
-              <div className="label-micro mb-4">Autres guides d’extensions</div>
+              <div className="label-micro mb-4">{tt("Autres guides d’extensions")}</div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {others.map((other) =>
               <Link

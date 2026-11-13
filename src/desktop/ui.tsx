@@ -14,6 +14,7 @@ import { tableRows, findBestTable, exportTableCsv } from './domActions'
 import { openPalette, type Prefs } from './prefs'
 import { resolveNav } from './nav'
 import { askAssistant } from './assistantStore'
+import { tt } from '@/i18n/translate';
 /* ═════════ Types & store ═════════ */
 export type MenuItem =
   | { type?: 'item'; label: string; icon?: LucideIcon; shortcut?: string; onClick?: () => void; disabled?: boolean; danger?: boolean; checked?: boolean; submenu?: MenuItem[] }
@@ -120,7 +121,7 @@ function Panel({ items, x, y, flipX, depth, onClose, onBack }: {
               onMouseEnter={(e) => { setFocus(i); it.submenu ? activate(i, e.currentTarget) : setSub(null) }}
               onClick={(e) => activate(i, e.currentTarget)}
               className={[
-                'w-full flex items-center gap-2.5 px-3 h-8 text-left transition-colors',
+                'w-full flex items-center gap-2.5 px-3 h-8 text-start transition-colors',
                 it.disabled ? 'opacity-40 cursor-not-allowed' : focus === i ? 'bg-accent-50' : '',
                 it.danger ? 'text-danger' : 'text-ink-800',
               ].join(' ')}
@@ -187,12 +188,12 @@ function employeeIdOf(path: string): string | null {
 
 function employeeMenu(id: string, env: CtxEnv): MenuItem[] {
   return [
-    { type: 'label', label: 'Employé' },
-    { label: 'Ouvrir la fiche', icon: User, onClick: () => env.tabs.openOrFocus(`/app/employes/${id}`) },
-    { label: 'Modifier la fiche', icon: Pencil, onClick: () => env.tabs.openTab(`/app/employes/${id}/modifier`) },
-    { label: 'Générer son badge', icon: IdCard, onClick: () => env.tabs.openTab(`/app/badge?emp=${id}`) },
-    { label: 'Aller au pointage', icon: Clock, onClick: () => env.tabs.openOrFocus('/app/pointage') },
-    { label: "Copier l'identifiant", icon: Copy, onClick: () => { copyText(id); toast.success('Identifiant copié') } },
+    { type: 'label', label: tt("Employé") },
+    { label: tt("Ouvrir la fiche"), icon: User, onClick: () => env.tabs.openOrFocus(`/app/employes/${id}`) },
+    { label: tt("Modifier la fiche"), icon: Pencil, onClick: () => env.tabs.openTab(`/app/employes/${id}/modifier`) },
+    { label: tt("Générer son badge"), icon: IdCard, onClick: () => env.tabs.openTab(`/app/badge?emp=${id}`) },
+    { label: tt("Aller au pointage"), icon: Clock, onClick: () => env.tabs.openOrFocus('/app/pointage') },
+    { label: tt("Copier l'identifiant"), icon: Copy, onClick: () => { copyText(id); toast.success(tt("Identifiant copié")) } },
   ]
 }
 
@@ -201,15 +202,15 @@ function editableMenu(el: HTMLInputElement | HTMLTextAreaElement): MenuItem[] {
   const hasSel = (el.selectionStart ?? 0) !== (el.selectionEnd ?? 0)
   const exec = (c: string) => () => { el.focus(); document.execCommand(c) }
   return [
-    { label: 'Annuler', icon: Undo2, shortcut: 'Mod+Z', disabled: ro, onClick: exec('undo') },
-    { label: 'Rétablir', icon: Redo2, shortcut: 'Mod+Y', disabled: ro, onClick: exec('redo') },
+    { label: tt("Annuler"), icon: Undo2, shortcut: 'Mod+Z', disabled: ro, onClick: exec('undo') },
+    { label: tt("Rétablir"), icon: Redo2, shortcut: 'Mod+Y', disabled: ro, onClick: exec('redo') },
     { type: 'separator' },
-    { label: 'Couper', icon: Scissors, shortcut: 'Mod+X', disabled: ro || !hasSel, onClick: async () => { await copyText(window.getSelection()?.toString() || el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)); el.focus(); document.execCommand('delete') } },
-    { label: 'Copier', icon: Copy, shortcut: 'Mod+C', disabled: !hasSel, onClick: () => copyText(el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)) },
-    { label: 'Coller', icon: ClipboardPaste, shortcut: 'Mod+V', disabled: ro, onClick: async () => { const t = await pasteText(); if (t) { el.focus(); document.execCommand('insertText', false, t) } } },
-    { label: 'Supprimer', disabled: ro || !hasSel, onClick: () => { el.focus(); document.execCommand('delete') } },
+    { label: tt("Couper"), icon: Scissors, shortcut: 'Mod+X', disabled: ro || !hasSel, onClick: async () => { await copyText(window.getSelection()?.toString() || el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)); el.focus(); document.execCommand('delete') } },
+    { label: tt("Copier"), icon: Copy, shortcut: 'Mod+C', disabled: !hasSel, onClick: () => copyText(el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0)) },
+    { label: tt("Coller"), icon: ClipboardPaste, shortcut: 'Mod+V', disabled: ro, onClick: async () => { const t = await pasteText(); if (t) { el.focus(); document.execCommand('insertText', false, t) } } },
+    { label: tt("Supprimer"), disabled: ro || !hasSel, onClick: () => { el.focus(); document.execCommand('delete') } },
     { type: 'separator' },
-    { label: 'Tout sélectionner', shortcut: 'Mod+A', onClick: () => { el.focus(); (el as any).select?.() } },
+    { label: tt("Tout sélectionner"), shortcut: 'Mod+A', onClick: () => { el.focus(); (el as any).select?.() } },
   ]
 }
 
@@ -219,17 +220,17 @@ function linkMenu(a: HTMLAnchorElement, env: CtxEnv): MenuItem[] {
   const path = url.pathname + url.search
   if (!internal) {
     return [
-      { label: 'Ouvrir dans le navigateur', icon: ExternalLink, onClick: () => openExternal(a.href) },
-      { label: "Copier l'adresse du lien", icon: Link2, onClick: () => { copyText(a.href); toast.success('Lien copié') } },
+      { label: tt("Ouvrir dans le navigateur"), icon: ExternalLink, onClick: () => openExternal(a.href) },
+      { label: tt("Copier l'adresse du lien"), icon: Link2, onClick: () => { copyText(a.href); toast.success(tt("Lien copié")) } },
     ]
   }
-  if (a.hasAttribute('download')) return [{ label: 'Enregistrer sous…', icon: Download, onClick: () => a.click() }]
+  if (a.hasAttribute('download')) return [{ label: tt("Enregistrer sous…"), icon: Download, onClick: () => a.click() }]
   if (!path.startsWith('/app')) return []
   const items: MenuItem[] = [
-    { label: 'Ouvrir', icon: MousePointerClick, onClick: () => a.click() },
-    { label: 'Ouvrir dans un nouvel onglet', icon: Plus, shortcut: 'Ctrl+clic', onClick: () => env.tabs.openTab(path, { forceNew: true }) },
-    { label: 'Ouvrir dans une nouvelle fenêtre', icon: AppWindow, onClick: () => env.openWindow(path) },
-    { label: "Copier le chemin", icon: Link2, onClick: () => { copyText(path); toast.success('Chemin copié') } },
+    { label: tt("Ouvrir"), icon: MousePointerClick, onClick: () => a.click() },
+    { label: tt("Ouvrir dans un nouvel onglet"), icon: Plus, shortcut: 'Ctrl+clic', onClick: () => env.tabs.openTab(path, { forceNew: true }) },
+    { label: tt("Ouvrir dans une nouvelle fenêtre"), icon: AppWindow, onClick: () => env.openWindow(path) },
+    { label: tt("Copier le chemin"), icon: Link2, onClick: () => { copyText(path); toast.success(tt("Chemin copié")) } },
   ]
   const emp = employeeIdOf(path)
   if (emp) items.push({ type: 'separator' }, ...employeeMenu(emp, env))
@@ -240,18 +241,18 @@ function imageMenu(img: HTMLImageElement): MenuItem[] {
   const name = (img.alt || 'image').replace(/[^\w-]+/g, '_') + '.png'
   const getBlob = async () => (await fetch(img.currentSrc || img.src)).blob()
   return [
-    { label: "Enregistrer l'image sous…", icon: Download, onClick: async () => { try { const p = await saveBlobNative(await getBlob(), name); if (p) toast.success('Image enregistrée') } catch { toast.error('Enregistrement impossible') } } },
-    { label: "Copier l'image", icon: Copy, onClick: async () => { try { const b = await getBlob(); await navigator.clipboard.write([new ClipboardItem({ [b.type || 'image/png']: b })]); toast.success('Image copiée') } catch { toast.error('Copie impossible') } } },
+    { label: tt("Enregistrer l'image sous…"), icon: Download, onClick: async () => { try { const p = await saveBlobNative(await getBlob(), name); if (p) toast.success(tt("Image enregistrée")) } catch { toast.error(tt("Enregistrement impossible")) } } },
+    { label: tt("Copier l'image"), icon: Copy, onClick: async () => { try { const b = await getBlob(); await navigator.clipboard.write([new ClipboardItem({ [b.type || 'image/png']: b })]); toast.success(tt("Image copiée")) } catch { toast.error(tt("Copie impossible")) } } },
   ]
 }
 
 function selectionMenu(sel: string): MenuItem[] {
   const short = sel.length > 28 ? sel.slice(0, 28) + '…' : sel
   return [
-    { label: 'Demander à Rubi', icon: Sparkles, onClick: () => askAssistant(`À propos de ce texte :\n« ${sel.length > 1500 ? sel.slice(0, 1500) + '…' : sel} »\n\n`) },
-    { label: 'Copier', icon: Copy, shortcut: 'Mod+C', onClick: () => copyText(sel) },
-    { label: `Rechercher « ${short} » dans l'application`, icon: Search, onClick: () => openPalette(sel) },
-    { label: `Rechercher « ${short} » dans le web`, icon: ExternalLink, onClick: () => openExternal('https://www.google.com/search?q=' + encodeURIComponent(sel)) },
+    { label: tt("Demander à Rubi"), icon: Sparkles, onClick: () => askAssistant(`À propos de ce texte :\n« ${sel.length > 1500 ? sel.slice(0, 1500) + '…' : sel} »\n\n`) },
+    { label: tt("Copier"), icon: Copy, shortcut: 'Mod+C', onClick: () => copyText(sel) },
+    { label: tt("Rechercher « {{short}} » dans l'application", { short }), icon: Search, onClick: () => openPalette(sel) },
+    { label: tt("Rechercher « {{short}} » dans le web", { short }), icon: ExternalLink, onClick: () => openExternal('https://www.google.com/search?q=' + encodeURIComponent(sel)) },
   ]
 }
 
@@ -262,17 +263,17 @@ function tableMenu(cell: HTMLTableCellElement): MenuItem[] {
   const txt = (el: Element) => ((el as HTMLElement).innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim()
   const col = cell.cellIndex
   const items: MenuItem[] = [
-    { type: 'label', label: 'Tableau' },
-    { label: 'Copier la cellule', icon: Copy, onClick: () => { copyText(txt(cell)); toast.success('Cellule copiée') } },
-    { label: 'Copier la ligne', icon: Copy, onClick: () => { copyText(Array.from(row.cells).map(txt).join('\t')); toast.success('Ligne copiée') } },
-    { label: 'Copier la colonne', icon: Copy, onClick: () => { copyText(Array.from(table.rows).map((r) => (r.cells[col] ? txt(r.cells[col]) : '')).join('\n')); toast.success('Colonne copiée') } },
-    { label: 'Copier tout le tableau', icon: Table, onClick: () => { copyText(tableRows(table).map((r) => r.join('\t')).join('\n')); toast.success('Tableau copié') } },
-    { label: 'Exporter le tableau en CSV…', icon: FileSpreadsheet, onClick: () => exportTableCsv(table) },
+    { type: 'label', label: tt("Tableau") },
+    { label: tt("Copier la cellule"), icon: Copy, onClick: () => { copyText(txt(cell)); toast.success(tt("Cellule copiée")) } },
+    { label: tt("Copier la ligne"), icon: Copy, onClick: () => { copyText(Array.from(row.cells).map(txt).join('\t')); toast.success(tt("Ligne copiée")) } },
+    { label: tt("Copier la colonne"), icon: Copy, onClick: () => { copyText(Array.from(table.rows).map((r) => (r.cells[col] ? txt(r.cells[col]) : '')).join('\n')); toast.success(tt("Colonne copiée")) } },
+    { label: tt("Copier tout le tableau"), icon: Table, onClick: () => { copyText(tableRows(table).map((r) => r.join('\t')).join('\n')); toast.success(tt("Tableau copié")) } },
+    { label: tt("Exporter le tableau en CSV…"), icon: FileSpreadsheet, onClick: () => exportTableCsv(table) },
   ]
   const a = row.querySelector<HTMLAnchorElement>('a[href^="/app"]')
   const btn = row.querySelector<HTMLElement>('button')
-  if (a) items.splice(1, 0, { label: "Ouvrir l'élément", icon: MousePointerClick, onClick: () => a.click() })
-  else if (btn && /détail|ouvrir|voir/i.test(btn.textContent || '')) items.splice(1, 0, { label: "Ouvrir l'élément", icon: MousePointerClick, onClick: () => btn.click() })
+  if (a) items.splice(1, 0, { label: tt("Ouvrir l'élément"), icon: MousePointerClick, onClick: () => a.click() })
+  else if (btn && /détail|ouvrir|voir/i.test(btn.textContent || '')) items.splice(1, 0, { label: tt("Ouvrir l'élément"), icon: MousePointerClick, onClick: () => btn.click() })
   return items
 }
 
@@ -281,24 +282,24 @@ function pageMenu(env: CtxEnv): MenuItem[] {
   const fav = env.prefs.favorites.includes(path.split('?')[0])
   const sc = env.shortcut
   return [
-    { label: 'Retour', icon: ArrowLeft, shortcut: sc('nav.back'), onClick: () => env.run('nav.back') },
-    { label: 'Avance', icon: ArrowRight, shortcut: sc('nav.forward'), onClick: () => env.run('nav.forward') },
-    { label: 'Actualiser les données', icon: RefreshCw, shortcut: sc('page.refresh'), onClick: () => env.run('page.refresh') },
+    { label: tt("Retour"), icon: ArrowLeft, shortcut: sc('nav.back'), onClick: () => env.run('nav.back') },
+    { label: tt("Avance"), icon: ArrowRight, shortcut: sc('nav.forward'), onClick: () => env.run('nav.forward') },
+    { label: tt("Actualiser les données"), icon: RefreshCw, shortcut: sc('page.refresh'), onClick: () => env.run('page.refresh') },
     { type: 'separator' },
-    { label: fav ? 'Retirer des favoris' : 'Ajouter aux favoris', icon: Star, shortcut: sc('page.favorite'), onClick: () => env.toggleFavorite(path.split('?')[0]) },
-    { label: "Dupliquer l'onglet", icon: Copy, onClick: () => env.run('tab.duplicate') },
-    { label: 'Ouvrir dans une nouvelle fenêtre', icon: AppWindow, shortcut: sc('window.new'), onClick: () => env.run('window.new') },
+    { label: fav ? tt("Retirer des favoris") : tt("Ajouter aux favoris"), icon: Star, shortcut: sc('page.favorite'), onClick: () => env.toggleFavorite(path.split('?')[0]) },
+    { label: tt("Dupliquer l'onglet"), icon: Copy, onClick: () => env.run('tab.duplicate') },
+    { label: tt("Ouvrir dans une nouvelle fenêtre"), icon: AppWindow, shortcut: sc('window.new'), onClick: () => env.run('window.new') },
     { type: 'separator' },
-    { label: 'Imprimer…', icon: Printer, shortcut: sc('page.print'), onClick: () => env.run('page.print') },
-    { label: 'Exporter le tableau en CSV…', icon: FileSpreadsheet, shortcut: sc('export.csv'), disabled: !findBestTable(), onClick: () => env.run('export.csv') },
+    { label: tt("Imprimer…"), icon: Printer, shortcut: sc('page.print'), onClick: () => env.run('page.print') },
+    { label: tt("Exporter le tableau en CSV…"), icon: FileSpreadsheet, shortcut: sc('export.csv'), disabled: !findBestTable(), onClick: () => env.run('export.csv') },
     { type: 'separator' },
-    { label: 'Zoom', icon: ZoomIn, submenu: [
-      { label: 'Agrandir', icon: ZoomIn, shortcut: sc('view.zoomIn'), onClick: () => env.run('view.zoomIn') },
-      { label: 'Réduire', icon: ZoomOut, shortcut: sc('view.zoomOut'), onClick: () => env.run('view.zoomOut') },
-      { label: 'Taille réelle', shortcut: sc('view.zoomReset'), onClick: () => env.run('view.zoomReset') },
+    { label: tt("Zoom"), icon: ZoomIn, submenu: [
+      { label: tt("Agrandir"), icon: ZoomIn, shortcut: sc('view.zoomIn'), onClick: () => env.run('view.zoomIn') },
+      { label: tt("Réduire"), icon: ZoomOut, shortcut: sc('view.zoomOut'), onClick: () => env.run('view.zoomOut') },
+      { label: tt("Taille réelle"), shortcut: sc('view.zoomReset'), onClick: () => env.run('view.zoomReset') },
     ] },
-    { label: 'Palette de commandes…', icon: Command, shortcut: sc('palette.open'), onClick: () => env.run('palette.open') },
-    ...(import.meta.env.DEV ? ([{ label: 'Inspecter', onClick: () => callRust('toggle_devtools') }] as MenuItem[]) : []),
+    { label: tt("Palette de commandes…"), icon: Command, shortcut: sc('palette.open'), onClick: () => env.run('palette.open') },
+    ...(import.meta.env.DEV ? ([{ label: tt("Inspecter"), onClick: () => callRust('toggle_devtools') }] as MenuItem[]) : []),
   ]
 }
 
@@ -365,15 +366,15 @@ export class PaneBoundary extends Component<{ children: ReactNode; onReload: () 
     if (!err) return this.props.children
     return (
       <div className="py-20 text-center">
-        <h2 className="font-display text-2xl text-ink-900">Cette page a rencontré une erreur</h2>
-        <p className="text-sm text-danger mt-3 max-w-xl mx-auto break-words select-text">{err.message || 'Erreur sans message'}</p>
+        <h2 className="font-display text-2xl text-ink-900">{tt("Cette page a rencontré une erreur")}</h2>
+        <p className="text-sm text-danger mt-3 max-w-xl mx-auto break-words select-text">{err.message || tt("Erreur sans message")}</p>
         {err.stack && (
-          <details className="mt-3 max-w-2xl mx-auto text-left">
-            <summary className="text-[11px] text-ink-500 cursor-default">Détails techniques</summary>
+          <details className="mt-3 max-w-2xl mx-auto text-start">
+            <summary className="text-[11px] text-ink-500 cursor-default">{tt("Détails techniques")}</summary>
             <pre className="mt-2 max-h-56 overflow-auto rounded-md border border-ink-200 bg-white p-3 text-[10.5px] text-ink-600 select-text whitespace-pre-wrap">{err.stack}</pre>
           </details>
         )}
-        <button className="btn-accent mt-5" onClick={this.props.onReload}>Recharger l'onglet</button>
+        <button className="btn-accent mt-5" onClick={this.props.onReload}>{tt("Recharger l'onglet")}</button>
       </div>
     )
   }

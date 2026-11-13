@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { suiviSemaineEmploye } from '@/lib/api_routes/planning_badge_api'
 import { getEmployes } from '@/lib/api_routes/emp_api'
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════════
    Graphe GLOBAL de la semaine (cumul de TOUS les employés)
@@ -159,7 +160,7 @@ function LoadingBlock({ label }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white py-16">
       <span className="h-6 w-6 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-      <span className="text-sm text-slate-500">{label ?? 'Chargement…'}</span>
+      <span className="text-sm text-slate-500">{label ?? tt("Chargement…")}</span>
     </div>
   )
 }
@@ -310,14 +311,14 @@ export function WeeklyGlobalChart({
     [points],
   )
   if (loading) {
-    return <LoadingBlock label="Chargement du suivi global de la semaine…" />
+    return <LoadingBlock label={tt("Chargement du suivi global de la semaine…")} />
   }
   if (points.length === 0) {
     return (
       <EmptyState
         icon={Activity}
-        title="Aucune donnée"
-        text="Aucun suivi global pour cette semaine."
+        title={tt("Aucune donnée")}
+        text={tt("Aucun suivi global pour cette semaine.")}
       />
     )
   }
@@ -357,20 +358,13 @@ export function WeeklyGlobalChart({
             <BarChart3 className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div>
-            <div className="text-lg font-semibold leading-tight text-slate-900">
-              Vue globale de la semaine
-            </div>
-            <div className="text-[12px] text-slate-500">
-              Cumul de tous les employés — sélectionnez un employé pour son
-              détail.
-            </div>
+            <div className="text-lg font-semibold leading-tight text-slate-900">{tt("Vue globale de la semaine")}</div>
+            <div className="text-[12px] text-slate-500">{tt("Cumul de tous les employés — sélectionnez un employé pour son détail.")}</div>
           </div>
         </div>
         {periode && (
-          <div className="hidden text-right sm:block">
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              Semaine
-            </div>
+          <div className="hidden text-end sm:block">
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{tt("Semaine")}</div>
             <div className="font-mono text-[12px] font-semibold text-slate-700">
               {periode.du} → {periode.au}
             </div>
@@ -380,7 +374,7 @@ export function WeeklyGlobalChart({
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <KpiCard
-          label="Temps de travail cumulé"
+          label={tt("Temps de travail cumulé")}
           value={fmtMinutes(totalWork)}
           sub="tous employés · semaine"
           spark={points.map((p) => p.workMin)}
@@ -388,7 +382,7 @@ export function WeeklyGlobalChart({
           icon={Hourglass}
         />
         <KpiCard
-          label="Heures supplémentaires"
+          label={tt("Heures supplémentaires")}
           value={fmtMinutes(totalSup)}
           sub="cumul tous employés"
           spark={points.map((p) => p.supMin)}
@@ -396,7 +390,7 @@ export function WeeklyGlobalChart({
           icon={TrendingUp}
         />
         <KpiCard
-          label="Retards cumulés"
+          label={tt("Retards cumulés")}
           value={fmtMinutes(totalRetard)}
           sub="tous employés · semaine"
           spark={points.map((p) => p.retardMin)}
@@ -404,7 +398,7 @@ export function WeeklyGlobalChart({
           icon={Clock}
         />
         <KpiCard
-          label="Absences cumulées"
+          label={tt("Absences cumulées")}
           value={String(totalAbsents)}
           sub="journées sans pointage"
           spark={points.map((p) => p.absents)}
@@ -416,22 +410,17 @@ export function WeeklyGlobalChart({
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-            <BarChart3 className="h-3 w-3 text-amber-600" /> Suivi global
-            {periode ? ` · ${periode.du} → ${periode.au}` : ''}
+            <BarChart3 className="h-3 w-3 text-amber-600" />{" "}{tt("Suivi global")}{periode ? ` · ${periode.du} → ${periode.au}` : ''}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-600">
             <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded-sm bg-[#F5C518]" /> Travaillé
-            </span>
+              <span className="h-3 w-3 rounded-sm bg-[#F5C518]" />{" "}{tt("Travaillé")}</span>
             <span className="flex items-center gap-1">
-              <span className="h-3 w-3 rounded-sm bg-[#059669]" /> H. Sup
-            </span>
+              <span className="h-3 w-3 rounded-sm bg-[#059669]" />{" "}{tt("H. Sup")}</span>
             <span className="flex items-center gap-1">
-              <span className="h-0.5 w-3 bg-[#E11D48]" /> Retard
-            </span>
+              <span className="h-0.5 w-3 bg-[#E11D48]" />{" "}{tt("Retard")}</span>
             <span className="flex items-center gap-1">
-              <UserX className="h-3 w-3 text-rose-500" /> Absences
-            </span>
+              <UserX className="h-3 w-3 text-rose-500" />{" "}{tt("Absences")}</span>
           </div>
         </div>
 

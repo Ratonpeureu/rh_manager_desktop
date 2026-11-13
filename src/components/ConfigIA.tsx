@@ -13,6 +13,7 @@ import {
   updateChatConfigSources,
   type SourceDisponible,
 } from '@/lib/api_routes/chat_ia';
+import { tt } from '@/i18n/translate';
 
 type ConfigIAProps = {
   className?: string;
@@ -56,7 +57,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
         setError(
           err instanceof Error
             ? err.message
-            : 'Impossible de charger la configuration du chatbot.',
+            : tt("Impossible de charger la configuration du chatbot."),
         );
       } finally {
         if (!cancelled) {
@@ -99,7 +100,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
       setError(
         err instanceof Error
           ? err.message
-          : 'Impossible de sauvegarder la configuration.',
+          : tt("Impossible de sauvegarder la configuration."),
       );
     } finally {
       setSaving(false);
@@ -117,8 +118,8 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
         type="button"
         onClick={() => setIsOpen(true)}
         className={`h-8 w-8 rounded-md flex items-center justify-center text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 ${className}`}
-        title="Configurer les accès du chatbot"
-        aria-label="Configurer les accès du chatbot"
+        title={tt("Configurer les accès du chatbot")}
+        aria-label={tt("Configurer les accès du chatbot")}
       >
         <Settings2 className="h-3.5 w-3.5" />
       </button>
@@ -152,16 +153,12 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">
-                  Configuration
-                </p>
+                <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.16em] text-ink-500">{tt("Configuration")}</p>
 
                 <h2
                   id="config-ia-title"
                   className="font-display text-xl leading-tight text-ink-900"
-                >
-                  Accès aux données IA
-                </h2>
+                >{tt("Accès aux données IA")}</h2>
               </div>
 
               <button
@@ -169,7 +166,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
                 onClick={closeModal}
                 disabled={saving}
                 className="flex h-8 w-8 items-center justify-center rounded-md text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Fermer la configuration"
+                aria-label={tt("Fermer la configuration")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -177,10 +174,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
 
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
               <div className="mb-5 rounded-xl border border-accent-200 bg-accent-50 px-4 py-3">
-                <p className="text-sm leading-relaxed text-ink-800">
-                  Choisissez les sources que l'assistant IA est autorisé à
-                  consulter. Les sources non activées restent inaccessibles.
-                </p>
+                <p className="text-sm leading-relaxed text-ink-800">{tt("Choisissez les sources que l'assistant IA est autorisé à consulter. Les sources non activées restent inaccessibles.")}</p>
               </div>
 
               {error && (
@@ -193,14 +187,10 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
               {loading ? (
                 <div className="flex min-h-[240px] items-center justify-center">
                   <div className="flex items-center gap-2 text-sm text-ink-500">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Chargement des sources disponibles...
-                  </div>
+                    <Loader2 className="h-4 w-4 animate-spin" />{tt("Chargement des sources disponibles...")}</div>
                 </div>
               ) : sources.length === 0 ? (
-                <div className="rounded-xl border border-ink-200 bg-white px-4 py-8 text-center text-sm text-ink-500">
-                  Aucune source disponible.
-                </div>
+                <div className="rounded-xl border border-ink-200 bg-white px-4 py-8 text-center text-sm text-ink-500">{tt("Aucune source disponible.")}</div>
               ) : (
                 <div className="space-y-2">
                   {sources.map((source) => {
@@ -212,7 +202,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
                         type="button"
                         onClick={() => toggleSource(source.key)}
                         aria-pressed={isActive}
-                        className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-all ${
+                        className={`flex w-full items-start gap-3 rounded-xl border p-4 text-start transition-all ${
                           isActive
                             ? 'border-accent-500 bg-accent-50 shadow-flat'
                             : 'border-ink-200 bg-white hover:border-accent-300 hover:bg-ink-50'
@@ -237,11 +227,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
                             {source.description}
                           </span>
 
-                          <span className="mt-2 block text-[10px] font-mono uppercase tracking-[0.08em] text-ink-400">
-                            {source.champs_autorises.length} champs accessibles
-                            {' · '}
-                            {source.champs_filtrables.length} filtres
-                          </span>
+                          <span className="mt-2 block text-[10px] font-mono uppercase tracking-[0.08em] text-ink-400">{tt("{{length}} champs accessibles · {{length2}} filtres", { length: source.champs_autorises.length, length2: source.champs_filtrables.length })}</span>
                         </span>
                       </button>
                     );
@@ -253,12 +239,8 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
             <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-ink-200 bg-white px-5 py-4">
               <span className="text-xs text-ink-500">
                 {activeSources.length === 0
-                  ? 'Aucun accès activé'
-                  : `${activeSources.length} source${
-                      activeSources.length > 1 ? 's' : ''
-                    } activée${
-                      activeSources.length > 1 ? 's' : ''
-                    }`}
+                  ? tt("Aucun accès activé")
+                  : tt("{{count}} source(s) activée(s)", { count: activeSources.length })}
               </span>
 
               <div className="flex items-center gap-2">
@@ -267,9 +249,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
                   onClick={closeModal}
                   disabled={saving}
                   className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Annuler
-                </button>
+                >{tt("Annuler")}</button>
 
                 <button
                   type="button"
@@ -284,7 +264,7 @@ export function ConfigIA({ className = '' }: ConfigIAProps) {
                   }}
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {saved ? 'Enregistré' : 'Enregistrer'}
+                  {saved ? tt("Enregistré") : tt("Enregistrer")}
                 </button>
               </div>
             </footer>

@@ -13,6 +13,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getRapportMarche, type RapportMarche } from "@/lib/api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const EASE = [0.23, 1, 0.32, 1] as const;
 
@@ -20,7 +22,7 @@ function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -46,7 +48,7 @@ function Compteur({ valeur }: { valeur: number }) {
     return () => controls.stop();
   }, [valeur, reduce]);
 
-  return <>{affiche.toLocaleString("fr-FR")}</>;
+  return <>{affiche.toLocaleString(appLocale())}</>;
 }
 
 function PastilleNouvelles({ nombre }: { nombre: number }) {
@@ -94,12 +96,12 @@ function LigneSite({
       {/* Filet d'accent au survol */}
       <span
         aria-hidden="true"
-        className={`absolute left-0 top-0 h-full w-px origin-top bg-accent-500 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+        className={`absolute start-0 top-0 h-full w-px origin-top bg-accent-500 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           actif ? "scale-y-100" : "scale-y-0"
         }`}
       />
 
-      <div className="flex items-center gap-4 py-5 pl-4 pr-1">
+      <div className="flex items-center gap-4 py-5 ps-4 pe-1">
         <span className="w-6 shrink-0 font-display text-sm tabular-nums text-ink-300">
           {String(rang + 1).padStart(2, "0")}
         </span>
@@ -129,14 +131,12 @@ function LigneSite({
           <div className="truncate text-xs text-ink-500">{site.domaine}</div>
         </div>
 
-        <div className="shrink-0 text-right">
+        <div className="shrink-0 text-end">
           <div className="font-display text-2xl leading-none tabular-nums text-ink-900">
             {site.estimation_precise ? "" : "≈"}
             <Compteur valeur={site.nombre_offres_estime} />
           </div>
-          <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-500">
-            {Math.round(part * 100)}% du marché
-          </div>
+          <div className="mt-1 text-[10px] uppercase tracking-wider text-ink-500">{tt("{{round}}% du marché", { round: Math.round(part * 100) })}</div>
         </div>
 
         {aEchantillon ? (
@@ -144,10 +144,10 @@ function LigneSite({
             type="button"
             onClick={() => setOuvert((v) => !v)}
             aria-expanded={ouvert}
-            className="ml-1 shrink-0 rounded-lg p-2 text-ink-400 transition-colors duration-150 hover:bg-ink-100 hover:text-ink-900 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-500"
+            className="ms-1 shrink-0 rounded-lg p-2 text-ink-400 transition-colors duration-150 hover:bg-ink-100 hover:text-ink-900 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-500"
           >
             <span className="sr-only">
-              {ouvert ? "Masquer les exemples" : "Voir des exemples d'offres"}
+              {ouvert ? tt("Masquer les exemples") : tt("Voir des exemples d'offres")}
             </span>
             <motion.span
               animate={{ rotate: ouvert ? 180 : 0 }}
@@ -158,7 +158,7 @@ function LigneSite({
             </motion.span>
           </button>
         ) : (
-          <span className="ml-1 h-8 w-8 shrink-0" aria-hidden="true" />
+          <span className="ms-1 h-8 w-8 shrink-0" aria-hidden="true" />
         )}
       </div>
 
@@ -171,7 +171,7 @@ function LigneSite({
             transition={{ duration: 0.2, ease: EASE }}
             className="overflow-hidden"
           >
-            <ul className="mb-5 ml-[5rem] space-y-2 border-l border-ink-200 pl-4">
+            <ul className="mb-5 ms-[5rem] space-y-2 border-s border-ink-200 ps-4">
               {site.echantillon.map((e, i) => (
                 <motion.li
                   key={e.url + i}
@@ -254,18 +254,17 @@ export function ViewMarcheJob({
     >
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <div className="label-micro">Vue du marché</div>
+          <div className="label-micro">{tt("Vue du marché")}</div>
           <h2
             id="marche-emploi-titre"
             className="font-display text-2xl tracking-tight text-ink-900 md:text-3xl"
-          >
-            Ce poste ailleurs{lieu ? ` à ${lieu}` : ""}
+          >{tt("Ce poste ailleurs")}{lieu ? tt("à {{lieu}}", { lieu }) : ""}
           </h2>
         </div>
 
         {rapport && formatDate(rapport.date_generation) && (
           <span className="hidden shrink-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 sm:inline-flex">
-            {rapport.perime ? "Daté du" : "Actualisé le"}{" "}
+            {rapport.perime ? tt("Daté du") : tt("Actualisé le")}{" "}
             {formatDate(rapport.date_generation)}
           </span>
         )}
@@ -304,8 +303,8 @@ export function ViewMarcheJob({
                 <div className="mb-2 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
                   <Radar className="h-3.5 w-3.5" aria-hidden="true" />
                   {rapport.estimation_precise
-                    ? "Offres en ligne"
-                    : "Offres en ligne (estimation)"}
+                    ? tt("Offres en ligne")
+                    : tt("Offres en ligne (estimation)")}
                 </div>
                 <div className="font-display text-6xl leading-none tracking-tight tabular-nums md:text-7xl">
                   {rapport.estimation_precise ? "" : "≈"}
@@ -322,9 +321,7 @@ export function ViewMarcheJob({
 
               <div className="flex items-end gap-8">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-                    Sites
-                  </div>
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">{tt("Sites")}</div>
                   <div className="mt-1 font-display text-3xl leading-none tabular-nums">
                     <Compteur valeur={rapport.nb_sites_avec_offres} />
                   </div>
@@ -332,9 +329,7 @@ export function ViewMarcheJob({
 
                 {rapport.nouvelles_offres_total > 0 && (
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-                      Cette semaine
-                    </div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">{tt("Cette semaine")}</div>
                     <div className="mt-1 flex items-center gap-2">
                       <span className="font-display text-3xl leading-none tabular-nums text-accent-500">
                         +<Compteur valeur={rapport.nouvelles_offres_total} />
@@ -369,9 +364,7 @@ export function ViewMarcheJob({
                   />
                 ))}
               </div>
-              <div className="mt-3 text-[11px] text-white/50">
-                Répartition des offres par site
-              </div>
+              <div className="mt-3 text-[11px] text-white/50">{tt("Répartition des offres par site")}</div>
             </div>
           </div>
 

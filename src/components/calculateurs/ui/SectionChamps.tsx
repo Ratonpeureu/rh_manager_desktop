@@ -32,7 +32,7 @@ export function SectionChamps({
         type="button"
         aria-expanded={ouvert}
         onClick={() => setOuvert((o) => !o)}
-        className="flex w-full items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2">
+        className="flex w-full items-center justify-between gap-3 text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2">
         
         <span className="label-micro">{titre}</span>
         <ChevronDown

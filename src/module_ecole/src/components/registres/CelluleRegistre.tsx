@@ -2,6 +2,7 @@ import React from "react";
 import { ChevronRightIcon, FilePlusIcon } from "lucide-react";
 import type { RegistreInfo } from "../../types/ui";
 import { formatDateTime, formatNumber } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 interface CelluleRegistreProps {
   info: RegistreInfo | null;
@@ -14,17 +15,17 @@ export function CelluleRegistre({ info, libelle, onOuvrir }: CelluleRegistreProp
     <button
       type="button"
       onClick={onOuvrir}
-      aria-label={`Ouvrir le registre ${libelle}`}
-      className={`group flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left outline-none transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--em-accent)]/40 hover:bg-[var(--em-accent-soft)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--em-accent)] ${
+      aria-label={tt("Ouvrir le registre {{libelle}}", { libelle })}
+      className={`group flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-start outline-none transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[var(--em-accent)]/40 hover:bg-[var(--em-accent-soft)] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[var(--em-accent)] ${
       info ? "border-[var(--em-border)]" : "border-dashed border-[var(--em-border)]"}`
       }>
       
       <span className="min-w-0 flex-1">
         {info ?
         <>
-            <span className="block text-[13px] font-semibold tabular-nums">Version {formatNumber(info.version)}</span>
+            <span className="block text-[13px] font-semibold tabular-nums">{tt("Version {{formatNumber}}", { formatNumber: formatNumber(info.version) })}</span>
             <span className="ecole_m-muted block truncate text-[11.5px]">
-              {info.derniere_synchro ? `Synchro ${formatDateTime(info.derniere_synchro)}` : "Jamais synchronisé"}
+              {info.derniere_synchro ? tt("Synchro {{formatDateTime}}", { formatDateTime: formatDateTime(info.derniere_synchro) }) : tt("Jamais synchronisé")}
             </span>
             {info.modifie_par &&
           <span
@@ -39,10 +40,8 @@ export function CelluleRegistre({ info, libelle, onOuvrir }: CelluleRegistreProp
 
         <>
             <span className="ecole_m-muted flex items-center gap-1.5 text-[13px] font-medium">
-              <FilePlusIcon className="h-3.5 w-3.5" aria-hidden />
-              Non généré
-            </span>
-            <span className="ecole_m-muted block text-[11.5px]">Créé à l'ouverture</span>
+              <FilePlusIcon className="h-3.5 w-3.5" aria-hidden />{tt("Non généré")}</span>
+            <span className="ecole_m-muted block text-[11.5px]">{tt("Créé à l'ouverture")}</span>
           </>
         }
       </span>

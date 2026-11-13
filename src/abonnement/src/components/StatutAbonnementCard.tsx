@@ -15,37 +15,38 @@ import { useAbonnement } from '@/lib/AbonnementContext';
 import { formatDateFR, formatFCFA } from '@/lib/utils';
 import { Button } from './ui/Button';
 import { Badge, StatusDot } from './ui/Badge';
+import { tt } from '@/i18n/translate';
 
 const STATUT_META: Record<
   string,
   { label: string; gradient: string; solid: string; bg: string; text: string; Icon: any }
 > = {
   trial: {
-    label: 'Essai gratuit',
+    label: tt("Essai gratuit"),
     Icon: Sparkles,
     gradient: 'linear-gradient(135deg, #FFE26B 0%, #F5C518 100%)',
     solid: '#F5C518', bg: '#FFF8D6', text: '#7A5C00',
   },
   actif: {
-    label: 'Actif',
+    label: tt("Actif"),
     Icon: CheckCircle2,
     gradient: 'linear-gradient(135deg, #34D399 0%, #059669 100%)',
     solid: '#10B981', bg: '#D1FAE5', text: '#065F46',
   },
   expire: {
-    label: 'Expiré',
+    label: tt("Expiré"),
     Icon: AlertOctagon,
     gradient: 'linear-gradient(135deg, #F87171 0%, #DC2626 100%)',
     solid: '#EF4444', bg: '#FEE2E2', text: '#991B1B',
   },
   suspendu: {
-    label: 'Suspendu',
+    label: tt("Suspendu"),
     Icon: AlertOctagon,
     gradient: 'linear-gradient(135deg, #94A3B8 0%, #475569 100%)',
     solid: '#64748B', bg: '#E2E8F0', text: '#334155',
   },
   introuvable: {
-    label: 'Indisponible',
+    label: tt("Indisponible"),
     Icon: AlertOctagon,
     gradient: 'linear-gradient(135deg, #A8A29E 0%, #57534E 100%)',
     solid: '#78716C', bg: '#E7E5E4', text: '#44403C',
@@ -102,7 +103,7 @@ export function StatutAbonnementCard() {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
       <div
-        className="pointer-events-none absolute -top-24 -right-16 w-[380px] h-[380px] rounded-full opacity-40 blur-3xl"
+        className="pointer-events-none absolute -top-24 -end-16 w-[380px] h-[380px] rounded-full opacity-40 blur-3xl"
         style={{ background: `radial-gradient(circle, ${m.solid}55 0%, transparent 60%)` }}
       />
       <div className="pointer-events-none absolute inset-0 bg-dotted opacity-30" />
@@ -117,9 +118,7 @@ export function StatutAbonnementCard() {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap mb-1.5">
-              <Badge tone="neutral" className="!bg-ink-900 !text-white !border-ink-900">
-                Abonnement
-              </Badge>
+              <Badge tone="neutral" className="!bg-ink-900 !text-white !border-ink-900">{tt("Abonnement")}</Badge>
               <span
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-[.14em]"
                 style={{ background: m.bg, color: m.text }}>
@@ -132,62 +131,52 @@ export function StatutAbonnementCard() {
               {formule && (
                 <Badge tone="info">
                   {isParEmploye
-                    ? `Par employé · ${quotaLabel}`
-                    : 'Forfait illimité'}
+                    ? tt("Par employé · {{quotaLabel}}", { quotaLabel })
+                    : tt("Forfait illimité")}
                 </Badge>
               )}
             </div>
 
             <h1 className="font-display text-2xl sm:text-3xl font-black text-ink-900 tracking-tight leading-tight">
               {isTrial && (
-                <>
-                  Il vous reste{' '}
-                  <span className="relative inline-block">
+                <>{tt("Il vous reste")}{" "}<span className="relative inline-block">
                     <span className="relative z-10 tabular-nums">{days ?? '—'}</span>
                     <span
-                      className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                      className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                       style={{ background: 'linear-gradient(90deg, #F5C518 0%, transparent 100%)' }}
                     />
-                  </span>{' '}
-                  jour{(days ?? 0) > 1 ? 's' : ''} d'essai
-                </>
+                  </span>{" "}{tt("jour(s) d'essai", { count: days ?? 0 })}</>
               )}
               {isActif && (
-                <>
-                  Abonnement actif jusqu'au{' '}
-                  <span className="text-accent-700">
+                <>{tt("Abonnement actif jusqu'au")}{" "}<span className="text-accent-700">
                     {formatDateFR(status?.date_prochaine_echeance)}
                   </span>
                 </>
               )}
-              {isExpire && <>Votre abonnement a expiré</>}
+              {isExpire && <>{tt("Votre abonnement a expiré")}</>}
             </h1>
 
             <p className="mt-1.5 text-sm text-ink-500 max-w-xl">
               {isTrial &&
-                `Profitez de toutes les fonctionnalités, sans engagement. Activez votre abonnement à tout moment.`}
+                tt("Profitez de toutes les fonctionnalités, sans engagement. Activez votre abonnement à tout moment.")}
               {isActif &&
                 `${status?.mois_prepaye_restants ?? 0} mois prépayés à venir · Renouvellement ${
                   status?.auto_renouvellement ? 'automatique' : 'manuel'
                 }.`}
               {isExpire &&
-                `Pour reprendre l'accès à votre espace RH, réglez votre abonnement ci-dessous.`}
+                tt("Pour reprendre l'accès à votre espace RH, réglez votre abonnement ci-dessous.")}
             </p>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             {(isTrial || isExpire) && (
               <Link to="/app/abonnement/upgrade">
-                <Button variant="accent" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Activer maintenant
-                </Button>
+                <Button variant="accent" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Activer maintenant")}</Button>
               </Link>
             )}
             {isActif && (
               <Link to="/app/abonnement/upgrade">
-                <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Prolonger
-                </Button>
+                <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Prolonger")}</Button>
               </Link>
             )}
           </div>
@@ -197,11 +186,10 @@ export function StatutAbonnementCard() {
           <div className="mt-6">
             <div className="flex items-center justify-between text-[11px] font-semibold text-ink-500 mb-1.5">
               <span className="uppercase tracking-[.14em]">
-                {isTrial ? "Période d'essai" : 'Période courante'}
+                {isTrial ? tt("Période d'essai") : tt("Période courante")}
               </span>
               <span className="font-mono tabular-nums text-ink-700">
-                {days ?? '—'} j restant{(days ?? 0) > 1 ? 's' : ''}
-              </span>
+                {days ?? '—'}{" "}{tt("j restant(s)", { count: days ?? 0 })}</span>
             </div>
             <div className="h-2 rounded-full bg-ink-100 overflow-hidden">
               <div
@@ -218,18 +206,18 @@ export function StatutAbonnementCard() {
 
         <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
           <KeyFact
-            label={isParEmploye ? 'Estimation mensuelle' : 'Tarif mensuel'}
+            label={isParEmploye ? tt("Estimation mensuelle") : tt("Tarif mensuel")}
             value={formatFCFA(tarifMensuel)}
             Icon={Wallet}
             hint={tarifHint}
           />
           <KeyFact
-            label={isTrial ? "Fin de l'essai" : 'Prochaine échéance'}
+            label={isTrial ? tt("Fin de l'essai") : tt("Prochaine échéance")}
             value={formatDateFR(isTrial ? status?.trial_end : status?.date_prochaine_echeance)}
             Icon={CalendarDays}
           />
           <KeyFact
-            label={isParEmploye ? 'Employés' : 'Mois prépayés'}
+            label={isParEmploye ? tt("Employés") : tt("Mois prépayés")}
             value={
               isParEmploye
                 ? quotaLabel
@@ -239,13 +227,13 @@ export function StatutAbonnementCard() {
             hint={
               isParEmploye && nbAutorises != null
                 ? nbEmployes >= nbAutorises
-                  ? 'Quota atteint'
-                  : `${nbAutorises - nbEmployes} place${nbAutorises - nbEmployes > 1 ? 's' : ''} libre${nbAutorises - nbEmployes > 1 ? 's' : ''}`
+                  ? tt("Quota atteint")
+                  : tt("{{count}} place(s) libre(s)", { count: nbAutorises - nbEmployes })
                 : undefined
             }
           />
           <KeyFact
-            label="Renouvellement"
+            label={tt("Renouvellement")}
             value={status?.auto_renouvellement ? 'Automatique' : 'Manuel'}
             Icon={Repeat}
           />

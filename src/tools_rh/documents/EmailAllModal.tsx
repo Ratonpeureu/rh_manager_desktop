@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Mail, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/tools_rh/components/ui/custom-button';
 import { Input, Field, Textarea } from '@/tools_rh/components/ui/form-elements';
+import { tt } from '@/i18n/translate';
 interface EmailAllModalProps {
   onClose: () => void;
   onSend: (subject: string, body: string, files: File[]) => Promise<void>;
@@ -32,9 +33,7 @@ export function EmailAllModal({ onClose, onSend }: EmailAllModalProps) {
         <div className="border-b border-ink-200 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Mail className="h-5 w-5 text-accent-600" />
-            <h2 className="font-serif text-xl text-ink-900">
-              Envoyer à tous les employés
-            </h2>
+            <h2 className="font-serif text-xl text-ink-900">{tt("Envoyer à tous les employés")}</h2>
           </div>
           <button
             onClick={onClose}
@@ -44,14 +43,14 @@ export function EmailAllModal({ onClose, onSend }: EmailAllModalProps) {
           </button>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <Field label="Sujet" required>
+          <Field label={tt("Sujet")} required>
             <Input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required />
             
           </Field>
-          <Field label="Message" required>
+          <Field label={tt("Message")} required>
             <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
@@ -59,7 +58,7 @@ export function EmailAllModal({ onClose, onSend }: EmailAllModalProps) {
               required />
             
           </Field>
-          <Field label="Pièces jointes (optionnel)">
+          <Field label={tt("Pièces jointes (optionnel)")}>
             <input
               type="file"
               multiple
@@ -67,9 +66,7 @@ export function EmailAllModal({ onClose, onSend }: EmailAllModalProps) {
               className="text-sm" />
             
             {files.length > 0 &&
-            <p className="text-xs text-ink-500 mt-1">
-                {files.length} fichier(s) sélectionné(s)
-              </p>
+            <p className="text-xs text-ink-500 mt-1">{tt("{{length}} fichier(s) sélectionné(s)", { length: files.length })}</p>
             }
           </Field>
           <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">
@@ -77,18 +74,13 @@ export function EmailAllModal({ onClose, onSend }: EmailAllModalProps) {
               type="button"
               variant="outline"
               onClick={onClose}
-              disabled={sending}>
-              
-              Annuler
-            </Button>
+              disabled={sending}>{tt("Annuler")}</Button>
             <Button type="submit" variant="accent" disabled={sending}>
               {sending ?
               <Loader2 className="h-4 w-4 animate-spin" /> :
 
               <Send className="h-4 w-4" />
-              }
-              Envoyer
-            </Button>
+              }{tt("Envoyer")}</Button>
           </div>
         </form>
       </div>

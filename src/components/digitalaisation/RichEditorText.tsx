@@ -24,6 +24,7 @@ import {
   lignesApercu,
   messageHumain,
 } from './docxRender'
+import { tt } from '@/i18n/translate';
 
 /* ──────────────────────────────────────────────────────────────────
  *  ChampsModele — « Champs du modèle »
@@ -90,17 +91,16 @@ export function ChampsModele({
   return (
     <div className="grid grid-cols-1 gap-5 px-5 py-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
       {/* Aperçu du modèle */}
-      <section className="panel min-w-0 overflow-hidden bg-paper" aria-label="Aperçu du modèle">
+      <section className="panel min-w-0 overflow-hidden bg-paper" aria-label={tt("Aperçu du modèle")}>
         <div className="sticky top-0 z-10 flex min-h-[48px] items-center gap-3 border-b border-ink-200 bg-paper px-4 py-2">
           {fragment ? (
             <>
               <span className="min-w-0 truncate text-sm text-ink-700">
                 « <strong className="font-semibold text-ink-900">{fragment}</strong> »
               </span>
-              <Button variant="accent" size="sm" className="ml-auto shrink-0" onClick={() => setCreation(true)}>
-                <Plus size={14} /> En faire un champ
-              </Button>
-              <Button variant="ghost" size="sm" onClick={effacerSelection} aria-label="Annuler la sélection">
+              <Button variant="accent" size="sm" className="ms-auto shrink-0" onClick={() => setCreation(true)}>
+                <Plus size={14} />{" "}{tt("En faire un champ")}</Button>
+              <Button variant="ghost" size="sm" onClick={effacerSelection} aria-label={tt("Annuler la sélection")}>
                 <X size={14} />
               </Button>
             </>
@@ -108,15 +108,15 @@ export function ChampsModele({
             <span className={`flex items-center gap-2 text-xs ${selectionInvalide ? 'text-red-700' : 'text-ink-500'}`}>
               <MousePointerClick size={14} className="shrink-0" />
               {selectionInvalide
-                ? 'Sélectionnez un passage sur une seule ligne, sans inclure un champ existant.'
-                : 'Sélectionnez un passage du texte pour en faire un champ à remplir. Cliquez sur un champ pour le modifier.'}
+                ? tt("Sélectionnez un passage sur une seule ligne, sans inclure un champ existant.")
+                : tt("Sélectionnez un passage du texte pour en faire un champ à remplir. Cliquez sur un champ pour le modifier.")}
             </span>
           )}
         </div>
 
         {texteVide ? (
           <div className="p-6">
-            <EmptyState icon={FileText} title="Aperçu indisponible" description="Le texte de ce modèle n'est pas disponible." />
+            <EmptyState icon={FileText} title={tt("Aperçu indisponible")} description={tt("Le texte de ce modèle n'est pas disponible.")} />
           </div>
         ) : (
           <div
@@ -137,7 +137,7 @@ export function ChampsModele({
                       type="button"
                       data-champ={s.key}
                       onClick={() => setEdition(s.key)}
-                      title={s.exemple ? `Exemple : ${s.exemple}` : s.label}
+                      title={s.exemple ? tt("Exemple : {{exemple}}", { exemple: s.exemple }) : s.label}
                       className="mx-0.5 inline select-none rounded border border-accent-300 bg-accent-50 px-1.5 font-sans text-[12px] font-semibold text-accent-700 transition-colors duration-150 hover:border-accent-500 hover:bg-accent-100"
                     >
                       {s.label}
@@ -151,18 +151,18 @@ export function ChampsModele({
       </section>
 
       {/* Liste des champs */}
-      <aside className="space-y-3 lg:sticky lg:top-0 lg:self-start" aria-label="Liste des champs">
+      <aside className="space-y-3 lg:sticky lg:top-0 lg:self-start" aria-label={tt("Liste des champs")}>
         <div className="flex items-baseline justify-between">
-          <h3 className="text-sm font-semibold text-ink-900">Champs</h3>
+          <h3 className="text-sm font-semibold text-ink-900">{tt("Champs")}</h3>
           <span className="font-mono text-[11px] text-ink-500">{variables.length}</span>
         </div>
         <div className="relative">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
-          <Input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher…" className="pl-9" />
+          <Search size={14} className="absolute start-3 top-1/2 -translate-y-1/2 text-ink-400" />
+          <Input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tt("Rechercher…")} className="ps-9" />
         </div>
         {groupes.length === 0 ? (
           <p className="py-6 text-center text-xs text-ink-500">
-            {recherche ? 'Aucun résultat.' : 'Aucun champ. Sélectionnez un passage dans le document pour en créer un.'}
+            {recherche ? tt("Aucun résultat.") : tt("Aucun champ. Sélectionnez un passage dans le document pour en créer un.")}
           </p>
         ) : (
           <div className="space-y-4">
@@ -175,7 +175,7 @@ export function ChampsModele({
                       <button
                         type="button"
                         onClick={() => setEdition(v.key)}
-                        className="w-full px-3 py-2 text-left transition-colors hover:bg-ink-50"
+                        className="w-full px-3 py-2 text-start transition-colors hover:bg-ink-50"
                       >
                         <div className="flex items-center gap-1.5">
                           <span className="min-w-0 flex-1 truncate text-sm text-ink-900">{v.label}</span>
@@ -242,9 +242,9 @@ function SelectSource({
         onChange(e.target.value, c?.type)
       }}
     >
-      <option value="manuel">À saisir à chaque document</option>
+      <option value="manuel">{tt("À saisir à chaque document")}</option>
       {catalogue.length > 0 && (
-        <optgroup label="Rempli automatiquement avec…">
+        <optgroup label={tt("Rempli automatiquement avec…")}>
           {catalogue.map((c) => (
             <option key={c.key} value={c.key}>
               {c.label}
@@ -252,7 +252,7 @@ function SelectSource({
           ))}
         </optgroup>
       )}
-      {inconnue && <option value={value}>Automatique</option>}
+      {inconnue && <option value={value}>{tt("Automatique")}</option>}
     </Select>
   )
 }
@@ -311,17 +311,14 @@ function NouveauChampModal({
     <Modal
       open
       onClose={onClose}
-      title="Nouveau champ"
-      subtitle="Ce passage sera remplacé par l'information saisie ou automatique"
+      title={tt("Nouveau champ")}
+      subtitle={tt("Ce passage sera remplacé par l'information saisie ou automatique")}
       icon={Plus}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={busy}>
-            Annuler
-          </Button>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{tt("Annuler")}</Button>
           <Button variant="accent" onClick={creer} loading={busy}>
-            <Save size={14} /> Créer le champ
-          </Button>
+            <Save size={14} />{" "}{tt("Créer le champ")}</Button>
         </>
       }
     >
@@ -329,11 +326,11 @@ function NouveauChampModal({
         <div className="rounded-md border border-ink-200 bg-ink-50/60 px-3 py-2 text-sm text-ink-700" style={{ fontFamily: 'Georgia, serif' }}>
           « {fragment} »
         </div>
-        <Field label="Nom du champ" required hint="Ex : Date d'embauche, Poste occupé">
+        <Field label={tt("Nom du champ")} required hint={tt("Ex : Date d'embauche, Poste occupé")}>
           <Input value={label} onChange={(e) => setLabel(e.target.value)} autoFocus />
         </Field>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Rempli par">
+          <Field label={tt("Rempli par")}>
             <SelectSource
               value={source}
               catalogue={catalogue}
@@ -343,7 +340,7 @@ function NouveauChampModal({
               }}
             />
           </Field>
-          <Field label="Type d'information">
+          <Field label={tt("Type d'information")}>
             <Select value={type} onChange={(e) => setType(e.target.value as TypeChamp)}>
               {TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -354,11 +351,9 @@ function NouveauChampModal({
           </Field>
         </div>
         <label className="flex items-center gap-2 text-sm text-ink-700">
-          <input type="checkbox" className="accent-accent-500" checked={obligatoire} onChange={(e) => setObligatoire(e.target.checked)} />
-          Obligatoire pour créer le document
-        </label>
+          <input type="checkbox" className="accent-accent-500" checked={obligatoire} onChange={(e) => setObligatoire(e.target.checked)} />{tt("Obligatoire pour créer le document")}</label>
         <Avance ouvert={avance} onToggle={() => setAvance((v) => !v)}>
-          <Field label="Concept" hint="Permet de retrouver les valeurs déjà utilisées pour la même information">
+          <Field label={tt("Concept")} hint={tt("Permet de retrouver les valeurs déjà utilisées pour la même information")}>
             <Input value={concept} onChange={(e) => setConcept(e.target.value)} />
           </Field>
         </Avance>
@@ -436,7 +431,7 @@ function ChampEditModal({
   }
 
   const retirer = async () => {
-    if (!window.confirm(`Retirer le champ « ${variable.label} » ? Le texte d'origine sera remis dans le modèle.`)) return
+    if (!window.confirm(tt("Retirer le champ « {{label}} » ? Le texte d'origine sera remis dans le modèle.", { label: variable.label }))) return
     setBusy('delete')
     setErreur(null)
     try {
@@ -453,29 +448,25 @@ function ChampEditModal({
       open
       onClose={onClose}
       title={variable.label}
-      subtitle={variable.exemple ? `Exemple : ${variable.exemple}` : 'Champ du modèle'}
+      subtitle={variable.exemple ? tt("Exemple : {{exemple}}", { exemple: variable.exemple }) : tt("Champ du modèle")}
       icon={Settings2}
       footer={
         <>
-          <Button variant="danger" onClick={retirer} loading={busy === 'delete'} disabled={busy !== null} className="mr-auto">
-            <Trash2 size={14} /> Retirer le champ
-          </Button>
-          <Button variant="outline" onClick={onClose} disabled={busy !== null}>
-            Annuler
-          </Button>
+          <Button variant="danger" onClick={retirer} loading={busy === 'delete'} disabled={busy !== null} className="me-auto">
+            <Trash2 size={14} />{" "}{tt("Retirer le champ")}</Button>
+          <Button variant="outline" onClick={onClose} disabled={busy !== null}>{tt("Annuler")}</Button>
           <Button variant="accent" onClick={enregistrer} loading={busy === 'save'} disabled={busy !== null}>
-            <Save size={14} /> Enregistrer
-          </Button>
+            <Save size={14} />{" "}{tt("Enregistrer")}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Nom du champ" required>
+        <Field label={tt("Nom du champ")} required>
           <Input value={v.label} onChange={(e) => set({ label: e.target.value })} />
         </Field>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Rubrique">
+          <Field label={tt("Rubrique")}>
             <Select value={v.groupe || 'autre'} onChange={(e) => set({ groupe: e.target.value })}>
               {groupes.map((g) => (
                 <option key={g} value={g}>
@@ -484,7 +475,7 @@ function ChampEditModal({
               ))}
             </Select>
           </Field>
-          <Field label="Rempli par">
+          <Field label={tt("Rempli par")}>
             <SelectSource
               value={v.source}
               catalogue={catalogue}
@@ -494,7 +485,7 @@ function ChampEditModal({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Type d'information">
+          <Field label={tt("Type d'information")}>
             <Select value={v.type} onChange={(e) => set({ type: e.target.value as TypeChamp })}>
               {TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -504,9 +495,9 @@ function ChampEditModal({
             </Select>
           </Field>
           {v.type === 'date' && (
-            <Field label="Présentation de la date">
+            <Field label={tt("Présentation de la date")}>
               <Select value={v.format ?? ''} onChange={(e) => set({ format: e.target.value || null })}>
-                <option value="">Par défaut</option>
+                <option value="">{tt("Par défaut")}</option>
                 {FORMATS_DATE.map((f) => (
                   <option key={f.valeur} value={f.valeur}>
                     {f.exemple}
@@ -519,32 +510,28 @@ function ChampEditModal({
         </div>
 
         {v.type === 'select' && (
-          <Field label="Choix proposés" hint="Séparés par des virgules">
-            <Input value={optionsTexte} onChange={(e) => setOptionsTexte(e.target.value)} placeholder="Ex : Temps plein, Temps partiel" />
+          <Field label={tt("Choix proposés")} hint={tt("Séparés par des virgules")}>
+            <Input value={optionsTexte} onChange={(e) => setOptionsTexte(e.target.value)} placeholder={tt("Ex : Temps plein, Temps partiel")} />
           </Field>
         )}
 
-        <Field label="Valeur par défaut" hint="Utilisée si aucune autre valeur n'est trouvée">
+        <Field label={tt("Valeur par défaut")} hint={tt("Utilisée si aucune autre valeur n'est trouvée")}>
           <Input value={v.valeur_defaut ?? ''} onChange={(e) => set({ valeur_defaut: e.target.value })} />
         </Field>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <label className="flex items-center gap-2 text-sm text-ink-700">
-            <input type="checkbox" className="accent-accent-500" checked={v.obligatoire} onChange={(e) => set({ obligatoire: e.target.checked })} />
-            Obligatoire
-          </label>
+            <input type="checkbox" className="accent-accent-500" checked={v.obligatoire} onChange={(e) => set({ obligatoire: e.target.checked })} />{tt("Obligatoire")}</label>
           <label className="flex items-center gap-2 text-sm text-ink-700">
-            <input type="checkbox" className="accent-accent-500" checked={v.sensible} onChange={(e) => set({ sensible: e.target.checked })} />
-            Confidentiel (jamais mémorisé)
-          </label>
+            <input type="checkbox" className="accent-accent-500" checked={v.sensible} onChange={(e) => set({ sensible: e.target.checked })} />{tt("Confidentiel (jamais mémorisé)")}</label>
         </div>
 
         <Avance ouvert={avance} onToggle={() => setAvance((x) => !x)}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Concept" hint="Regroupe les valeurs déjà utilisées pour la même information">
+            <Field label={tt("Concept")} hint={tt("Regroupe les valeurs déjà utilisées pour la même information")}>
               <Input value={v.concept ?? ''} onChange={(e) => set({ concept: e.target.value })} />
             </Field>
-            <Field label="Position dans le formulaire">
+            <Field label={tt("Position dans le formulaire")}>
               <Input
                 type="number"
                 value={Number.isFinite(v.ordre) ? v.ordre : ''}
@@ -569,9 +556,7 @@ function Avance({ ouvert, onToggle, children }: { ouvert: boolean; onToggle: () 
         onClick={onToggle}
         aria-expanded={ouvert}
         className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold text-ink-600 transition-colors hover:text-ink-900"
-      >
-        Réglages avancés
-        <ChevronDown size={14} className={`transition-transform duration-200 ${ouvert ? 'rotate-180' : ''}`} />
+      >{tt("Réglages avancés")}<ChevronDown size={14} className={`transition-transform duration-200 ${ouvert ? 'rotate-180' : ''}`} />
       </button>
       {ouvert && <div className="border-t border-ink-200 p-3">{children}</div>}
     </div>

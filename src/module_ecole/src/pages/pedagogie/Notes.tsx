@@ -18,6 +18,7 @@ import { FormAction } from "../../components/form/FormAction";
 import { appreciationFields, evaluationFields, noteFields } from "../../data/fields/pedagogie";
 import type { Row } from "../../types/ui";
 import { formatDate, fullName, num, str } from "../../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#CA5010";
 
@@ -44,15 +45,15 @@ function EvaluationNotes({ evaluation }: {evaluation: Row;}) {
             {formatDate(evaluation.date_evaluation)}
           </Chip> :
         null}
-        {str(evaluation.note_max) ? <Chip>Sur {str(evaluation.note_max)}</Chip> : null}
-        {str(evaluation.coefficient_evaluation) ? <Chip>Coef. {str(evaluation.coefficient_evaluation)}</Chip> : null}
+        {str(evaluation.note_max) ? <Chip>{tt("Sur {{str}}", { str: str(evaluation.note_max) })}</Chip> : null}
+        {str(evaluation.coefficient_evaluation) ? <Chip>{tt("Coef. {{str}}", { str: str(evaluation.coefficient_evaluation) })}</Chip> : null}
       </div>
 
       <Section
-        title="Notes"
+        title={tt("Notes")}
         actions={
         <FormAction
-          label="Saisir une note"
+          label={tt("Saisir une note")}
           icon={PenLineIcon}
           size="sm"
           variant="primary"
@@ -61,13 +62,13 @@ function EvaluationNotes({ evaluation }: {evaluation: Row;}) {
           successMessage="Note enregistrée"
           onDone={bump} />
         }>
-        <AsyncBlock load={() => listerNotes(id)} deps={[id, tick]} empty={<EmptyState compact title="Aucune note saisie" />}>
+        <AsyncBlock load={() => listerNotes(id)} deps={[id, tick]} empty={<EmptyState compact title={tt("Aucune note saisie")} />}>
           {(rows) =>
           <MiniTable
             rows={rows}
             columns={[
-            { key: "eleve_id", label: "Élève", render: (r) => <PersonCell name={eleves.get(str(r.eleve_id)) ?? "Élève"} color={COLOR} /> },
-            { key: "valeur_numerique", label: "Note" },
+            { key: "eleve_id", label: tt("Élève"), render: (r) => <PersonCell name={eleves.get(str(r.eleve_id)) ?? "Élève"} color={COLOR} /> },
+            { key: "valeur_numerique", label: tt("Note") },
             { key: "absent" },
             { key: "commentaire" }]
             } />
@@ -86,7 +87,7 @@ export function Notes() {
   return (
     <PageStage>
       <Reveal>
-        <PageHeader icon={PenLineIcon} color={COLOR} title="Notes" subtitle="Évaluations, notes et appréciations" />
+        <PageHeader icon={PenLineIcon} color={COLOR} title={tt("Notes")} subtitle={tt("Évaluations, notes et appréciations")} />
       </Reveal>
 
       <Reveal>
@@ -96,12 +97,12 @@ export function Notes() {
               <ContextBar
               icon={PenLineIcon}
               color={COLOR}
-              title="Classe, matière et période"
-              text="Choisissez d'abord la classe pour afficher ses matières."
+              title={tt("Classe, matière et période")}
+              text={tt("Choisissez d'abord la classe pour afficher ses matières.")}
               steps={[
-              { label: "Classe", done: !!classeId },
-              { label: "Matière", done: !!mcId },
-              { label: "Période", done: !!periodeId }]
+              { label: tt("Classe"), done: !!classeId },
+              { label: tt("Matière"), done: !!mcId },
+              { label: tt("Période"), done: !!periodeId }]
               }>
                 <ClassePicker anneeId={anneeId} value={classeId} onChange={(v) => {setClasseId(v);setMcId("");}} />
                 <MatiereClassePicker classeId={classeId} value={mcId} onChange={setMcId} />
@@ -112,18 +113,18 @@ export function Notes() {
               load={() => listerEvaluations(mcId, periodeId)}
               deps={[mcId, periodeId]}
               enabled={ready}
-              disabledState={<EmptyState icon={PenLineIcon} title="Choisissez une classe, une matière et une période" />}
+              disabledState={<EmptyState icon={PenLineIcon} title={tt("Choisissez une classe, une matière et une période")} />}
               actions={(reload) =>
               ready ?
               <>
                       <FormAction
-                  label="Appréciation"
+                  label={tt("Appréciation")}
                   icon={MessageSquareTextIcon}
                   fields={appreciationFields}
                   onSubmit={(b) => saisirAppreciation({ ...b, matiere_classe_id: mcId, periode_id: periodeId })}
                   successMessage="Appréciation enregistrée" />
                       <FormAction
-                  label="Nouvelle évaluation"
+                  label={tt("Nouvelle évaluation")}
                   icon={PlusIcon}
                   variant="primary"
                   fields={evaluationFields()}
@@ -135,9 +136,9 @@ export function Notes() {
               }
               columns={[
               { key: "libelle", render: (r) => <span className="font-medium">{str(r.libelle)}</span> },
-              { key: "date_evaluation", label: "Date" },
-              { key: "note_max", label: "Sur" },
-              { key: "coefficient_evaluation", label: "Coef." },
+              { key: "date_evaluation", label: tt("Date") },
+              { key: "note_max", label: tt("Sur") },
+              { key: "coefficient_evaluation", label: tt("Coef.") },
               { key: "statut" }]
               }
               emptyTitle="Aucune évaluation"

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { EmptyState, Panel } from "@/components/ui/Panel";
 import { errorMessage } from "./recrutementDisplay";
+import { tt } from '@/i18n/translate';
 
 type Mode = "liste" | "shortlist" | "sync" | "async";
 type Row = ShortlistEntry | RapportComplet;
@@ -27,10 +28,10 @@ const MODES: Array<{
   description: string;
   Icon: typeof Users;
 }> = [
-{ value: "liste", label: "Candidats", description: "Tous les profils reçus", Icon: Users },
-{ value: "shortlist", label: "Shortlist", description: "Profils au-dessus du seuil", Icon: Award },
-{ value: "sync", label: "Classement", description: "Résultat immédiat", Icon: ListOrdered },
-{ value: "async", label: "Ranking", description: "Traitement backend", Icon: Rocket }];
+{ value: "liste", label: tt("Candidats"), description: tt("Tous les profils reçus"), Icon: Users },
+{ value: "shortlist", label: tt("Shortlist"), description: tt("Profils au-dessus du seuil"), Icon: Award },
+{ value: "sync", label: tt("Classement"), description: tt("Résultat immédiat"), Icon: ListOrdered },
+{ value: "async", label: tt("Ranking"), description: tt("Traitement backend"), Icon: Rocket }];
 
 
 function scoreMeta(score: number) {
@@ -68,7 +69,7 @@ export function RankingPanel({
 
   const run = useCallback(async () => {
     if (!selected) {
-      toast.error("Sélectionnez une campagne.");
+      toast.error(tt("Sélectionnez une campagne."));
       return;
     }
     setLoading(true);
@@ -85,7 +86,7 @@ export function RankingPanel({
       }
       if (mode === "async") {
         const task = await lancerRanking(selected, size, threshold);
-        toast.success(task.message ?? "Ranking lancé.");
+        toast.success(task.message ?? tt("Ranking lancé."));
         const result = (await pollRecrutementTask(task.task_id)) as {
           shortlist?: RapportComplet[];
           reserve?: RapportComplet[];
@@ -104,13 +105,13 @@ export function RankingPanel({
 
   const scoreAll = async () => {
     if (!selected) {
-      toast.error("Sélectionnez une campagne.");
+      toast.error(tt("Sélectionnez une campagne."));
       return;
     }
     setScoringAll(true);
     try {
       const result = await scorerTous(selected);
-      toast.success(`${result.lances} scoring(s) lancé(s) · ${result.ignores} ignoré(s)`);
+      toast.success(tt("{{lances}} scoring(s) lancé(s) · {{ignores}} ignoré(s)", { lances: result.lances, ignores: result.ignores }));
     } catch (error) {
       toast.error(errorMessage(error, "Erreur de scoring."));
     } finally {
@@ -121,8 +122,8 @@ export function RankingPanel({
   return (
     <section className="space-y-5">
       <Panel
-        title="Classer les candidatures"
-        subtitle="Choisissez un mode, ajustez les paramètres puis lancez le calcul."
+        title={tt("Classer les candidatures")}
+        subtitle={tt("Choisissez un mode, ajustez les paramètres puis lancez le calcul.")}
         action={
         <Button
           variant="outline"
@@ -131,15 +132,13 @@ export function RankingPanel({
           disabled={!selected}
           onClick={() => void scoreAll()}>
           
-            {!scoringAll && <Zap className="h-3.5 w-3.5 text-accent-700" />}
-            Scorer tous
-          </Button>
+            {!scoringAll && <Zap className="h-3.5 w-3.5 text-accent-700" />}{tt("Scorer tous")}</Button>
         }>
         
         <div
           className="grid grid-cols-2 gap-2 lg:grid-cols-4"
           role="tablist"
-          aria-label="Mode de classement">
+          aria-label={tt("Mode de classement")}>
           
           {MODES.map(({ value, label, description, Icon }) => {
             const active = mode === value;
@@ -150,7 +149,7 @@ export function RankingPanel({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(value)}
-                className={`flex items-center gap-3 rounded-md border px-3 py-3 text-left transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
+                className={`flex items-center gap-3 rounded-md border px-3 py-3 text-start transition-[background-color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:shadow-focus ${
                 active ?
                 "border-accent-500 bg-accent-50" :
                 "border-ink-200 bg-white hover:bg-ink-50"}`
@@ -176,9 +175,9 @@ export function RankingPanel({
 
         <div className="mt-5 flex flex-wrap items-end gap-4 border-t border-ink-200 pt-5">
           {showCampaignSelect &&
-          <Field label="Campagne" className="min-w-[240px] flex-1">
+          <Field label={tt("Campagne")} className="min-w-[240px] flex-1">
               <Select value={selected} onChange={(event) => setSelected(event.target.value)}>
-                <option value="">Sélectionner une campagne</option>
+                <option value="">{tt("Sélectionner une campagne")}</option>
                 {campagnes.map((campagne) =>
               <option key={campagne.id} value={campagne.id}>
                     {campagne.titre_poste}
@@ -189,7 +188,7 @@ export function RankingPanel({
           }
           {mode !== "liste" &&
           <>
-              <Field label="Nombre de profils">
+              <Field label={tt("Nombre de profils")}>
                 <Input
                 type="number"
                 min="1"
@@ -198,7 +197,7 @@ export function RankingPanel({
                 className="w-28 font-mono font-semibold" />
               
               </Field>
-              <Field label="Score minimal">
+              <Field label={tt("Score minimal")}>
                 <Input
                 type="number"
                 min="0"
@@ -215,10 +214,10 @@ export function RankingPanel({
             loading={loading}
             disabled={!selected}
             onClick={() => void run()}
-            className={showCampaignSelect ? "" : "ml-auto"}>
+            className={showCampaignSelect ? "" : "ms-auto"}>
             
             {!loading && <Sparkles className="h-4 w-4" />}
-            {mode === "liste" ? "Afficher les candidats" : `Calculer · ${currentMode.label}`}
+            {mode === "liste" ? tt("Afficher les candidats") : tt("Calculer · {{label}}", { label: currentMode.label })}
           </Button>
         </div>
       </Panel>
@@ -227,24 +226,22 @@ export function RankingPanel({
       <Panel>
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Loader2 className="h-6 w-6 animate-spin text-accent-700" />
-            <p className="mt-4 text-sm font-semibold text-ink-800">Calcul en cours…</p>
-            <p className="mt-1 text-xs text-ink-500">
-              Le moteur de classement traite les candidatures.
-            </p>
+            <p className="mt-4 text-sm font-semibold text-ink-800">{tt("Calcul en cours…")}</p>
+            <p className="mt-1 text-xs text-ink-500">{tt("Le moteur de classement traite les candidatures.")}</p>
           </div>
         </Panel> :
       rows.length ?
       <Panel
-        title="Résultats"
-        subtitle={`${rows.length} profil${rows.length > 1 ? "s" : ""}`}
+        title={tt("Résultats")}
+        subtitle={tt("{{count}} profil(s)", { count: rows.length })}
         action={resultModeMeta ? <span className="tag-accent">{resultModeMeta.label}</span> : undefined}>
         
           <div className="overflow-hidden rounded-lg border border-ink-200">
             <div className="hidden grid-cols-[56px_minmax(0,1fr)_170px_200px] gap-4 border-b border-ink-200 bg-ink-50 px-4 py-2.5 md:grid">
-              <span className="label-micro">Rang</span>
-              <span className="label-micro">Candidat</span>
-              <span className="label-micro">Score</span>
-              <span className="label-micro">Statut</span>
+              <span className="label-micro">{tt("Rang")}</span>
+              <span className="label-micro">{tt("Candidat")}</span>
+              <span className="label-micro">{tt("Score")}</span>
+              <span className="label-micro">{tt("Statut")}</span>
             </div>
             <ol>
               {rows.map((rawRow, index) => {
@@ -296,11 +293,11 @@ export function RankingPanel({
       <Panel>
           <EmptyState
           icon={Award}
-          title="Aucun résultat à afficher"
+          title={tt("Aucun résultat à afficher")}
           description={
           resultMode ?
-          "Aucun profil pour ces paramètres." :
-          "Lancez un calcul pour afficher le classement des candidatures."
+          tt("Aucun profil pour ces paramètres.") :
+          tt("Lancez un calcul pour afficher le classement des candidatures.")
           } />
         
         </Panel>

@@ -22,10 +22,12 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { LoadingBlock, Spinner } from '@/components/ui/Loading';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function formatFcfa(n: any) {
   if (n === null || n === undefined || Number.isNaN(Number(n))) return '—';
-  return new Intl.NumberFormat('fr-FR').format(Math.round(Number(n))) + ' F';
+  return new Intl.NumberFormat(appLocale()).format(Math.round(Number(n))) + ' F';
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -49,7 +51,7 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
       const bull = await getBulletin(id);
       setB(bull);
     } catch (e: any) {
-      toast.error(e?.message ?? 'Bulletin introuvable');
+      toast.error(e?.message ?? tt("Bulletin introuvable"));
     } finally {
       setLoading(false);
     }
@@ -59,15 +61,15 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
 
   const handleValiderRh = async () => {
     setBusy('valide-rh');
-    try { await validerRhBulletin(id); toast.success('Validé RH'); await refresh(); }
-    catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    try { await validerRhBulletin(id); toast.success(tt("Validé RH")); await refresh(); }
+    catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(null); }
   };
 
   const handleValiderCompta = async () => {
     setBusy('valide-compta');
-    try { await validerComptaBulletin(id); toast.success('Validé comptabilité'); await refresh(); }
-    catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    try { await validerComptaBulletin(id); toast.success(tt("Validé comptabilité")); await refresh(); }
+    catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(null); }
   };
 
@@ -76,7 +78,7 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
     try {
       const { blob, filename } = await downloadBulletinExcel(id);
       triggerBlobDownload(blob, filename);
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+    } catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
     finally { setBusy(null); }
   };
   const handleDownloadPdf = async () => {
@@ -84,16 +86,16 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
     try {
       const { blob, filename } = await downloadBulletinPdf(id);
       triggerBlobDownload(blob, filename);
-    } catch (e: any) { toast.error(e?.message ?? 'Erreur PDF'); }
+    } catch (e: any) { toast.error(e?.message ?? tt("Erreur PDF")); }
     finally { setBusy(null); }
   };
 
-  if (loading) return <LoadingBlock label="Chargement du bulletin…" />;
+  if (loading) return <LoadingBlock label={tt("Chargement du bulletin…")} />;
 
   if (!b) return (
     <div className="space-y-6 pb-16 animate-fade-in">
       <div className="panel py-20 text-center">
-        <div className="text-sm text-ink-600">Bulletin introuvable</div>
+        <div className="text-sm text-ink-600">{tt("Bulletin introuvable")}</div>
       </div>
     </div>
   );
@@ -114,42 +116,34 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
         style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFFFFF 55%, #FFFDF2 100%)' }}
       >
         <div className="absolute inset-0 pointer-events-none opacity-50" style={{ backgroundImage: 'radial-gradient(rgba(15,14,10,0.06) 1px, transparent 1px)', backgroundSize: '14px 14px' }} />
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 70%)' }} />
+        <div className="absolute -top-24 -end-24 h-72 w-72 rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.45) 0%, transparent 70%)' }} />
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-accent-400 via-accent-500 to-transparent" />
         <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
           <div>
             <div className="label-micro mb-3 flex items-center gap-2">
-              <Receipt className="h-3 w-3 text-accent-600" />
-              Bulletin · {b.periode}
-            </div>
+              <Receipt className="h-3 w-3 text-accent-600" />{tt("Bulletin · {{periode}}", { periode: b.periode })}</div>
             <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-              {b.employe_nom ?? `Employé ${b.employe_id.substring(0, 8)}`}
+              {b.employe_nom ?? tt("Employé {{substring}}", { substring: b.employe_id.substring(0, 8) })}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <StatutTag statut={b.statut} />
-              {b.valide_par_rh && (<span className="tag"><CheckCircle2 className="h-3 w-3" />RH validé</span>)}
-              {b.valide_par_compta && (<span className="tag"><CheckCircle2 className="h-3 w-3" />Compta validée</span>)}
-              {b.date_paiement && (<span className="tag-success"><Banknote className="h-3 w-3" />Payé le {b.date_paiement}</span>)}
+              {b.valide_par_rh && (<span className="tag"><CheckCircle2 className="h-3 w-3" />{tt("RH validé")}</span>)}
+              {b.valide_par_compta && (<span className="tag"><CheckCircle2 className="h-3 w-3" />{tt("Compta validée")}</span>)}
+              {b.date_paiement && (<span className="tag-success"><Banknote className="h-3 w-3" />{tt("Payé le {{date_paiement}}", { date_paiement: b.date_paiement })}</span>)}
             </div>
           </div>
 
           <div className="flex flex-col items-end gap-3">
             <div className="flex items-center gap-2">
               <Button onClick={() => setShowSend(true)} className="btn-outline">
-                <Mail className="h-4 w-4" strokeWidth={2.6} />
-                Envoyer à l'employé
-              </Button>
+                <Mail className="h-4 w-4" strokeWidth={2.6} />{tt("Envoyer à l'employé")}</Button>
               <Button onClick={handleDownloadPdf} disabled={busy === 'download-pdf'} className="btn-accent">
-                {busy === 'download-pdf' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" strokeWidth={2.6} />}
-                Télécharger (PDF)
-              </Button>
+                {busy === 'download-pdf' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" strokeWidth={2.6} />}{tt("Télécharger (PDF)")}</Button>
               <Button onClick={handleDownloadExcel} disabled={busy === 'download-excel'} className="btn-outline">
-                {busy === 'download-excel' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" strokeWidth={2.6} />}
-                Excel
-              </Button>
+                {busy === 'download-excel' ? <Spinner className="h-4 w-4" /> : <Download className="h-4 w-4" strokeWidth={2.6} />}{tt("Excel")}</Button>
             </div>
             <div className="flex flex-col items-end gap-1 rounded-md border border-ink-200 bg-white px-5 py-3 shadow-raise">
-              <div className="label-micro">Net à payer</div>
+              <div className="label-micro">{tt("Net à payer")}</div>
               <div className="kpi-value-accent text-[40px]">{formatFcfa(b.net_a_payer)}</div>
             </div>
           </div>
@@ -162,11 +156,11 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
           className="relative panel overflow-hidden animate-slide-up"
           style={{ background: 'linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 100%)', borderColor: '#FECACA' }}
         >
-          <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-red-400 to-red-600" />
-          <div className="relative flex items-start gap-3 p-5 pl-6">
+          <div className="absolute inset-y-0 start-0 w-1 bg-gradient-to-b from-red-400 to-red-600" />
+          <div className="relative flex items-start gap-3 p-5 ps-6">
             <XCircle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
-              <div className="label-micro mb-1" style={{ color: '#991B1B' }}>Bulletin rejeté</div>
+              <div className="label-micro mb-1" style={{ color: '#991B1B' }}>{tt("Bulletin rejeté")}</div>
               <p className="text-sm text-ink-800">{b.commentaire_rejet || '—'}</p>
             </div>
           </div>
@@ -175,24 +169,24 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
 
       {/* ═══════ WORKFLOW ACTIONS ═══════ */}
       <section className="panel p-5 animate-slide-up">
-        <div className="label-micro mb-3">Workflow de validation</div>
+        <div className="label-micro mb-3">{tt("Workflow de validation")}</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <WorkflowStep n="1" label="Validation RH"
+          <WorkflowStep n="1" label={tt("Validation RH")}
             done={!!b.valide_par_rh} current={isBrouillon}
             onAction={isBrouillon ? handleValiderRh : undefined}
             actionLabel="Valider RH" actionBusy={busy === 'valide-rh'}
             gradient="linear-gradient(135deg, #34D399 0%, #059669 100%)" />
-          <WorkflowStep n="2" label="Validation Compta"
+          <WorkflowStep n="2" label={tt("Validation Compta")}
             done={!!b.valide_par_compta} current={isValideRh}
             onAction={isValideRh ? handleValiderCompta : undefined}
             actionLabel="Valider Compta" actionBusy={busy === 'valide-compta'}
             gradient="linear-gradient(135deg, #A78BFA 0%, #6D28D9 100%)" />
-          <WorkflowStep n="3" label="Paiement effectif"
+          <WorkflowStep n="3" label={tt("Paiement effectif")}
             done={!!b.date_paiement} current={isValideCompta && !isPaye}
             onAction={isValideCompta && !isPaye ? () => setShowPay(true) : undefined}
             actionLabel="Marquer payé" actionBusy={busy === 'marquer-paye'}
             gradient="linear-gradient(135deg, #F5C518 0%, #B88800 100%)" />
-          <WorkflowStep n="✕" label="Rejet possible"
+          <WorkflowStep n="✕" label={tt("Rejet possible")}
             done={isRejete} current={!isPaye && !isRejete}
             onAction={!isPaye && !isRejete ? () => setShowReject(true) : undefined}
             actionLabel="Rejeter" actionBusy={busy === 'rejeter'}
@@ -201,40 +195,40 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
       </section>
 
       {/* ═══════ DÉTAIL DU BULLETIN ═══════ */}
-      <Section number="A" title="Temps de travail" tone="ink">
+      <Section number="A" title={tt("Temps de travail")} tone="ink">
         <div className="panel p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <KV label="Jours ouvrés théoriques" value={b.jours_ouvres_theoriques} />
-          <KV label="Jours travaillés" value={b.jours_travailles} />
-          <KV label="Jours d'absence" value={b.jours_absence} />
-          <KV label="Jours de congé" value={b.jours_conge_pris} />
-          <KV label="Taux de présence" value={b.taux_presence_pct != null ? `${b.taux_presence_pct} %` : '—'} />
-          <KV label="Heures normales" value={b.heures_normales} />
-          <KV label="Heures sup. 25%" value={b.heures_sup_25} />
-          <KV label="Heures sup. 50%" value={b.heures_sup_50} />
-          <KV label="Total retards (min)" value={b.total_retards_min} />
-          <KV label="Retenue retards" value={formatFcfa(b.retenue_retards)} />
-          <KV label="Prix de l'heure" value={formatFcfa(b.prix_heure)} />
+          <KV label={tt("Jours ouvrés théoriques")} value={b.jours_ouvres_theoriques} />
+          <KV label={tt("Jours travaillés")} value={b.jours_travailles} />
+          <KV label={tt("Jours d'absence")} value={b.jours_absence} />
+          <KV label={tt("Jours de congé")} value={b.jours_conge_pris} />
+          <KV label={tt("Taux de présence")} value={b.taux_presence_pct != null ? `${b.taux_presence_pct} %` : '—'} />
+          <KV label={tt("Heures normales")} value={b.heures_normales} />
+          <KV label={tt("Heures sup. 25%")} value={b.heures_sup_25} />
+          <KV label={tt("Heures sup. 50%")} value={b.heures_sup_50} />
+          <KV label={tt("Total retards (min)")} value={b.total_retards_min} />
+          <KV label={tt("Retenue retards")} value={formatFcfa(b.retenue_retards)} />
+          <KV label={tt("Prix de l'heure")} value={formatFcfa(b.prix_heure)} />
         </div>
       </Section>
 
-      <Section number="B" title="Composantes du brut" tone="emerald">
+      <Section number="B" title={tt("Composantes du brut")} tone="emerald">
         <div className="panel p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <KV label="Salaire de base"          value={formatFcfa(b.salaire_base)}            big />
-          <KV label="Prime HS 25%"             value={formatFcfa(b.prime_hs_25)} />
-          <KV label="Prime HS 50%"             value={formatFcfa(b.prime_hs_50)} />
-          <KV label="Total primes imposables"  value={formatFcfa(b.total_primes_imposables)} />
-          <KV label="Indemnités exonérées"     value={formatFcfa(b.total_indemnites_exo)} />
-          <KV label="Salaire BRUT"             value={formatFcfa(b.salaire_brut)}            big highlight />
+          <KV label={tt("Salaire de base")}          value={formatFcfa(b.salaire_base)}            big />
+          <KV label={tt("Prime HS 25%")}             value={formatFcfa(b.prime_hs_25)} />
+          <KV label={tt("Prime HS 50%")}             value={formatFcfa(b.prime_hs_50)} />
+          <KV label={tt("Total primes imposables")}  value={formatFcfa(b.total_primes_imposables)} />
+          <KV label={tt("Indemnités exonérées")}     value={formatFcfa(b.total_indemnites_exo)} />
+          <KV label={tt("Salaire BRUT")}             value={formatFcfa(b.salaire_brut)}            big highlight />
         </div>
 
         {Array.isArray(b.regles_appliquees) && b.regles_appliquees.length > 0 && (
           <div className="panel mt-3 overflow-hidden">
             <div className="px-4 py-3 border-b-2 border-ink-200 bg-gradient-to-b from-ink-50/40 to-transparent">
-              <span className="label-micro">Règles appliquées ({b.regles_appliquees.length})</span>
+              <span className="label-micro">{tt("Règles appliquées ({{length}})", { length: b.regles_appliquees.length })}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="table-base">
-                <thead><tr><th>Code</th><th>Libellé</th><th>Montant</th><th>Nature</th></tr></thead>
+                <thead><tr><th>{tt("Code")}</th><th>{tt("Libellé")}</th><th>{tt("Montant")}</th><th>{tt("Nature")}</th></tr></thead>
                 <tbody>
                   {b.regles_appliquees.map((r: any, i: number) => (
                     <tr key={i}>
@@ -243,10 +237,10 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
                       <td className="num font-mono font-semibold">{formatFcfa(r.montant)}</td>
                       <td>
                         {r.est_deduction
-                          ? <span className="tag-danger">Retenue</span>
+                          ? <span className="tag-danger">{tt("Retenue")}</span>
                           : r.imposable
-                            ? <span className="tag-accent">Imposable</span>
-                            : <span className="tag-success">Exonérée</span>}
+                            ? <span className="tag-accent">{tt("Imposable")}</span>
+                            : <span className="tag-success">{tt("Exonérée")}</span>}
                       </td>
                     </tr>
                   ))}
@@ -259,14 +253,14 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
         {Array.isArray(b.regles_rejetees) && b.regles_rejetees.length > 0 && (
           <div className="panel mt-3 overflow-hidden" style={{ borderColor: '#FECACA' }}>
             <div className="px-4 py-3 border-b-2 border-red-200 bg-gradient-to-b from-red-50/40 to-transparent">
-              <span className="label-micro" style={{ color: '#991B1B' }}>Règles rejetées ({b.regles_rejetees.length})</span>
+              <span className="label-micro" style={{ color: '#991B1B' }}>{tt("Règles rejetées ({{length}})", { length: b.regles_rejetees.length })}</span>
             </div>
             <ul className="divide-y divide-ink-200">
               {b.regles_rejetees.map((r: any, i: number) => (
                 <li key={i} className="px-4 py-3 flex items-center gap-3">
                   <span className="font-mono text-[11px] font-bold text-ink-500">{r.code || '—'}</span>
                   <span className="text-sm text-ink-800">{r.libelle}</span>
-                  {r.raison && <span className="ml-auto text-[12px] text-danger italic">{r.raison}</span>}
+                  {r.raison && <span className="ms-auto text-[12px] text-danger italic">{r.raison}</span>}
                 </li>
               ))}
             </ul>
@@ -274,45 +268,45 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
         )}
       </Section>
 
-      <Section number="C" title="Cotisations" tone="amber">
+      <Section number="C" title={tt("Cotisations")} tone="amber">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div className="panel p-5">
-            <div className="label-micro mb-3">Salariales</div>
+            <div className="label-micro mb-3">{tt("Salariales")}</div>
             <div className="space-y-2">
-              <KVRow label="IPRES A" value={formatFcfa(b.cotis_ipres_a_sal)} />
-              <KVRow label="IPRES B" value={formatFcfa(b.cotis_ipres_b_sal)} />
-              <KVRow label="CSS"     value={formatFcfa(b.cotis_css_sal)} />
-              <KVRow label="TRIMF"   value={formatFcfa(b.trimf)} />
-              <KVRow label="IR"      value={formatFcfa(b.ir)} />
+              <KVRow label={tt("IPRES A")} value={formatFcfa(b.cotis_ipres_a_sal)} />
+              <KVRow label={tt("IPRES B")} value={formatFcfa(b.cotis_ipres_b_sal)} />
+              <KVRow label={tt("CSS")}     value={formatFcfa(b.cotis_css_sal)} />
+              <KVRow label={tt("TRIMF")}   value={formatFcfa(b.trimf)} />
+              <KVRow label={tt("IR")}      value={formatFcfa(b.ir)} />
               <div className="rule-y my-2" />
-              <KVRow label="Total salarial" value={formatFcfa(b.total_cotis_sal)} bold />
+              <KVRow label={tt("Total salarial")} value={formatFcfa(b.total_cotis_sal)} bold />
             </div>
           </div>
           <div className="panel p-5">
-            <div className="label-micro mb-3">Patronales</div>
+            <div className="label-micro mb-3">{tt("Patronales")}</div>
             <div className="space-y-2">
-              <KVRow label="IPRES A"     value={formatFcfa(b.cotis_ipres_a_pat)} />
-              <KVRow label="IPRES B"     value={formatFcfa(b.cotis_ipres_b_pat)} />
-              <KVRow label="CSS maladie" value={formatFcfa(b.cotis_css_pat)} />
-              <KVRow label="CSS AT/PF"   value={formatFcfa(b.cotis_css_at_pat)} />
+              <KVRow label={tt("IPRES A")}     value={formatFcfa(b.cotis_ipres_a_pat)} />
+              <KVRow label={tt("IPRES B")}     value={formatFcfa(b.cotis_ipres_b_pat)} />
+              <KVRow label={tt("CSS maladie")} value={formatFcfa(b.cotis_css_pat)} />
+              <KVRow label={tt("CSS AT/PF")}   value={formatFcfa(b.cotis_css_at_pat)} />
               <div className="rule-y my-2" />
-              <KVRow label="Total patronal" value={formatFcfa(b.total_cotis_pat)} bold />
+              <KVRow label={tt("Total patronal")} value={formatFcfa(b.total_cotis_pat)} bold />
             </div>
           </div>
         </div>
       </Section>
 
       {((b.elements_manuels_detail && b.elements_manuels_detail.length) || b.avances_deduites || b.autres_retenues) && (
-        <Section number="D" title="Éléments manuels" tone="rose">
+        <Section number="D" title={tt("Éléments manuels")} tone="rose">
           <div className="panel p-5 space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <KV label="Avances déduites" value={formatFcfa(b.avances_deduites)} />
-              <KV label="Autres retenues"  value={formatFcfa(b.autres_retenues)} />
+              <KV label={tt("Avances déduites")} value={formatFcfa(b.avances_deduites)} />
+              <KV label={tt("Autres retenues")}  value={formatFcfa(b.autres_retenues)} />
             </div>
             {Array.isArray(b.elements_manuels_detail) && b.elements_manuels_detail.length > 0 && (
               <div className="overflow-x-auto rounded-md border border-ink-200">
                 <table className="table-base">
-                  <thead><tr><th>Type</th><th>Libellé</th><th>Montant</th></tr></thead>
+                  <thead><tr><th>{tt("Type")}</th><th>{tt("Libellé")}</th><th>{tt("Montant")}</th></tr></thead>
                   <tbody>
                     {b.elements_manuels_detail.map((el: any, i: number) => (
                       <tr key={i}>
@@ -329,16 +323,16 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
         </Section>
       )}
 
-      <Section number="E" title="Net à payer" tone="indigo">
+      <Section number="E" title={tt("Net à payer")} tone="indigo">
         <div className="panel overflow-hidden" style={{ background: 'linear-gradient(135deg, #FFFDF2 0%, #FFF8D6 100%)', borderColor: '#F5C518' }}>
           <div className="p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <div className="label-micro mb-1">Salaire imposable</div>
+              <div className="label-micro mb-1">{tt("Salaire imposable")}</div>
               <div className="font-display text-2xl font-bold text-ink-700">{formatFcfa(b.salaire_imposable)}</div>
             </div>
             <Sparkles className="h-8 w-8 text-accent-500 hidden sm:block" />
-            <div className="text-right">
-              <div className="label-micro mb-1">Net à payer</div>
+            <div className="text-end">
+              <div className="label-micro mb-1">{tt("Net à payer")}</div>
               <div className="kpi-value-accent text-[52px]">{formatFcfa(b.net_a_payer)}</div>
             </div>
           </div>
@@ -352,7 +346,7 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
           onConfirm={async (commentaire) => {
             setBusy('rejeter');
             try { await rejeterBulletin(id, commentaire); setShowReject(false); await refresh(); }
-            catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+            catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
             finally { setBusy(null); }
           }}
         />
@@ -364,8 +358,8 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
           onClose={() => setShowPay(false)}
           onConfirm={async (date) => {
             setBusy('marquer-paye');
-            try { await marquerBulletinPaye(id, date); toast.success('Marqué comme payé'); setShowPay(false); await refresh(); }
-            catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+            try { await marquerBulletinPaye(id, date); toast.success(tt("Marqué comme payé")); setShowPay(false); await refresh(); }
+            catch (e: any) { toast.error(e?.message ?? tt("Erreur")); }
             finally { setBusy(null); }
           }}
         />
@@ -383,7 +377,7 @@ export default function PaieBulletinDetailPage({ id: idProp }: { id?: string } =
               toast.success(`Bulletin envoyé · ${res?.envoyes ?? 0}/${res?.total ?? 0}`);
               setShowSend(false);
               await refresh();
-            } catch (e: any) { toast.error(e?.message ?? 'Erreur envoi'); }
+            } catch (e: any) { toast.error(e?.message ?? tt("Erreur envoi")); }
             finally { setBusy(null); }
           }}
         />
@@ -412,7 +406,7 @@ function WorkflowStep({
           {n}
         </div>
         <div className="label-micro">{label}</div>
-        {done && <CheckCircle2 className="h-4 w-4 text-emerald-600 ml-auto" strokeWidth={2.4} />}
+        {done && <CheckCircle2 className="h-4 w-4 text-emerald-600 ms-auto" strokeWidth={2.4} />}
       </div>
       {onAction ? (
         <Button onClick={onAction} disabled={actionBusy} className={isDanger ? 'btn-danger w-full' : 'btn-primary w-full'}>
@@ -420,7 +414,7 @@ function WorkflowStep({
           {actionLabel}
         </Button>
       ) : (
-        <div className="text-[11px] text-ink-500 italic">{done ? 'Terminé' : 'En attente'}</div>
+        <div className="text-[11px] text-ink-500 italic">{done ? tt("Terminé") : tt("En attente")}</div>
       )}
     </div>
   );
@@ -440,27 +434,25 @@ function RejectModal({ onClose, onConfirm }: { onClose: () => void; onConfirm: (
             <XCircle className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="flex-1">
-            <div className="label-micro">Rejet</div>
-            <div className="font-display text-xl text-ink-900">Rejeter ce bulletin</div>
+            <div className="label-micro">{tt("Rejet")}</div>
+            <div className="font-display text-xl text-ink-900">{tt("Rejeter ce bulletin")}</div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <label className="label-base">Motif du rejet *</label>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} className="input-base min-h-[110px] py-2" placeholder="Explique brièvement la raison du rejet…" />
+          <label className="label-base">{tt("Motif du rejet *")}</label>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} className="input-base min-h-[110px] py-2" placeholder={tt("Explique brièvement la raison du rejet…")} />
         </div>
         <div className="px-5 py-4 border-t border-ink-200 flex justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={async () => {
-            if (!text.trim()) { toast.error('Motif obligatoire'); return; }
+            if (!text.trim()) { toast.error(tt("Motif obligatoire")); return; }
             setBusy(true);
             try { await onConfirm(text.trim()); } finally { setBusy(false); }
           }} disabled={busy} className="btn-danger">
-            {busy ? <Spinner className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" strokeWidth={2.6} />}
-            Confirmer le rejet
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" strokeWidth={2.6} />}{tt("Confirmer le rejet")}</Button>
         </div>
       </div>
     </div>
@@ -481,27 +473,25 @@ function PayModal({ onClose, onConfirm }: { onClose: () => void; onConfirm: (dat
             <Banknote className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="flex-1">
-            <div className="label-micro">Paiement</div>
-            <div className="font-display text-xl text-ink-900">Marquer comme payé</div>
+            <div className="label-micro">{tt("Paiement")}</div>
+            <div className="font-display text-xl text-ink-900">{tt("Marquer comme payé")}</div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <label className="label-base">Date de paiement *</label>
+          <label className="label-base">{tt("Date de paiement *")}</label>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </div>
         <div className="px-5 py-4 border-t border-ink-200 flex justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={async () => {
-            if (!date) { toast.error('Date obligatoire'); return; }
+            if (!date) { toast.error(tt("Date obligatoire")); return; }
             setBusy(true);
             try { await onConfirm(date); } finally { setBusy(false); }
           }} disabled={busy} className="btn-accent">
-            {busy ? <Spinner className="h-4 w-4" /> : <FileCheck2 className="h-4 w-4" strokeWidth={2.6} />}
-            Confirmer
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <FileCheck2 className="h-4 w-4" strokeWidth={2.6} />}{tt("Confirmer")}</Button>
         </div>
       </div>
     </div>
@@ -522,24 +512,22 @@ function SendOneModal({ employeNom, onClose, onConfirm }: { employeNom?: string;
             <Mail className="h-5 w-5" strokeWidth={2.4} />
           </div>
           <div className="flex-1">
-            <div className="label-micro">Envoi du bulletin</div>
-            <div className="font-display text-xl text-ink-900">Envoyer à {employeNom || "l'employé"}</div>
+            <div className="label-micro">{tt("Envoi du bulletin")}</div>
+            <div className="font-display text-xl text-ink-900">{tt("Envoyer à")}{" "}{employeNom || tt("l'employé")}</div>
           </div>
           <button onClick={onClose} className="h-8 w-8 rounded-md border border-ink-200 bg-white shadow-flat hover:bg-ink-50 inline-flex items-center justify-center">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <label className="label-base">Message RH (optionnel)</label>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} className="input-base min-h-[100px] py-2" placeholder="Note jointe à l'envoi du bulletin…" />
-          <p className="text-[11px] text-ink-500">Le bulletin est envoyé par messagerie interne à l'employé concerné.</p>
+          <label className="label-base">{tt("Message RH (optionnel)")}</label>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} className="input-base min-h-[100px] py-2" placeholder={tt("Note jointe à l'envoi du bulletin…")} />
+          <p className="text-[11px] text-ink-500">{tt("Le bulletin est envoyé par messagerie interne à l'employé concerné.")}</p>
         </div>
         <div className="px-5 py-4 border-t border-ink-200 flex justify-end gap-2">
-          <Button onClick={onClose} className="btn-ghost">Annuler</Button>
+          <Button onClick={onClose} className="btn-ghost">{tt("Annuler")}</Button>
           <Button onClick={async () => { setBusy(true); try { await onConfirm(text.trim()); } finally { setBusy(false); } }} disabled={busy} className="btn-primary">
-            {busy ? <Spinner className="h-4 w-4" /> : <Mail className="h-4 w-4" strokeWidth={2.6} />}
-            Envoyer
-          </Button>
+            {busy ? <Spinner className="h-4 w-4" /> : <Mail className="h-4 w-4" strokeWidth={2.6} />}{tt("Envoyer")}</Button>
         </div>
       </div>
     </div>
@@ -566,7 +554,7 @@ function Section({
           {number}
         </div>
         <div>
-          <div className="label-micro">Bloc {number}</div>
+          <div className="label-micro">{tt("Bloc {{number}}", { number })}</div>
           <div className="font-display text-xl text-ink-900 leading-tight">{title}</div>
         </div>
       </div>

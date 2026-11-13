@@ -1,6 +1,7 @@
 import React from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Check } from 'lucide-react'
+import { tt } from '@/i18n/translate';
 
 export type ModuleImage = { src?: string; alt: string }
 
@@ -28,7 +29,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <div className="relative">
       <div
         aria-hidden
-        className="absolute -bottom-3 left-8 right-8 h-[3px] rounded-full"
+        className="absolute -bottom-3 start-8 end-8 h-[3px] rounded-full"
         style={{ background: 'linear-gradient(90deg, transparent 0%, #F5C518 50%, transparent 100%)' }}
       />
       <div className="panel-accent p-2 sm:p-3 transition-shadow duration-300 hover:shadow-raise-lg">
@@ -44,7 +45,7 @@ function Placeholder({ alt }: { alt: string }) {
   return (
     <div className="h-full w-full flex flex-col items-center justify-center text-center gap-2 text-ink-400 bg-[radial-gradient(rgba(15,14,10,0.05)_1px,transparent_1px)] bg-[length:14px_14px]">
       <div className="h-12 w-12 rounded-md border-2 border-dashed border-ink-300 flex items-center justify-center">
-        <span className="text-xs font-mono">IMG</span>
+        <span className="text-xs font-mono">{tt("IMG")}</span>
       </div>
       <span className="text-xs font-medium px-6">{alt}</span>
     </div>
@@ -62,7 +63,7 @@ export function PageModule({
       <div
         aria-hidden
         className={`pointer-events-none absolute top-1/2 -translate-y-1/2 h-[420px] w-[420px] rounded-full opacity-60 blur-3xl ${
-          reversed ? 'left-0 -translate-x-1/3' : 'right-0 translate-x-1/3'
+          reversed ? 'start-0 -translate-x-1/3' : 'end-0 translate-x-1/3'
         }`}
         style={{ background: 'radial-gradient(circle, rgba(245,197,24,0.18) 0%, transparent 70%)' }}
       />
@@ -86,7 +87,7 @@ export function PageModule({
                 <span className="relative z-10 text-gradient-y">{highlight}</span>
                 <motion.span
                   aria-hidden
-                  className="absolute left-0 bottom-1 h-3 -z-0 rounded-sm origin-left"
+                  className="absolute start-0 bottom-1 h-3 -z-0 rounded-sm origin-left"
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
@@ -118,7 +119,7 @@ export function PageModule({
             {ctaLabel && (
               <a href={ctaHref ?? '#'} className="btn-outline group inline-flex items-center">
                 {ctaLabel}
-                <ArrowRight className="h-4 w-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 ms-2 transition-transform duration-200 group-hover:translate-x-1" />
               </a>
             )}
           </motion.div>

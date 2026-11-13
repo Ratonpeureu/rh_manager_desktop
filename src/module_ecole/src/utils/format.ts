@@ -1,6 +1,7 @@
 import { API_BASE } from "@/lib/api";
 import { VALUE_LABELS } from "../data/enums";
 import type { Row } from "../types/ui";
+import { appLocale } from '@/i18n/format';
 
 export const str = (v: unknown): string => v === null || v === undefined ? "" : String(v);
 
@@ -27,7 +28,7 @@ slice(0, 2).
 map((w) => w.charAt(0).toUpperCase()).
 join("");
 
-const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+const nf = new Intl.NumberFormat(appLocale(), { maximumFractionDigits: 2 });
 export const formatNumber = (v: unknown): string => {
   const n = num(v);
   return n === null ? "—" : nf.format(n);
@@ -49,7 +50,7 @@ export function formatDate(v: unknown): string {
   if (!s) return "—";
   const d = DATE_RE.test(s) ? new Date(`${s}T00:00:00`) : new Date(s);
   if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(appLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function formatDateTime(v: unknown): string {
@@ -57,7 +58,7 @@ export function formatDateTime(v: unknown): string {
   if (!s) return "—";
   const d = new Date(s);
   if (Number.isNaN(d.getTime())) return s;
-  return d.toLocaleString("fr-FR", {
+  return d.toLocaleString(appLocale(), {
     day: "numeric",
     month: "short",
     year: "numeric",

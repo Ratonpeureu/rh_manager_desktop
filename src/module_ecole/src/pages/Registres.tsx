@@ -16,6 +16,7 @@ import { RegistresMatrice } from "../components/registres/RegistresMatrice";
 import { RegistreEditeur } from "../components/registres/RegistreEditeur";
 import { saveFile } from "../utils/files";
 import { str } from "../utils/format";
+import { tt } from '@/i18n/translate';
 
 const COLOR = "#217346";
 
@@ -39,33 +40,31 @@ export function Registres() {
         <PageHeader
           icon={FileSpreadsheetIcon}
           color={COLOR}
-          title="Registres"
-          subtitle={data?.annee ? `Classeurs Excel des classes — ${data.annee}` : "Classeurs Excel des classes"}
+          title={tt("Registres")}
+          subtitle={data?.annee ? tt("Classeurs Excel des classes — {{annee}}", { annee: data.annee }) : tt("Classeurs Excel des classes")}
         />
       </Reveal>
       <Reveal>
         {loading && !data ? (
-          <div className="space-y-2" aria-busy="true" aria-label="Chargement des registres">
+          <div className="space-y-2" aria-busy="true" aria-label={tt("Chargement des registres")}>
             {Array.from({ length: 5 }, (_, i) => (
               <div key={i} className="h-16 animate-pulse rounded-lg bg-black/[0.04]" />
             ))}
           </div>
         ) : error && !data ? (
           <div className="space-y-3">
-            <EmptyState icon={TriangleAlertIcon} title="Impossible de charger les registres" text={error} />
+            <EmptyState icon={TriangleAlertIcon} title={tt("Impossible de charger les registres")} text={error} />
             <div className="flex justify-center">
               <button
                 type="button"
                 onClick={reload}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--em-accent)] px-3 text-[13px] font-medium text-white transition-opacity duration-150 hover:opacity-90"
               >
-                <RefreshCwIcon className="h-4 w-4" aria-hidden />
-                Réessayer
-              </button>
+                <RefreshCwIcon className="h-4 w-4" aria-hidden />{tt("Réessayer")}</button>
             </div>
           </div>
         ) : data && !data.annee ? (
-          <EmptyState icon={CalendarXIcon} title="Aucune année scolaire active" text="Les registres sont tenus pour l'année scolaire active." />
+          <EmptyState icon={CalendarXIcon} title={tt("Aucune année scolaire active")} text={tt("Les registres sont tenus pour l'année scolaire active.")} />
         ) : data ? (
           <TabStage id={enEdition ? "editeur" : "apercu"}>
             {enEdition && type ? (
@@ -80,13 +79,13 @@ export function Registres() {
               />
             ) : (
               <div className="space-y-4">
-                <CommandBar hint="Les registres couvrent l'année scolaire active">
+                <CommandBar hint={tt("Les registres couvrent l'année scolaire active")}>
                   <FormAction
-                    label="Synchroniser les registres"
+                    label={tt("Synchroniser les registres")}
                     icon={RefreshCwIcon}
                     size="sm"
                     variant="primary"
-                    description="Recalcule les classeurs depuis la base. Une classe en échec ne bloque pas les autres."
+                    description={tt("Recalcule les classeurs depuis la base. Une classe en échec ne bloque pas les autres.")}
                     fields={synchroRegistresFields(optionsClasses)}
                     submitLabel="Synchroniser"
                     successMessage="Synchronisation terminée"
@@ -101,10 +100,10 @@ export function Registres() {
                     onDone={reload}
                   />
                   <FormAction
-                    label="Exporter la finance d'un élève"
+                    label={tt("Exporter la finance d'un élève")}
                     icon={FileDownIcon}
                     size="sm"
-                    description="Fichier Excel calculé à la demande, jamais stocké."
+                    description={tt("Fichier Excel calculé à la demande, jamais stocké.")}
                     fields={exportFinanceEleveFields(anneeId)}
                     submitLabel="Exporter"
                     successMessage="Export téléchargé"

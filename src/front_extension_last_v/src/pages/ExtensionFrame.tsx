@@ -5,6 +5,7 @@ import { AlertCircle, ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
 import { getExtensionAccessUrl, extensionErrorMessage } from '../lib/extensions';
 import { useInstalledExtensions } from '../hooks/useInstalledExtensions';
 import { isTauriApp } from '../utils/env';
+import { tt } from '@/i18n/translate';
 
 /* ════════════════════════════════════════════════════════════════════
    DESKTOP : ticket SSO demandé UNIQUEMENT au clic, ouverture dans le
@@ -40,10 +41,7 @@ function ExtensionDesktopLauncher({ slug }: { slug?: string }) {
   return (
     <section className="mx-auto flex max-w-xl flex-col items-center gap-5 py-20 text-center">
       <h1 className="font-display text-3xl text-ink-900">{title}</h1>
-      <p className="text-sm text-ink-600">
-        Dans l'application de bureau, {title} s'ouvre dans votre navigateur avec une
-        session sécurisée à usage unique.
-      </p>
+      <p className="text-sm text-ink-600">{tt("Dans l'application de bureau, {{title}} s'ouvre dans votre navigateur avec une session sécurisée à usage unique.", { title })}</p>
 
       <button
         type="button"
@@ -55,17 +53,15 @@ function ExtensionDesktopLauncher({ slug }: { slug?: string }) {
         ) : (
           <ExternalLink className="h-4 w-4" aria-hidden />
         )}
-        {opening ? 'Ouverture…' : `Ouvrir ${title}`}
+        {opening ? tt("Ouverture…") : tt("Ouvrir {{title}}", { title })}
       </button>
 
       {opened && !error && (
-        <p className="text-xs font-medium text-ink-500">
-          Ouvert dans le navigateur. Vous pouvez relancer pour obtenir un nouveau ticket.
-        </p>
+        <p className="text-xs font-medium text-ink-500">{tt("Ouvert dans le navigateur. Vous pouvez relancer pour obtenir un nouveau ticket.")}</p>
       )}
 
       {error && (
-        <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-left text-sm text-red-700">
+        <div className="flex max-w-md items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-start text-sm text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <span className="break-words">{error}</span>
         </div>
@@ -73,11 +69,8 @@ function ExtensionDesktopLauncher({ slug }: { slug?: string }) {
 
       <div className="flex items-center gap-2">
         <Link to="/app/extensions" className="btn-outline h-9 text-xs">
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Catalogue
-        </Link>
-        <Link to={`/app/extensions/${slug}`} className="btn-outline h-9 text-xs">
-          Configurer
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />{" "}{tt("Catalogue")}</Link>
+        <Link to={`/app/extensions/${slug}`} className="btn-outline h-9 text-xs">{tt("Configurer")}</Link>
       </div>
     </section>
   );
@@ -126,16 +119,12 @@ function ExtensionWebFrame({ slug }: { slug?: string }) {
         <Link
           to="/app/extensions"
           className="inline-flex items-center gap-1.5 h-8 px-2 rounded text-[12px] font-medium text-ink-600 hover:bg-ink-100/70 hover:text-ink-900 transition-colors duration-150 ease-out">
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-          Catalogue
-        </Link>
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />{tt("Catalogue")}</Link>
         <h1 className="font-display text-lg text-ink-900 leading-none truncate">{title}</h1>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <Link
             to={`/app/extensions/${slug}`}
-            className="inline-flex items-center h-8 px-3 rounded text-[12px] font-medium text-ink-600 hover:bg-ink-100/70 hover:text-ink-900 transition-colors duration-150 ease-out">
-            Configurer
-          </Link>
+            className="inline-flex items-center h-8 px-3 rounded text-[12px] font-medium text-ink-600 hover:bg-ink-100/70 hover:text-ink-900 transition-colors duration-150 ease-out">{tt("Configurer")}</Link>
         </div>
       </header>
 
@@ -143,7 +132,7 @@ function ExtensionWebFrame({ slug }: { slug?: string }) {
         {!url && !error && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ink-500">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-            <p className="text-[12px] font-medium">Ouverture de la session sécurisée…</p>
+            <p className="text-[12px] font-medium">{tt("Ouverture de la session sécurisée…")}</p>
           </div>
         )}
 
@@ -158,9 +147,7 @@ function ExtensionWebFrame({ slug }: { slug?: string }) {
                 setError(null);
                 setUrl(null);
               }}
-              className="inline-flex items-center h-8 px-3 rounded border border-ink-200 bg-white text-[12px] font-semibold text-ink-800 hover:border-ink-300 transition-colors duration-150 ease-out">
-              Réessayer
-            </button>
+              className="inline-flex items-center h-8 px-3 rounded border border-ink-200 bg-white text-[12px] font-semibold text-ink-800 hover:border-ink-300 transition-colors duration-150 ease-out">{tt("Réessayer")}</button>
           </div>
         )}
 
@@ -183,10 +170,8 @@ function ExtensionWebFrame({ slug }: { slug?: string }) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-ink-200 bg-white/95 text-[11px] font-semibold text-ink-700 shadow-flat hover:border-ink-300 hover:text-ink-900 transition-colors duration-150 ease-out">
-              <ExternalLink className="h-3 w-3" aria-hidden />
-              Ouvrir dans un onglet
-            </a>
+              className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-ink-200 bg-white/95 text-[11px] font-semibold text-ink-700 shadow-flat hover:border-ink-300 hover:text-ink-900 transition-colors duration-150 ease-out">
+              <ExternalLink className="h-3 w-3" aria-hidden />{tt("Ouvrir dans un onglet")}</a>
           </>
         )}
       </div>

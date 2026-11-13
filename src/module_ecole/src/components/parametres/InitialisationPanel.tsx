@@ -10,6 +10,7 @@ import {
 "../../lib/api_ecole";
 import { useSchool } from "../../contexts/SchoolContext";
 import { ConfirmAction } from "../form/ConfirmAction";
+import { tt } from '@/i18n/translate';
 
 interface Item {
   title: string;
@@ -23,39 +24,39 @@ export function InitialisationPanel() {
   const school = useSchool();
 
   const principal: Item = {
-    title: "Initialisation complète",
-    text: "Met en place en une seule fois toute la configuration de départ : référentiel, paramètres et catalogues.",
+    title: tt("Initialisation complète"),
+    text: tt("Met en place en une seule fois toute la configuration de départ : référentiel, paramètres et catalogues."),
     icon: DatabaseZapIcon,
     run: initialisationComplete,
-    label: "Lancer"
+    label: tt("Lancer")
   };
 
   const miseEnPlace: Item[] = [{
-    title: "Préparer l'établissement",
-    text: "Crée les éléments de base nécessaires au fonctionnement de l'établissement.",
+    title: tt("Préparer l'établissement"),
+    text: tt("Crée les éléments de base nécessaires au fonctionnement de l'établissement."),
     icon: SparklesIcon,
     run: initialiserEtablissement,
-    label: "Préparer"
+    label: tt("Préparer")
   }, {
-    title: "Catalogues communs",
-    text: "Charge les catalogues partagés (matériel scolaire, catégories de dépenses…).",
+    title: tt("Catalogues communs"),
+    text: tt("Charge les catalogues partagés (matériel scolaire, catégories de dépenses…)."),
     icon: BookCopyIcon,
     run: seedCataloguesGlobaux,
-    label: "Charger"
+    label: tt("Charger")
   }];
 
   const maintenance: Item[] = [{
-    title: "Mettre à jour le parcours de tous les élèves",
-    text: "Recalcule l'historique scolaire complet de chaque élève. L'opération peut prendre quelques instants.",
+    title: tt("Mettre à jour le parcours de tous les élèves"),
+    text: tt("Recalcule l'historique scolaire complet de chaque élève. L'opération peut prendre quelques instants."),
     icon: RefreshCwIcon,
     run: recalculerParcoursTousElevesEtAttendre,
-    label: "Mettre à jour"
+    label: tt("Mettre à jour")
   }, {
-    title: "Mettre à jour le parcours de tous les enseignants",
-    text: "Recalcule l'historique et les statistiques de chaque enseignant.",
+    title: tt("Mettre à jour le parcours de tous les enseignants"),
+    text: tt("Recalcule l'historique et les statistiques de chaque enseignant."),
     icon: UsersRoundIcon,
     run: recalculerParcoursTousEnseignantsEtAttendre,
-    label: "Mettre à jour"
+    label: tt("Mettre à jour")
   }];
 
   const renderAction = (it: Item, variant?: "primary") =>
@@ -82,7 +83,7 @@ export function InitialisationPanel() {
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-2">
               <RocketIcon className="h-4 w-4 text-[var(--em-accent)]" aria-hidden="true" />
-              <span className="text-[12px] font-medium text-[var(--em-accent)]">Recommandé pour un nouvel établissement</span>
+              <span className="text-[12px] font-medium text-[var(--em-accent)]">{tt("Recommandé pour un nouvel établissement")}</span>
             </div>
             <h2 id="init-principal" className="text-[18px] font-semibold tracking-tight">{principal.title}</h2>
             <p className="ecole_m-muted mt-1 max-w-2xl text-[13px] leading-relaxed">{principal.text}</p>
@@ -95,7 +96,7 @@ export function InitialisationPanel() {
       <section aria-labelledby="init-miseenplace">
         <div className="mb-3 flex items-center gap-2">
           <SparklesIcon className="ecole_m-muted h-4 w-4" aria-hidden="true" />
-          <h3 id="init-miseenplace" className="text-[14px] font-semibold">Mise en place étape par étape</h3>
+          <h3 id="init-miseenplace" className="text-[14px] font-semibold">{tt("Mise en place étape par étape")}</h3>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           {miseEnPlace.map((it) => {
@@ -123,7 +124,7 @@ export function InitialisationPanel() {
       <section aria-labelledby="init-maintenance">
         <div className="mb-3 flex items-center gap-2">
           <WrenchIcon className="ecole_m-muted h-4 w-4" aria-hidden="true" />
-          <h3 id="init-maintenance" className="text-[14px] font-semibold">Maintenance des données</h3>
+          <h3 id="init-maintenance" className="text-[14px] font-semibold">{tt("Maintenance des données")}</h3>
         </div>
         <div className="ecole_m-card divide-y divide-[var(--em-border)] overflow-hidden">
           {maintenance.map((it) => {

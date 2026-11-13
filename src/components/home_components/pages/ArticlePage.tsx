@@ -6,12 +6,14 @@ import { Footer } from "@/components/home_components/sections/footer";
 import { getBlogArticle, type BlogArticleDetail } from "@/lib/api";
 import { ShareBar } from "../sections/ShareBar";
 import { ArticleSuggestions } from "../sections/ArticleSuggestions";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -34,7 +36,7 @@ export function ArticlePage() {
         if (!cancelled) setArticle(data);
       })
       .catch((e: any) => {
-        if (!cancelled) setError(e?.message || "Article introuvable");
+        if (!cancelled) setError(e?.message || tt("Article introuvable"));
       });
 
     return () => {
@@ -78,17 +80,13 @@ export function ArticlePage() {
           to="/actualites"
           className="inline-flex items-center gap-2 text-sm font-semibold text-ink-600 hover:text-ink-900 transition-colors mb-8"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Tous les articles
-        </Link>
+          <ArrowLeft className="h-4 w-4" />{tt("Tous les articles")}</Link>
 
         {error && (
-          <div className="panel p-6 flex items-start gap-3 border-l-4 border-l-rose-500">
+          <div className="panel p-6 flex items-start gap-3 border-s-4 border-s-rose-500">
             <AlertTriangle className="h-5 w-5 text-rose-600 shrink-0 mt-0.5" />
             <div>
-              <div className="text-sm font-bold text-ink-900">
-                Article indisponible
-              </div>
+              <div className="text-sm font-bold text-ink-900">{tt("Article indisponible")}</div>
               <p className="text-sm text-ink-600">{error}</p>
             </div>
           </div>
@@ -107,8 +105,8 @@ export function ArticlePage() {
           <div className="relative">
             {/* Rail de partage collant — grands écrans uniquement */}
             <aside
-              aria-label="Partager cet article"
-              className="hidden xl:block absolute top-0 -left-24 h-full"
+              aria-label={tt("Partager cet article")}
+              className="hidden xl:block absolute top-0 -start-24 h-full"
             >
               <ShareBar variant="rail" url={shareUrl} titre={article.titre} />
             </aside>

@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { ArrowRight, CalendarDays, Briefcase, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { listJobOffers, type JobOfferListItem } from "@/lib/api";
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 const MAX_OFFRES = 4; // 3 à 5
 
@@ -10,7 +12,7 @@ function formatDate(iso: string | null) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString(appLocale(), {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -29,7 +31,7 @@ export function HomeJobPreview() {
         if (!cancelled) setOffres(data.slice(0, MAX_OFFRES));
       })
       .catch((e: any) => {
-        if (!cancelled) setError(e?.message || "Chargement impossible");
+        if (!cancelled) setError(e?.message || tt("Chargement impossible"));
       });
 
     return () => {
@@ -49,24 +51,18 @@ export function HomeJobPreview() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
-            <div className="label-micro">Emploi</div>
+            <div className="label-micro">{tt("Emploi")}</div>
             <h2
               id="emplois-title"
               className="font-display text-4xl md:text-5xl text-ink-900 tracking-tight leading-[1.1] mb-4"
-            >
-              Offres d'emploi
-            </h2>
-            <p className="text-base md:text-lg text-ink-600 leading-relaxed">
-              Les derniers postes ouverts, par métier, secteur et ville.
-            </p>
+            >{tt("Offres d'emploi")}</h2>
+            <p className="text-base md:text-lg text-ink-600 leading-relaxed">{tt("Les derniers postes ouverts, par métier, secteur et ville.")}</p>
           </div>
 
           <Link
             to="/emplois"
             className="btn-outline inline-flex items-center justify-center shrink-0 whitespace-nowrap"
-          >
-            Voir les offres
-            <ArrowRight className="h-4 w-4 ml-2" />
+          >{tt("Voir les offres")}<ArrowRight className="h-4 w-4 ms-2" />
           </Link>
         </div>
 
@@ -153,9 +149,7 @@ export function HomeJobPreview() {
                       {o.resume_accrocheur}
                     </p>
 
-                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">
-                      Voir l'offre
-                      <ArrowRight className="h-3.5 w-3.5 text-accent-600" />
+                    <span className="mt-auto pt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-ink-800">{tt("Voir l'offre")}<ArrowRight className="h-3.5 w-3.5 text-accent-600" />
                     </span>
                   </div>
                 </Link>

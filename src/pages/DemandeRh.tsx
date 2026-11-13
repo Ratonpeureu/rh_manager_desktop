@@ -55,6 +55,8 @@ import {
   listerConfigTemplates,
   upsertConfigTemplate,
 } from '@/lib/demande_rh_api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 // ══════════════════════════════════════════════════════════════════
 //  TYPES LOCAUX
@@ -88,7 +90,7 @@ function fmtDate(v?: string | null): string {
   if (!v) return '—'
   const d = new Date(v)
   if (Number.isNaN(d.getTime())) return String(v)
-  return d.toLocaleDateString('fr-FR', {
+  return d.toLocaleDateString(appLocale(), {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -206,7 +208,7 @@ function ApercuDocument({
       {state === 'ready' && src && (
         <img
           src={src}
-          alt="Aperçu du document"
+          alt={tt("Aperçu du document")}
           className="absolute inset-0 h-full w-full object-contain"
         />
       )}
@@ -218,13 +220,13 @@ function ApercuDocument({
       {state === 'empty' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center px-4">
           <FileText size={28} className="text-ink-300" />
-          <span className="text-[11px] text-ink-500">{message || 'Aucun document'}</span>
+          <span className="text-[11px] text-ink-500">{message || tt("Aucun document")}</span>
         </div>
       )}
       {state === 'error' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center px-4">
           <FileText size={28} className="text-ink-300" />
-          <span className="text-[11px] text-ink-500">Aperçu indisponible</span>
+          <span className="text-[11px] text-ink-500">{tt("Aperçu indisponible")}</span>
         </div>
       )}
     </div>
@@ -247,8 +249,8 @@ function DemandeCard({
     <div className="panel panel-hover overflow-hidden flex flex-col group animate-slide-up">
       <button
         onClick={onOpen}
-        title="Ouvrir la demande"
-        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-left"
+        title={tt("Ouvrir la demande")}
+        className="relative block w-full bg-ink-50/50 border-b border-ink-200 overflow-hidden text-start"
         style={{ aspectRatio: '210 / 297', maxHeight: 320 }}
       >
         <div className="absolute inset-0 overflow-hidden">
@@ -256,15 +258,14 @@ function DemandeCard({
         </div>
         <div className="absolute inset-0 flex items-center justify-center bg-ink-900/0 group-hover:bg-ink-900/25 transition-all opacity-0 group-hover:opacity-100">
           <span className="inline-flex items-center gap-1.5 px-3 h-9 rounded-md bg-white shadow-lift text-[12px] font-semibold text-ink-900">
-            <Eye size={15} /> Ouvrir
-          </span>
+            <Eye size={15} />{" "}{tt("Ouvrir")}</span>
         </div>
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 start-2">
           <span className="inline-flex items-center gap-1 px-2 h-6 rounded-md bg-white/95 shadow-flat text-[11px] font-mono font-bold text-ink-900">
             <Tag size={11} /> {demande.type_demande}
           </span>
         </div>
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 end-2">
           <StatutBadge statut={demande.statut} />
         </div>
       </button>
@@ -291,16 +292,14 @@ function DemandeCard({
             </span>
             {demande.justificatif_requis && (
               <span className="inline-flex items-center gap-1">
-                <Paperclip size={11} /> Justificatif requis
-              </span>
+                <Paperclip size={11} />{" "}{tt("Justificatif requis")}</span>
             )}
           </div>
         </div>
 
         <div className="mt-auto">
           <Button onClick={onOpen} variant="outline" size="sm" className="w-full">
-            <Eye size={14} /> Ouvrir la demande
-          </Button>
+            <Eye size={14} />{" "}{tt("Ouvrir la demande")}</Button>
         </div>
       </div>
     </div>
@@ -330,7 +329,7 @@ function DemandeDetailPanel({
       setDetail(res)
       setReponse(res.reponse ?? '')
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement de la demande')
+      toast.error(e?.message || tt("Erreur chargement de la demande"))
     } finally {
       if (mounted.current) setLoading(false)
     }
@@ -345,37 +344,37 @@ function DemandeDetailPanel({
   }, [charger])
 
   const dlJustificatif = async () => {
-    const toastId = toast.loading('Téléchargement du justificatif…')
+    const toastId = toast.loading(tt("Téléchargement du justificatif…"))
     try {
       const res = await telechargerJustificatifDemandeRh(demandeId)
       saveBlob(res)
-      toast.success('Justificatif téléchargé', { id: toastId })
+      toast.success(tt("Justificatif téléchargé"), { id: toastId })
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible', { id: toastId })
+      toast.error(e?.message || tt("Téléchargement impossible"), { id: toastId })
     }
   }
 
   const dl = async (format: 'docx' | 'pdf') => {
-    const t = toast.loading('Téléchargement…')
+    const t = toast.loading(tt("Téléchargement…"))
     try {
       const res = await telechargerDocumentDemandeRh(demandeId, format)
       saveBlob(res)
-      toast.success('Document téléchargé', { id: t })
+      toast.success(tt("Document téléchargé"), { id: t })
     } catch (e: any) {
-      toast.error(e?.message || 'Téléchargement impossible', { id: t })
+      toast.error(e?.message || tt("Téléchargement impossible"), { id: t })
     }
   }
 
   const traiter = async (action: 'approuver' | 'rejeter') => {
     setBusy(true)
-    const t = toast.loading(action === 'approuver' ? 'Approbation…' : 'Rejet…')
+    const t = toast.loading(action === 'approuver' ? tt("Approbation…") : tt("Rejet…"))
     try {
       const res = await traiterDemandeRh(demandeId, { action, reponse })
-      toast.success(res.message || 'Demande traitée', { id: t })
+      toast.success(res.message || tt("Demande traitée"), { id: t })
       onChanged()
       await charger()
     } catch (e: any) {
-      toast.error(e?.message || 'Échec du traitement', { id: t })
+      toast.error(e?.message || tt("Échec du traitement"), { id: t })
     } finally {
       if (mounted.current) setBusy(false)
     }
@@ -386,14 +385,13 @@ function DemandeDetailPanel({
       <div className="h-full flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-ink-200">
           <div className="label-micro flex items-center gap-2">
-            <Inbox size={12} /> Demande RH
-          </div>
+            <Inbox size={12} />{" "}{tt("Demande RH")}</div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X size={16} />
           </Button>
         </div>
         <div className="flex-1 flex items-center justify-center">
-          <LoadingBlock label="Chargement…" />
+          <LoadingBlock label={tt("Chargement…")} />
         </div>
       </div>
     )
@@ -407,8 +405,7 @@ function DemandeDetailPanel({
       <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-ink-200 bg-paper">
         <div className="min-w-0">
           <div className="label-micro flex items-center gap-2 mb-1">
-            <Inbox size={12} /> Demande RH · {detail.type_demande}
-          </div>
+            <Inbox size={12} />{" "}{tt("Demande RH · {{type_demande}}", { type_demande: detail.type_demande })}</div>
           <h2 className="font-display text-2xl text-ink-900 tracking-tight truncate">
             {detail.label}
           </h2>
@@ -426,34 +423,33 @@ function DemandeDetailPanel({
 
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
         <section className="panel p-4">
-          <div className="label-micro mb-2">Employé</div>
+          <div className="label-micro mb-2">{tt("Employé")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
             <InfoRow
               icon={<User size={14} />}
-              label="Nom"
+              label={tt("Nom")}
               value={`${nom}${detail.employe_matricule ? ` · ${detail.employe_matricule}` : ''}`}
             />
-            <InfoRow icon={<Briefcase size={14} />} label="Poste" value={detail.employe_poste || '—'} />
-            <InfoRow icon={<Building2 size={14} />} label="Département" value={detail.employe_departement || '—'} />
+            <InfoRow icon={<Briefcase size={14} />} label={tt("Poste")} value={detail.employe_poste || '—'} />
+            <InfoRow icon={<Building2 size={14} />} label={tt("Département")} value={detail.employe_departement || '—'} />
           </div>
         </section>
 
         <section className="panel p-4">
-          <div className="label-micro mb-2">Détail</div>
+          <div className="label-micro mb-2">{tt("Détail")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
             {detail.justificatif_present && (
               <div className="mt-3 pt-3 border-t border-ink-150 col-span-2">
                 <Button variant="outline" size="sm" onClick={dlJustificatif}>
-                  <Paperclip size={14} /> Télécharger le justificatif
-                </Button>
+                  <Paperclip size={14} />{" "}{tt("Télécharger le justificatif")}</Button>
               </div>
             )}
-            <InfoRow icon={<CalendarDays size={14} />} label="Date de début" value={fmtDate(detail.date_debut)} />
-            <InfoRow icon={<CalendarDays size={14} />} label="Date de fin" value={fmtDate(detail.date_fin)} />
-            <InfoRow icon={<Clock size={14} />} label="Délai RH" value={`${detail.delai_rh_jours} jour(s)`} />
+            <InfoRow icon={<CalendarDays size={14} />} label={tt("Date de début")} value={fmtDate(detail.date_debut)} />
+            <InfoRow icon={<CalendarDays size={14} />} label={tt("Date de fin")} value={fmtDate(detail.date_fin)} />
+            <InfoRow icon={<Clock size={14} />} label={tt("Délai RH")} value={`${detail.delai_rh_jours} jour(s)`} />
             <InfoRow
               icon={<Paperclip size={14} />}
-              label="Justificatif"
+              label={tt("Justificatif")}
               value={
                 detail.justificatif_present
                   ? detail.justificatif_nom || 'Fichier joint'
@@ -465,17 +461,13 @@ function DemandeDetailPanel({
           </div>
           {detail.description && (
             <div className="mt-3">
-              <div className="text-[11px] uppercase tracking-wide text-ink-400 font-semibold mb-1">
-                Description
-              </div>
+              <div className="text-[11px] uppercase tracking-wide text-ink-400 font-semibold mb-1">{tt("Description")}</div>
               <p className="text-sm text-ink-800 whitespace-pre-wrap">{detail.description}</p>
             </div>
           )}
           {detail.reponse && (
             <div className="mt-3">
-              <div className="text-[11px] uppercase tracking-wide text-ink-400 font-semibold mb-1">
-                Réponse enregistrée
-              </div>
+              <div className="text-[11px] uppercase tracking-wide text-ink-400 font-semibold mb-1">{tt("Réponse enregistrée")}</div>
               <p className="text-sm text-ink-800 whitespace-pre-wrap">{detail.reponse}</p>
             </div>
           )}
@@ -483,7 +475,7 @@ function DemandeDetailPanel({
 
         {detail.solde_conge && (
           <section className="panel p-4">
-            <div className="label-micro mb-2">Solde de congé</div>
+            <div className="label-micro mb-2">{tt("Solde de congé")}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
               {Object.entries(detail.solde_conge).map(([k, v]) => (
                 <InfoRow
@@ -500,15 +492,13 @@ function DemandeDetailPanel({
         {detail.a_template && (
           <section className="panel p-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="label-micro">Document</div>
+              <div className="label-micro">{tt("Document")}</div>
               {detail.document_disponible && (
                 <div className="flex items-center gap-1.5">
                   <Button variant="outline" size="sm" onClick={() => dl('docx')}>
-                    <FileCode size={14} /> DOCX
-                  </Button>
+                    <FileCode size={14} />{" "}{tt("DOCX")}</Button>
                   <Button variant="outline" size="sm" onClick={() => dl('pdf')}>
-                    <Download size={14} /> PDF
-                  </Button>
+                    <Download size={14} />{" "}{tt("PDF")}</Button>
                 </div>
               )}
             </div>
@@ -518,12 +508,12 @@ function DemandeDetailPanel({
       </div>
 
       <div className="border-t border-ink-200 px-6 py-4 bg-paper space-y-3">
-        <Field label="Réponse">
+        <Field label={tt("Réponse")}>
           <textarea
             value={reponse}
             onChange={(e) => setReponse(e.target.value)}
             rows={2}
-            placeholder="Message adressé à l'employé (facultatif)…"
+            placeholder={tt("Message adressé à l'employé (facultatif)…")}
             className="w-full rounded-md border border-ink-200 bg-white px-3 py-2 text-sm text-ink-800 outline-none focus:border-accent-400 resize-none"
           />
         </Field>
@@ -535,8 +525,7 @@ function DemandeDetailPanel({
             disabled={!enAttente || busy}
             onClick={() => traiter('approuver')}
           >
-            <Check size={16} /> Approuver
-          </Button>
+            <Check size={16} />{" "}{tt("Approuver")}</Button>
           <Button
             variant="danger"
             className="flex-1"
@@ -544,8 +533,7 @@ function DemandeDetailPanel({
             disabled={!enAttente || busy}
             onClick={() => traiter('rejeter')}
           >
-            <X size={16} /> Rejeter
-          </Button>
+            <X size={16} />{" "}{tt("Rejeter")}</Button>
         </div>
       </div>
     </div>
@@ -573,7 +561,7 @@ function EmisesSection() {
       setData(d)
       setTypes(t)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement')
+      toast.error(e?.message || tt("Erreur chargement"))
     } finally {
       setLoading(false)
     }
@@ -583,23 +571,20 @@ function EmisesSection() {
     refresh()
   }, [refresh])
 
-  if (loading) return <LoadingBlock label="Chargement…" />
+  if (loading) return <LoadingBlock label={tt("Chargement…")} />
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button variant="accent" onClick={() => setCreerOpen(true)}>
-          <Plus size={16} /> Créer une demande RH
-        </Button>
+          <Plus size={16} />{" "}{tt("Créer une demande RH")}</Button>
       </div>
 
       {(data?.demandes ?? []).length === 0 ? (
         <section className="panel py-16 text-center">
           <Inbox size={24} className="text-ink-400 mx-auto mb-2" />
-          <div className="text-sm text-ink-600">Aucune demande émise par le RH</div>
-          <div className="text-[11px] text-ink-400 mt-1">
-            Cliquez sur « Créer une demande RH » pour envoyer une demande à un employé.
-          </div>
+          <div className="text-sm text-ink-600">{tt("Aucune demande émise par le RH")}</div>
+          <div className="text-[11px] text-ink-400 mt-1">{tt("Cliquez sur « Créer une demande RH » pour envoyer une demande à un employé.")}</div>
         </section>
       ) : (
         <section className="panel divide-y divide-ink-100">
@@ -679,35 +664,33 @@ function EmiseDetailModal({
       <div className="bg-paper rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl">Détail de la demande</h3>
+            <h3 className="font-display text-xl">{tt("Détail de la demande")}</h3>
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X size={16} />
             </Button>
           </div>
 
           {loading ? (
-            <LoadingBlock label="Chargement…" />
+            <LoadingBlock label={tt("Chargement…")} />
           ) : !detail ? (
-            <div className="text-sm text-ink-500">Demande introuvable</div>
+            <div className="text-sm text-ink-500">{tt("Demande introuvable")}</div>
           ) : (
             <div className="space-y-3">
-              <InfoRow icon={<Tag size={14} />} label="Type" value={detail.label} />
-              <InfoRow icon={<User size={14} />} label="Employé" value={`${detail.employe_nom} · ${detail.employe_matricule}`} />
-              <InfoRow icon={<FileText size={14} />} label="Objet" value={detail.objet} />
-              <InfoRow icon={<Clock size={14} />} label="Statut" value={<StatutBadge statut={detail.statut} />} />
+              <InfoRow icon={<Tag size={14} />} label={tt("Type")} value={detail.label} />
+              <InfoRow icon={<User size={14} />} label={tt("Employé")} value={`${detail.employe_nom} · ${detail.employe_matricule}`} />
+              <InfoRow icon={<FileText size={14} />} label={tt("Objet")} value={detail.objet} />
+              <InfoRow icon={<Clock size={14} />} label={tt("Statut")} value={<StatutBadge statut={detail.statut} />} />
               {detail.date_limite_reponse && (
-                <InfoRow icon={<CalendarDays size={14} />} label="Limite de réponse" value={fmtDate(detail.date_limite_reponse)} />
+                <InfoRow icon={<CalendarDays size={14} />} label={tt("Limite de réponse")} value={fmtDate(detail.date_limite_reponse)} />
               )}
               {detail.reponse_employe && (
-                <InfoRow icon={<FileText size={14} />} label="Réponse de l'employé" value={detail.reponse_employe} />
+                <InfoRow icon={<FileText size={14} />} label={tt("Réponse de l'employé")} value={detail.reponse_employe} />
               )}
             </div>
           )}
 
           <div className="flex gap-2 pt-2">
-            <Button variant="ghost" onClick={onClose} className="flex-1">
-              Fermer
-            </Button>
+            <Button variant="ghost" onClick={onClose} className="flex-1">{tt("Fermer")}</Button>
           </div>
         </div>
       </div>
@@ -744,11 +727,11 @@ function CreerDemandeRHModal({
 
   const submit = async () => {
     if (!employeId || !objet || !message) {
-      toast.error('Employé, objet et message sont requis')
+      toast.error(tt("Employé, objet et message sont requis"))
       return
     }
     setBusy(true)
-    const t = toast.loading('Création…')
+    const t = toast.loading(tt("Création…"))
     try {
       const res = await creerDemandeRH({
         employe_id: employeId,
@@ -759,13 +742,13 @@ function CreerDemandeRHModal({
       })
       toast.success(
         res.a_document
-          ? 'Demande créée · document généré · email envoyé'
-          : 'Demande créée · email envoyé',
+          ? tt("Demande créée · document généré · email envoyé")
+          : tt("Demande créée · email envoyé"),
         { id: t },
       )
       onCreated()
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur', { id: t })
+      toast.error(e?.message || tt("Erreur"), { id: t })
     } finally {
       setBusy(false)
     }
@@ -776,15 +759,15 @@ function CreerDemandeRHModal({
       <div className="bg-paper rounded-lg shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="font-display text-xl">Nouvelle demande RH</h3>
+            <h3 className="font-display text-xl">{tt("Nouvelle demande RH")}</h3>
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X size={16} />
             </Button>
           </div>
 
-          <Field label="Employé destinataire">
+          <Field label={tt("Employé destinataire")}>
             <Select value={employeId} onChange={(e) => setEmployeId(e.target.value)}>
-              <option value="">— Choisir —</option>
+              <option value="">{tt("— Choisir —")}</option>
               {employes.map((e) => (
                 <option key={e.id} value={e.id}>
                   {[e.prenom, e.nom].filter(Boolean).join(' ')}
@@ -794,7 +777,7 @@ function CreerDemandeRHModal({
             </Select>
           </Field>
 
-          <Field label="Type de demande">
+          <Field label={tt("Type de demande")}>
             <Select value={type} onChange={(e) => setType(e.target.value)}>
               {Object.entries(types).map(([code, info]) => (
                 <option key={code} value={code}>
@@ -804,26 +787,26 @@ function CreerDemandeRHModal({
             </Select>
           </Field>
 
-          <Field label="Objet">
+          <Field label={tt("Objet")}>
             <input
               value={objet}
               onChange={(e) => setObjet(e.target.value)}
               className="w-full h-10 rounded-md border border-ink-200 px-3 text-sm"
-              placeholder="Ex: Absence du 01/11/2026"
+              placeholder={tt("Ex: Absence du 01/11/2026")}
             />
           </Field>
 
-          <Field label="Message">
+          <Field label={tt("Message")}>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={5}
               className="w-full rounded-md border border-ink-200 px-3 py-2 text-sm resize-none"
-              placeholder="Corps du message envoyé à l'employé…"
+              placeholder={tt("Corps du message envoyé à l'employé…")}
             />
           </Field>
 
-          <Field label="Délai de réponse (jours)">
+          <Field label={tt("Délai de réponse (jours)")}>
             <input
               type="number"
               value={delai}
@@ -834,12 +817,9 @@ function CreerDemandeRHModal({
           </Field>
 
           <div className="flex gap-2 pt-2">
-            <Button variant="ghost" onClick={onClose} className="flex-1">
-              Annuler
-            </Button>
+            <Button variant="ghost" onClick={onClose} className="flex-1">{tt("Annuler")}</Button>
             <Button variant="accent" onClick={submit} loading={busy} className="flex-1">
-              <Send size={16} /> Créer et envoyer
-            </Button>
+              <Send size={16} />{" "}{tt("Créer et envoyer")}</Button>
           </div>
         </div>
       </div>
@@ -872,7 +852,7 @@ function ConfigTemplatesSection() {
       setTemplates(tpl || [])
       setConfigs(c || [])
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement config')
+      toast.error(e?.message || tt("Erreur chargement config"))
     } finally {
       setLoading(false)
     }
@@ -887,13 +867,13 @@ function ConfigTemplatesSection() {
       await upsertConfigTemplate(type_demande, { template_id, ...extra })
       const c = await listerConfigTemplates()
       setConfigs(c)
-      toast.success('Configuration enregistrée')
+      toast.success(tt("Configuration enregistrée"))
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur')
+      toast.error(e?.message || tt("Erreur"))
     }
   }
 
-  if (loading) return <LoadingBlock label="Chargement…" />
+  if (loading) return <LoadingBlock label={tt("Chargement…")} />
 
   const groupes = [
     {
@@ -920,17 +900,9 @@ function ConfigTemplatesSection() {
     <div className="space-y-6">
       <section className="panel p-4">
         <div className="label-micro mb-1 flex items-center gap-2">
-          <Settings size={12} /> Configuration
-        </div>
-        <p className="text-sm text-ink-600">
-          Associez à chaque type de demande un template DOCX. Le RH pourra ainsi
-          générer automatiquement les documents associés (lettres, attestations,
-          demandes de justification, etc.).
-        </p>
-        <p className="text-[11px] text-ink-400 mt-1">
-          Seuls les modèles au statut <span className="font-mono">ready</span> apparaissent.
-          Aucun template associé = document texte simple sans pièce jointe.
-        </p>
+          <Settings size={12} />{" "}{tt("Configuration")}</div>
+        <p className="text-sm text-ink-600">{tt("Associez à chaque type de demande un template DOCX. Le RH pourra ainsi générer automatiquement les documents associés (lettres, attestations, demandes de justification, etc.).")}</p>
+        <p className="text-[11px] text-ink-400 mt-1">{tt("Seuls les modèles au statut")}{" "}<span className="font-mono">ready</span>{" "}{tt("apparaissent. Aucun template associé = document texte simple sans pièce jointe.")}</p>
       </section>
 
       {groupes.map((g) => (
@@ -940,16 +912,14 @@ function ConfigTemplatesSection() {
             <div className="text-[11px] text-ink-500 mt-0.5">{g.sous_titre}</div>
           </div>
           {g.rows.length === 0 ? (
-            <div className="p-6 text-center text-sm text-ink-500">
-              Aucun type de demande dans ce groupe.
-            </div>
+            <div className="p-6 text-center text-sm text-ink-500">{tt("Aucun type de demande dans ce groupe.")}</div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-ink-500 text-[11px] uppercase tracking-wide">
-                  <th className="px-4 py-2 font-semibold">Type de demande</th>
-                  <th className="px-4 py-2 font-semibold w-24">Workflow</th>
-                  <th className="px-4 py-2 font-semibold">Template associé</th>
+                <tr className="text-start text-ink-500 text-[11px] uppercase tracking-wide">
+                  <th className="px-4 py-2 font-semibold">{tt("Type de demande")}</th>
+                  <th className="px-4 py-2 font-semibold w-24">{tt("Workflow")}</th>
+                  <th className="px-4 py-2 font-semibold">{tt("Template associé")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -973,7 +943,7 @@ function ConfigTemplatesSection() {
                             onChange={(e) => save(code, e.target.value || null)}
                             className="flex-1 h-9 rounded-md border border-ink-200 bg-white px-2 text-sm text-ink-800 outline-none focus:border-accent-400"
                           >
-                            <option value="">— Aucun —</option>
+                            <option value="">{tt("— Aucun —")}</option>
                             {templates.map((t) => (
                               <option key={t.id} value={t.id}>
                                 {t.nom}
@@ -1030,7 +1000,7 @@ export default function ManageDemandePage() {
       })
       setData(res)
     } catch (e: any) {
-      toast.error(e?.message || 'Erreur chargement des demandes')
+      toast.error(e?.message || tt("Erreur chargement des demandes"))
     }
   }, [filtreWorkflow, filtreStatut, filtreType, filtreEmploye, du, au])
 
@@ -1090,21 +1060,14 @@ export default function ManageDemandePage() {
             <div className="relative flex items-end justify-between gap-6 flex-wrap px-6 lg:px-8 py-6">
               <div>
                 <div className="label-micro mb-3 flex items-center gap-2">
-                  <Inbox size={12} /> Ressources humaines · Demandes
-                </div>
-                <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">
-                  Gestion des demandes
-                </h1>
-                <p className="mt-2 max-w-xl text-sm text-ink-600">
-                  Consultez les demandes reçues, créez des demandes RH vers les
-                  employés, et configurez les templates par type.
-                </p>
+                  <Inbox size={12} />{" "}{tt("Ressources humaines · Demandes")}</div>
+                <h1 className="font-display text-4xl md:text-5xl leading-[1.05] text-ink-900 tracking-tight">{tt("Gestion des demandes")}</h1>
+                <p className="mt-2 max-w-xl text-sm text-ink-600">{tt("Consultez les demandes reçues, créez des demandes RH vers les employés, et configurez les templates par type.")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {onglet === 'recues' && (
                   <Button variant="outline" onClick={refresh}>
-                    <RefreshCw size={16} /> Actualiser
-                  </Button>
+                    <RefreshCw size={16} />{" "}{tt("Actualiser")}</Button>
                 )}
               </div>
             </div>
@@ -1115,20 +1078,20 @@ export default function ManageDemandePage() {
                 active={onglet === 'recues'}
                 onClick={() => setOnglet('recues')}
                 icon={<Inbox size={16} />}
-                label="Reçues"
+                label={tt("Reçues")}
                 count={totalToutesWorkflows}
               />
               <TabButton
                 active={onglet === 'emises'}
                 onClick={() => setOnglet('emises')}
                 icon={<Send size={16} />}
-                label="Émises par le RH"
+                label={tt("Émises par le RH")}
               />
               <TabButton
                 active={onglet === 'config'}
                 onClick={() => setOnglet('config')}
                 icon={<Settings size={16} />}
-                label="Configuration"
+                label={tt("Configuration")}
               />
             </div>
           </header>
@@ -1138,13 +1101,13 @@ export default function ManageDemandePage() {
             <>
               {/* Filtres */}
               <section className="panel p-4 flex flex-col lg:flex-row flex-wrap gap-3 items-stretch lg:items-end animate-slide-up">
-                <Field label="Type de demande">
+                <Field label={tt("Type de demande")}>
                   <Select
                     className="w-56"
                     value={filtreType}
                     onChange={(e) => setFiltreType(e.target.value)}
                   >
-                    <option value="">Tous les types</option>
+                    <option value="">{tt("Tous les types")}</option>
                     {Object.entries(types).map(([code, info]) => (
                       <option key={code} value={code}>
                         {info.label || code}
@@ -1153,13 +1116,13 @@ export default function ManageDemandePage() {
                   </Select>
                 </Field>
 
-                <Field label="Statut">
+                <Field label={tt("Statut")}>
                   <Select
                     className="w-44"
                     value={filtreStatut}
                     onChange={(e) => setFiltreStatut(e.target.value)}
                   >
-                    <option value="">Tous les statuts</option>
+                    <option value="">{tt("Tous les statuts")}</option>
                     {statutsDispo.map((s) => (
                       <option key={s} value={s}>
                         {s}
@@ -1168,13 +1131,13 @@ export default function ManageDemandePage() {
                   </Select>
                 </Field>
 
-                <Field label="Employé">
+                <Field label={tt("Employé")}>
                   <Select
                     className="w-64"
                     value={filtreEmploye}
                     onChange={(e) => setFiltreEmploye(e.target.value)}
                   >
-                    <option value="">Tous les employés</option>
+                    <option value="">{tt("Tous les employés")}</option>
                     {employes.map((e) => (
                       <option key={e.id} value={String(e.id)}>
                         {[e.prenom, e.nom].filter(Boolean).join(' ') || e.id}
@@ -1184,7 +1147,7 @@ export default function ManageDemandePage() {
                   </Select>
                 </Field>
 
-                <Field label="Du">
+                <Field label={tt("Du")}>
                   <input
                     type="date"
                     value={du}
@@ -1193,7 +1156,7 @@ export default function ManageDemandePage() {
                   />
                 </Field>
 
-                <Field label="Au">
+                <Field label={tt("Au")}>
                   <input
                     type="date"
                     value={au}
@@ -1202,7 +1165,7 @@ export default function ManageDemandePage() {
                   />
                 </Field>
 
-                <div className="text-xs text-ink-500 font-semibold lg:ml-auto self-end pb-2.5">
+                <div className="text-xs text-ink-500 font-semibold lg:ms-auto self-end pb-2.5">
                   {`${data?.total ?? demandes.length} demande(s) · ${data?.en_attente ?? 0} en attente`}
                 </div>
               </section>
@@ -1213,7 +1176,7 @@ export default function ManageDemandePage() {
                   active={filtreWorkflow === ''}
                   onClick={() => setFiltreWorkflow('')}
                   icon={<Layers size={16} />}
-                  label="Toutes"
+                  label={tt("Toutes")}
                   count={totalToutesWorkflows}
                 />
                 {Object.entries(compteurs).map(([wf, c]) => (
@@ -1230,16 +1193,14 @@ export default function ManageDemandePage() {
 
               {/* Grille */}
               {loading ? (
-                <LoadingBlock label="Chargement…" />
+                <LoadingBlock label={tt("Chargement…")} />
               ) : demandes.length === 0 ? (
                 <section className="panel py-20 text-center animate-slide-up">
                   <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-white border border-ink-200 shadow-raise mb-3">
                     <Inbox size={24} className="text-ink-400" />
                   </div>
-                  <div className="text-sm text-ink-600 font-medium">Aucune demande</div>
-                  <div className="text-[11px] text-ink-400 mt-1">
-                    Aucune demande ne correspond aux filtres sélectionnés.
-                  </div>
+                  <div className="text-sm text-ink-600 font-medium">{tt("Aucune demande")}</div>
+                  <div className="text-[11px] text-ink-400 mt-1">{tt("Aucune demande ne correspond aux filtres sélectionnés.")}</div>
                 </section>
               ) : (
                 <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -1268,7 +1229,7 @@ export default function ManageDemandePage() {
         open={panelOpen}
         onClose={() => setOpenDemandeId(null)}
         width={PANEL_WIDTH}
-        className="border-l border-ink-200 bg-paper !overflow-hidden"
+        className="border-s border-ink-200 bg-paper !overflow-hidden"
       >
         {openDemandeId && (
           <DemandeDetailPanel

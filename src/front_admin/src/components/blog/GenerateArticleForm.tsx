@@ -6,6 +6,7 @@ import {
   CheckCircle2Icon,
 } from 'lucide-react'
 import { apiFetch,CATEGORIES_BLOG } from '../../lib/api'
+import { tt } from '@/i18n/translate';
 
 interface GenerateResponse {
   task_id: string
@@ -38,7 +39,7 @@ export function GenerateArticleForm() {
       setResult(data)
       setPrompt('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Une erreur est survenue')
+      setError(err instanceof Error ? err.message : tt("Une erreur est survenue"))
     } finally {
       setLoading(false)
     }
@@ -51,13 +52,8 @@ export function GenerateArticleForm() {
           <SparklesIcon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-gray-900">
-            Générer un article avec l'IA
-          </h2>
-          <p className="mt-1 text-sm text-gray-500">
-            La rédaction est lancée en tâche de fond par le backend. Un
-            identifiant de tâche est renvoyé immédiatement.
-          </p>
+          <h2 className="text-base font-semibold text-gray-900">{tt("Générer un article avec l'IA")}</h2>
+          <p className="mt-1 text-sm text-gray-500">{tt("La rédaction est lancée en tâche de fond par le backend. Un identifiant de tâche est renvoyé immédiatement.")}</p>
         </div>
       </div>
 
@@ -66,24 +62,20 @@ export function GenerateArticleForm() {
           <label
             htmlFor="blog-prompt"
             className="block text-sm font-medium text-gray-700"
-          >
-            Sujet de l'article
-          </label>
+          >{tt("Sujet de l'article")}</label>
           <textarea
             id="blog-prompt"
             required
             rows={4}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Ex. : pourquoi les PME sénégalaises doivent digitaliser la gestion des congés en 2026"
+            placeholder={tt("Ex. : pourquoi les PME sénégalaises doivent digitaliser la gestion des congés en 2026")}
             className="mt-2 w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
           />
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <label htmlFor="blog-categorie" className="block text-sm font-medium text-gray-700">
-            Catégorie
-          </label>
+          <label htmlFor="blog-categorie" className="block text-sm font-medium text-gray-700">{tt("Catégorie")}</label>
           <select
             id="blog-categorie"
             required
@@ -96,10 +88,7 @@ export function GenerateArticleForm() {
             ))}
           </select>
           {categorie === 'produit' && (
-            <p className="mt-1 text-xs text-amber-600">
-              Cette catégorie autorise l'article à parler de RH Manager (fonctionnalités, prix…).
-              Pour un sujet généraliste, choisissez une autre catégorie.
-            </p>
+            <p className="mt-1 text-xs text-amber-600">{tt("Cette catégorie autorise l'article à parler de RH Manager (fonctionnalités, prix…). Pour un sujet généraliste, choisissez une autre catégorie.")}</p>
           )}
 
           <div className="flex items-end">
@@ -109,9 +98,7 @@ export function GenerateArticleForm() {
                 checked={autoPublish}
                 onChange={(e) => setAutoPublish(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
-              />
-              Publier automatiquement à la fin de la génération
-            </label>
+              />{tt("Publier automatiquement à la fin de la génération")}</label>
           </div>
         </div>
 
@@ -126,11 +113,9 @@ export function GenerateArticleForm() {
                 <Loader2Icon
                   className="h-4 w-4 animate-spin"
                   aria-hidden="true"
-                />
-                Lancement…
-              </>
+                />{tt("Lancement…")}</>
             ) : (
-              'Lancer la génération'
+              tt("Lancer la génération")
             )}
           </button>
         </div>

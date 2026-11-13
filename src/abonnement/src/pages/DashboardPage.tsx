@@ -17,6 +17,8 @@ import { Panel, EmptyState } from '../components/ui/Panel';
 import { Button } from '../components/ui/Button';
 import { useAbonnement } from '@/lib/AbonnementContext';
 import { formatDateFR } from '@/lib/utils';
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 function KpiCard({
   label,
   value,
@@ -45,7 +47,7 @@ function KpiCard({
       }}>
       
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+        className="pointer-events-none absolute -top-12 -end-12 w-44 h-44 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
         style={{
           background: `radial-gradient(circle, ${solid}55 0%, transparent 70%)`
         }} />
@@ -71,7 +73,7 @@ function KpiCard({
         </div>
       </div>
       <div
-        className="absolute left-0 right-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
+        className="absolute start-0 end-0 bottom-0 h-1 opacity-70 group-hover:opacity-100 transition-opacity"
         style={{
           background: gradient
         }} />
@@ -83,7 +85,7 @@ export default function DashboardPage() {
   const { status, isTrial } = useAbonnement();
   const today = useMemo(
     () =>
-    new Date().toLocaleDateString('fr-FR', {
+    new Date().toLocaleDateString(appLocale(), {
       weekday: 'long',
       day: '2-digit',
       month: 'long',
@@ -96,14 +98,14 @@ export default function DashboardPage() {
       {/* HERO */}
       <div className="relative overflow-hidden rounded-2xl border border-ink-200/70 bg-paper shadow-raise">
         <div
-          className="pointer-events-none absolute -top-32 -right-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
+          className="pointer-events-none absolute -top-32 -end-20 w-[420px] h-[420px] rounded-full opacity-50 blur-3xl"
           style={{
             background:
             'radial-gradient(circle, #F5C51866 0%, transparent 60%)'
           }} />
         
         <div
-          className="pointer-events-none absolute -bottom-24 -left-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -start-16 w-[320px] h-[320px] rounded-full opacity-30 blur-3xl"
           style={{
             background:
             'radial-gradient(circle, #F5C51844 0%, transparent 60%)'
@@ -113,15 +115,11 @@ export default function DashboardPage() {
         <div className="relative px-6 sm:px-8 py-6 sm:py-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-ink-900 text-white text-[10px] font-bold uppercase tracking-[.16em] shadow-raise mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />
-              Tableau de bord · en direct
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">
-              Aujourd'hui,
-              <span className="relative inline-block ml-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-400 animate-pulse" />{tt("Tableau de bord · en direct")}</div>
+            <h1 className="text-3xl sm:text-4xl font-black text-ink-900 tracking-tight leading-tight">{tt("Aujourd'hui,")}<span className="relative inline-block ms-2">
                 <span className="relative z-10 capitalize">{today}</span>
                 <span
-                  className="absolute left-0 right-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
+                  className="absolute start-0 end-0 bottom-1 h-2 -z-0 rounded-sm opacity-60"
                   style={{
                     background:
                     'linear-gradient(90deg, #F5C518 0%, transparent 100%)'
@@ -129,28 +127,19 @@ export default function DashboardPage() {
                 
               </span>
             </h1>
-            <p className="mt-2 text-sm text-ink-500 max-w-xl">
-              Présence, pointages et événements RH en temps réel — synchronisés
-              toutes les 30 secondes.
-            </p>
+            <p className="mt-2 text-sm text-ink-500 max-w-xl">{tt("Présence, pointages et événements RH en temps réel — synchronisés toutes les 30 secondes.")}</p>
           </div>
           <div className="flex items-center gap-2">
             <Link to="/app/pointage">
               <Button
                 variant="accent"
                 className="shadow-glow-y"
-                leftIcon={<Clock className="w-4 h-4" />}>
-                
-                Pointage
-              </Button>
+                leftIcon={<Clock className="w-4 h-4" />}>{tt("Pointage")}</Button>
             </Link>
             <Link to="/app/calendrier">
               <Button
                 variant="outline"
-                leftIcon={<CalendarDays className="w-4 h-4" />}>
-                
-                Agenda
-              </Button>
+                leftIcon={<CalendarDays className="w-4 h-4" />}>{tt("Agenda")}</Button>
             </Link>
           </div>
         </div>
@@ -159,7 +148,7 @@ export default function DashboardPage() {
       {/* KPIs (mock) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label="Effectif total"
+          label={tt("Effectif total")}
           value={48}
           sub="employés inscrits"
           Icon={Users}
@@ -168,7 +157,7 @@ export default function DashboardPage() {
           delay={0} />
         
         <KpiCard
-          label="En service"
+          label={tt("En service")}
           value={32}
           sub="en poste actuellement"
           Icon={UserCheck}
@@ -177,7 +166,7 @@ export default function DashboardPage() {
           delay={80} />
         
         <KpiCard
-          label="En pause"
+          label={tt("En pause")}
           value={6}
           sub="pause en cours"
           Icon={Coffee}
@@ -186,7 +175,7 @@ export default function DashboardPage() {
           delay={160} />
         
         <KpiCard
-          label="Absents"
+          label={tt("Absents")}
           value={10}
           sub="pas encore pointé"
           Icon={UserX}
@@ -210,12 +199,8 @@ export default function DashboardPage() {
               <CreditCard className="w-6 h-6" strokeWidth={2.2} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[.14em] text-ink-500">
-                Essai gratuit · {status.trial_jours_restants} jours restants
-              </p>
-              <p className="font-display text-lg font-bold text-ink-900">
-                Activez votre abonnement avant le{' '}
-                {formatDateFR(status.trial_end, {
+              <p className="text-[10px] font-bold uppercase tracking-[.14em] text-ink-500">{tt("Essai gratuit · {{trial_jours_restants}} jours restants", { trial_jours_restants: status.trial_jours_restants })}</p>
+              <p className="font-display text-lg font-bold text-ink-900">{tt("Activez votre abonnement avant le")}{" "}{formatDateFR(status.trial_end, {
                 day: '2-digit',
                 month: 'long'
               })}
@@ -224,10 +209,7 @@ export default function DashboardPage() {
             <Link to="/app/abonnement/upgrade">
               <Button
               variant="primary"
-              rightIcon={<ArrowRight className="w-4 h-4" />}>
-              
-                Voir les formules
-              </Button>
+              rightIcon={<ArrowRight className="w-4 h-4" />}>{tt("Voir les formules")}</Button>
             </Link>
           </div>
         </div>
@@ -237,34 +219,32 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2">
           <Panel
-            title="Présence du jour"
-            subtitle="32 employés en activité"
+            title={tt("Présence du jour")}
+            subtitle={tt("32 employés en activité")}
             icon={<UserCheck className="w-4 h-4" />}
             right={
             <Link
               to="/app/employes"
-              className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">
-              
-                Voir tous <ArrowRight className="w-3 h-3" />
+              className="text-xs font-semibold text-ink-700 hover:text-accent-700 inline-flex items-center gap-1">{tt("Voir tous")}{" "}<ArrowRight className="w-3 h-3" />
               </Link>
             }>
             
             <EmptyState
-              title="Aperçu de votre équipe"
-              description="Cette section affichera la liste détaillée des présences une fois connectée."
+              title={tt("Aperçu de votre équipe")}
+              description={tt("Cette section affichera la liste détaillée des présences une fois connectée.")}
               icon={<Activity className="w-6 h-6" />} />
             
           </Panel>
         </div>
         <div>
           <Panel
-            title="Alertes"
-            subtitle="0 alerte active"
+            title={tt("Alertes")}
+            subtitle={tt("0 alerte active")}
             icon={<Bell className="w-4 h-4" />}>
             
             <EmptyState
-              title="Aucune alerte"
-              description="Vous serez notifié des retards et anomalies en temps réel."
+              title={tt("Aucune alerte")}
+              description={tt("Vous serez notifié des retards et anomalies en temps réel.")}
               icon={<Sparkles className="w-6 h-6" />} />
             
           </Panel>

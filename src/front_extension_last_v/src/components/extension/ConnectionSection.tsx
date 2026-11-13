@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import type { InstallExtensionResult, MarketplaceExtension } from '../../lib/extensions';
+import { tt } from '@/i18n/translate';
 
 export interface BrandTheme {
   signature: string;
@@ -64,7 +65,7 @@ export function ConnectionSection({
       setNotifiedEmail(result.notified_email);
       onConnected();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Installation impossible.");
+      setError(err instanceof Error ? err.message : tt("Installation impossible."));
     }
   }
 
@@ -77,7 +78,7 @@ export function ConnectionSection({
       setPassword('');
       onConnected();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Connexion refusée.');
+      setError(err instanceof Error ? err.message : tt("Connexion refusée."));
     } finally {
       setSubmitting(false);
     }
@@ -91,7 +92,7 @@ export function ConnectionSection({
       setConfirmingDisconnect(false);
       setNotifiedEmail(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Déconnexion impossible.');
+      setError(err instanceof Error ? err.message : tt("Déconnexion impossible."));
     } finally {
       setSubmitting(false);
     }
@@ -103,13 +104,11 @@ export function ConnectionSection({
     <section aria-labelledby="config-connexion" className="border-b border-ash-200/70 px-6 py-7">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 id="config-connexion" className="font-display text-lg font-semibold text-ash-900">
-            Connexion à {extensionName}
-          </h3>
+          <h3 id="config-connexion" className="font-display text-lg font-semibold text-ash-900">{tt("Connexion à {{extensionName}}", { extensionName })}</h3>
           <p className="mt-1 text-sm leading-6 text-ash-600">
             {installable
-              ? `rh_manager crée votre compte ${extensionName} et vous envoie les identifiants par email. Aucune inscription manuelle nécessaire.`
-              : `Les identifiants sont validés par un login réel côté ${extensionName}, puis chiffrés et stockés par rh_manager.`}
+              ? tt("rh_manager crée votre compte {{extensionName}} et vous envoie les identifiants par email. Aucune inscription manuelle nécessaire.", { extensionName })
+              : tt("Les identifiants sont validés par un login réel côté {{extensionName}}, puis chiffrés et stockés par rh_manager.", { extensionName })}
           </p>
         </div>
         <span
@@ -125,21 +124,17 @@ export function ConnectionSection({
 
       <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
         <div className="rounded-xl bg-ash-100/70 px-4 py-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-            Connexion requise
-          </dt>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Connexion requise")}</dt>
           <dd className="mt-1 font-medium text-ash-900">
-            {entry.requires_connection ? 'Oui' : 'Non'}
+            {entry.requires_connection ? tt("Oui") : tt("Non")}
           </dd>
         </div>
         <div className="rounded-xl bg-ash-100/70 px-4 py-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-            Ressources synchronisables
-          </dt>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Ressources synchronisables")}</dt>
           <dd className="mt-1 font-medium text-ash-900">
             {entry.supported_resources.length > 0
               ? entry.supported_resources.join(', ')
-              : 'Aucune'}
+              : tt("Aucune")}
           </dd>
         </div>
       </dl>
@@ -151,9 +146,7 @@ export function ConnectionSection({
               className="h-4 w-4"
               style={{ color: brand.signature }}
               aria-hidden="true"
-            />
-            Extension connectée
-          </span>
+            />{tt("Extension connectée")}</span>
           {confirmingDisconnect ? (
             <div className="flex items-center gap-2">
               <button
@@ -165,24 +158,18 @@ export function ConnectionSection({
                   <Loader2Icon className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
                   <UnplugIcon className="h-4 w-4" aria-hidden="true" />
-                )}
-                Confirmer la déconnexion
-              </button>
+                )}{tt("Confirmer la déconnexion")}</button>
               <button
                 type="button"
                 onClick={() => setConfirmingDisconnect(false)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">
-                Annuler
-              </button>
+                className="rounded-xl px-3 py-2 text-sm font-medium text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">{tt("Annuler")}</button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setConfirmingDisconnect(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-ash-300 bg-paper px-4 py-2 text-sm font-semibold text-ash-900 transition-colors duration-150 ease-out hover:bg-ash-100">
-              <UnplugIcon className="h-4 w-4" aria-hidden="true" />
-              Déconnecter
-            </button>
+              <UnplugIcon className="h-4 w-4" aria-hidden="true" />{tt("Déconnecter")}</button>
           )}
         </div>
       ) : installable && !showManualForm ? (
@@ -200,7 +187,7 @@ export function ConnectionSection({
               ) : (
                 <SparklesIcon className="h-4 w-4" aria-hidden="true" />
               )}
-              {installing ? 'Création du compte…' : `Installer ${extensionName}`}
+              {installing ? tt("Création du compte…") : tt("Installer {{extensionName}}", { extensionName })}
             </button>
           </div>
 
@@ -209,25 +196,19 @@ export function ConnectionSection({
               role="status"
               className="inline-flex items-start gap-2 rounded-xl px-4 py-3 text-sm font-medium"
               style={{ backgroundColor: brand.signatureSoft, color: brand.signature }}>
-              <MailCheckIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              Compte créé. Vos identifiants viennent de vous être envoyés par email.
-            </p>
+              <MailCheckIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{tt("Compte créé. Vos identifiants viennent de vous être envoyés par email.")}</p>
           )}
 
           <button
             type="button"
             onClick={() => setShowManualForm(true)}
-            className="justify-self-start text-sm font-medium text-ash-600 underline decoration-ash-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-ash-900">
-            J'ai déjà un compte {extensionName} — le relier manuellement
-          </button>
+            className="justify-self-start text-sm font-medium text-ash-600 underline decoration-ash-300 underline-offset-4 transition-colors duration-150 ease-out hover:text-ash-900">{tt("J'ai déjà un compte {{extensionName}} — le relier manuellement", { extensionName })}</button>
         </div>
       ) : (
         <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-                Email {extensionName}
-              </span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Email {{extensionName}}", { extensionName })}</span>
               <input
                 type="email"
                 required
@@ -239,9 +220,7 @@ export function ConnectionSection({
               />
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-ash-500">
-                Mot de passe
-              </span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-ash-500">{tt("Mot de passe")}</span>
               <input
                 type="password"
                 required
@@ -263,15 +242,13 @@ export function ConnectionSection({
               ) : (
                 <PlugIcon className="h-4 w-4" aria-hidden="true" />
               )}
-              {submitting ? 'Connexion en cours…' : 'Relier le compte'}
+              {submitting ? tt("Connexion en cours…") : tt("Relier le compte")}
             </button>
             {installable && showManualForm && (
               <button
                 type="button"
                 onClick={() => setShowManualForm(false)}
-                className="text-sm font-medium text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">
-                Revenir à l'installation automatique
-              </button>
+                className="text-sm font-medium text-ash-600 transition-colors duration-150 ease-out hover:text-ash-900">{tt("Revenir à l'installation automatique")}</button>
             )}
           </div>
         </form>

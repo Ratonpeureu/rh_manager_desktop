@@ -35,6 +35,8 @@ import {
   documentView,
   type DocumentGenere,
 } from '@/lib/document_temp_api'
+import { tt } from '@/i18n/translate';
+import { appLocale } from '@/i18n/format';
 
 type EmployeeDocumentTab = 'overview' | 'documents' | 'photos' | 'rh'
 
@@ -110,7 +112,7 @@ export default function EmployeeDocumentsTabs({
     } catch (requestError: any) {
       setError(
         requestError?.message ||
-          'Impossible de charger les ressources de cet employé.',
+          tt("Impossible de charger les ressources de cet employé."),
       )
     } finally {
       setLoading(false)
@@ -162,7 +164,7 @@ export default function EmployeeDocumentsTabs({
       setEmployeeDocuments(Array.isArray(documents) ? documents : [])
     } catch (requestError: any) {
       setError(
-        requestError?.message || 'Impossible d’ajouter le document.',
+        requestError?.message || tt("Impossible d’ajouter le document."),
       )
     } finally {
       setUploading(false)
@@ -184,7 +186,7 @@ export default function EmployeeDocumentsTabs({
 
       await refreshData()
     } catch (requestError: any) {
-      setError(requestError?.message || 'Impossible d’ajouter la photo.')
+      setError(requestError?.message || tt("Impossible d’ajouter la photo."))
     } finally {
       setUploading(false)
     }
@@ -194,7 +196,7 @@ export default function EmployeeDocumentsTabs({
     if (readOnly) return
 
     const confirmed = window.confirm(
-      'Supprimer définitivement ce document employé ?',
+      tt("Supprimer définitivement ce document employé ?"),
     )
 
     if (!confirmed) return
@@ -206,7 +208,7 @@ export default function EmployeeDocumentsTabs({
         documents.filter((document) => document.id !== documentId),
       )
     } catch (requestError: any) {
-      setError(requestError?.message || 'Impossible de supprimer le document.')
+      setError(requestError?.message || tt("Impossible de supprimer le document."))
     }
   }
 
@@ -214,7 +216,7 @@ export default function EmployeeDocumentsTabs({
     if (readOnly) return
 
     const confirmed = window.confirm(
-      'Supprimer définitivement cette photo employé ?',
+      tt("Supprimer définitivement cette photo employé ?"),
     )
 
     if (!confirmed) return
@@ -237,7 +239,7 @@ export default function EmployeeDocumentsTabs({
         return nextUrls
       })
     } catch (requestError: any) {
-      setError(requestError?.message || 'Impossible de supprimer la photo.')
+      setError(requestError?.message || tt("Impossible de supprimer la photo."))
     }
   }
 
@@ -250,7 +252,7 @@ export default function EmployeeDocumentsTabs({
         file.filename || document.filename || `document_${document.id}`,
       )
     } catch (requestError: any) {
-      setError(requestError?.message || 'Impossible de télécharger le document.')
+      setError(requestError?.message || tt("Impossible de télécharger le document."))
     }
   }
 
@@ -272,7 +274,7 @@ export default function EmployeeDocumentsTabs({
       setEmployeeDocuments(Array.isArray(documents) ? documents : [])
     } catch (requestError: any) {
       setError(
-        requestError?.message || 'Impossible de remplacer le document.',
+        requestError?.message || tt("Impossible de remplacer le document."),
       )
     } finally {
       setUploading(false)
@@ -294,7 +296,7 @@ export default function EmployeeDocumentsTabs({
     } catch (requestError: any) {
       setError(
         requestError?.message ||
-          'Impossible de télécharger le document RH généré.',
+          tt("Impossible de télécharger le document RH généré."),
       )
     }
   }
@@ -313,7 +315,7 @@ export default function EmployeeDocumentsTabs({
       })
     } catch (requestError: any) {
       setError(
-        requestError?.message || 'Impossible de prévisualiser le document.',
+        requestError?.message || tt("Impossible de prévisualiser le document."),
       )
     }
   }
@@ -334,25 +336,25 @@ export default function EmployeeDocumentsTabs({
   }> = [
     {
       id: 'overview',
-      label: 'Vue d’ensemble',
+      label: tt("Vue d’ensemble"),
       count: stats.documents + stats.photos + stats.rhDocuments,
       icon: FileText,
     },
     {
       id: 'documents',
-      label: 'Documents employés',
+      label: tt("Documents employés"),
       count: stats.documents,
       icon: FileText,
     },
     {
       id: 'photos',
-      label: 'Photos',
+      label: tt("Photos"),
       count: stats.photos,
       icon: ImageIcon,
     },
     {
       id: 'rh',
-      label: 'Documents RH',
+      label: tt("Documents RH"),
       count: stats.rhDocuments,
       icon: FileSignature,
     },
@@ -363,16 +365,11 @@ export default function EmployeeDocumentsTabs({
       <header className="panel overflow-hidden">
         <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="label-micro mb-2">Dossier employé</div>
+            <div className="label-micro mb-2">{tt("Dossier employé")}</div>
 
-            <h2 className="font-display text-2xl text-ink-900">
-              Documents & médias · {employeeName}
-            </h2>
+            <h2 className="font-display text-2xl text-ink-900">{tt("Documents & médias · {{employeeName}}", { employeeName })}</h2>
 
-            <p className="mt-1 text-sm text-ink-600">
-              Consultez les pièces ajoutées à la fiche, les photos et les
-              documents générés par les RH.
-            </p>
+            <p className="mt-1 text-sm text-ink-600">{tt("Consultez les pièces ajoutées à la fiche, les photos et les documents générés par les RH.")}</p>
           </div>
 
           <Button
@@ -382,13 +379,11 @@ export default function EmployeeDocumentsTabs({
             onClick={() => void refreshData()}
             loading={loading}
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Actualiser
-          </Button>
+            <RefreshCw className="h-3.5 w-3.5" />{tt("Actualiser")}</Button>
         </div>
 
         <nav
-          aria-label="Catégories du dossier employé"
+          aria-label={tt("Catégories du dossier employé")}
           className="flex overflow-x-auto border-t border-ink-200 px-3 pt-3 gap-1"
         >
           {tabs.map((tab) => {
@@ -437,7 +432,7 @@ export default function EmployeeDocumentsTabs({
             type="button"
             onClick={() => setError('')}
             className="shrink-0"
-            aria-label="Fermer le message d’erreur"
+            aria-label={tt("Fermer le message d’erreur")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -498,7 +493,7 @@ export default function EmployeeDocumentsTabs({
           className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/50 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label={`Aperçu de ${preview.filename}`}
+          aria-label={tt("Aperçu de {{filename}}", { filename: preview.filename })}
         >
           <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-lg bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-ink-200 px-4 py-3">
@@ -506,16 +501,14 @@ export default function EmployeeDocumentsTabs({
                 <p className="truncate text-sm font-semibold text-ink-900">
                   {preview.filename}
                 </p>
-                <p className="text-[11px] text-ink-500">
-                  Prévisualisation du document RH
-                </p>
+                <p className="text-[11px] text-ink-500">{tt("Prévisualisation du document RH")}</p>
               </div>
 
               <button
                 type="button"
                 onClick={closePreview}
                 className="rounded-md p-2 text-ink-500 hover:bg-ink-100 hover:text-ink-900"
-                aria-label="Fermer l’aperçu"
+                aria-label={tt("Fermer l’aperçu")}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -588,28 +581,28 @@ function OverviewTab({
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
-          label="Documents ajoutés"
+          label={tt("Documents ajoutés")}
           value={stats.documents}
           icon={FileText}
           onClick={() => onChangeTab('documents')}
         />
 
         <StatCard
-          label="Photos"
+          label={tt("Photos")}
           value={stats.photos}
           icon={ImageIcon}
           onClick={() => onChangeTab('photos')}
         />
 
         <StatCard
-          label="Documents RH"
+          label={tt("Documents RH")}
           value={stats.rhDocuments}
           icon={FileSignature}
           onClick={() => onChangeTab('rh')}
         />
 
         <StatCard
-          label="Documents signés"
+          label={tt("Documents signés")}
           value={stats.signed}
           icon={FileSignature}
           onClick={() => onChangeTab('rh')}
@@ -619,18 +612,16 @@ function OverviewTab({
       <div className="panel p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <div className="label-micro">Activité récente</div>
-            <h3 className="font-display text-xl text-ink-900">
-              Dernières ressources ajoutées
-            </h3>
+            <div className="label-micro">{tt("Activité récente")}</div>
+            <h3 className="font-display text-xl text-ink-900">{tt("Dernières ressources ajoutées")}</h3>
           </div>
         </div>
 
         {recentItems.length === 0 ? (
           <EmptyState
             icon={FolderIcon}
-            title="Aucune ressource enregistrée"
-            description="Les documents, photos et fichiers RH apparaîtront ici."
+            title={tt("Aucune ressource enregistrée")}
+            description={tt("Les documents, photos et fichiers RH apparaîtront ici.")}
           />
         ) : (
           <div className="divide-y divide-ink-150">
@@ -642,7 +633,7 @@ function OverviewTab({
                   key={item.id}
                   type="button"
                   onClick={() => onChangeTab(item.tab)}
-                  className="flex w-full items-center gap-3 py-3 text-left transition-colors hover:bg-ink-50"
+                  className="flex w-full items-center gap-3 py-3 text-start transition-colors hover:bg-ink-50"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-50 text-accent-700">
                     <Icon className="h-4 w-4" />
@@ -657,9 +648,7 @@ function OverviewTab({
                     </p>
                   </div>
 
-                  <span className="text-xs font-semibold text-ink-500">
-                    Voir
-                  </span>
+                  <span className="text-xs font-semibold text-ink-500">{tt("Voir")}</span>
                 </button>
               )
             })}
@@ -691,13 +680,9 @@ function EmployeeDocumentsTab({
     <div className="panel p-5">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="label-micro">Dossier employé</div>
-          <h3 className="font-display text-xl text-ink-900">
-            Documents ajoutés à la fiche
-          </h3>
-          <p className="mt-1 text-sm text-ink-600">
-            Contrats, pièces d’identité, justificatifs et documents internes.
-          </p>
+          <div className="label-micro">{tt("Dossier employé")}</div>
+          <h3 className="font-display text-xl text-ink-900">{tt("Documents ajoutés à la fiche")}</h3>
+          <p className="mt-1 text-sm text-ink-600">{tt("Contrats, pièces d’identité, justificatifs et documents internes.")}</p>
         </div>
 
         {!readOnly && (
@@ -706,10 +691,7 @@ function EmployeeDocumentsTab({
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Upload className="h-4 w-4" />
-            )}
-            Ajouter des documents
-
-            <input
+            )}{tt("Ajouter des documents")}<input
               type="file"
               multiple
               className="hidden"
@@ -726,8 +708,8 @@ function EmployeeDocumentsTab({
       {documents.length === 0 ? (
         <EmptyState
           icon={FileText}
-          title="Aucun document employé"
-          description="Ajoutez un contrat, une pièce d’identité ou tout document utile au dossier."
+          title={tt("Aucun document employé")}
+          description={tt("Ajoutez un contrat, une pièce d’identité ou tout document utile au dossier.")}
         />
       ) : (
         <div className="space-y-2">
@@ -742,18 +724,18 @@ function EmployeeDocumentsTab({
 
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-ink-900">
-                  {document.filename || `Document ${document.id}`}
+                  {document.filename || tt("Document {{id}}", { id: document.id })}
                 </p>
 
                 <p className="mt-0.5 text-[11px] font-mono text-ink-500">
-                  {document.mime_type || 'Type non renseigné'} ·{' '}
+                  {document.mime_type || tt("Type non renseigné")} ·{' '}
                   {formatDate(document.created_at)}
                 </p>
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
                 <IconActionButton
-                  label="Télécharger"
+                  label={tt("Télécharger")}
                   icon={Download}
                   onClick={() => void onDownload(document)}
                 />
@@ -761,7 +743,7 @@ function EmployeeDocumentsTab({
                 {!readOnly && (
                   <label className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-ink-600 hover:bg-ink-100 hover:text-ink-900">
                     <RefreshCw className="h-4 w-4" />
-                    <span className="sr-only">Remplacer le document</span>
+                    <span className="sr-only">{tt("Remplacer le document")}</span>
 
                     <input
                       type="file"
@@ -776,7 +758,7 @@ function EmployeeDocumentsTab({
 
                 {!readOnly && (
                   <IconActionButton
-                    label="Supprimer"
+                    label={tt("Supprimer")}
                     icon={Trash2}
                     danger
                     onClick={() => void onDelete(document.id)}
@@ -810,13 +792,9 @@ function EmployeePhotosTab({
     <div className="panel p-5">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="label-micro">Galerie</div>
-          <h3 className="font-display text-xl text-ink-900">
-            Photos de l’employé
-          </h3>
-          <p className="mt-1 text-sm text-ink-600">
-            Photo de profil, CNI, signature ou autres visuels utiles.
-          </p>
+          <div className="label-micro">{tt("Galerie")}</div>
+          <h3 className="font-display text-xl text-ink-900">{tt("Photos de l’employé")}</h3>
+          <p className="mt-1 text-sm text-ink-600">{tt("Photo de profil, CNI, signature ou autres visuels utiles.")}</p>
         </div>
 
         {!readOnly && (
@@ -825,10 +803,7 @@ function EmployeePhotosTab({
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Plus className="h-4 w-4" />
-            )}
-            Ajouter des photos
-
-            <input
+            )}{tt("Ajouter des photos")}<input
               type="file"
               accept="image/*"
               multiple
@@ -846,8 +821,8 @@ function EmployeePhotosTab({
       {photos.length === 0 ? (
         <EmptyState
           icon={ImageIcon}
-          title="Aucune photo enregistrée"
-          description="Ajoutez des photos de profil, signatures ou pièces visuelles."
+          title={tt("Aucune photo enregistrée")}
+          description={tt("Ajoutez des photos de profil, signatures ou pièces visuelles.")}
         />
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
@@ -860,7 +835,7 @@ function EmployeePhotosTab({
                 {photoUrls[photo.id] ? (
                   <img
                     src={photoUrls[photo.id]}
-                    alt={photo.description || photo.filename || 'Photo employé'}
+                    alt={photo.description || photo.filename || tt("Photo employé")}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -875,7 +850,7 @@ function EmployeePhotosTab({
                   {photo.description ||
                     photo.filename ||
                     photo.type_photo ||
-                    'Photo employé'}
+                    tt("Photo employé")}
                 </p>
 
                 <p className="text-[10px] font-mono text-ink-500">
@@ -888,9 +863,7 @@ function EmployeePhotosTab({
                     onClick={() => void onDelete(photo.id)}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-danger hover:text-ink-900"
                   >
-                    <Trash2 className="h-3 w-3" />
-                    Supprimer
-                  </button>
+                    <Trash2 className="h-3 w-3" />{tt("Supprimer")}</button>
                 )}
               </div>
             </article>
@@ -913,21 +886,16 @@ function GeneratedRhDocumentsTab({
   return (
     <div className="panel p-5">
       <div className="mb-5">
-        <div className="label-micro">Production RH</div>
-        <h3 className="font-display text-xl text-ink-900">
-          Documents RH générés pour cet employé
-        </h3>
-        <p className="mt-1 text-sm text-ink-600">
-          Contrats, avenants, attestations, courriers et documents générés
-          depuis les modèles RH.
-        </p>
+        <div className="label-micro">{tt("Production RH")}</div>
+        <h3 className="font-display text-xl text-ink-900">{tt("Documents RH générés pour cet employé")}</h3>
+        <p className="mt-1 text-sm text-ink-600">{tt("Contrats, avenants, attestations, courriers et documents générés depuis les modèles RH.")}</p>
       </div>
 
       {documents.length === 0 ? (
         <EmptyState
           icon={FileSignature}
-          title="Aucun document RH généré"
-          description="Les documents créés depuis vos modèles RH pour cet employé apparaîtront ici."
+          title={tt("Aucun document RH généré")}
+          description={tt("Les documents créés depuis vos modèles RH pour cet employé apparaîtront ici.")}
         />
       ) : (
         <div className="space-y-2">
@@ -944,11 +912,11 @@ function GeneratedRhDocumentsTab({
                 <p className="truncate text-sm font-semibold text-ink-900">
                   {document.nom_document ||
                     document.categorie_document ||
-                    'Document RH'}
+                    tt("Document RH")}
                 </p>
 
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-500">
-                  <span>{document.categorie_document || 'Document RH'}</span>
+                  <span>{document.categorie_document || tt("Document RH")}</span>
                   <span>·</span>
                   <span>{formatDate(document.date_generation)}</span>
                   <span>·</span>
@@ -959,14 +927,14 @@ function GeneratedRhDocumentsTab({
               <div className="flex shrink-0 items-center gap-1">
                 {document.has_pdf && (
                   <IconActionButton
-                    label="Prévisualiser"
+                    label={tt("Prévisualiser")}
                     icon={Eye}
                     onClick={() => void onPreview(document)}
                   />
                 )}
 
                 <IconActionButton
-                  label="Télécharger"
+                  label={tt("Télécharger")}
                   icon={Download}
                   onClick={() => void onDownload(document)}
                 />
@@ -994,7 +962,7 @@ function StatCard({
     <button
       type="button"
       onClick={onClick}
-      className="group rounded-lg border border-ink-200 bg-white p-4 text-left shadow-flat transition-all hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise"
+      className="group rounded-lg border border-ink-200 bg-white p-4 text-start shadow-flat transition-all hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-raise"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -1096,7 +1064,7 @@ function formatDate(value?: string | null) {
   if (!value) return 'Date inconnue'
 
   try {
-    return new Date(value).toLocaleDateString('fr-FR', {
+    return new Date(value).toLocaleDateString(appLocale(), {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

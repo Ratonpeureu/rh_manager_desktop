@@ -8,6 +8,7 @@ import {
   lancerSeedDemo,
   getSeedDemoStatut,
 } from "../../lib/api_ecole";
+import { tt } from '@/i18n/translate';
 
 const POLL_MS = 3000;
 const MAX_DURATION_MS = 915 * 60 * 1000; // 15 min de sécurité
@@ -58,13 +59,13 @@ export function SeedDemoButton() {
       if (s === "SUCCESS") {
         stopPolling();
         setRunning(false);
-        toast.success("Seed démo terminé ✨");
+        toast.success(tt("Seed démo terminé ✨"));
         return;
       }
       if (s === "FAILURE" || s === "FAILED" || t.error) {
         stopPolling();
         setRunning(false);
-        toast.error(t.error || "Seed échoué — voir les logs");
+        toast.error(t.error || tt("Seed échoué — voir les logs"));
         return;
       }
 
@@ -72,7 +73,7 @@ export function SeedDemoButton() {
       if (Date.now() - startRef.current > MAX_DURATION_MS) {
         stopPolling();
         setRunning(false);
-        toast.error("Seed interrompu (timeout 15 min)");
+        toast.error(tt("Seed interrompu (timeout 15 min)"));
         return;
       }
 
@@ -93,10 +94,10 @@ export function SeedDemoButton() {
     try {
       const res = await lancerSeedDemo();
       setTaskId(res.task_id);
-      toast.success("Seed démarré — suivi en cours…");
+      toast.success(tt("Seed démarré — suivi en cours…"));
       poll(res.task_id);
     } catch (e: any) {
-      toast.error(e?.message || "Impossible de démarrer le seed");
+      toast.error(e?.message || tt("Impossible de démarrer le seed"));
       setRunning(false);
       setState("ERROR");
     }
@@ -106,7 +107,7 @@ export function SeedDemoButton() {
     stopPolling();
     setRunning(false);
     setState("CANCELLED");
-    toast("Suivi arrêté (le seed continue côté serveur)", { icon: "ℹ️" });
+    toast(tt("Suivi arrêté (le seed continue côté serveur)"), { icon: "ℹ️" });
   };
 
   return (
@@ -115,32 +116,26 @@ export function SeedDemoButton() {
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Rocket className="h-4 w-4 text-[var(--em-accent)]" />
-            <span className="text-[14px] font-semibold">Seed démo complet</span>
+            <span className="text-[14px] font-semibold">{tt("Seed démo complet")}</span>
             {state && (
               <span className="ecole_m-muted text-[11px] font-mono uppercase">
                 {state}
               </span>
             )}
           </div>
-          <p className="ecole_m-muted text-[12px] mt-1">
-            Génère 16 classes, ~600 élèves, notes, paiements, EDT, bulletins,
-            absences, discipline, transport, bibliothèque — sur l'année 2025-2026.
-          </p>
+          <p className="ecole_m-muted text-[12px] mt-1">{tt("Génère 16 classes, ~600 élèves, notes, paiements, EDT, bulletins, absences, discipline, transport, bibliothèque — sur l'année 2025-2026.")}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {running ? (
             <>
               <Button variant="ghost" size="sm" onClick={arreter}>
-                <X className="h-4 w-4" /> Arrêter le suivi
-              </Button>
+                <X className="h-4 w-4" />{" "}{tt("Arrêter le suivi")}</Button>
               <Button variant="outline" size="sm" disabled>
-                <Loader2 className="h-4 w-4 animate-spin" /> En cours…
-              </Button>
+                <Loader2 className="h-4 w-4 animate-spin" />{" "}{tt("En cours…")}</Button>
             </>
           ) : (
             <Button variant="accent" size="sm" onClick={lancer}>
-              <Rocket className="h-4 w-4" /> Lancer le seed
-            </Button>
+              <Rocket className="h-4 w-4" />{" "}{tt("Lancer le seed")}</Button>
           )}
         </div>
       </div>
@@ -152,9 +147,7 @@ export function SeedDemoButton() {
       )}
 
       {taskId && !running && state === "SUCCESS" && (
-        <p className="text-[12px] text-[var(--em-accent)] font-medium">
-          ✓ Seed terminé. Rafraîchis la page pour voir les nouvelles données.
-        </p>
+        <p className="text-[12px] text-[var(--em-accent)] font-medium">{tt("✓ Seed terminé. Rafraîchis la page pour voir les nouvelles données.")}</p>
       )}
     </div>
   );

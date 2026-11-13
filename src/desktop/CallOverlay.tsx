@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Mic, MicOff, Video, VideoOff, MonitorUp, MessageSquare, PhoneOff, Minimize2, Maximize2, Send, X } from 'lucide-react'
 import { Track, type Participant } from 'livekit-client'
 import { useCall } from '@/lib/video/CallProvider'
+import { tt } from '@/i18n/translate';
 
 const initials = (n: string) => n.split(/\s+/).map((s) => s[0]).join('').slice(0, 2).toUpperCase() || '?'
 
@@ -21,9 +22,9 @@ function Tile({ p, source, speaking }: { p: Participant; source: Track.Source; s
     <div className={['relative rounded-xl overflow-hidden bg-ink-800 aspect-video flex items-center justify-center', speaking ? 'ring-2 ring-accent-400' : ''].join(' ')}>
       {on ? <video ref={ref} autoPlay playsInline muted={p.isLocal} className="h-full w-full object-contain bg-black" />
         : <div className="h-16 w-16 rounded-full bg-accent-400 text-ink-900 font-bold text-xl flex items-center justify-center">{initials(name)}</div>}
-      <div className="absolute left-2 bottom-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">
+      <div className="absolute start-2 bottom-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white">
         {!p.isMicrophoneEnabled && <MicOff className="h-3 w-3 text-red-300" />}
-        {name}{p.isLocal ? ' (vous)' : ''}{source === Track.Source.ScreenShare ? ' · écran' : ''}
+        {name}{p.isLocal ? tt(" (vous)") : ''}{source === Track.Source.ScreenShare ? tt(" · écran") : ''}
       </div>
     </div>
   )
@@ -70,14 +71,14 @@ export function CallOverlay() {
     return (
       <>
         <AudioSink participants={c.participants} />
-        <div className="dk-chrome fixed right-4 bottom-10 z-[90] w-[300px] rounded-xl bg-ink-900 text-white shadow-raise-lg p-3 animate-slide-up">
+        <div className="dk-chrome fixed end-4 bottom-10 z-[90] w-[300px] rounded-xl bg-ink-900 text-white shadow-raise-lg p-3 animate-slide-up">
           <div className="flex items-center gap-2 mb-2"><span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /><span className="text-[12px] font-semibold truncate flex-1">{c.meet.titre}</span><span className="font-mono text-[11px] text-white/60">{clock}</span></div>
           <div className="flex items-center gap-2">
             <Btn on={c.isMicOn} onClick={c.toggleMic}>{c.isMicOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}</Btn>
             <Btn on={c.isCamOn} onClick={c.toggleCam}>{c.isCamOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}</Btn>
-            <Btn onClick={() => c.setView('expanded')} title="Agrandir"><Maximize2 className="h-4 w-4" /></Btn>
+            <Btn onClick={() => c.setView('expanded')} title={tt("Agrandir")}><Maximize2 className="h-4 w-4" /></Btn>
             <div className="flex-1" />
-            <Btn danger onClick={() => c.leaveMeet(false)} title="Quitter"><PhoneOff className="h-4 w-4" /></Btn>
+            <Btn danger onClick={() => c.leaveMeet(false)} title={tt("Quitter")}><PhoneOff className="h-4 w-4" /></Btn>
           </div>
         </div>
       </>
@@ -85,15 +86,15 @@ export function CallOverlay() {
   }
 
   return (
-    <div className="dk-chrome fixed left-0 right-0 z-[90] flex flex-col bg-ink-900 text-white animate-fade-in" style={{ top: 'var(--titlebar)', bottom: 'var(--statusbar)' }}>
+    <div className="dk-chrome fixed start-0 end-0 z-[90] flex flex-col bg-ink-900 text-white animate-fade-in" style={{ top: 'var(--titlebar)', bottom: 'var(--statusbar)' }}>
       <AudioSink participants={c.participants} />
       <div className="h-11 px-4 flex items-center gap-3 border-b border-white/10">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
         <span className="font-semibold text-sm truncate">{c.meet.titre}</span>
         <span className="font-mono text-[12px] text-white/60">{clock}</span>
-        <span className="text-[12px] text-white/50">{c.participants.length} participant(s) · {c.connectionState}</span>
+        <span className="text-[12px] text-white/50">{tt("{{length}} participant(s) · {{connectionState}}", { length: c.participants.length, connectionState: c.connectionState })}</span>
         <div className="flex-1" />
-        <button className="h-8 px-3 rounded-md bg-white/10 hover:bg-white/20 text-[12px] inline-flex items-center gap-1.5" onClick={() => c.setView('minimized')}><Minimize2 className="h-3.5 w-3.5" /> Réduire</button>
+        <button className="h-8 px-3 rounded-md bg-white/10 hover:bg-white/20 text-[12px] inline-flex items-center gap-1.5" onClick={() => c.setView('minimized')}><Minimize2 className="h-3.5 w-3.5" />{" "}{tt("Réduire")}</button>
       </div>
       <div className="flex flex-1 min-h-0">
         <div className="flex-1 min-w-0 overflow-y-auto p-4">
@@ -105,30 +106,30 @@ export function CallOverlay() {
           </div>
         </div>
         {chatOpen && (
-          <div className="w-[320px] border-l border-white/10 flex flex-col">
-            <div className="h-10 px-3 flex items-center border-b border-white/10 text-sm font-semibold"><span className="flex-1">Discussion</span><button onClick={() => setChatOpen(false)}><X className="h-4 w-4" /></button></div>
+          <div className="w-[320px] border-s border-white/10 flex flex-col">
+            <div className="h-10 px-3 flex items-center border-b border-white/10 text-sm font-semibold"><span className="flex-1">{tt("Discussion")}</span><button onClick={() => setChatOpen(false)}><X className="h-4 w-4" /></button></div>
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {c.chat.map((m) => (
-                <div key={m.id} className={m.mine ? 'text-right' : ''}>
-                  <div className="text-[10px] text-white/40">{m.mine ? 'Vous' : m.fromName}</div>
+                <div key={m.id} className={m.mine ? 'text-end' : ''}>
+                  <div className="text-[10px] text-white/40">{m.mine ? tt("Vous") : m.fromName}</div>
                   <div className={['inline-block rounded-lg px-3 py-1.5 text-[12.5px] max-w-full break-words', m.mine ? 'bg-accent-400 text-ink-900' : 'bg-white/10'].join(' ')}>{m.text}</div>
                 </div>
               ))}
             </div>
             <form className="p-2 flex gap-2 border-t border-white/10" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { c.sendChat(text.trim()); setText('') } }}>
-              <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Message…" className="flex-1 h-9 rounded-md bg-white/10 px-3 text-[12.5px] outline-none select-text" />
+              <input value={text} onChange={(e) => setText(e.target.value)} placeholder={tt("Message…")} className="flex-1 h-9 rounded-md bg-white/10 px-3 text-[12.5px] outline-none select-text" />
               <button className="h-9 w-9 rounded-md bg-accent-400 text-ink-900 inline-flex items-center justify-center"><Send className="h-4 w-4" /></button>
             </form>
           </div>
         )}
       </div>
       <div className="h-16 flex items-center justify-center gap-3 border-t border-white/10">
-        <Btn on={c.isMicOn} onClick={c.toggleMic} title="Micro">{c.isMicOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}</Btn>
-        <Btn on={c.isCamOn} onClick={c.toggleCam} title="Caméra">{c.isCamOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}</Btn>
-        <Btn on onClick={c.toggleScreen} title="Partager l'écran"><MonitorUp className="h-4 w-4" /></Btn>
-        <Btn on onClick={() => setChatOpen((v) => !v)} title="Discussion"><MessageSquare className="h-4 w-4" />{c.unreadChat > 0 && <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[9px] flex items-center justify-center">{c.unreadChat}</span>}</Btn>
-        <Btn danger onClick={() => c.leaveMeet(false)} title="Quitter"><PhoneOff className="h-4 w-4" /></Btn>
-        {c.isModerator && <button className="h-10 px-4 rounded-full bg-red-900/70 hover:bg-red-800 text-[12px] font-semibold" onClick={() => c.leaveMeet(true)}>Terminer pour tous</button>}
+        <Btn on={c.isMicOn} onClick={c.toggleMic} title={tt("Micro")}>{c.isMicOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}</Btn>
+        <Btn on={c.isCamOn} onClick={c.toggleCam} title={tt("Caméra")}>{c.isCamOn ? <Video className="h-4 w-4" /> : <VideoOff className="h-4 w-4" />}</Btn>
+        <Btn on onClick={c.toggleScreen} title={tt("Partager l'écran")}><MonitorUp className="h-4 w-4" /></Btn>
+        <Btn on onClick={() => setChatOpen((v) => !v)} title={tt("Discussion")}><MessageSquare className="h-4 w-4" />{c.unreadChat > 0 && <span className="absolute -top-1 -end-1 h-4 min-w-4 px-1 rounded-full bg-red-500 text-[9px] flex items-center justify-center">{c.unreadChat}</span>}</Btn>
+        <Btn danger onClick={() => c.leaveMeet(false)} title={tt("Quitter")}><PhoneOff className="h-4 w-4" /></Btn>
+        {c.isModerator && <button className="h-10 px-4 rounded-full bg-red-900/70 hover:bg-red-800 text-[12px] font-semibold" onClick={() => c.leaveMeet(true)}>{tt("Terminer pour tous")}</button>}
       </div>
     </div>
   )

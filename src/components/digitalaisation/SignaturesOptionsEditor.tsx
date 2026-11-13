@@ -6,6 +6,7 @@ import type { GenererOptions, RapportSignatures, SignaturesParRole } from '@/lib
 import { libelleRole, messageHumain } from './docxRender'
 import { elementsDuSignataire, type ScannedElementDTO } from './signaturesApi'
 import { resumeRapport } from './signaturesVm'
+import { tt } from '@/i18n/translate';
 
 export interface SignataireOption {
   id: string
@@ -44,13 +45,13 @@ export function annoncerRapportSignatures(r: RapportSignatures | null | undefine
   const res = resumeRapport(r)
   if (res.nonPlacees.length > 0) {
     toast.error(
-      `Signatures non placées — ${res.nonPlacees.join(' ; ')}. Ouvrez le document et utilisez « Placer les signatures sur le PDF ».`,
+      tt("Signatures non placées — {{join}}. Ouvrez le document et utilisez « Placer les signatures sur le PDF ».", { join: res.nonPlacees.join(' ; ') }),
       { duration: 9000 },
     )
   } else if (res.aVerifier) {
-    toast('Signatures placées : vérifiez leur emplacement avant de diffuser.', { icon: '⚠️', duration: 7000 })
+    toast(tt("Signatures placées : vérifiez leur emplacement avant de diffuser."), { icon: '⚠️', duration: 7000 })
   } else {
-    toast.success('Signatures placées automatiquement')
+    toast.success(tt("Signatures placées automatiquement"))
   }
 }
 
@@ -100,13 +101,13 @@ function LigneRole({
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-ink-800">{libelleRole(role)}</span>
         <Select
-          aria-label={`Signataire — ${libelleRole(role)}`}
+          aria-label={tt("Signataire — {{libelleRole}}", { libelleRole: libelleRole(role) })}
           className="w-56"
           value={signataireId}
           disabled={disabled || signataires.length === 0}
           onChange={(e) => void choisirSignataire(e.target.value)}
         >
-          <option value="">Pas de signature</option>
+          <option value="">{tt("Pas de signature")}</option>
           {signataires.map((s) => (
             <option key={s.id} value={s.id}>
               {s.label}
@@ -117,12 +118,11 @@ function LigneRole({
 
       {loading && (
         <div className="flex items-center gap-2 text-xs text-ink-500">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Chargement des signatures…
-        </div>
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}{tt("Chargement des signatures…")}</div>
       )}
       {erreur && <div className="text-xs text-red-700">{erreur}</div>}
       {!loading && signataireId && elements.length === 0 && !erreur && (
-        <div className="text-xs text-ink-500">Aucune signature ni tampon enregistré pour ce signataire.</div>
+        <div className="text-xs text-ink-500">{tt("Aucune signature ni tampon enregistré pour ce signataire.")}</div>
       )}
 
       {elements.length > 0 && (
@@ -151,7 +151,7 @@ function LigneRole({
                 ) : (
                   <span className="text-[11px] text-ink-500">{type}</span>
                 )}
-                <span className="absolute bottom-0 right-0 rounded-tl bg-ink-900/70 px-1 text-[9px] text-white">{type}</span>
+                <span className="absolute bottom-0 end-0 rounded-ss bg-ink-900/70 px-1 text-[9px] text-white">{type}</span>
               </button>
             )
           })}
@@ -224,19 +224,16 @@ export function SignaturesOptionsEditor({
           onChange={(e) => set({ actif: e.target.checked })}
         />
         <span>
-          <span className="font-semibold text-ink-900">Apposer automatiquement les signatures sur le PDF</span>
-          <span className="block text-xs text-ink-500">
-            Placées à l&apos;endroit prévu par le document (« Lu et approuvé », « Le Directeur »…), à une taille proportionnée
-            à la page.
-          </span>
+          <span className="font-semibold text-ink-900">{tt("Apposer automatiquement les signatures sur le PDF")}</span>
+          <span className="block text-xs text-ink-500">{tt("Placées à l'endroit prévu par le document (« Lu et approuvé », « Le Directeur »…), à une taille proportionnée à la page.")}</span>
         </span>
       </label>
 
-      {disabled && <p className="text-xs text-ink-500">{messageDesactive ?? 'Disponible uniquement avec un PDF.'}</p>}
+      {disabled && <p className="text-xs text-ink-500">{messageDesactive ?? tt("Disponible uniquement avec un PDF.")}</p>}
 
       {actif && (
         <>
-          {signataires.length === 0 && <p className="text-xs text-amber-700">Aucun signataire disponible.</p>}
+          {signataires.length === 0 && <p className="text-xs text-amber-700">{tt("Aucun signataire disponible.")}</p>}
           <SelectionSignatures
             value={value.roles}
             onChange={(r) => set({ roles: r })}
@@ -244,7 +241,7 @@ export function SignaturesOptionsEditor({
             roles={roles}
           />
           {nbElementsChoisis(value.roles) === 0 && (
-            <p className="text-xs text-amber-700">Choisissez au moins une signature ou un tampon, sinon rien ne sera apposé.</p>
+            <p className="text-xs text-amber-700">{tt("Choisissez au moins une signature ou un tampon, sinon rien ne sera apposé.")}</p>
           )}
           <label className="flex items-start gap-3 text-xs text-ink-700">
             <input
@@ -252,9 +249,7 @@ export function SignaturesOptionsEditor({
               className="mt-0.5 accent-accent-500"
               checked={value.obligatoire}
               onChange={(e) => set({ obligatoire: e.target.checked })}
-            />
-            Exiger que toutes les signatures soient placées (sinon le document n&apos;est pas créé)
-          </label>
+            />{tt("Exiger que toutes les signatures soient placées (sinon le document n'est pas créé)")}</label>
         </>
       )}
     </div>

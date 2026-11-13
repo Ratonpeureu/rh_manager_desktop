@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckIcon, LoaderCircleIcon, SearchIcon, XIcon } from "lucide-react";
 import type { OptionItem } from "../../types/ui";
 import { errorMessage } from "../../utils/errors";
+import { tt } from '@/i18n/translate';
 
 interface SelectProps {
   value: string | string[];
@@ -231,8 +232,8 @@ export function Select({
               <span
             role="button"
             tabIndex={-1}
-            aria-label={`Retirer ${labelOf(v)}`}
-            className="-mr-1 grid h-4 w-4 place-items-center rounded hover:bg-black/10"
+            aria-label={tt("Retirer {{labelOf}}", { labelOf: labelOf(v) })}
+            className="-me-1 grid h-4 w-4 place-items-center rounded hover:bg-black/10"
             onClick={(e) => {
               e.stopPropagation();
               onChange(
@@ -252,8 +253,8 @@ export function Select({
         <span
           role="button"
           tabIndex={-1}
-          aria-label="Effacer la sélection"
-          className="absolute right-8 grid h-5 w-5 place-items-center rounded hover:bg-black/5"
+          aria-label={tt("Effacer la sélection")}
+          className="absolute end-8 grid h-5 w-5 place-items-center rounded hover:bg-black/5"
           onClick={(e) => {
             e.stopPropagation();
             onChange("", null);
@@ -284,15 +285,15 @@ export function Select({
               <div className="ecole_m-menu flex flex-col" style={{ maxHeight: pos.maxH }}>
                 {isSearch &&
               <div className="relative mb-1 shrink-0">
-                    <SearchIcon className="ecole_m-faint pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2" />
+                    <SearchIcon className="ecole_m-faint pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2" />
                     <input
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={onListKey}
-                  placeholder="Rechercher…"
-                  aria-label="Rechercher"
-                  className="ecole_m-input pl-8" />
+                  placeholder={tt("Rechercher…")}
+                  aria-label={tt("Rechercher")}
+                  className="ecole_m-input ps-8" />
                 
                   </div>
               }
@@ -306,13 +307,11 @@ export function Select({
                 
                   {loading ?
                 <div className="ecole_m-muted flex items-center gap-2 px-3 py-3 text-[13px]">
-                      <LoaderCircleIcon className="h-4 w-4 animate-spin" />
-                      Chargement…
-                    </div> :
+                      <LoaderCircleIcon className="h-4 w-4 animate-spin" />{tt("Chargement…")}</div> :
                 error ?
                 <div className="px-3 py-3 text-[13px] text-[var(--em-danger)]">{error}</div> :
                 shown.length === 0 ?
-                <div className="ecole_m-muted px-3 py-3 text-[13px]">Aucun résultat</div> :
+                <div className="ecole_m-muted px-3 py-3 text-[13px]">{tt("Aucun résultat")}</div> :
 
                 shown.map((o, i) => {
                   const sel = selected.includes(o.value);

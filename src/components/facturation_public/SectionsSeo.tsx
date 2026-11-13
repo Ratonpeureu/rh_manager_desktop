@@ -7,6 +7,7 @@ import {
   TAILLE_MAX_OCTETS_PUBLIC,
 } from "@/lib/api/facturation_public";
 import { formatTaille } from "./utils";
+import { tt } from '@/i18n/translate';
 
 export const ETAPES_SEO = [
   {
@@ -79,13 +80,11 @@ export function SectionsSeo() {
   
 
       <section aria-labelledby="faq" className="mt-20">
-        <div className="label-micro">Questions fréquentes</div>
+        <div className="label-micro">{tt("Questions fréquentes")}</div>
         <h2
           id="faq"
           className="font-display text-3xl leading-tight tracking-tight text-ink-900"
-        >
-          Scanner de facture gratuit — FAQ
-        </h2>
+        >{tt("Scanner de facture gratuit — FAQ")}</h2>
 
         <div className="mt-6 divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-white">
           {FAQ_SEO.map((f) => (
@@ -109,14 +108,8 @@ export function SectionsSeo() {
         aria-labelledby="aller-plus-loin"
         className="mt-20 rounded-2xl border border-ink-200 bg-white p-6 md:p-8"
       >
-        <h2 id="aller-plus-loin" className="font-display text-2xl text-ink-900">
-          Aller plus loin que le PDF
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-600">
-          RH Manager gère la facturation, la paie et les RH au même endroit :
-          numérotation continue, suivi des règlements, relances, écritures
-          comptables et archivage.
-        </p>
+        <h2 id="aller-plus-loin" className="font-display text-2xl text-ink-900">{tt("Aller plus loin que le PDF")}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-600">{tt("RH Manager gère la facturation, la paie et les RH au même endroit : numérotation continue, suivi des règlements, relances, écritures comptables et archivage.")}</p>
         <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[
             "Historique et archivage de vos factures",
@@ -134,15 +127,11 @@ export function SectionsSeo() {
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/inscription" className="btn-primary inline-flex">
-            Créer un compte gratuit
-          </Link>
+          <Link to="/inscription" className="btn-primary inline-flex">{tt("Créer un compte gratuit")}</Link>
           <Link
             to="/ressources"
             className="inline-flex items-center rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 transition-colors duration-150 hover:bg-ink-50"
-          >
-            Voir les ressources RH gratuites
-          </Link>
+          >{tt("Voir les ressources RH gratuites")}</Link>
         </div>
       </section>
     </>

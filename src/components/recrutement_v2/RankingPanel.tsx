@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { EmptyState, Panel } from "@/components/ui/Panel";
+import { tt } from '@/i18n/translate';
 
 type Mode = "liste" | "shortlist" | "sync" | "async";
 type Row = ShortlistEntry | RapportComplet;
@@ -43,26 +44,26 @@ const MODES: Array<{
 }> = [
   {
     value: "liste",
-    label: "Candidats",
-    description: "Tous les profils reçus",
+    label: tt("Candidats"),
+    description: tt("Tous les profils reçus"),
     Icon: Users,
   },
   {
     value: "shortlist",
-    label: "Shortlist",
-    description: "Profils au-dessus du seuil",
+    label: tt("Shortlist"),
+    description: tt("Profils au-dessus du seuil"),
     Icon: Award,
   },
   {
     value: "sync",
-    label: "Classement",
-    description: "Résultat immédiat",
+    label: tt("Classement"),
+    description: tt("Résultat immédiat"),
     Icon: ListOrdered,
   },
   {
     value: "async",
-    label: "Ranking",
-    description: "Traitement",
+    label: tt("Ranking"),
+    description: tt("Traitement"),
     Icon: Rocket,
   },
 ];
@@ -75,7 +76,7 @@ function scoreMeta(score: number): {
   if (score >= 75) {
     return {
       className: "text-emerald-700",
-      label: "Très bon profil",
+      label: tt("Très bon profil"),
       barClassName: "bg-emerald-600",
     };
   }
@@ -83,14 +84,14 @@ function scoreMeta(score: number): {
   if (score >= 45) {
     return {
       className: "text-accent-800",
-      label: "Profil à étudier",
+      label: tt("Profil à étudier"),
       barClassName: "bg-accent-500",
     };
   }
 
   return {
     className: "text-rose-700",
-    label: "Profil fragile",
+    label: tt("Profil fragile"),
     barClassName: "bg-rose-600",
   };
 }
@@ -127,7 +128,7 @@ export function RankingPanel({
 
   const run = useCallback(async () => {
     if (!selected) {
-      toast.error("Sélectionnez une campagne.");
+      toast.error(tt("Sélectionnez une campagne."));
       return;
     }
 
@@ -149,7 +150,7 @@ export function RankingPanel({
 
       if (mode === "async") {
         const task = await lancerRanking(selected, size, threshold);
-        toast.success(task.message ?? "Ranking lancé.");
+        toast.success(task.message ?? tt("Ranking lancé."));
 
         const result = (await pollRecrutementTask(task.task_id)) as {
           shortlist?: RapportComplet[];
@@ -160,7 +161,7 @@ export function RankingPanel({
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Erreur de classement.",
+        error instanceof Error ? error.message : tt("Erreur de classement."),
       );
       setRows([]);
     } finally {
@@ -170,18 +171,18 @@ export function RankingPanel({
 
   const scoreAll = async () => {
     if (!selected) {
-      toast.error("Sélectionnez une campagne.");
+      toast.error(tt("Sélectionnez une campagne."));
       return;
     }
 
     try {
       const result = await scorerTous(selected);
       toast.success(
-        `${result.lances} scoring(s) lancé(s) · ${result.ignores} ignoré(s)`,
+        tt("{{lances}} scoring(s) lancé(s) · {{ignores}} ignoré(s)", { lances: result.lances, ignores: result.ignores }),
       );
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Erreur de scoring.",
+        error instanceof Error ? error.message : tt("Erreur de scoring."),
       );
     }
   };
@@ -192,24 +193,22 @@ export function RankingPanel({
         title={
           <div>
             <div className="label-micro flex items-center gap-2">
-              <Layers className="h-3.5 w-3.5 text-accent-700" />
-              Classement des candidatures
-            </div>
+              <Layers className="h-3.5 w-3.5 text-accent-700" />{tt("Classement des candidatures")}</div>
             <h2 className="mt-2 text-2xl">
-              {selectedCampaign?.titre_poste ?? "Choisissez une campagne"}
+              {selectedCampaign?.titre_poste ?? tt("Choisissez une campagne")}
             </h2>
           </div>
         }
         subtitle={
           selectedCampaign
-            ? `Campagne active : ${selectedCampaign.id}`
-            : "Sélectionnez une campagne pour consulter ou classer les candidatures."
+            ? tt("Campagne active : {{id}}", { id: selectedCampaign.id })
+            : tt("Sélectionnez une campagne pour consulter ou classer les candidatures.")
         }
       >
         <div
           className="grid grid-cols-2 gap-2 sm:grid-cols-4"
           role="tablist"
-          aria-label="Mode de classement"
+          aria-label={tt("Mode de classement")}
         >
           {MODES.map(({ value, label, description, Icon }) => {
             const active = mode === value;
@@ -221,7 +220,7 @@ export function RankingPanel({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMode(value)}
-                className={`rounded-md border p-3 text-left transition-all focus-visible:outline-none focus-visible:shadow-focus ${
+                className={`rounded-md border p-3 text-start transition-all focus-visible:outline-none focus-visible:shadow-focus ${
                   active
                     ? "border-accent-500 bg-accent-50 text-ink-900 shadow-flat"
                     : "border-ink-200 bg-white text-ink-600 hover:border-ink-300 hover:bg-ink-50"
@@ -246,12 +245,12 @@ export function RankingPanel({
         </div>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(240px,1fr)_auto_auto_auto] lg:items-end">
-          <Field label="Campagne">
+          <Field label={tt("Campagne")}>
             <Select
               value={selected}
               onChange={(event) => setSelected(event.target.value)}
             >
-              <option value="">Sélectionner une campagne</option>
+              <option value="">{tt("Sélectionner une campagne")}</option>
               {campagnes.map((campagne) => (
                 <option key={campagne.id} value={campagne.id}>
                   {getCampaignLabel(campagne)}
@@ -262,7 +261,7 @@ export function RankingPanel({
 
           {mode !== "liste" && (
             <>
-              <Field label="Nombre de profils">
+              <Field label={tt("Nombre de profils")}>
                 <Input
                   type="number"
                   min="1"
@@ -274,7 +273,7 @@ export function RankingPanel({
                 />
               </Field>
 
-              <Field label="Seuil minimal">
+              <Field label={tt("Seuil minimal")}>
                 <Input
                   type="number"
                   min="0"
@@ -297,7 +296,7 @@ export function RankingPanel({
               onClick={() => void run()}
             >
               {!loading && <Sparkles className="h-4 w-4" />}
-              {mode === "liste" ? "Afficher" : "Calculer"}
+              {mode === "liste" ? tt("Afficher") : tt("Calculer")}
             </Button>
 
             <Button
@@ -305,18 +304,13 @@ export function RankingPanel({
               disabled={!selected}
               onClick={() => void scoreAll()}
             >
-              <Zap className="h-4 w-4 text-accent-700" />
-              Scorer tous
-            </Button>
+              <Zap className="h-4 w-4 text-accent-700" />{tt("Scorer tous")}</Button>
           </div>
         </div>
 
         {mode !== "liste" && (
           <div className="mt-5 rounded-md border border-ink-200 bg-ink-50 px-4 py-3 text-sm text-ink-600">
-            <span className="font-semibold text-ink-900">{currentMode.label} :</span>{" "}
-            {currentMode.description}. Seuls les paramètres saisis sont
-            transmis pour le calcul.
-          </div>
+            <span className="font-semibold text-ink-900">{currentMode.label} :</span>{" "}{tt("{{description}}. Seuls les paramètres saisis sont transmis pour le calcul.", { description: currentMode.description })}</div>
         )}
       </Panel>
 
@@ -326,28 +320,22 @@ export function RankingPanel({
             <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent-200 bg-accent-50 text-accent-700 shadow-flat">
               <RefreshCw className="h-5 w-5 animate-spin" />
             </span>
-            <p className="mt-4 text-sm font-semibold text-ink-800">
-              Calcul en cours…
-            </p>
-            <p className="mt-1 text-xs text-ink-500">
-              Le moteur de classement traite les candidatures.
-            </p>
+            <p className="mt-4 text-sm font-semibold text-ink-800">{tt("Calcul en cours…")}</p>
+            <p className="mt-1 text-xs text-ink-500">{tt("Le moteur de classement traite les candidatures.")}</p>
           </div>
         </Panel>
       ) : rows.length ? (
         <Panel
-          title="Résultats"
-          subtitle={`${rows.length} profil${rows.length > 1 ? "s" : ""} affiché${
-            rows.length > 1 ? "s" : ""
-          }`}
+          title={tt("Résultats")}
+          subtitle={tt("{{count}} profil(s) affiché(s)", { count: rows.length })}
           action={<span className="tag-accent">{currentMode.label}</span>}
         >
           <div className="overflow-hidden rounded-lg border border-ink-200">
             <div className="hidden grid-cols-[64px_minmax(0,1fr)_150px_170px] gap-4 border-b border-ink-200 bg-ink-100/70 px-4 py-3 md:grid">
-              <span className="label-micro">Rang</span>
-              <span className="label-micro">Candidat</span>
-              <span className="label-micro text-right">Score</span>
-              <span className="label-micro">Statut</span>
+              <span className="label-micro">{tt("Rang")}</span>
+              <span className="label-micro">{tt("Candidat")}</span>
+              <span className="label-micro text-end">{tt("Score")}</span>
+              <span className="label-micro">{tt("Statut")}</span>
             </div>
 
             {rows.map((rawRow, index) => {
@@ -382,7 +370,7 @@ export function RankingPanel({
                     )}
                   </div>
 
-                  <div className="md:text-right">
+                  <div className="md:text-end">
                     <div className="flex items-baseline gap-2 md:justify-end">
                       <span className={`font-mono text-2xl font-bold ${meta.className}`}>
                         {score}
@@ -392,7 +380,7 @@ export function RankingPanel({
                       </span>
                     </div>
 
-                    <div className="mt-2 max-w-[150px] md:ml-auto">
+                    <div className="mt-2 max-w-[150px] md:ms-auto">
                       <div className="h-1.5 overflow-hidden rounded-full bg-ink-100">
                         <div
                           className={`h-full rounded-full ${meta.barClassName}`}
@@ -422,8 +410,8 @@ export function RankingPanel({
         <Panel>
           <EmptyState
             icon={Award}
-            title="Aucun résultat à afficher"
-            description="Sélectionnez une campagne puis lancez le mode de consultation ou de classement souhaité."
+            title={tt("Aucun résultat à afficher")}
+            description={tt("Sélectionnez une campagne puis lancez le mode de consultation ou de classement souhaité.")}
           />
         </Panel>
       )}
