@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from '@/lib/auth';
 import { renderApp } from './lib/renderApp';
 import favicon from '@/assets/favico.webp';
 import './index.css';
+import { initI18n } from './i18n';
 import { AbonnementProvider } from '@/lib/AbonnementContext';
 import LoadingSpinner from './components/LoadingSpinner';
 import { ChatWidget } from '@/components/ChatWidget';
@@ -55,6 +56,7 @@ function App() {
   );
 }
 
+initI18n().catch(() => undefined).finally(() => { void import('./main'); });
 renderApp({
   routesElement: (
     <QueryClientProvider client={queryClient}>

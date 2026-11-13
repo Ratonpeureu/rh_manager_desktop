@@ -1,4 +1,6 @@
 // lib/api.ts — version corrigée (credentials include + alignement backend)
+import { tt, getLang } from "../i18n/translate";
+
 export const API_BASE = "https://rhmanager.site";
 
 const TOKEN_KEY = "rh_token";
@@ -147,15 +149,18 @@ export function logout() {
 }
 
 // ── Types ─────────────────────────────────────────────────────────────
+
+
 export class ApiError extends Error {
     status: number;
     data: any;
     constructor(message: string, status: number, data?: any) {
-        super(message);
+        super(tt(message));
         this.status = status;
         this.data = data;
     }
 }
+
 
 interface TaskResponse {
     task_id?: string;
@@ -204,6 +209,7 @@ async function rawFetch(
     _isRetry = false,
 ): Promise<any> {
     const headers: Record<string, string> = { ...(opts.headers ?? {}) };
+    headers["X-Lang"] = getLang();
     const useAuth = opts.auth !== false;
     if (useAuth) {
         const t = getToken();

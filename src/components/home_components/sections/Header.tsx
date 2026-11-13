@@ -8,6 +8,7 @@ import { CALCULATEURS, FAMILLES } from '@/components/calculateurs/registry';
 import { OutilsRhMenu } from './OutilsRhMenu';
 import { OUTILS_RH } from './OutilsRhMenu';
 import logoRhManager from '../../../assets/logo.webp';
+import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 
 export function Header() {
   const [menuMobile, setMenuMobile] = useState(false);
@@ -83,6 +84,7 @@ export function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <LanguageSwitcher compact />
           <Link
             to="/login"
             className="hidden text-sm font-semibold text-ink-600 transition-colors duration-150 hover:text-ink-900 sm:inline-flex"
@@ -195,6 +197,8 @@ export function Header() {
               {lien.label}
             </Link>
           ))}
+
+          <div className="pt-3"><LanguageSwitcher /></div>
         </div>
       )}
     </header>

@@ -12,7 +12,11 @@
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "tauri:windows:build": "tauri-windows-bundle build"
+    "tauri:windows:build": "tauri-windows-bundle build",
+    "i18n:codemod": "node scripts/i18n-codemod.mjs",
+    "i18n:rtl": "node scripts/i18n-rtl-codemod.mjs",
+    "i18n:extract": "node scripts/i18n-extract.mjs",
+    "i18n:sync": "node scripts/i18n-extract.mjs --push"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
